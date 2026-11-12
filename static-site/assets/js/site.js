@@ -55,7 +55,10 @@ document.querySelectorAll('[data-current-year]').forEach((element) => {
 });
 
 const addLucideIcon = (element, iconName, position = 'afterbegin') => {
-  if (!element || element.dataset.iconEnhanced === 'true') return;
+  // Icons are pre-rendered in the markup, so the runtime helper only runs
+  // when the Lucide library is available. Without it, no empty placeholders
+  // are inserted and nothing flashes in on load.
+  if (!element || element.dataset.iconEnhanced === 'true' || !window.lucide) return;
   element.insertAdjacentHTML(position, `<i data-lucide="${iconName}" class="ui-icon" aria-hidden="true"></i>`);
   element.dataset.iconEnhanced = 'true';
 };
@@ -100,11 +103,13 @@ const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matc
 document.documentElement.classList.add('motion-ready');
 
 document.querySelectorAll('img').forEach((image) => {
+  const isHeroImage = Boolean(image.closest('.hero, .inner-hero'));
   const isHeaderLogo = Boolean(image.closest('.site-header'));
-  image.loading = isHeaderLogo ? 'eager' : 'lazy';
+  const isPriorityImage = isHeaderLogo || isHeroImage;
+  image.loading = isPriorityImage ? 'eager' : 'lazy';
   image.decoding = 'async';
   image.dataset.lazyManaged = 'true';
-  if (isHeaderLogo) image.fetchPriority = 'high';
+  if (isPriorityImage) image.fetchPriority = 'high';
 
   const markLoaded = () => image.classList.add('is-loaded');
   if (image.complete) markLoaded();
@@ -129,6 +134,8 @@ revealGroups.forEach(([selector, direction]) => {
   });
 });
 
+const revealAll = () => revealElements.forEach((element) => element.classList.add('is-visible'));
+
 if (!reducedMotion && 'IntersectionObserver' in window) {
   const revealObserver = new IntersectionObserver((entries, observer) => {
     entries.forEach((entry) => {
@@ -136,11 +143,18 @@ if (!reducedMotion && 'IntersectionObserver' in window) {
       entry.target.classList.add('is-visible');
       observer.unobserve(entry.target);
     });
-  }, { threshold: .08, rootMargin: '0px 0px -8% 0px' });
+  }, { threshold: 0, rootMargin: '0px 0px 12% 0px' });
 
-  revealElements.forEach((element) => revealObserver.observe(element));
+  revealElements.forEach((element) => {
+    if (element.getBoundingClientRect().top < window.innerHeight * 1.12) {
+      element.classList.add('is-visible');
+    } else {
+      revealObserver.observe(element);
+    }
+  });
+  window.addEventListener('beforeprint', revealAll);
 } else {
-  revealElements.forEach((element) => element.classList.add('is-visible'));
+  revealAll();
 }
 
 const scrollProgress = document.createElement('div');
