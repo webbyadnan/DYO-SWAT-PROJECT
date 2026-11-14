@@ -2,6 +2,36 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 2026-11-14 — M2-1 review and integration
+
+**Owner:** Asim Khan
+
+**Branch/commit:** `branch1` / `19f5590`
+
+**Status:** complete and merged to `main`
+
+### Review result
+
+- No blocking code findings.
+- Opportunities listing, opportunity detail and program detail routes meet the assigned scope.
+- Typed data models, reusable cards and React-state search/category/status filtering are implemented.
+- Shared header and button changes remain compatible with the approved layout.
+
+### Verification
+
+- `npm run typecheck`: pass
+- `npm run build`: pass
+- Desktop opportunities page: visually reviewed
+- Responsive 500px opportunities page: visually reviewed
+- Route responses for listing, opportunity detail and program detail: HTTP 200
+
+### Remaining related work
+
+- Apply, Register, Volunteer and Application Status still use migration placeholders until task M2-3.
+- Vercel continues to serve the approved static prototype until the complete React migration is accepted.
+
+---
+
 ## 2026-11-14 — M2-1 Opportunities, opportunity detail and program detail
 
 **Owner:** AI agent

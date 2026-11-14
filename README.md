@@ -9,7 +9,7 @@ The approved frontend prototype is being migrated from static HTML into a produc
 - Approved static prototype: complete and retained in `static-site/`
 - React/TypeScript/Vite/Tailwind foundation: complete
 - React homepage: migrated
-- React opportunities, opportunity detail and program detail: implemented, in review
+- React opportunities, opportunity detail and program detail: reviewed and complete
 - Remaining public pages: assigned for migration
 - Supabase, ImageKit and API integration: planned after the React migration
 - Admin panel: planned after the backend foundation
