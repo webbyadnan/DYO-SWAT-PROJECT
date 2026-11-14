@@ -120,7 +120,7 @@ const revealGroups = [
   ['.hero__copy, .inner-hero > div:first-child', 'left'],
   ['.featured-opportunity, .inner-hero__aside', 'right'],
   ['.content-shell__header, .section-heading, .services-section__intro, .register-section > div', 'up'],
-  ['.path-card, .registration-card, .opportunity-card, .program-card, .service-directory article, .media-card, .story-card, .facebook-post, .quick-link, .contact-card, .youth-profile, .mentor-grid article, .project-card, .contribution-grid article, .expansion-card', 'scale'],
+  ['.path-card, .registration-card, .opportunity-card, .program-card, .service-directory article, .media-card, .story-card, .facebook-post, .quick-link, .contact-card, .youth-profile, .mentor-grid article, .project-card, .contribution-grid article, .expansion-card, .home-event-card, .home-story-card, .home-gallery-grid a', 'scale'],
   ['.deadline-row, .update-list article, .service-list article, .form-section, .detail-content > section, .detail-sidebar, .officer-feature, .officer-timeline article, .process-list li, .archive-list article, .cta-panel', 'up'],
 ];
 

@@ -1,0 +1,34 @@
+@import "tailwindcss";
+@import "../../static-site/assets/css/site.css";
+
+@theme {
+  --font-sans: "DM Sans", sans-serif;
+  --font-display: "Sora", sans-serif;
+  --font-editorial: "Fraunces", serif;
+  --color-dyo-aqua: #71e7e0;
+  --color-dyo-pink: #ff8bda;
+  --color-dyo-blue: #43a9dd;
+  --color-dyo-fuchsia: #f12e90;
+  --color-dyo-orange: #f9a11b;
+  --color-dyo-green: #a5cd39;
+  --color-dyo-deep-aqua: #00b9bc;
+  --color-dyo-red: #e91c23;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-width: 320px;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+.route-loading {
+  display: grid;
+  min-height: 50vh;
+  place-items: center;
+}

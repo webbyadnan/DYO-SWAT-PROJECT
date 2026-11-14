@@ -1,0 +1,65 @@
+import { useEffect, useState } from 'react'
+import { Award, CalendarDays, ChevronDown, Folder, House, Info, Landmark, Sprout, UserPlus } from 'lucide-react'
+import { Link, NavLink, useLocation } from 'react-router-dom'
+
+const navItems = [
+  { to: '/', label: 'Home', icon: House, end: true },
+  { to: '/officials', label: 'Leaders', icon: Landmark },
+  { to: '/projects', label: 'Projects', icon: Folder },
+  { to: '/events', label: 'Events', icon: CalendarDays },
+  { to: '/about', label: 'About', icon: Info },
+]
+
+export default function SiteHeader() {
+  const [menuOpen, setMenuOpen] = useState(false)
+  const { pathname } = useLocation()
+
+  useEffect(() => {
+    setMenuOpen(false)
+  }, [pathname])
+
+  useEffect(() => {
+    document.body.classList.toggle('menu-open', menuOpen)
+    return () => document.body.classList.remove('menu-open')
+  }, [menuOpen])
+
+  return (
+    <header className="site-header" data-menu-open={String(menuOpen)}>
+      <Link className="brand" to="/" aria-label="District Youth Office Swat home">
+        <img className="brand__logo" src="/assets/images/dyo-swat-logo.png" alt="" />
+        <span className="brand__copy">District Youth Office<small>Swat · Khyber Pakhtunkhwa</small></span>
+      </Link>
+
+      <button
+        className="menu-button"
+        type="button"
+        aria-expanded={menuOpen}
+        aria-controls="primary-navigation"
+        onClick={() => setMenuOpen((current) => !current)}
+      >
+        <span className="menu-button__label">{menuOpen ? 'Close' : 'Menu'}</span>
+        <span className="menu-button__icon" aria-hidden="true" />
+      </button>
+
+      <nav className="primary-nav" id="primary-navigation" aria-label="Primary navigation">
+        <NavLink to="/" end><House className="ui-icon" aria-hidden="true" />Home</NavLink>
+        <details className="nav-dropdown">
+          <summary>Youth of Swat <ChevronDown className="ui-icon" aria-hidden="true" /></summary>
+          <div className="nav-dropdown__menu">
+            <NavLink to="/emerging-youth"><Sprout className="ui-icon" aria-hidden="true" />Emerging Youth</NavLink>
+            <NavLink to="/talented-youth"><Award className="ui-icon" aria-hidden="true" />Talented Youth</NavLink>
+          </div>
+        </details>
+        {navItems.slice(1).map(({ to, label, icon: Icon }) => (
+          <NavLink key={to} to={to} className={({ isActive }) => (isActive ? 'active' : undefined)}>
+            <Icon className="ui-icon" aria-hidden="true" />{label}
+          </NavLink>
+        ))}
+      </nav>
+
+      <Link className="header-action" to="/register">
+        <UserPlus className="ui-icon" aria-hidden="true" />Youth Register
+      </Link>
+    </header>
+  )
+}
