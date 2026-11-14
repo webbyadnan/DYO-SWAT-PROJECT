@@ -27,7 +27,7 @@ export const registrations: Registration[] = [
     title: 'Youth Talent Registry', image: '/assets/images/gallery/dyo-activity-06.jpg',
     imageAlt: 'Young people participating in a DYO Swat district activity',
     description: 'Register creative, athletic, social and entrepreneurial talent from across District Swat.',
-    facts: [['Age', '15–29'], ['Location', 'District Swat'], ['Gender', 'All'], ['Deadline', 'Admin managed']],
+    facts: [['Age', '15 to 29'], ['Location', 'District Swat'], ['Gender', 'All'], ['Deadline', 'Admin managed']],
     caption: 'For young people across Swat', action: 'Register', to: '/register',
   },
   {

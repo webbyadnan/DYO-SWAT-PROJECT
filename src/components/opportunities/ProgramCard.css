@@ -1,0 +1,36 @@
+.program-card.program-card--readable {
+  min-height: 300px;
+}
+
+.program-card--readable .program-card__number {
+  font-size: 0.8rem;
+}
+
+.program-card.program-card--readable h2 {
+  margin: 2.1rem 0 0.65rem;
+  font-size: 1.45rem;
+  line-height: 1.15;
+}
+
+.program-card--readable p {
+  margin-bottom: 1.1rem;
+  color: #3f4a47;
+  font-size: 0.95rem;
+  line-height: 1.65;
+}
+
+.program-card--readable a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding-top: 0.35rem;
+  font-size: 1rem;
+  font-weight: 700;
+  text-underline-offset: 0.22rem;
+}
+
+.program-card--readable a .ui-icon {
+  width: 1.1em;
+  height: 1.1em;
+  flex-shrink: 0;
+}

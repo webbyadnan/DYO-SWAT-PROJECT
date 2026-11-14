@@ -8,7 +8,7 @@ export default function SiteLayout() {
       <a className="skip-link" href="#main-content">Skip to main content</a>
       <div className="service-bar">
         <span>District Youth Office · Swat</span>
-        <span className="service-bar__secondary">Serving young people aged 15–29</span>
+        <span className="service-bar__secondary">Serving young people aged 15 to 29</span>
       </div>
       <SiteHeader />
       <div className="announcement-banner">

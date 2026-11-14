@@ -10,12 +10,16 @@ const navItems = [
   { to: '/about', label: 'About', icon: Info },
 ]
 
+const supportsHover = () => window.matchMedia('(hover: hover)').matches
+
 export default function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const [youthOpen, setYouthOpen] = useState(false)
   const { pathname } = useLocation()
 
   useEffect(() => {
     setMenuOpen(false)
+    setYouthOpen(false)
   }, [pathname])
 
   useEffect(() => {
@@ -43,7 +47,23 @@ export default function SiteHeader() {
 
       <nav className="primary-nav" id="primary-navigation" aria-label="Primary navigation">
         <NavLink to="/" end><House className="ui-icon" aria-hidden="true" />Home</NavLink>
-        <details className="nav-dropdown">
+        <details
+          className="nav-dropdown"
+          open={youthOpen}
+          onMouseEnter={() => {
+            if (supportsHover()) setYouthOpen(true)
+          }}
+          onMouseLeave={() => {
+            if (supportsHover()) setYouthOpen(false)
+          }}
+          onToggle={(event) => setYouthOpen(event.currentTarget.open)}
+          onKeyDown={(event) => {
+            if (event.key === 'Escape') {
+              setYouthOpen(false)
+              event.currentTarget.querySelector('summary')?.focus()
+            }
+          }}
+        >
           <summary>Youth of Swat <ChevronDown className="ui-icon" aria-hidden="true" /></summary>
           <div className="nav-dropdown__menu">
             <NavLink to="/emerging-youth"><Sprout className="ui-icon" aria-hidden="true" />Emerging Youth</NavLink>

@@ -1,9 +1,18 @@
 import { Route, Routes, useLocation } from 'react-router-dom'
-import { useEffect } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import SiteLayout from './components/layout/SiteLayout'
 import HomePage from './pages/HomePage'
 import MigrationPlaceholder from './pages/MigrationPlaceholder'
+import OpportunitiesPage from './pages/OpportunitiesPage'
+import OpportunityDetailPage from './pages/OpportunityDetailPage'
+import ProgramDetailPage from './pages/ProgramDetailPage'
 import { routeDefinitions } from './routes/routeDefinitions'
+
+const migratedRoutes: Record<string, ReactNode> = {
+  opportunities: <OpportunitiesPage />,
+  'opportunities/:opportunityId': <OpportunityDetailPage />,
+  'programs/:programId': <ProgramDetailPage />,
+}
 
 function ScrollToTop() {
   const { pathname } = useLocation()
@@ -26,7 +35,11 @@ export default function App() {
             <Route
               key={route.path}
               path={route.path}
-              element={<MigrationPlaceholder title={route.title} description={route.description} />}
+              element={
+                migratedRoutes[route.path] ?? (
+                  <MigrationPlaceholder title={route.title} description={route.description} />
+                )
+              }
             />
           ))}
         </Route>

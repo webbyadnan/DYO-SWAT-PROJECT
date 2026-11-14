@@ -1,0 +1,47 @@
+.opportunity-card.opportunity-card--readable h2 {
+  margin: 2rem 0 0.75rem;
+  font-size: 1.7rem;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.opportunity-card.opportunity-card--readable > p {
+  margin-bottom: 1.35rem;
+  color: #3f4a47;
+  font-size: 0.95rem;
+  line-height: 1.65;
+}
+
+.opportunity-card--readable .opportunity-card__category {
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+}
+
+.opportunity-card--readable .status-label {
+  padding: 0.34rem 0.55rem;
+  font-size: 0.76rem;
+}
+
+.opportunity-card--readable .opportunity-facts div {
+  min-height: 72px;
+  padding: 0.78rem 0.85rem;
+}
+
+.opportunity-card--readable .opportunity-facts span {
+  color: #5a6663;
+  font-size: 0.74rem;
+  letter-spacing: 0.04em;
+}
+
+.opportunity-card--readable .opportunity-facts strong {
+  margin-top: 0.3rem;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.opportunity-card.opportunity-card--readable .opportunity-card__actions .button {
+  min-height: 46px;
+  padding: 0.68rem 0.8rem;
+  font-size: 1rem;
+  font-weight: 700;
+}

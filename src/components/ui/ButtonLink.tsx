@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
-type ButtonVariant = 'dark' | 'lime'
+type ButtonVariant = 'default' | 'dark' | 'lime' | 'paper'
 
 interface ButtonLinkProps {
   to: string
@@ -12,8 +12,10 @@ interface ButtonLinkProps {
 }
 
 export default function ButtonLink({ to, children, variant = 'dark', className = '' }: ButtonLinkProps) {
+  const variantClass = variant === 'default' ? 'button' : `button button--${variant}`
+
   return (
-    <Link className={`button button--${variant} ${className}`.trim()} to={to}>
+    <Link className={`${variantClass} ${className}`.trim()} to={to}>
       {children}<ArrowRight className="ui-icon" aria-hidden="true" />
     </Link>
   )
