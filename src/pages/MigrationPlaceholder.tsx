@@ -1,7 +1,12 @@
 import { ArrowLeft, Construction } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
-export default function MigrationPlaceholder({ title, description }) {
+interface MigrationPlaceholderProps {
+  title: string
+  description: string
+}
+
+export default function MigrationPlaceholder({ title, description }: MigrationPlaceholderProps) {
   return (
     <main id="main-content">
       <section className="inner-hero">

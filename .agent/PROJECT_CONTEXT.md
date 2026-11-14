@@ -29,7 +29,8 @@ Youth profiles remain private by default and may be published only after DYO rev
 
 ## Current technical state
 
-- React 19, Vite, Tailwind CSS 4, React Router and Lucide React are installed.
+- React 19, TypeScript, Vite, Tailwind CSS 4, React Router and Lucide React are installed.
+- Strict TypeScript checking is required across frontend components, shared models and future API handlers.
 - The homepage, shared header, shared footer and route foundation exist under `src/`.
 - Unmigrated React routes currently use `MigrationPlaceholder`.
 - `static-site/` is the approved content and visual source of truth.
@@ -41,7 +42,7 @@ Youth profiles remain private by default and may be published only after DYO rev
 
 - Supabase: PostgreSQL database and admin authentication
 - ImageKit: public media delivery, transformations and storage
-- Vercel serverless functions: Express-style API handlers under `api/`
+- Vercel serverless functions: TypeScript Express-style API handlers under `api/`
 - Browser: Supabase anonymous/public access only where explicitly allowed
 - Server: Supabase service-role and ImageKit private credentials only
 
@@ -62,4 +63,3 @@ Proposed data modules include opportunities, programs/batches, applications, app
 - Clearly distinguish confirmed official content from temporary demo content.
 - Protect applicant documents, phone numbers, consent and unpublished youth profiles.
 - Keep private keys and privileged operations out of the frontend bundle.
-

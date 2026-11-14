@@ -1,4 +1,27 @@
-export const registrations = [
+export interface Registration {
+  id: string
+  tone: 'talent' | 'digital' | 'women'
+  status: string
+  category: string
+  title: string
+  image: string
+  imageAlt: string
+  description: string
+  facts: Array<[term: string, detail: string]>
+  caption: string
+  action: string
+  to: string
+}
+
+export interface HomeEvent {
+  state: 'Upcoming' | 'Recent' | 'Completed'
+  date: string
+  title: string
+  text: string
+  image: string
+}
+
+export const registrations: Registration[] = [
   {
     id: '01', tone: 'talent', status: 'Open', category: 'Talent program',
     title: 'Youth Talent Registry', image: '/assets/images/gallery/dyo-activity-06.jpg',
@@ -25,7 +48,7 @@ export const registrations = [
   },
 ]
 
-export const homeEvents = [
+export const homeEvents: HomeEvent[] = [
   { state: 'Upcoming', date: '20 Nov 2026', title: 'Professional Beautician Course', text: 'Lady Care Beauty Salon & Training Center · Apply by 18 November.', image: 'dyo-activity-01.jpg' },
   { state: 'Recent', date: '07 Nov 2026', title: 'Entrepreneurship Orientation', text: 'Practical enterprise learning through District Youth Affairs Swat.', image: 'dyo-activity-03.jpg' },
   { state: 'Completed', date: 'District activity', title: 'Skills and Youth Participation', text: 'Sessions connecting learning, leadership and community participation.', image: 'dyo-activity-04.jpg' },

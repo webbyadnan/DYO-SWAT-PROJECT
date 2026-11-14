@@ -1,4 +1,10 @@
-export const routeDefinitions = [
+export interface RouteDefinition {
+  path: string
+  title: string
+  description: string
+}
+
+export const routeDefinitions: RouteDefinition[] = [
   { path: 'emerging-youth', title: 'Emerging Youth', description: 'Young people building skills, confidence and community impact.' },
   { path: 'talented-youth', title: 'Talented Youth', description: 'Recognising creative, athletic, social and entrepreneurial talent.' },
   { path: 'active-youth', title: 'Active Youth of Swat', description: 'Youth leaders contributing across District Swat.' },

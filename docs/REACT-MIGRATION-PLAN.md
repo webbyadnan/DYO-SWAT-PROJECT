@@ -2,12 +2,12 @@
 
 ## Agreed production stack
 
-- Frontend: React 19, Vite and Tailwind CSS 4
+- Frontend: React 19, TypeScript, Vite and Tailwind CSS 4
 - Routing: React Router
 - UI icons: Lucide React
 - Database and authentication: Supabase
 - Media storage and optimization: ImageKit
-- Backend: Express-style handlers in Vercel serverless functions under `api/`
+- Backend: TypeScript Express-style handlers in Vercel serverless functions under `api/`
 - Hosting: Vercel, with frontend and API in this repository
 
 The approved static prototype in `static-site/` remains the visual and content source of truth until every route has been migrated and reviewed. Do not delete or redesign it during the React conversion.
@@ -22,6 +22,7 @@ The approved static prototype in `static-site/` remains the visual and content s
 6. Each task must pass `npm run build` before review.
 7. Claim work and record handoffs in `.agent/TASKS.md` and `.agent/HANDOFF.md`.
 8. Update `README.md` and the relevant `.agent/` file whenever setup, structure, architecture, deployment, ownership or task status changes.
+9. Use strict TypeScript for React and future API code; do not create new `.js` or `.jsx` application files.
 
 ## Member 1 — public content and media
 

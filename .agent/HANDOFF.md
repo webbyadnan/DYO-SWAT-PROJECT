@@ -2,6 +2,30 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 2026-11-14 — TypeScript foundation correction
+
+**Owner:** Integration owner
+
+**Branch:** `main`
+**Status:** complete
+
+### Completed
+
+- Converted React components, route definitions, frontend data and Vite configuration to TypeScript.
+- Enabled strict TypeScript project settings and added a dedicated type-check command.
+- Updated team and AI-agent rules so new frontend and API application code must use TypeScript.
+
+### Verification
+
+- Required checks: `npm run typecheck` and `npm run build`.
+
+### Continue from here
+
+- Teammates must pull the latest `main` before creating their feature branches.
+- New React files use `.tsx`; non-JSX models and utilities use `.ts`.
+
+---
+
 ## 2026-11-14 — React foundation and collaboration setup
 
 **Owner:** Integration owner  
@@ -10,7 +34,7 @@ Add new entries directly below this introduction, newest first. Keep notes factu
 
 ### Completed
 
-- Added React 19, Vite, Tailwind CSS 4, React Router and Lucide React.
+- Added React 19, TypeScript, Vite, Tailwind CSS 4, React Router and Lucide React.
 - Added the shared layout, responsive header, footer, route definitions and migrated homepage.
 - Added placeholders for routes that still need migration.
 - Retained the approved static prototype for the current Vercel deployment.
@@ -60,4 +84,3 @@ Add new entries directly below this introduction, newest first. Keep notes factu
 ### Blockers or decisions needed
 - None / ...
 ```
-

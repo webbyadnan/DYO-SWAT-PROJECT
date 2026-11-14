@@ -1,9 +1,13 @@
 import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import ButtonLink from '../components/ui/ButtonLink'
-import { homeEvents, registrations } from '../data/homeData'
+import { homeEvents, registrations, type Registration } from '../data/homeData'
 
-function RegistrationCard({ item }) {
+interface RegistrationCardProps {
+  item: Registration
+}
+
+function RegistrationCard({ item }: RegistrationCardProps) {
   return (
     <article className={`registration-card registration-card--${item.tone}`}>
       <div className="registration-card__top"><span className="registration-card__number">{item.id}</span><span className="status-label">{item.status}</span></div>

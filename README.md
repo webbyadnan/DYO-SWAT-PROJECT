@@ -7,7 +7,7 @@ The approved frontend prototype is being migrated from static HTML into a produc
 ## Current project status
 
 - Approved static prototype: complete and retained in `static-site/`
-- React/Vite/Tailwind foundation: complete
+- React/TypeScript/Vite/Tailwind foundation: complete
 - React homepage: migrated
 - Remaining public pages: assigned for migration
 - Supabase, ImageKit and API integration: planned after the React migration
@@ -20,7 +20,7 @@ See [the migration plan](docs/REACT-MIGRATION-PLAN.md) and [the team task board]
 
 | Area | Technology |
 | --- | --- |
-| Frontend | React 19, Vite and Tailwind CSS 4 |
+| Frontend | React 19, TypeScript, Vite and Tailwind CSS 4 |
 | Routing | React Router |
 | Icons | Lucide React |
 | Database and authentication | Supabase |
@@ -61,6 +61,7 @@ Never commit `.env`, `.env.local`, Supabase service-role keys or ImageKit privat
 npm run dev       # Start the Vite development server
 npm run build     # Build React and retain the approved static deployment
 npm run preview   # Preview the production build
+npm run typecheck # Run strict TypeScript checking
 npm run check     # Run the current project verification command
 ```
 
@@ -75,7 +76,7 @@ npm run check     # Run the current project verification command
 ├── src/
 │   ├── components/         # Shared layout and UI components
 │   ├── data/               # Temporary frontend demo data
-│   ├── pages/              # Route-level React pages
+│   ├── pages/              # Route-level React TypeScript pages
 │   ├── routes/             # Route definitions
 │   └── styles/             # Tailwind entry point and migration styles
 ├── static-site/            # Approved static prototype and visual source of truth
@@ -85,7 +86,7 @@ npm run check     # Run the current project verification command
 └── vite.config.js
 ```
 
-The future `api/` directory will contain Vercel serverless backend handlers. Do not add secrets or privileged operations to browser-side React code.
+The future `api/` directory will contain TypeScript Vercel serverless backend handlers. Do not add secrets or privileged operations to browser-side React code.
 
 ## Team workflow
 
@@ -94,9 +95,10 @@ The future `api/` directory will contain Vercel serverless backend handlers. Do 
 3. Claim one task and create its listed feature branch.
 4. Preserve the approved content and visual language from `static-site/`.
 5. Keep reusable UI in `src/components/` and repeated content in `src/data/`.
-6. Run `npm run build` before requesting review.
-7. Update the task board and add a handoff entry before stopping or opening a pull request.
-8. The integration owner reviews and merges completed branches.
+6. Write application and API code in TypeScript with explicit shared data types.
+7. Run `npm run typecheck` and `npm run build` before requesting review.
+8. Update the task board and add a handoff entry before stopping or opening a pull request.
+9. The integration owner reviews and merges completed branches.
 
 Do not edit shared routing, `SiteHeader`, `SiteFooter` or global styles without coordinating with the integration owner.
 
@@ -133,4 +135,3 @@ Only switch Vercel to the React SPA after:
 - [Task board](.agent/TASKS.md)
 - [Collaboration workflow](.agent/WORKFLOW.md)
 - [Handoff log](.agent/HANDOFF.md)
-

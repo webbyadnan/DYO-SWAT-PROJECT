@@ -6,7 +6,7 @@ Update the status and owner before beginning work. Valid statuses: `available`, 
 
 | Task | Status | Owner | Branch |
 | --- | --- | --- | --- |
-| React/Vite/Tailwind foundation | complete | Integration owner | `main` |
+| React/TypeScript/Vite/Tailwind foundation | complete | Integration owner | `main` |
 | Shared header, footer, router and homepage | complete | Integration owner | `main` |
 | Review and integrate teammate branches | available | Integration owner | `main` |
 | Responsive and accessibility regression pass | available | Integration owner | to be created |
@@ -43,9 +43,9 @@ Update the status and owner before beginning work. Valid statuses: `available`, 
 
 - Approved static page content and structure are represented in React.
 - Shared components are used instead of duplicated markup.
+- New application files use TypeScript and avoid `any`.
 - Mobile and keyboard behavior work.
 - Links use React Router and no new `.html` URLs are introduced.
 - Temporary content is clearly identified.
-- `npm run build` succeeds.
+- `npm run typecheck` and `npm run build` succeed.
 - Relevant documentation and handoff notes are updated.
-
