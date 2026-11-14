@@ -20,6 +20,8 @@ The approved static prototype in `static-site/` remains the visual and content s
 4. Place repeated content in `src/data/` and reusable UI in `src/components/`.
 5. Do not edit `SiteHeader`, `SiteFooter`, routing or global CSS without coordinating with the integration owner.
 6. Each task must pass `npm run build` before review.
+7. Claim work and record handoffs in `.agent/TASKS.md` and `.agent/HANDOFF.md`.
+8. Update `README.md` and the relevant `.agent/` file whenever setup, structure, architecture, deployment, ownership or task status changes.
 
 ## Member 1 — public content and media
 

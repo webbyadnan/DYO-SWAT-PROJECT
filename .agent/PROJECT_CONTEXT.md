@@ -1,0 +1,65 @@
+# Project context
+
+## Product
+
+DYO Swat is a public youth platform for District Youth Office Swat. Its audience is primarily young people aged 15–29, alongside parents, partners, mentors and DYO officials.
+
+The public application covers:
+
+- opportunities and structured training programs;
+- events, reports, news, notices and galleries;
+- Emerging Youth, Talented Youth, Active Youth and approved youth profiles;
+- current and former DYO officers;
+- Jawan Markaz, youth services, mentors and appointments;
+- applications, registrations, volunteering and reference-number status checks;
+- contributions through volunteering, donations and public participation.
+
+Youth profiles remain private by default and may be published only after DYO review and the young person's consent.
+
+## Approved experience
+
+- The client approved the current static prototype's structure and visual direction.
+- DYO logo colors replace the earlier black-and-blue technology look.
+- The navigation contains Home, Youth of Swat dropdown, Leaders, Projects, Events and About.
+- Youth of Swat contains separate Emerging Youth and Talented Youth routes.
+- Programs and opportunities are presented together.
+- Apply, Register, Status and appointment actions should open accessible modal forms rather than forcing a separate page transition.
+- The website should be focused, mobile responsive and avoid unnecessary homepage length.
+- Footer content and structure must remain consistent across every page.
+
+## Current technical state
+
+- React 19, Vite, Tailwind CSS 4, React Router and Lucide React are installed.
+- The homepage, shared header, shared footer and route foundation exist under `src/`.
+- Unmigrated React routes currently use `MigrationPlaceholder`.
+- `static-site/` is the approved content and visual source of truth.
+- Vercel still serves the static prototype intentionally.
+- `scripts/copy-static-prototype.mjs` copies it into the Vite production output.
+- Backend, Supabase, ImageKit and admin features have not been implemented yet.
+
+## Planned backend architecture
+
+- Supabase: PostgreSQL database and admin authentication
+- ImageKit: public media delivery, transformations and storage
+- Vercel serverless functions: Express-style API handlers under `api/`
+- Browser: Supabase anonymous/public access only where explicitly allowed
+- Server: Supabase service-role and ImageKit private credentials only
+
+Proposed data modules include opportunities, programs/batches, applications, application status history, events, registrations, youth profiles and consent, mentors, appointments, news, media, officers, services, facility requests, settings, notifications and audit logs.
+
+## Current priorities
+
+1. Complete every public React route.
+2. Review mobile behavior, accessibility, content and animations.
+3. Switch the Vercel deployment to the React SPA.
+4. Design the Supabase schema and serverless API.
+5. Build the admin panel and connect public forms.
+
+## Non-negotiable constraints
+
+- Preserve the approved prototype during migration.
+- Do not publish invented information as official DYO data.
+- Clearly distinguish confirmed official content from temporary demo content.
+- Protect applicant documents, phone numbers, consent and unpublished youth profiles.
+- Keep private keys and privileged operations out of the frontend bundle.
+
