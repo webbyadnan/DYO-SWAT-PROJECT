@@ -1,0 +1,24 @@
+/* Home page icon details. The modifier keeps the shared `.text-link` rule
+   unchanged for other pages while centring the Lucide arrow with the label. */
+.text-link--with-icon {
+  align-items: center;
+}
+
+.text-link--with-icon .ui-icon {
+  transition: transform 240ms var(--ease-silk);
+}
+
+.text-link--with-icon:hover .ui-icon,
+.text-link--with-icon:focus-visible .ui-icon {
+  transform: translateX(3px);
+}
+
+/* Available now cards: a slightly larger CTA so the icon and label stay
+   readable against the card artwork. The extra class outranks the shared
+   footer-link rules, which are declared after this file in the bundle. */
+.registration-card__footer a.registration-card__cta {
+  min-width: 115px;
+  min-height: 50px;
+  padding: 0.9rem 1rem;
+  font-size: 0.8rem;
+}

@@ -1,0 +1,53 @@
+/* Active desktop nav items keep the approved light hover treatment. The
+   current-page colour rule is declared later in the shared stylesheet, so
+   these higher-specificity overrides stop blue text and icons appearing on
+   the blue hover background. */
+.primary-nav > a[aria-current="page"]:hover,
+.primary-nav > a[aria-current="page"]:focus-visible,
+.primary-nav > a[aria-current="page"]:active,
+.nav-dropdown[data-current="true"] > summary:hover,
+.nav-dropdown[data-current="true"] > summary:focus-visible,
+.nav-dropdown[data-current="true"] > summary:active,
+.nav-dropdown[data-current="true"][open] > summary,
+.nav-dropdown__menu a[aria-current="page"]:hover,
+.nav-dropdown__menu a[aria-current="page"]:focus-visible,
+.nav-dropdown__menu a[aria-current="page"]:active {
+  color: var(--paper);
+}
+
+/* The added Contact link makes the compact desktop nav wider than its
+   single-row column can hold near the 761px breakpoint. Below 901px the
+   decorative link icons are dropped so every label stays visible; the
+   dropdown chevron remains as a menu affordance. Icons return in the mobile
+   panel at 760px and below. */
+@media (min-width: 761px) and (max-width: 900px) {
+  .site-header .primary-nav > a {
+    gap: 0;
+  }
+
+  .site-header .primary-nav > a > .ui-icon {
+    display: none;
+  }
+}
+
+/* Mobile nav parity: the "Youth of Swat" summary must look like the other
+   nav links. Mobile browsers keep :hover applied after a tap, which made the
+   summary look permanently active, so the collapsed hover style is reset here.
+   The expanded [open] state keeps its indicator and submenu. */
+@media (max-width: 760px) {
+  .primary-nav .nav-dropdown > summary:hover:not([open]) {
+    background-size: 0 100%;
+    box-shadow: none;
+    transform: translate3d(0, 0, 0) !important;
+  }
+
+  .primary-nav .nav-dropdown > summary:hover:not([open])::before {
+    transform: scaleY(0);
+  }
+
+  /* The shared stylesheet staggers the first five nav links; the Contact link
+     added after About needs the next delay so the menu still cascades. */
+  .site-header[data-menu-open="true"] .primary-nav > a:nth-of-type(6) {
+    transition-delay: 250ms;
+  }
+}

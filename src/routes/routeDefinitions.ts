@@ -21,6 +21,7 @@ export const routeDefinitions: RouteDefinition[] = [
   { path: 'services', title: 'Youth Services', description: 'Guidance and support available through DYO Swat.' },
   { path: 'jawan-markaz', title: 'Jawan Markaz', description: 'Facilities, counselling, incubation and appointment services.' },
   { path: 'mentors', title: 'Mentors', description: 'Meet mentors and request an appointment.' },
+  { path: 'mentor-booking', title: 'Book a Mentor', description: 'Request a demo mentorship appointment with DYO Swat.' },
   { path: 'about', title: 'About DYO Swat', description: 'Vision, mission and the role of the District Youth Office.' },
   { path: 'contact', title: 'Contact DYO Swat', description: 'Office details, directions and contact form.' },
   { path: 'contributions', title: 'Contributions', description: 'Volunteer, donation and public participation pathways.' },

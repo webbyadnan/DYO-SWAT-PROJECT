@@ -1,0 +1,8 @@
+/* Contact page: keep the submit action inside the bordered form card rather
+   than in the shared action bar that sits below the card on other forms. */
+.form-shell--contact .form-section > .form-actions {
+  margin-top: 1.5rem;
+  padding: 1.25rem 0 0;
+  background: transparent;
+  border-top: 1px solid var(--rule);
+}

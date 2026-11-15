@@ -2,6 +2,7 @@ import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import ButtonLink from '../components/ui/ButtonLink'
 import { homeEvents, registrations, type Registration } from '../data/homeData'
+import './HomePage.css'
 
 interface RegistrationCardProps {
   item: Registration
@@ -18,7 +19,7 @@ function RegistrationCard({ item }: RegistrationCardProps) {
       <dl className="registration-card__facts">
         {item.facts.map(([term, detail]) => <div key={term}><dt>{term}</dt><dd>{detail}</dd></div>)}
       </dl>
-      <div className="registration-card__footer"><span>{item.caption}</span><Link to={item.to}>{item.action} <span aria-hidden="true">→</span></Link></div>
+      <div className="registration-card__footer"><span>{item.caption}</span><Link className="registration-card__cta" to={item.to}>{item.action} <ArrowRight className="ui-icon" aria-hidden="true" /></Link></div>
     </article>
   )
 }
@@ -52,7 +53,7 @@ export default function HomePage() {
             </figure>
             <p className="featured-opportunity__summary">A real session from the district, alongside the training and digital skill pathways currently open to young people.</p>
           </div>
-          <Link className="text-link" to="/opportunities">Check current registrations <span aria-hidden="true">→</span></Link>
+          <Link className="text-link text-link--with-icon" to="/opportunities">Check current registrations <ArrowRight className="ui-icon" aria-hidden="true" /></Link>
         </aside>
       </section>
 
@@ -84,7 +85,7 @@ export default function HomePage() {
       <section className="content-shell content-shell--soft home-visual-story" aria-labelledby="story-title">
         <div className="home-story-card">
           <figure><img src="/assets/images/gallery/dyo-activity-06.jpg" alt="Young people gathered during an official DYO Swat activity" /></figure>
-          <div className="home-story-card__copy"><p className="eyebrow">Youth in action</p><h2 id="story-title">Swat’s young people are learning, leading and building.</h2><p>Every registration should lead somewhere meaningful: a skill practised, an idea tested, a voice heard or a young person connected to the right support.</p><div className="home-story-card__links"><ButtonLink to="/talented-youth">Meet talented youth</ButtonLink><Link className="text-link" to="/emerging-youth">Explore emerging youth <ArrowRight aria-hidden="true" /></Link></div></div>
+          <div className="home-story-card__copy"><p className="eyebrow">Youth in action</p><h2 id="story-title">Swat’s young people are learning, leading and building.</h2><p>Every registration should lead somewhere meaningful: a skill practised, an idea tested, a voice heard or a young person connected to the right support.</p><div className="home-story-card__links"><ButtonLink to="/talented-youth">Meet talented youth</ButtonLink><Link className="text-link text-link--with-icon" to="/emerging-youth">Explore emerging youth <ArrowRight className="ui-icon" aria-hidden="true" /></Link></div></div>
         </div>
         <div className="home-gallery-preview">
           <div className="content-shell__header"><div><p className="eyebrow">From the field</p><h2>Recent moments.</h2></div><Link className="text-link" to="/gallery">Open gallery <span aria-hidden="true">→</span></Link></div>

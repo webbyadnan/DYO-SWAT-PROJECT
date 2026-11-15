@@ -1,0 +1,52 @@
+/* Scoped readability layer for prototype forms. These selectors are more
+   specific than the shared stylesheet so labels and controls stay legible. */
+.form-shell.form-shell--readable .field-label {
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+
+.form-shell.form-shell--readable .field-control,
+.form-shell.form-shell--readable .field-select,
+.form-shell.form-shell--readable .field-textarea {
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+.form-shell.form-shell--readable .field-textarea {
+  min-height: 130px;
+  resize: vertical;
+}
+
+.form-shell.form-shell--readable .choice-item {
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.form-shell.form-shell--readable .choice-item span {
+  max-width: 70ch;
+}
+
+.form-shell.form-shell--readable .form-actions {
+  gap: 0.8rem;
+}
+
+.form-shell.form-shell--readable .form-actions .button {
+  font-size: 1rem;
+}
+
+.form-shell.form-shell--readable .form-actions > span {
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.form-shell.form-shell--readable .form-message {
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.form-shell.form-shell--readable .form-message p {
+  margin: 0.35rem 0 0;
+}

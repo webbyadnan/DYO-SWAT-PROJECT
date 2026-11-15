@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Award, CalendarDays, ChevronDown, Folder, House, Info, Landmark, Sprout, UserPlus } from 'lucide-react'
+import { Award, CalendarDays, ChevronDown, Folder, House, Info, Landmark, MessageSquareText, Sprout, UserPlus } from 'lucide-react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
+import './SiteHeader.css'
 
 const navItems = [
   { to: '/', label: 'Home', icon: House, end: true },
@@ -8,9 +9,11 @@ const navItems = [
   { to: '/projects', label: 'Projects', icon: Folder },
   { to: '/events', label: 'Events', icon: CalendarDays },
   { to: '/about', label: 'About', icon: Info },
+  { to: '/contact', label: 'Contact', icon: MessageSquareText },
 ]
 
-const supportsHover = () => window.matchMedia('(hover: hover)').matches
+const canHoverOpen = () =>
+  window.matchMedia('(min-width: 761px) and (hover: hover)').matches
 
 export default function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false)
@@ -21,6 +24,29 @@ export default function SiteHeader() {
     setMenuOpen(false)
     setYouthOpen(false)
   }, [pathname])
+
+  useEffect(() => {
+    if (!menuOpen) {
+      setYouthOpen(false)
+    }
+  }, [menuOpen])
+
+  useEffect(() => {
+    const mobileNav = window.matchMedia('(max-width: 760px)')
+
+    const closeDropdownOnMobile = (event: MediaQueryListEvent) => {
+      if (event.matches) {
+        setYouthOpen(false)
+      }
+    }
+
+    if (mobileNav.matches) {
+      setYouthOpen(false)
+    }
+
+    mobileNav.addEventListener('change', closeDropdownOnMobile)
+    return () => mobileNav.removeEventListener('change', closeDropdownOnMobile)
+  }, [])
 
   useEffect(() => {
     document.body.classList.toggle('menu-open', menuOpen)
@@ -51,10 +77,10 @@ export default function SiteHeader() {
           className="nav-dropdown"
           open={youthOpen}
           onMouseEnter={() => {
-            if (supportsHover()) setYouthOpen(true)
+            if (canHoverOpen()) setYouthOpen(true)
           }}
           onMouseLeave={() => {
-            if (supportsHover()) setYouthOpen(false)
+            if (canHoverOpen()) setYouthOpen(false)
           }}
           onToggle={(event) => setYouthOpen(event.currentTarget.open)}
           onKeyDown={(event) => {

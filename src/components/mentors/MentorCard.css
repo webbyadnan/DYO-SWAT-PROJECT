@@ -1,0 +1,45 @@
+.mentor-profile-card.mentor-card {
+  min-height: 0;
+}
+
+.mentor-profile-card.mentor-card .mentor-profile-card__head h3 {
+  font-size: 1.35rem;
+  line-height: 1.15;
+}
+
+.mentor-profile-card.mentor-card .mentor-profile-card__head p {
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.mentor-profile-card.mentor-card > p {
+  min-height: 0;
+  margin: 1.05rem 0 1.1rem;
+  color: #3f4a47;
+  font-size: 0.95rem;
+  line-height: 1.65;
+}
+
+.mentor-profile-card.mentor-card dl div {
+  padding: 0.62rem 0;
+  font-size: 0.875rem;
+}
+
+.mentor-profile-card.mentor-card dl dt {
+  font-weight: 700;
+}
+
+.mentor-profile-card.mentor-card dl dd {
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.mentor-profile-card.mentor-card .demo-badge {
+  font-size: 0.7rem;
+}
+
+.mentor-profile-card.mentor-card .mentor-card__action {
+  width: 100%;
+  margin-top: auto;
+  font-size: 1rem;
+}

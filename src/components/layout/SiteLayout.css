@@ -1,0 +1,24 @@
+/* The announcement link uses a Lucide arrow instead of the text arrow, so it
+   needs inline alignment and its own motion. The underline stays on the label
+   only, matching the approved text-link treatment. */
+.announcement-banner a.announcement-banner__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  text-decoration: none;
+}
+
+.announcement-banner__label {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.25rem;
+}
+
+.announcement-banner a .ui-icon {
+  transition: transform 240ms var(--ease-silk);
+}
+
+.announcement-banner a:hover .ui-icon,
+.announcement-banner a:focus-visible .ui-icon {
+  transform: translateX(3px);
+}

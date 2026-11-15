@@ -1,32 +1,52 @@
 import { Route, Routes, useLocation } from 'react-router-dom'
 import { useEffect, type ReactNode } from 'react'
 import SiteLayout from './components/layout/SiteLayout'
+import { AppointmentDialogProvider } from './components/appointments/AppointmentDialog'
+import ContactPage from './pages/ContactPage'
 import HomePage from './pages/HomePage'
+import JawanMarkazPage from './pages/JawanMarkazPage'
+import MentorBookingPage from './pages/MentorBookingPage'
+import MentorsPage from './pages/MentorsPage'
 import MigrationPlaceholder from './pages/MigrationPlaceholder'
 import OpportunitiesPage from './pages/OpportunitiesPage'
 import OpportunityDetailPage from './pages/OpportunityDetailPage'
 import ProgramDetailPage from './pages/ProgramDetailPage'
+import ServicesPage from './pages/ServicesPage'
 import { routeDefinitions } from './routes/routeDefinitions'
 
 const migratedRoutes: Record<string, ReactNode> = {
   opportunities: <OpportunitiesPage />,
   'opportunities/:opportunityId': <OpportunityDetailPage />,
   'programs/:programId': <ProgramDetailPage />,
+  services: <ServicesPage />,
+  'jawan-markaz': <JawanMarkazPage />,
+  mentors: <MentorsPage />,
+  'mentor-booking': <MentorBookingPage />,
+  contact: <ContactPage />,
 }
 
 function ScrollToTop() {
-  const { pathname } = useLocation()
+  const { pathname, hash } = useLocation()
 
   useEffect(() => {
+    if (hash) {
+      const target = document.getElementById(hash.slice(1))
+
+      if (target) {
+        target.scrollIntoView({ block: 'start' })
+        return
+      }
+    }
+
     window.scrollTo({ top: 0, behavior: 'instant' })
-  }, [pathname])
+  }, [pathname, hash])
 
   return null
 }
 
 export default function App() {
   return (
-    <>
+    <AppointmentDialogProvider>
       <ScrollToTop />
       <Routes>
         <Route element={<SiteLayout />}>
@@ -44,6 +64,6 @@ export default function App() {
           ))}
         </Route>
       </Routes>
-    </>
+    </AppointmentDialogProvider>
   )
 }

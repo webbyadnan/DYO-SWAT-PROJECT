@@ -2,6 +2,245 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 2026-11-15 — Home page SVG arrows and CTA sizing
+
+**Owner:** AI agent
+**Branch:** `branch1`
+**Status:** complete, uncommitted
+
+### Completed
+
+- Replaced the hero "Check current registrations" text arrow with a Lucide `ArrowRight` icon (`text-link--with-icon`), with `align-items: center`, a hover nudge and the underline kept on the label only.
+- Replaced the registration card footer `→` with a Lucide icon and enlarged the CTA (min-width 115px, min-height 50px, padding 0.9rem 1rem, font 0.8rem).
+- Replaced the un-sized `ArrowRight` in "Explore emerging youth" with a sized `ui-icon` and aligned it with the label via `text-link--with-icon`.
+- Added scoped `HomePage.css` with higher-specificity selectors so the changes survive the shared stylesheet that loads after this file. The `registration-card__cta` class is used to outrank the shared footer-link rules.
+- Left the remaining static-site text arrows (`Activity details`, `Open gallery`) untouched.
+
+### Shared-file coordination
+
+- `src/pages/HomePage.tsx` and a new scoped `src/pages/HomePage.css`. No global stylesheet, routing or shared component changes.
+
+### Verification
+
+- `npm run typecheck`: pass
+- `npm run build`: pass
+- `git diff --check`: pass
+- Browser checks of the hero text link, the larger registration CTAs and the aligned "Explore emerging youth" arrow remain outstanding because the current instruction forbids opening a browser.
+
+---
+
+## 2026-11-15 — SVG arrow in the announcement banner link
+
+**Owner:** AI agent
+**Branch:** `branch1`
+**Status:** complete, uncommitted
+
+### Completed
+
+- Replaced the literal `→` character in the "View current openings" banner link with a Lucide `ArrowRight` icon (`aria-hidden`), matching the other icon buttons on the site.
+- Converted the banner link from a plain `<a href>` to a React Router `Link` to `/opportunities`, so it no longer forces a full page reload.
+- Added scoped `SiteLayout.css`: inline-flex alignment with `0.35rem` gap, underline kept on the label only, and a `translateX(3px)` icon nudge on hover/focus.
+- No change to the approved static prototype or the global stylesheet.
+
+### Shared-file coordination
+
+- `src/components/layout/SiteLayout.tsx` is shared layout chrome (announcement banner). The static prototype's banner is unchanged; only the React layout is affected.
+
+### Verification
+
+- `npm run typecheck`: pass
+- `npm run build`: pass
+- `git diff --check`: pass
+- Browser check of the banner at desktop and mobile widths remains outstanding because the current instruction forbids opening a browser.
+
+---
+
+## 2026-11-15 — Contact form submit button inside the card
+
+**Owner:** AI agent
+**Branch:** `branch1`
+**Status:** complete, uncommitted
+
+### Completed
+
+- Moved the Contact page "Send message" action row inside the bordered `.form-section` card, so the button now renders inside the white form panel.
+- Added scoped `ContactForm.css` that turns the shared grey action bar into an in-card divider: transparent background, top rule, and `1.25rem` of top space.
+- Kept the success message block below the card and left the mock `MSG-` reference flow unchanged.
+
+### Shared-file coordination
+
+- Only `src/components/contact/ContactForm.tsx` and a new scoped `ContactForm.css` changed. The shared `.form-actions` rule in the global stylesheet is untouched; the Jawan Markaz and appointment forms keep their current below-card action bar.
+
+### Verification
+
+- `npm run typecheck`: pass
+- `npm run build`: pass
+- `git diff --check`: pass
+- Browser check of the card at desktop and mobile widths remains outstanding because the current instruction forbids opening a browser.
+
+---
+
+## 2026-11-15 — Contact link in primary navigation
+
+**Owner:** AI agent
+**Branch:** `branch1`
+**Status:** complete, uncommitted
+
+### Completed
+
+- Added a `Contact` link to the shared header primary navigation, pointing at the existing `/contact` route, using the `MessageSquareText` Lucide icon already used for the footer contact form entry. It renders last, after About.
+- Added the next mobile menu stagger delay (`nth-of-type(6)`, 250ms) so the new link still cascades in.
+- Added a scoped 761–900px rule that drops the decorative nav-link icons (the dropdown chevron stays) so all six labels fit on one header row at the narrowest desktop width.
+- No route, footer content or global-style changes were made.
+
+### Shared-file coordination
+
+- `src/components/layout/SiteHeader.tsx` and `src/components/layout/SiteHeader.css` are shared header files. The approved static prototype's nav has no Contact link, so this addition is a user-requested change to the shared header rather than a parity fix.
+
+### Verification
+
+- `npm run typecheck`: pass
+- `npm run build`: pass
+- `git diff --check`: pass
+- Browser checks at 761–1120px remain outstanding because the current instruction forbids opening a browser.
+
+---
+
+## 2026-11-15 — Footer contact and office icons
+
+**Owner:** AI agent
+**Branch:** `branch1`
+**Status:** complete, uncommitted
+
+### Completed
+
+- Added matching Lucide icons to the footer Contact items: `Mail`, `Phone`, `Facebook` and `MessageSquareText`.
+- Added a `MapPin` icon for the Office address; it sits outside the directions link so only the link text is clickable.
+- Added scoped `SiteFooter.css` styling so the icons align with the existing footer typography and the global span heading styles do not affect the new item wrappers.
+- Raised the reset selector specificity to `.site-footer__columns .site-footer__list .site-footer__item` so it outranks the shared `.site-footer__columns span` rule that loads after this file.
+- Kept the footer column sequence unchanged: Explore, Youth of Swat, Applications, Contact, Office.
+
+### Shared-file coordination
+
+- `src/components/layout/SiteFooter.tsx` and the new `src/components/layout/SiteFooter.css` are shared footer files. No global CSS, routing or footer sequence changes were made.
+
+### Verification
+
+- `npm run typecheck`: pass
+- `npm run build`: pass
+- `git diff --check`: pass
+- Browser footer icon checks remain outstanding because the current instruction forbids opening a browser.
+
+---
+
+## 2026-11-15 — Footer column order
+
+**Owner:** AI agent
+**Branch:** `branch1`
+**Status:** complete, uncommitted
+
+### Completed
+
+- Reordered the shared footer columns to Explore, Youth of Swat, Applications, Contact, Office.
+- Kept the existing column content and links unchanged.
+
+### Shared-file coordination
+
+- `src/components/layout/SiteFooter.tsx` is a shared footer file. No global CSS or routing changes were made.
+
+### Verification
+
+- `npm run typecheck`: pass
+- `npm run build`: pass
+- Browser footer checks remain outstanding because the current instruction forbids opening a browser.
+
+---
+
+## 2026-11-15 — Desktop active nav hover contrast
+
+**Owner:** AI agent
+**Branch:** `branch1`
+**Status:** complete, uncommitted
+
+### Completed
+
+- Fixed the desktop navigation state where an active link kept `aria-current` blue text and icon while the hover background was also blue.
+- Added scoped `SiteHeader.css` overrides so active links, the current dropdown summary and current dropdown items use the approved light text on hover, focus and active states.
+
+### Shared-file coordination
+
+- `src/components/layout/SiteHeader.css` is a shared header file. No global CSS, routing or header markup changes were made.
+
+### Verification
+
+- `npm run typecheck`: pass
+- `npm run build`: pass
+- Confirmed the compiled CSS places the higher-specificity active-hover rules before the shared stylesheet.
+- Browser hover checks remain outstanding because the current instruction forbids opening a browser.
+
+---
+
+## 2026-11-15 — M2-2 Services, Jawan Markaz, mentors and contact
+
+**Owner:** AI agent
+**Branch:** `branch1`
+**Status:** in review, uncommitted
+
+### Completed
+
+- Converted `services`, `jawan-markaz`, `mentors`, `mentor-booking` and `contact` into React routes using typed data in `src/data/`.
+- Added reusable `ServiceCard`, `MentorCard` and `InfoCard` components with scoped readability styles.
+- Added a React-controlled `<dialog>` appointment provider matching the approved `action-modal`; service and mentor actions open it with the relevant request type or mentor preselected.
+- Reused one `AppointmentForm` for the dialog, the Jawan Markaz inline form and the standalone `/mentor-booking` fallback, with mock `REQ-` and `APT-` references.
+- Added a `ContactForm` with mock `MSG-` references for the approved `/contact#feedback` section.
+- Added the missing `mentor-booking` route and made scroll handling hash-aware.
+
+### Shared-file coordination
+
+- `src/App.tsx` now registers the five routes and mounts `AppointmentDialogProvider`.
+- `src/routes/routeDefinitions.ts` now includes `mentor-booking`.
+- No header, footer, global-style, dependency or `vercel.json` changes were made.
+- `static-site/` content was used as the source and left unmodified.
+
+### Follow-up fix
+
+- Restored `margin: auto` on `.action-modal` in the scoped `AppointmentDialog.css`; Tailwind preflight's universal margin reset had removed the browser's automatic dialog centering, so the modal opened against the left edge on desktop.
+- The approved mobile bottom-sheet margin from the shared stylesheet still applies at widths up to 600px.
+
+### Verification
+
+- `npm run typecheck`: pass
+- `npm run build`: pass
+- `git diff --check`: pass
+- Browser, mobile and keyboard checks remain outstanding because the current instruction forbids opening a browser.
+
+---
+
+## 2026-11-15 — Mobile nav parity for the “Youth of Swat” dropdown
+
+**Owner:** AI agent
+**Branch:** `branch1`
+**Status:** complete, uncommitted
+
+### Completed
+
+- Fixed the mobile-only issue where the “Youth of Swat” summary looked active instead of matching the other nav links.
+- Hover-to-open now only runs on hover-capable devices wider than the 760px mobile breakpoint, so narrow/hover-capable windows no longer leave the dropdown open.
+- The dropdown now closes when the mobile menu closes and when the viewport crosses to mobile width.
+- Added a scoped `SiteHeader.css` that resets the sticky mobile `:hover` styling on the collapsed summary; the expanded `[open]` state keeps its indicator and submenu.
+
+### Shared-file coordination
+
+- `src/components/layout/SiteHeader.tsx` and the new `src/components/layout/SiteHeader.css` are shared header files. No shared global CSS was edited.
+
+### Verification
+
+- `npm run typecheck`: pass
+- `npm run build`: pass
+- Browser/mobile visual checks were not run because the current instruction forbids opening a browser.
+
+---
+
 ## 2026-11-14 — M2-1 review and integration
 
 **Owner:** Asim Khan
@@ -158,7 +397,7 @@ Add new entries directly below this introduction, newest first. Keep notes factu
 
 **Owner:** Name or agent  
 **Branch/commit:** branch / commit  
-**Status:** in progress, blocked, in review or complete
+**Status:** complete, uncommitted, blocked, in review or complete
 
 ### Completed
 - ...

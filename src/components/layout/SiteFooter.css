@@ -1,0 +1,33 @@
+/* Icons and line layout for the footer Contact and Office columns. */
+.site-footer__list {
+  display: flex;
+  flex-direction: column;
+}
+
+/* The shared footer styles every span as a column heading; reset the item
+   wrappers and the multi-line address so they keep normal body typography.
+   The extra `.site-footer__columns` prefix is required because the shared
+   stylesheet (which loads after this file) uses `.site-footer__columns span`. */
+.site-footer__columns .site-footer__list .site-footer__item,
+.site-footer__columns .site-footer__list .site-footer__item > span {
+  color: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.site-footer__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.site-footer__item > .ui-icon {
+  width: 1rem;
+  height: 1rem;
+  margin-top: 0.28rem;
+  flex: 0 0 auto;
+  color: rgba(255, 255, 255, 0.62);
+  stroke: currentColor;
+}
