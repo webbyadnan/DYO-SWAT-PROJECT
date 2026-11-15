@@ -13,6 +13,12 @@ import OpportunityDetailPage from './pages/OpportunityDetailPage'
 import ProgramDetailPage from './pages/ProgramDetailPage'
 import ServicesPage from './pages/ServicesPage'
 import { routeDefinitions } from './routes/routeDefinitions'
+import EmergingYouthPage from "./pages/EmergingYouthPage"
+import TalentedYouthPage from "./pages/TalentedYouthPage"
+import ActiveYouthPage from "./pages/ActiveYouthPage"
+import YouthProfilesPage from "./pages/YouthProfilesPage"
+
+
 
 const migratedRoutes: Record<string, ReactNode> = {
   opportunities: <OpportunitiesPage />,
@@ -23,6 +29,10 @@ const migratedRoutes: Record<string, ReactNode> = {
   mentors: <MentorsPage />,
   'mentor-booking': <MentorBookingPage />,
   contact: <ContactPage />,
+  'emerging-youth': <EmergingYouthPage />,
+  'talented-youth': <TalentedYouthPage />,
+  'active-youth': <ActiveYouthPage />,
+  'youth-profiles': <YouthProfilesPage />,
 }
 
 function ScrollToTop() {
