@@ -18,6 +18,11 @@ import TalentedYouthPage from "./pages/TalentedYouthPage"
 import ActiveYouthPage from "./pages/ActiveYouthPage"
 import YouthProfilesPage from "./pages/YouthProfilesPage"
 
+import AboutPage from './pages/AboutPage'
+import OfficialsPage from './pages/OfficialsPage'
+import ProjectsPage from './pages/ProjectsPage'
+import ContributionsPage from './pages/ContributionsPage'
+import ArchivePage from './pages/ArchivePage'
 
 
 const migratedRoutes: Record<string, ReactNode> = {
@@ -33,6 +38,12 @@ const migratedRoutes: Record<string, ReactNode> = {
   'talented-youth': <TalentedYouthPage />,
   'active-youth': <ActiveYouthPage />,
   'youth-profiles': <YouthProfilesPage />,
+  about: <AboutPage />,
+  officials: <OfficialsPage />,
+  projects: <ProjectsPage />,
+  contributions: <ContributionsPage />,
+  archive: <ArchivePage />,
+
 }
 
 function ScrollToTop() {
