@@ -25,7 +25,7 @@ Update the status and owner before beginning work. Valid statuses: `available`, 
 | ID | Task | Status | Owner | Suggested branch |
 | --- | --- | --- | --- | --- |
 | M2-1 | Convert Opportunities, Opportunity Detail and Program Detail with React filters | complete | Asim Khan | `branch1` |
-| M2-2 | Convert Services, Jawan Markaz, Mentors, Mentor Booking and Contact | in review | AI agent | `branch1` |
+| M2-2 | Convert Services, Jawan Markaz, Mentors, Mentor Booking and Contact | complete | Asim Khan | `branch1` |
 | M2-3 | Convert Youth Registration, Apply, Volunteer and Application Status with modal forms | available | Member 2 | `feature/react-forms` |
 
 ## Later phases

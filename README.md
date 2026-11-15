@@ -10,7 +10,7 @@ The approved frontend prototype is being migrated from static HTML into a produc
 - React/TypeScript/Vite/Tailwind foundation: complete
 - React homepage: migrated
 - React opportunities, opportunity detail and program detail: reviewed and complete
-- React services, Jawan Markaz, mentors, mentor booking and contact: migrated and in review
+- React services, Jawan Markaz, mentors, mentor booking and contact: reviewed and complete
 - Shared appointment modal and reusable service, mentor and contact cards: implemented
 - Remaining public pages: assigned for migration
 - Supabase, ImageKit and API integration: planned after the React migration

@@ -33,7 +33,7 @@ Youth profiles remain private by default and may be published only after DYO rev
 - Strict TypeScript checking is required across frontend components, shared models and future API handlers.
 - The homepage, shared header, shared footer and route foundation exist under `src/`.
 - Opportunities, opportunity detail and program detail pages are implemented under `src/pages/` with typed data and reusable cards.
-- Services, Jawan Markaz, mentors, mentor booking and contact are implemented and awaiting review, with reusable cards, a shared appointment dialog and mock form references.
+- Services, Jawan Markaz, mentors, mentor booking and contact are reviewed and complete, with reusable cards, a shared appointment dialog and mock form references.
 - Unmigrated React routes currently use `MigrationPlaceholder`.
 - `static-site/` is the approved content and visual source of truth.
 - Vercel still serves the static prototype intentionally.

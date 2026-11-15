@@ -2,6 +2,35 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 2026-11-15 — M2-2 review fix and integration
+
+**Owner:** Asim Khan
+
+**Branch/commit:** `branch1` / `2667681`
+
+**Status:** complete and merged to `main`
+
+### Review result
+
+- Services, Jawan Markaz, mentors, mentor booking and contact meet the assigned React migration scope.
+- Reusable service, mentor and contact cards, the shared appointment dialog and mock reference flows are implemented.
+- Corrected the mobile Youth of Swat dropdown selector so its collapsed-only hover reset checks the `open` state on the owning `details` element.
+- The user approved the task after the review correction.
+
+### Verification
+
+- `npm run typecheck`: pass
+- `npm run build`: pass
+- `git diff --check`: pass
+- Services, Jawan Markaz, mentors, mentor booking and contact route responses: HTTP 200 during review
+
+### Remaining related work
+
+- Youth Registration, Apply, Volunteer and Application Status remain assigned to task M2-3.
+- Vercel continues to serve the approved static prototype until the complete React migration is accepted.
+
+---
+
 ## 2026-11-15 — Home page SVG arrows and CTA sizing
 
 **Owner:** AI agent
