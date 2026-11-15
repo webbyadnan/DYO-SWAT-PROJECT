@@ -35,13 +35,13 @@
    summary look permanently active, so the collapsed hover style is reset here.
    The expanded [open] state keeps its indicator and submenu. */
 @media (max-width: 760px) {
-  .primary-nav .nav-dropdown > summary:hover:not([open]) {
+  .primary-nav .nav-dropdown:not([open]) > summary:hover {
     background-size: 0 100%;
     box-shadow: none;
     transform: translate3d(0, 0, 0) !important;
   }
 
-  .primary-nav .nav-dropdown > summary:hover:not([open])::before {
+  .primary-nav .nav-dropdown:not([open]) > summary:hover::before {
     transform: scaleY(0);
   }
 
