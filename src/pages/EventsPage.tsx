@@ -1,0 +1,51 @@
+import { PageHero, SectionHeader } from "../components/media/MediaPageParts";
+import EventCard from "../components/events/EventCard";
+import MediaCard from "../components/gallery/MediaCard";
+import { EVENTS } from "../data/eventsData";
+
+export default function EventsPage() {
+  const upcoming = EVENTS.filter((e) => e.status === "upcoming");
+  const recent = EVENTS.filter((e) => e.status === "completed");
+
+  return (
+    <>
+      <PageHero
+        eyebrow="Public activity"
+        title="Events"
+        lead="A concise schedule of current activities and documented public events from official DYO Swat and Directorate sources."
+        asideTitle="Source-led prototype"
+        asideText="Dates, venues and audience figures are shown only where an official public record confirms them."
+      />
+
+      <section className="content-shell">
+        <SectionHeader eyebrow="Upcoming" title="Next confirmed activity" />
+        <div className="deadline-list">
+          {upcoming.map((event) => (
+            <EventCard key={event.id} event={event} />
+          ))}
+        </div>
+      </section>
+
+      <section className="content-shell content-shell--soft">
+        <SectionHeader
+          eyebrow="Recent activity"
+          title="Reports, learning and participation"
+          action={{ label: "Open full gallery", to: "/gallery" }}
+        />
+        <div className="media-grid">
+          {recent.map((event) => (
+            <MediaCard
+              key={event.id}
+              image={event.image}
+              alt={event.alt}
+              category={event.category}
+              title={event.title}
+              text={event.summary}
+              link={event.officialSource}
+            />
+          ))}
+        </div>
+      </section>
+    </>
+  );
+}

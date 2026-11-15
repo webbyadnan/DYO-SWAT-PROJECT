@@ -24,6 +24,10 @@ import ProjectsPage from './pages/ProjectsPage'
 import ContributionsPage from './pages/ContributionsPage'
 import ArchivePage from './pages/ArchivePage'
 
+import EventsPage from './pages/EventsPage'
+import EventDetailPage from './pages/EventDetailPage'
+import GalleryPage from './pages/GalleryPage'
+import NewsPage from './pages/NewsPage'
 
 const migratedRoutes: Record<string, ReactNode> = {
   opportunities: <OpportunitiesPage />,
@@ -43,6 +47,10 @@ const migratedRoutes: Record<string, ReactNode> = {
   projects: <ProjectsPage />,
   contributions: <ContributionsPage />,
   archive: <ArchivePage />,
+   events: <EventsPage />,
+  'events/:eventId': <EventDetailPage />,
+  gallery: <GalleryPage />,
+  news: <NewsPage />,
 
 }
 

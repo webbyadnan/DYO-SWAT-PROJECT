@@ -1,0 +1,23 @@
+import { Link } from "react-router-dom";
+import type { EventRecord } from "../../data/eventsData";
+
+/** Row in the "Upcoming" list. The whole event links to its detail page; the official post link lives on the detail page. */
+export default function EventCard({ event }: { event: EventRecord }) {
+  const detailPath = `/events/${event.id}`;
+  return (
+    <article className="deadline-row">
+      <div className="deadline-row__date">
+        <strong>{event.date?.day}</strong>
+        {event.date?.monthYear}
+      </div>
+      <div>
+        <h3>
+          <Link to={detailPath}>{event.title}</Link>
+        </h3>
+        <p>{event.summary}</p>
+      </div>
+      <span className="deadline-row__status">{event.statusLabel}</span>
+      <Link to={detailPath}>View details →</Link>
+    </article>
+  );
+}
