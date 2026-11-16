@@ -2,6 +2,53 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 2026-11-16 — Admin foundation coordination
+
+**Owner:** Codex / Integration owner
+
+**Branch:** `codex/admin-foundation`
+
+**Status:** design foundation in review; database/auth foundation remains in progress
+
+### Scope
+
+- Establish the React/TypeScript admin design system using a Vuetify-Light-inspired Material UI shell and Lucide icons.
+- Add a development-only, environment-configured dashboard preview; production activation remains blocked until Supabase authentication and server-side authorization are complete.
+- Establish the Express TypeScript serverless API base, environment contract and normalized errors.
+- Replace the earlier multi-role plan with one full-access `admin` role as requested by the client.
+
+### Completed
+
+- Added a responsive Material UI light dashboard preview with Lucide navigation, summary cards, review table, system-readiness panel and a mobile drawer.
+- Kept the preview development-only and tree-shaken from production; the configured path and preview content are absent from the production bundle.
+- Added an Express TypeScript serverless handler with request IDs and normalized health, not-found, malformed-JSON and unexpected-error responses.
+- Added strict browser/server environment schemas and stored supplied credentials only in ignored `.env.local` configuration.
+- Updated the backend/admin plan to use one full-access `admin` role and environment-configured operations routes instead of `/admin`.
+
+### Shared-file coordination
+
+- This integration-owner task will update `src/App.tsx`, `package.json`, `vercel.json`, environment documentation and backend/admin planning documents.
+- The public `SiteHeader`, `SiteFooter`, approved prototype and global public design are outside this task.
+
+### Verification
+
+- `npm run typecheck`: pass
+- `npm run build`: pass
+- `git diff --check`: pass
+- Production bundle search: operations preview route and content absent
+- Dashboard visual check: pass at 1440×900 and the default 615px-wide preview
+- Mobile drawer: opens, closes with Escape and presents all navigation labels
+- Horizontal overflow: none at desktop or narrow preview widths
+- Browser console warnings/errors: none
+
+### Remaining work
+
+- Client approval of the dashboard visual direction.
+- Supabase migrations, RLS, active-admin table/claim and invitation flow under B0-1/B0-2.
+- Production route activation only after server-side authorization and security checks are complete.
+
+---
+
 ## 2026-11-16 — Backend and admin architecture plan
 
 **Owner:** Integration owner

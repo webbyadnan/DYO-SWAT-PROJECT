@@ -35,7 +35,7 @@ Update the status and owner before beginning work. Valid statuses: `available`, 
 | Supabase schema and authentication | available |
 | ImageKit upload and delivery integration | planned |
 | Vercel serverless Express API | available |
-| Admin dashboard and role permissions | available after schema/API foundation |
+| Operations dashboard and single-admin authorization | design preview in review; auth after schema/API foundation |
 | Email/SMS notifications | planned |
 | Production security, backups and monitoring | planned |
 
@@ -47,7 +47,7 @@ Complete foundation tasks before feature tasks that depend on them. Branches mus
 
 | ID | Task | Status | Owner | Suggested branch |
 | --- | --- | --- | --- | --- |
-| B0-1 | Supabase migrations, shared TypeScript domain contracts, environment validation and seed strategy | available | Integration owner | `feature/backend-foundation` |
+| B0-1 | Supabase migrations, shared TypeScript domain contracts, environment validation and seed strategy | in progress | Codex / Integration owner | `codex/admin-foundation` |
 | B0-2 | Vercel API router, request validation, error/reference utilities, RLS/RBAC and invite-only admin auth | blocked by B0-1 | Integration owner | `feature/api-auth-foundation` |
 | B0-3 | Integrate member branches, run security/regression checks and control production data/deployment changes | blocked by B0-2 | Integration owner | `main` |
 
@@ -55,7 +55,7 @@ Complete foundation tasks before feature tasks that depend on them. Branches mus
 
 | ID | Task | Status | Owner | Suggested branch |
 | --- | --- | --- | --- | --- |
-| A1-1 | Protected admin shell, navigation, dashboard cards, tables, loading/error/empty states | blocked by B0-2 | Sana Abdus Salam | `feature/admin-shell` |
+| A1-1 | Protected admin shell, navigation, dashboard cards, tables, loading/error/empty states | design foundation in review; auth blocked by B0-2 | Codex + Sana Abdus Salam | `codex/admin-foundation` then `feature/admin-shell` |
 | A1-2 | Content managers for opportunities, programs/batches, events, news, projects, officers and services | blocked by A1-1 | Sana Abdus Salam | `feature/admin-content` |
 | A1-3 | ImageKit media/gallery manager plus public site settings and homepage selections | blocked by A1-1 | Sana Abdus Salam | `feature/admin-media-settings` |
 
