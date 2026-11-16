@@ -49,15 +49,12 @@ export const EVENTS: EventRecord[] = [
     id: "cv-interview-skills-clinic",
     title: "CV & Interview Skills Clinic",
     category: "Career development event",
-    status: "upcoming",
-    statusLabel: "Registration open",
-    date: { day: "14", monthYear: "Nov · 2026" },
-    summary: "Jawan Markaz, Saidu Sharif · 10:00 AM–12:00 PM · Sample event",
+    status: "completed",
+    summary: "Jawan Markaz, Saidu Sharif · 10:00 AM–12:00 PM · Past sample event",
     // no officialSource yet (sample event) - add one here when a real post exists
     detail: {
       lead: "A guided session to help young people strengthen their CVs, prepare for interviews and understand professional communication.",
       note: { title: "Sample event", text: "Confirm date, venue, facilitator and capacity before publication." },
-      registration: { status: "Open", note: "Limited capacity" },
       sections: [
         {
           heading: "What to expect",
@@ -94,7 +91,6 @@ export const EVENTS: EventRecord[] = [
         { label: "Participant limit", value: "40" },
         { label: "Organizer", value: "DYO Swat" },
       ],
-      register: { to: "/apply", label: "Register for event" },
     },
   },
   {

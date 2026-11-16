@@ -104,7 +104,7 @@ export const FEATURED_PROFILES: YouthProfile[] = [
     category: "Emerging youth",
     title: "Potential in progress",
     text: "A reviewed introduction can show developing skills, community participation and future goals.",
-    link: { to: "/youth-register", label: "Register your profile →" },
+    link: { to: "/register", label: "Register your profile →" },
   },
   {
     id: "talented",
@@ -112,7 +112,7 @@ export const FEATURED_PROFILES: YouthProfile[] = [
     category: "Talented youth",
     title: "Achievement worth recognising",
     text: "Verified creative, athletic, enterprise or social-impact achievements can appear with consent.",
-    link: { to: "/youth-register", label: "Register your talent →" },
+    link: { to: "/register", label: "Register your talent →" },
   },
   {
     number: "03",

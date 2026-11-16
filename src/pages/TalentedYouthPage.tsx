@@ -15,7 +15,7 @@ export default function TalentedYouthPage() {
         <SectionHeader
           eyebrow="Talent areas"
           title="Different strengths. One district platform."
-          action={{ to: "/youth-register", label: "Register your talent" }}
+          action={{ to: "/register", label: "Register your talent" }}
         />
         <PrototypeNote {...DEMO_NOTES.talented} />
         <ProfileGrid profiles={TALENTED_PROFILES} />

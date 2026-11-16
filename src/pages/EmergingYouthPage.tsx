@@ -16,7 +16,7 @@ export default function EmergingYouthPage() {
         <SectionHeader
           eyebrow="Emerging pathways"
           title="Show progress, not just prizes."
-          action={{ to: "/youth-register", label: "Submit your profile" }}
+          action={{ to: "/register", label: "Submit your profile" }}
         />
         <PrototypeNote {...DEMO_NOTES.emerging} />
         <ProfileGrid profiles={EMERGING_PROFILES} />
