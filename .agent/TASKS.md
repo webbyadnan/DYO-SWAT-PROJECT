@@ -39,6 +39,34 @@ Update the status and owner before beginning work. Valid statuses: `available`, 
 | Email/SMS notifications | planned |
 | Production security, backups and monitoring | planned |
 
+## Backend and admin foundation — three-member assignment
+
+Complete foundation tasks before feature tasks that depend on them. Branches must start from the latest `main`.
+
+### Integration owner
+
+| ID | Task | Status | Owner | Suggested branch |
+| --- | --- | --- | --- | --- |
+| B0-1 | Supabase migrations, shared TypeScript domain contracts, environment validation and seed strategy | available | Integration owner | `feature/backend-foundation` |
+| B0-2 | Vercel API router, request validation, error/reference utilities, RLS/RBAC and invite-only admin auth | blocked by B0-1 | Integration owner | `feature/api-auth-foundation` |
+| B0-3 | Integrate member branches, run security/regression checks and control production data/deployment changes | blocked by B0-2 | Integration owner | `main` |
+
+### Sana Abdus Salam — admin content and media
+
+| ID | Task | Status | Owner | Suggested branch |
+| --- | --- | --- | --- | --- |
+| A1-1 | Protected admin shell, navigation, dashboard cards, tables, loading/error/empty states | blocked by B0-2 | Sana Abdus Salam | `feature/admin-shell` |
+| A1-2 | Content managers for opportunities, programs/batches, events, news, projects, officers and services | blocked by A1-1 | Sana Abdus Salam | `feature/admin-content` |
+| A1-3 | ImageKit media/gallery manager plus public site settings and homepage selections | blocked by A1-1 | Sana Abdus Salam | `feature/admin-media-settings` |
+
+### Asim Khan — submissions and notifications
+
+| ID | Task | Status | Owner | Suggested branch |
+| --- | --- | --- | --- | --- |
+| A2-1 | Public application, youth, volunteer, appointment, facility and contact submission APIs | blocked by B0-2 | Asim Khan | `feature/public-submission-api` |
+| A2-2 | Admin application/youth/volunteer/request review pages, status history, notes and private document access | blocked by A2-1 | Asim Khan | `feature/admin-review-workflows` |
+| A2-3 | Resend templates, notification delivery log, safe retries and status-check integration | blocked by A2-1 | Asim Khan | `feature/email-notifications` |
+
 ## Task completion checklist
 
 - Approved static page content and structure are represented in React.

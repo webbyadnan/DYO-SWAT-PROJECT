@@ -30,7 +30,9 @@ See [the migration plan](docs/REACT-MIGRATION-PLAN.md) and [the team task board]
 | Routing | React Router |
 | Icons | Lucide React |
 | Database and authentication | Supabase |
-| Media storage and optimization | ImageKit |
+| Sensitive document storage | Private Supabase Storage |
+| Public media storage and optimization | ImageKit |
+| Transactional email | Resend |
 | Backend | Express-style Vercel serverless functions in `api/` |
 | Hosting | Vercel |
 
@@ -130,6 +132,7 @@ The public React migration passed route, responsive, form-label, modal-focus, im
 ## Project documentation
 
 - [React migration plan](docs/REACT-MIGRATION-PLAN.md)
+- [Backend and admin plan](docs/BACKEND-ADMIN-PLAN.md)
 - [AI and teammate workspace](.agent/README.md)
 - [Project context](.agent/PROJECT_CONTEXT.md)
 - [Task board](.agent/TASKS.md)

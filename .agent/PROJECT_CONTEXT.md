@@ -44,8 +44,10 @@ Youth profiles remain private by default and may be published only after DYO rev
 ## Planned backend architecture
 
 - Supabase: PostgreSQL database and admin authentication
-- ImageKit: public media delivery, transformations and storage
+- Supabase Storage: private applicant documents with RLS and expiring authorized URLs
+- ImageKit: approved public media delivery, transformations and storage
 - Vercel serverless functions: TypeScript Express-style API handlers under `api/`
+- Resend: transactional application/status email and Supabase Auth SMTP delivery
 - Browser: Supabase anonymous/public access only where explicitly allowed
 - Server: Supabase service-role and ImageKit private credentials only
 
