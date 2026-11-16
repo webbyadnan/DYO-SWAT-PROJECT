@@ -2,6 +2,40 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 2026-11-16 — Youth registration, apply, volunteer and status forms
+
+**Owner:** AI agent
+**Branch:** `branch1`
+**Status:** complete, uncommitted
+
+### Completed
+
+- Added a reusable accessible `ModalDialog` and moved `AppointmentDialogProvider` onto it. The old `AppointmentDialog.css` centering override moved to `ModalDialog.css`.
+- Added typed reusable form controls (`TextField`, `SelectField`, `TextareaField`, `CheckboxField`, `CheckboxGroup`, `FormSection`, `FormActions`, `FormSubmitButton`, `FormMessage`, `SubmissionMessage`) plus a `useMockSubmission` hook.
+- Converted `/register`, `/apply`, `/volunteer` and `/application-status` with shared form bodies used by both standalone pages and the modal.
+- Added a form-dialog provider that intercepts same-origin link clicks to those four routes, opens the matching form in the shared modal and keeps direct URLs as fallback. Modifier clicks, new-tab links and downloads are left alone.
+- Apply reads `?opportunity=` (default `digital-ai-skills-lab`) and opportunity cards/detail Apply links now include the opportunity id.
+- Submissions remain mocked with `REG-`, `APP-` and `VOL-` client-generated references; status lookup shows the static three-step "Under review" result after submit.
+- Review fix: `FormReadability.css` sets `align-content: start` on `.field-label`, so labels stay next to their controls and the file input on `/register` lines up with the adjacent "Portfolio or social link" input instead of being pushed down by the taller hint cell. `FormControls.tsx` now imports `FormReadability.css` directly.
+- Review fix: the Questions CTA on opportunity detail pages uses a Lucide `ArrowRight` SVG and a larger 1rem label, scoped in the new `OpportunityDetailPage.css`.
+- Review fix: the home page "Open gallery" CTA uses a Lucide `ArrowRight` SVG and a larger 1rem label via `.text-link--gallery` in `HomePage.css`.
+
+### Shared-file coordination
+
+- `src/App.tsx`: added the four route entries and mounted `FormDialogProvider` inside the router.
+- `src/components/appointments/AppointmentDialog.tsx`: refactored onto the shared modal; public appointment behavior is unchanged.
+- `src/components/opportunities/OpportunityCard.tsx` and `src/pages/OpportunityDetailPage.tsx`: Apply links now carry `?opportunity=`.
+- No header, footer, global stylesheet or `static-site/` changes.
+
+### Verification
+
+- `npm run typecheck`: pass
+- `npm run build`: pass
+- `git diff --check`: pass
+- Browser checks of the four standalone pages, the intercepted modal flow, focus restoration, Escape/backdrop closing and the status tracker remain outstanding because the current instruction forbids opening a browser.
+
+---
+
 ## 2026-11-15 — M2-2 review fix and integration
 
 **Owner:** Asim Khan

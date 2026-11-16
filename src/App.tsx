@@ -2,6 +2,9 @@ import { Route, Routes, useLocation } from 'react-router-dom'
 import { useEffect, type ReactNode } from 'react'
 import SiteLayout from './components/layout/SiteLayout'
 import { AppointmentDialogProvider } from './components/appointments/AppointmentDialog'
+import FormDialogProvider from './components/forms/FormDialogProvider'
+import ApplicationStatusPage from './pages/ApplicationStatusPage'
+import ApplyPage from './pages/ApplyPage'
 import ContactPage from './pages/ContactPage'
 import HomePage from './pages/HomePage'
 import JawanMarkazPage from './pages/JawanMarkazPage'
@@ -11,7 +14,9 @@ import MigrationPlaceholder from './pages/MigrationPlaceholder'
 import OpportunitiesPage from './pages/OpportunitiesPage'
 import OpportunityDetailPage from './pages/OpportunityDetailPage'
 import ProgramDetailPage from './pages/ProgramDetailPage'
+import RegistrationPage from './pages/RegistrationPage'
 import ServicesPage from './pages/ServicesPage'
+import VolunteerPage from './pages/VolunteerPage'
 import { routeDefinitions } from './routes/routeDefinitions'
 import EmergingYouthPage from "./pages/EmergingYouthPage"
 import TalentedYouthPage from "./pages/TalentedYouthPage"
@@ -47,11 +52,14 @@ const migratedRoutes: Record<string, ReactNode> = {
   projects: <ProjectsPage />,
   contributions: <ContributionsPage />,
   archive: <ArchivePage />,
-   events: <EventsPage />,
+  events: <EventsPage />,
   'events/:eventId': <EventDetailPage />,
   gallery: <GalleryPage />,
   news: <NewsPage />,
-
+  register: <RegistrationPage />,
+  apply: <ApplyPage />,
+  volunteer: <VolunteerPage />,
+  'application-status': <ApplicationStatusPage />,
 }
 
 function ScrollToTop() {
@@ -76,23 +84,25 @@ function ScrollToTop() {
 export default function App() {
   return (
     <AppointmentDialogProvider>
-      <ScrollToTop />
-      <Routes>
-        <Route element={<SiteLayout />}>
-          <Route index element={<HomePage />} />
-          {routeDefinitions.map((route) => (
-            <Route
-              key={route.path}
-              path={route.path}
-              element={
-                migratedRoutes[route.path] ?? (
-                  <MigrationPlaceholder title={route.title} description={route.description} />
-                )
-              }
-            />
-          ))}
-        </Route>
-      </Routes>
+      <FormDialogProvider>
+        <ScrollToTop />
+        <Routes>
+          <Route element={<SiteLayout />}>
+            <Route index element={<HomePage />} />
+            {routeDefinitions.map((route) => (
+              <Route
+                key={route.path}
+                path={route.path}
+                element={
+                  migratedRoutes[route.path] ?? (
+                    <MigrationPlaceholder title={route.title} description={route.description} />
+                  )
+                }
+              />
+            ))}
+          </Route>
+        </Routes>
+      </FormDialogProvider>
     </AppointmentDialogProvider>
   )
 }

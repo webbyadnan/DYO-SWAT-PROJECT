@@ -1,6 +1,0 @@
-/* Tailwind preflight resets the browser's automatic dialog margin, which
-   leaves the modal aligned to the viewport edge. Restore centering without
-   touching the shared global stylesheet. */
-.action-modal {
-  margin: auto;
-}

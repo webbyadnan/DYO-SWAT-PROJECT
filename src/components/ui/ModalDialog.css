@@ -1,0 +1,11 @@
+/* Modal layout belongs to the shared dialog. Component CSS loads before the
+   approved stylesheet, so keep these rules narrow and complementary. */
+.action-modal {
+  margin: auto;
+}
+
+@media (max-width: 600px) {
+  .action-modal {
+    margin: auto 0 0;
+  }
+}

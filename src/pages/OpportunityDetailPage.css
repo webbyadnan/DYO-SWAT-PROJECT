@@ -1,0 +1,18 @@
+/* Opportunity detail CTA. Two classes keep these rules ahead of the shared
+   stylesheet, which is declared after this file in the bundle. */
+.text-link.text-link--contact {
+  align-items: center;
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.text-link.text-link--contact .ui-icon {
+  width: 1.2rem;
+  height: 1.2rem;
+  transition: transform 240ms var(--ease-silk);
+}
+
+.text-link.text-link--contact:hover .ui-icon,
+.text-link.text-link--contact:focus-visible .ui-icon {
+  transform: translateX(3px);
+}

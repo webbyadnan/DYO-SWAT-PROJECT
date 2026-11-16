@@ -13,6 +13,18 @@
   transform: translateX(3px);
 }
 
+/* Gallery preview CTA: a larger label and icon than the shared text link. */
+.text-link.text-link--gallery {
+  align-items: center;
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.text-link.text-link--gallery .ui-icon {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
 /* Available now cards: a slightly larger CTA so the icon and label stay
    readable against the card artwork. The extra class outranks the shared
    footer-link rules, which are declared after this file in the bundle. */

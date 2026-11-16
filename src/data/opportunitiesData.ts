@@ -366,3 +366,12 @@ export const opportunities: Opportunity[] = [
     },
   },
 ]
+
+export const defaultApplyOpportunityId = 'digital-ai-skills-lab'
+
+export function getApplyOpportunity(opportunityId?: string | null): Opportunity | undefined {
+  return (
+    opportunities.find((opportunity) => opportunity.id === opportunityId) ??
+    opportunities.find((opportunity) => opportunity.id === defaultApplyOpportunityId)
+  )
+}

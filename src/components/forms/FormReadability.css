@@ -1,6 +1,9 @@
 /* Scoped readability layer for prototype forms. These selectors are more
    specific than the shared stylesheet so labels and controls stay legible. */
 .form-shell.form-shell--readable .field-label {
+  /* Keep the label next to its control. Without this the grid stretch inside a
+     form-grid row grows the auto rows, pushing labels away from inputs. */
+  align-content: start;
   gap: 0.5rem;
   font-size: 0.9rem;
   font-weight: 800;

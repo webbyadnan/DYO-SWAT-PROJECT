@@ -1,0 +1,13 @@
+/* Readability details for the reusable form controls. These selectors are
+   specific enough to survive the shared stylesheet loading after this file. */
+.form-shell.form-shell--readable .field-help {
+  font-size: 0.8rem;
+}
+
+.form-message .button {
+  margin-top: 1rem;
+}
+
+.form-message .deadline-list {
+  margin-top: 1.1rem;
+}
