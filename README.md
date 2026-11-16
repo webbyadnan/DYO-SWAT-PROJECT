@@ -10,7 +10,7 @@ The approved frontend prototype is being migrated from static HTML into a produc
 - React/TypeScript/Vite/Tailwind foundation: complete
 - React homepage: migrated
 - React opportunities, opportunity detail and program detail: reviewed and complete
-- React services, Jawan Markaz, mentors, mentor booking and contact: migrated and in review
+- React services, Jawan Markaz, mentors, mentor booking and contact: reviewed and complete
 - React youth registration, apply, volunteer and application status: migrated and in review
 - Shared accessible modal, reusable cards, form controls and mock form references: implemented
 - Remaining public pages: assigned for migration
