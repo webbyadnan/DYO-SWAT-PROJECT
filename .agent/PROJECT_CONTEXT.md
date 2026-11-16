@@ -41,7 +41,7 @@ Youth profiles remain private by default and may be published only after DYO rev
 - `scripts/copy-static-prototype.mjs` retains the approved prototype in the Vite output as reference material.
 - Public Supabase and ImageKit configuration plus server-only credentials are stored locally in ignored environment configuration.
 - The Express TypeScript API foundation provides health, not-found and normalized error responses.
-- A development-only operations dashboard preview uses Radix UI primitives, ShadCN-style local components and Lucide icons. Production routing remains disabled until authentication and authorization are complete.
+- A development-only operations interface uses Radix UI primitives, ShadCN-style local components and Lucide icons. Its routed foundation includes Applications, Youth Registry, Programs & Events, Content, Media and Settings page shells. Production routing remains disabled until authentication and authorization are complete.
 
 ## Planned backend architecture
 

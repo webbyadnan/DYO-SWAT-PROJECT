@@ -18,7 +18,7 @@ The approved frontend prototype has been migrated from static HTML into the prod
 - React SPA deep-link and not-found handling: complete
 - Supabase and ImageKit credentials: locally configured; schema and live data integration remain in progress
 - Express TypeScript API: foundation added with normalized health, not-found and error responses
-- Operations dashboard: richer ShadCN-style design preview built with Radix UI primitives; production access remains disabled until authentication is complete
+- Operations interface: approved ShadCN-style Radix UI foundation with routed Applications, Youth Registry, Programs & Events, Content, Media and Settings page shells; production access remains disabled until authentication is complete
 - Vercel routing: configured to serve the React SPA; the approved static prototype remains in `static-site/`
 
 See [the migration plan](docs/REACT-MIGRATION-PLAN.md) and [the team task board](.agent/TASKS.md) for the detailed status.
@@ -86,7 +86,7 @@ npm run check     # Run the current project verification command
 ├── public/assets/          # React application images and public assets
 ├── scripts/                # Build and migration helper scripts
 ├── src/
-│   ├── admin/              # Local admin design preview and admin theme foundation
+│   ├── admin/              # Routed admin UI foundation and local design preview
 │   ├── components/         # Shared layout and UI components
 │   ├── data/               # Temporary frontend demo data
 │   ├── pages/              # Route-level React TypeScript pages

@@ -6,16 +6,18 @@ import * as Tabs from '@radix-ui/react-tabs'
 import * as Tooltip from '@radix-ui/react-tooltip'
 import { ArrowUpRight, Bell, CalendarClock, CalendarDays, Check, ChevronDown, ChevronRight, CircleHelp, Clock3, FileCheck2, GalleryHorizontalEnd, House, Menu, MoreHorizontal, Newspaper, Plus, Search, Settings, ShieldCheck, Sparkles, TrendingUp, UserRoundCheck, Users, X, type LucideIcon } from 'lucide-react'
 import { ErrorBoundary, type FallbackProps } from 'react-error-boundary'
+import { useLocation, useNavigate } from 'react-router-dom'
+import AdminSectionPage, { adminSectionBySlug, type AdminSectionSlug } from './AdminSectionPage'
 import './AdminPreviewPage.css'
 
-interface NavItem { label: string; icon: LucideIcon; badge?: number }
+interface NavItem { label: string; icon: LucideIcon; path: AdminSectionSlug; badge?: number }
 interface Metric { label: string; value: string; change: string; helper: string; icon: LucideIcon; accent: string; bars: number[] }
 interface Review { reference: string; applicant: string; initials: string; type: string; submitted: string; status: 'New' | 'Reviewing' | 'Needs information' }
 
 const nav: NavItem[] = [
-  { label: 'Overview', icon: House }, { label: 'Applications', icon: FileCheck2, badge: 12 },
-  { label: 'Youth registry', icon: Users, badge: 5 }, { label: 'Programs & events', icon: CalendarDays },
-  { label: 'News & content', icon: Newspaper }, { label: 'Media library', icon: GalleryHorizontalEnd },
+  { label: 'Overview', icon: House, path: 'overview' }, { label: 'Applications', icon: FileCheck2, path: 'applications', badge: 12 },
+  { label: 'Youth registry', icon: Users, path: 'youth', badge: 5 }, { label: 'Programs & events', icon: CalendarDays, path: 'programs-events' },
+  { label: 'News & content', icon: Newspaper, path: 'content' }, { label: 'Media library', icon: GalleryHorizontalEnd, path: 'media' },
 ]
 const metrics: Metric[] = [
   { label: 'Awaiting review', value: '17', change: '+8.2%', helper: '12 applications · 5 profiles', icon: FileCheck2, accent: '#0f8c91', bars: [36, 52, 41, 68, 58, 78, 92] },
@@ -34,10 +36,10 @@ function MoreMenu({ label = 'More options' }: { label?: string }) {
   return <DropdownMenu.Root><DropdownMenu.Trigger asChild><button className="ops-icon ops-icon--quiet" type="button" aria-label={label}><MoreHorizontal size={18} /></button></DropdownMenu.Trigger><DropdownMenu.Portal><DropdownMenu.Content className="ops-menu" sideOffset={6} align="end"><DropdownMenu.Item className="ops-menu__item">Open details</DropdownMenu.Item><DropdownMenu.Item className="ops-menu__item">Assign for review</DropdownMenu.Item><DropdownMenu.Separator className="ops-menu__separator" /><DropdownMenu.Item className="ops-menu__item">View activity log</DropdownMenu.Item></DropdownMenu.Content></DropdownMenu.Portal></DropdownMenu.Root>
 }
 
-function Navigation({ onSelect }: { onSelect?: () => void }) {
+function Navigation({ active, onNavigate }: { active: AdminSectionSlug; onNavigate: (path: AdminSectionSlug) => void }) {
   return <>
     <div className="ops-brand"><span className="ops-brand__mark"><img src="/assets/images/dyo-swat-logo.png" alt="" /></span><span><strong>DYO Swat</strong><small>Operations workspace</small></span></div>
-    <nav className="ops-nav" aria-label="Operations sections"><span className="ops-eyebrow">Workspace</span>{nav.map((item, index) => { const Icon = item.icon; return <button className="ops-nav__item" data-active={index === 0 || undefined} key={item.label} type="button" onClick={onSelect}><Icon size={18} /><span>{item.label}</span>{item.badge ? <b>{item.badge}</b> : null}</button> })}<span className="ops-eyebrow ops-eyebrow--second">Administration</span><button className="ops-nav__item" type="button"><Settings size={18} /><span>Site settings</span></button></nav>
+    <nav className="ops-nav" aria-label="Operations sections"><span className="ops-eyebrow">Workspace</span>{nav.map((item) => { const Icon = item.icon; return <button className="ops-nav__item" data-active={active === item.path || undefined} key={item.label} type="button" onClick={() => onNavigate(item.path)}><Icon size={18} /><span>{item.label}</span>{item.badge ? <b>{item.badge}</b> : null}</button> })}<span className="ops-eyebrow ops-eyebrow--second">Administration</span><button className="ops-nav__item" data-active={active === 'settings' || undefined} type="button" onClick={() => onNavigate('settings')}><Settings size={18} /><span>Site settings</span></button></nav>
     <div className="ops-security"><span><ShieldCheck size={18} /></span><div><strong>Protected workspace</strong><small>Admin actions are logged</small></div><ChevronRight size={16} /></div>
     <div className="ops-side-profile"><Avatar.Root className="ops-avatar ops-avatar--admin"><Avatar.Fallback>AD</Avatar.Fallback></Avatar.Root><span><strong>DYO Administrator</strong><small>Full access</small></span><MoreMenu label="Account options" /></div>
   </>
@@ -77,8 +79,15 @@ function Dashboard() {
 
 function AdminShell() {
   const [open, setOpen] = useState(false)
+  const location = useLocation()
+  const navigate = useNavigate()
+  const configuredBase = import.meta.env.VITE_ADMIN_BASE_PATH ?? ''
+  const relativePath = location.pathname.slice(configuredBase.length).replace(/^\//, '').split('/')[0]
+  const active = (relativePath && relativePath in adminSectionBySlug ? relativePath : 'overview') as AdminSectionSlug
+  const activeLabel = adminSectionBySlug[active].label
+  const goTo = (path: AdminSectionSlug) => { setOpen(false); void navigate(path === 'overview' ? configuredBase : `${configuredBase}/${path}`) }
   useEffect(() => { if (!open) return; const close = (event: KeyboardEvent) => { if (event.key === 'Escape') setOpen(false) }; document.addEventListener('keydown', close); return () => document.removeEventListener('keydown', close) }, [open])
-  return <Tooltip.Provider delayDuration={250}><div className="ops-shell"><aside className="ops-sidebar" data-open={open || undefined}><button className="ops-close" type="button" aria-label="Close navigation" onClick={() => setOpen(false)}><X size={20} /></button><Navigation onSelect={() => setOpen(false)} /></aside>{open ? <button className="ops-backdrop" type="button" aria-label="Close navigation" onClick={() => setOpen(false)} /> : null}<header className="ops-topbar"><button className="ops-icon ops-toggle" type="button" aria-label="Open navigation" onClick={() => setOpen(true)}><Menu size={20} /></button><div className="ops-breadcrumb"><span>Workspace</span><ChevronRight size={14} /><strong>Overview</strong></div><div className="ops-topbar__right"><Tooltip.Root><Tooltip.Trigger asChild><button className="ops-icon" type="button" aria-label="Help center"><CircleHelp size={18} /></button></Tooltip.Trigger><Tooltip.Portal><Tooltip.Content className="ops-tooltip" sideOffset={7}>Help center</Tooltip.Content></Tooltip.Portal></Tooltip.Root><button className="ops-icon ops-bell" type="button" aria-label="Notifications"><Bell size={18} /><span /></button><button className="ops-user" type="button"><Avatar.Root className="ops-avatar ops-avatar--admin"><Avatar.Fallback>AD</Avatar.Fallback></Avatar.Root><span><strong>Administrator</strong><small>Full access</small></span><ChevronDown size={14} /></button></div></header><Dashboard /></div></Tooltip.Provider>
+  return <Tooltip.Provider delayDuration={250}><div className="ops-shell"><aside className="ops-sidebar" data-open={open || undefined}><button className="ops-close" type="button" aria-label="Close navigation" onClick={() => setOpen(false)}><X size={20} /></button><Navigation active={active} onNavigate={goTo} /></aside>{open ? <button className="ops-backdrop" type="button" aria-label="Close navigation" onClick={() => setOpen(false)} /> : null}<header className="ops-topbar"><button className="ops-icon ops-toggle" type="button" aria-label="Open navigation" onClick={() => setOpen(true)}><Menu size={20} /></button><div className="ops-breadcrumb"><span>Workspace</span><ChevronRight size={14} /><strong>{activeLabel}</strong></div><div className="ops-topbar__right"><Tooltip.Root><Tooltip.Trigger asChild><button className="ops-icon" type="button" aria-label="Help center"><CircleHelp size={18} /></button></Tooltip.Trigger><Tooltip.Portal><Tooltip.Content className="ops-tooltip" sideOffset={7}>Help center</Tooltip.Content></Tooltip.Portal></Tooltip.Root><button className="ops-icon ops-bell" type="button" aria-label="Notifications"><Bell size={18} /><span /></button><button className="ops-user" type="button"><Avatar.Root className="ops-avatar ops-avatar--admin"><Avatar.Fallback>AD</Avatar.Fallback></Avatar.Root><span><strong>Administrator</strong><small>Full access</small></span><ChevronDown size={14} /></button></div></header>{active === 'overview' ? <Dashboard /> : <AdminSectionPage section={active} />}</div></Tooltip.Provider>
 }
 
 function PreviewError({ error, resetErrorBoundary }: FallbackProps) { const message = error instanceof Error ? error.message : 'Unknown preview error'; return <div className="ops-error"><div><ShieldCheck /><h1>Dashboard preview unavailable</h1><p>{message}</p><button className="ops-button ops-button--primary" type="button" onClick={resetErrorBoundary}>Try again</button></div></div> }

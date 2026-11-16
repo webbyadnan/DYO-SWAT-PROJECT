@@ -35,7 +35,7 @@ Update the status and owner before beginning work. Valid statuses: `available`, 
 | Supabase schema and authentication | available |
 | ImageKit upload and delivery integration | planned |
 | Vercel serverless Express API | available |
-| Operations dashboard and single-admin authorization | design preview in review; auth after schema/API foundation |
+| Operations dashboard and single-admin authorization | routed UI foundation complete; auth after schema/API foundation |
 | Email/SMS notifications | planned |
 | Production security, backups and monitoring | planned |
 
@@ -55,17 +55,17 @@ Complete foundation tasks before feature tasks that depend on them. Branches mus
 
 | ID | Task | Status | Owner | Suggested branch |
 | --- | --- | --- | --- | --- |
-| A1-1 | Protected admin shell, navigation, dashboard cards, tables, loading/error/empty states | design foundation in review; auth blocked by B0-2 | Codex + Sana Abdus Salam | `codex/admin-foundation` then `feature/admin-shell` |
-| A1-2 | Content managers for opportunities, programs/batches, events, news, projects, officers and services | blocked by A1-1 | Sana Abdus Salam | `feature/admin-content` |
-| A1-3 | ImageKit media/gallery manager plus public site settings and homepage selections | blocked by A1-1 | Sana Abdus Salam | `feature/admin-media-settings` |
+| A1-1 | Opportunities, programs, batches and events manager pages using the approved admin components | available after foundation merge | Sana Abdus Salam | `feature/admin-program-delivery` |
+| A1-2 | News, notices, projects, officers, services and mentor manager pages | available after foundation merge | Sana Abdus Salam | `feature/admin-editorial-content` |
+| A1-3 | ImageKit media/gallery manager, homepage selections, office settings and SEO forms | available after foundation merge; uploads blocked by B0-2 | Sana Abdus Salam | `feature/admin-media-settings` |
 
 ### Asim Khan — submissions and notifications
 
 | ID | Task | Status | Owner | Suggested branch |
 | --- | --- | --- | --- | --- |
-| A2-1 | Public application, youth, volunteer, appointment, facility and contact submission APIs | blocked by B0-2 | Asim Khan | `feature/public-submission-api` |
-| A2-2 | Admin application/youth/volunteer/request review pages, status history, notes and private document access | blocked by A2-1 | Asim Khan | `feature/admin-review-workflows` |
-| A2-3 | Resend templates, notification delivery log, safe retries and status-check integration | blocked by A2-1 | Asim Khan | `feature/email-notifications` |
+| A2-1 | Applications and youth-registry queues with search, filters, detail drawers and demo adapters | available after foundation merge | Asim Khan | `feature/admin-submission-queues` |
+| A2-2 | Volunteer, appointment, facility, contact and partnership request-management pages | available after foundation merge | Asim Khan | `feature/admin-service-requests` |
+| A2-3 | Status history, internal notes, notification log, safe retry controls and audit-log pages | available after foundation merge; delivery blocked by B0-2 | Asim Khan | `feature/admin-operations-log` |
 
 ## Task completion checklist
 

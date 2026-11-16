@@ -8,11 +8,11 @@ Add new entries directly below this introduction, newest first. Keep notes factu
 
 **Branch:** `codex/admin-foundation`
 
-**Status:** design foundation in review; database/auth foundation remains in progress
+**Status:** routed UI foundation complete; database/auth foundation remains in progress
 
 ### Scope
 
-- Establish the React/TypeScript admin design system using a Vuetify-Light-inspired Material UI shell and Lucide icons.
+- Establish the React/TypeScript admin design system using a clean light Radix UI shell and Lucide icons.
 - Add a development-only, environment-configured dashboard preview; production activation remains blocked until Supabase authentication and server-side authorization are complete.
 - Establish the Express TypeScript serverless API base, environment contract and normalized errors.
 - Replace the earlier multi-role plan with one full-access `admin` role as requested by the client.
@@ -25,6 +25,9 @@ Add new entries directly below this introduction, newest first. Keep notes factu
 - Added an Express TypeScript serverless handler with request IDs and normalized health, not-found, malformed-JSON and unexpected-error responses.
 - Added strict browser/server environment schemas and stored supplied credentials only in ignored `.env.local` configuration.
 - Updated the backend/admin plan to use one full-access `admin` role and environment-configured operations routes instead of `/admin`.
+- Added routed foundation pages for Applications, Youth Registry, Programs & Events, News & Content, Media Library and Site Settings under the environment-configured operations base.
+- Added typed page configuration, reusable responsive record tables, summary metrics and explicit ready/loading/error-state guidance. All displayed records are marked as demo data until Supabase adapters are connected.
+- Split the remaining admin work into three non-overlapping tasks for Sana and three for Asim in `.agent/TASKS.md`.
 
 ### Shared-file coordination
 
@@ -42,10 +45,10 @@ Add new entries directly below this introduction, newest first. Keep notes factu
 - Mobile drawer: opens, closes with Escape and presents all navigation labels
 - Horizontal overflow: none at desktop or narrow preview widths
 - Browser console warnings/errors: none
+- Routed Applications page: direct-route and narrow responsive visual check pass
 
 ### Remaining work
 
-- Client approval of the dashboard visual direction.
 - Supabase migrations, RLS, active-admin table/claim and invitation flow under B0-1/B0-2.
 - Production route activation only after server-side authorization and security checks are complete.
 
