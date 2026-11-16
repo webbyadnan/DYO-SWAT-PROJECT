@@ -10,7 +10,7 @@ Turn the approved React website into a secure, admin-managed application without
 | --- | --- |
 | React + Vite + TypeScript | Public website and authenticated operations interface |
 | React Router | Public routes plus an environment-configured operations route that is never `/admin` |
-| Material UI + Lucide React | Vuetify-Light-inspired admin structure, accessible controls and icons |
+| Radix UI + Lucide React | Accessible primitives with a richer ShadCN-style operations interface |
 | Supabase Postgres | Structured content, submissions, status history, roles, settings and audit records |
 | Supabase Auth | Invite-only administrator authentication |
 | Supabase private Storage | CNIC/Form-B files, certificates and other sensitive applicant documents |
@@ -32,12 +32,13 @@ The current dashboard is a local design preview only. `VITE_ENABLE_ADMIN_DESIGN_
 
 ## Admin design system
 
-The admin uses Material UI as the React equivalent of the requested Vuetify Light structure. It is intentionally operational rather than promotional:
+The admin uses accessible Radix UI primitives with locally owned ShadCN-style components. It keeps the requested clean light structure while providing richer operational hierarchy:
 
 - light grey application canvas, white work surfaces and dark slate text;
-- restrained teal primary actions, semantic success/warning/error colors and DYO identity in the logo only;
+- restrained teal primary actions, semantic success/warning/error colors, layered data surfaces and DYO identity in the logo only;
 - fixed desktop navigation, temporary mobile drawer and compact top application bar;
 - consistent 8px/16px spacing, 40px minimum controls, readable tables and visible keyboard focus;
+- compact metric visualizations, activity charts, progress timelines, contextual menus and data-rich review queues;
 - reusable loading skeletons, empty states, recoverable error panels, field errors, confirmation dialogs and toasts;
 - responsive cards at small widths and tables that become mobile-safe summaries where needed;
 - Lucide React icons throughout, with text labels retained for primary actions.

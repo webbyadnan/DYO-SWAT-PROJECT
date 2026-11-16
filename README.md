@@ -18,7 +18,7 @@ The approved frontend prototype has been migrated from static HTML into the prod
 - React SPA deep-link and not-found handling: complete
 - Supabase and ImageKit credentials: locally configured; schema and live data integration remain in progress
 - Express TypeScript API: foundation added with normalized health, not-found and error responses
-- Operations dashboard: Vuetify-Light-inspired Material UI design preview added for local approval; production access remains disabled until authentication is complete
+- Operations dashboard: richer ShadCN-style design preview built with Radix UI primitives; production access remains disabled until authentication is complete
 - Vercel routing: configured to serve the React SPA; the approved static prototype remains in `static-site/`
 
 See [the migration plan](docs/REACT-MIGRATION-PLAN.md) and [the team task board](.agent/TASKS.md) for the detailed status.
@@ -28,7 +28,7 @@ See [the migration plan](docs/REACT-MIGRATION-PLAN.md) and [the team task board]
 | Area | Technology |
 | --- | --- |
 | Frontend | React 19, TypeScript, Vite and Tailwind CSS 4 |
-| Admin UI | Material UI light theme structured after Vuetify Light, with Lucide React icons |
+| Admin UI | Radix UI primitives, ShadCN-style local components and Lucide React icons |
 | Routing | React Router |
 | Icons | Lucide React |
 | Database and authentication | Supabase |

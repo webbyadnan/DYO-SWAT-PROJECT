@@ -19,7 +19,8 @@ Add new entries directly below this introduction, newest first. Keep notes factu
 
 ### Completed
 
-- Added a responsive Material UI light dashboard preview with Lucide navigation, summary cards, review table, system-readiness panel and a mobile drawer.
+- Replaced the first Material UI concept after client feedback with a richer ShadCN-style dashboard built from Radix UI primitives and Lucide icons.
+- Added layered metric cards with micro charts, an activity trend chart, registration progress timelines, contextual menus, a richer review queue, system-readiness status and a responsive mobile drawer.
 - Kept the preview development-only and tree-shaken from production; the configured path and preview content are absent from the production bundle.
 - Added an Express TypeScript serverless handler with request IDs and normalized health, not-found, malformed-JSON and unexpected-error responses.
 - Added strict browser/server environment schemas and stored supplied credentials only in ignored `.env.local` configuration.
@@ -37,6 +38,7 @@ Add new entries directly below this introduction, newest first. Keep notes factu
 - `git diff --check`: pass
 - Production bundle search: operations preview route and content absent
 - Dashboard visual check: pass at 1440×900 and the default 615px-wide preview
+- Revised Radix/ShadCN-style concept visually checked at 1440×900 and the default narrow preview; rich metric cards, charts, deadlines and responsive table render correctly.
 - Mobile drawer: opens, closes with Escape and presents all navigation labels
 - Horizontal overflow: none at desktop or narrow preview widths
 - Browser console warnings/errors: none
