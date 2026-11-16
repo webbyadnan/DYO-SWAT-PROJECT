@@ -88,7 +88,7 @@ export default function HomePage() {
           <div className="home-story-card__copy"><p className="eyebrow">Youth in action</p><h2 id="story-title">Swat’s young people are learning, leading and building.</h2><p>Every registration should lead somewhere meaningful: a skill practised, an idea tested, a voice heard or a young person connected to the right support.</p><div className="home-story-card__links"><ButtonLink to="/talented-youth">Meet talented youth</ButtonLink><Link className="text-link text-link--with-icon" to="/emerging-youth">Explore emerging youth <ArrowRight className="ui-icon" aria-hidden="true" /></Link></div></div>
         </div>
         <div className="home-gallery-preview">
-          <div className="content-shell__header"><div><p className="eyebrow">From the field</p><h2>Recent moments.</h2></div><Link className="text-link" to="/gallery">Open gallery <span aria-hidden="true">→</span></Link></div>
+          <div className="content-shell__header"><div><p className="eyebrow">From the field</p><h2>Recent moments.</h2></div><Link className="text-link text-link--with-icon text-link--gallery" to="/gallery">Open gallery <ArrowRight className="ui-icon" aria-hidden="true" /></Link></div>
           <div className="home-gallery-grid">{['01', '02', '04', '05'].map((number) => <Link to="/gallery" key={number}><img src={`/assets/images/gallery/dyo-activity-${number}.jpg`} alt="DYO Swat field activity" /></Link>)}</div>
         </div>
       </section>

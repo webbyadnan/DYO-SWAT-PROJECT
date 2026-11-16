@@ -1,7 +1,9 @@
+import { ArrowRight } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import ButtonLink from '../components/ui/ButtonLink'
 import { opportunityStatusClassNames } from '../components/opportunities/opportunityStyles'
 import { opportunities } from '../data/opportunitiesData'
+import './OpportunityDetailPage.css'
 
 export default function OpportunityDetailPage() {
   const { opportunityId } = useParams<{ opportunityId: string }>()
@@ -111,8 +113,9 @@ export default function OpportunityDetailPage() {
               For accessibility needs, document questions or application support, contact DYO Swat
               before submitting.
             </p>
-            <Link className="text-link" to="/contact">
-              Contact the office <span aria-hidden="true">→</span>
+            <Link className="text-link text-link--contact" to="/contact">
+              Contact the office
+              <ArrowRight className="ui-icon" aria-hidden="true" />
             </Link>
           </section>
         </div>
@@ -126,7 +129,14 @@ export default function OpportunityDetailPage() {
           ))}
           {detail.applyAction ? (
             <div className="detail-sidebar__section">
-              <ButtonLink to={detail.applyAction.to} variant="dark">
+              <ButtonLink
+                to={
+                  detail.applyAction.to === '/apply'
+                    ? `/apply?opportunity=${encodeURIComponent(opportunity.id)}`
+                    : detail.applyAction.to
+                }
+                variant="dark"
+              >
                 {detail.applyAction.label}
               </ButtonLink>
             </div>

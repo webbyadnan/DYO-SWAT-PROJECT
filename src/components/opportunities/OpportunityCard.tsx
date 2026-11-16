@@ -46,7 +46,15 @@ export default function OpportunityCard({ opportunity }: OpportunityCardProps) {
           }
 
           return (
-            <Link key={action.label} className={actionClass} to={action.to ?? '/opportunities'}>
+            <Link
+              key={action.label}
+              className={actionClass}
+              to={
+                action.to === '/apply'
+                  ? `/apply?opportunity=${encodeURIComponent(opportunity.id)}`
+                  : action.to ?? '/opportunities'
+              }
+            >
               {action.label}<ArrowRight className="ui-icon" aria-hidden="true" />
             </Link>
           )
