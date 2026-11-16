@@ -2,6 +2,35 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 2026-11-16 — Public React route review fixes and integration
+
+**Owners:** Sana Abdus Salam (M1-1, M1-2 and M1-3), Asim Khan (M2-3), Integration owner (review and merge)
+
+**Branches/PRs:** `feature/react-youth-pages` (#2), `feature/react-organization-pages` (#3), `feature/react-events-media` (#4), `branch1` (#5)
+
+**Status:** complete and merged to `main`
+
+### Completed
+
+- Integrated all youth, organization, events/media and registration/application React routes while preserving the shared appointment and form-dialog providers.
+- Corrected youth profile actions from the undefined `/youth-register` path to the implemented `/register` route.
+- Moved the 14 November 2026 sample CV clinic from upcoming/open registration to completed after its date passed.
+- Confirmed that Apply, Register, Volunteer and Application Status actions retain direct-page fallbacks while opening in the accessible shared modal during normal in-app navigation.
+- Kept `vercel.json` on the approved static prototype; deployment switching remains blocked until the combined responsive/accessibility regression and content checks pass.
+
+### Verification
+
+- `npm run typecheck`: pass
+- `npm run build`: pass
+- `git diff --check`: pass
+
+### Remaining work
+
+- Run the full responsive/accessibility regression across the integrated React application.
+- Recheck client-facing content, then separately approve the Vercel SPA rewrite.
+
+---
+
 ## 2026-11-16 — Youth registration, apply, volunteer and status forms
 
 **Owner:** AI agent

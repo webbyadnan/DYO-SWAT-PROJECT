@@ -12,6 +12,10 @@
 
 The approved static prototype in `static-site/` remains the visual and content source of truth until every route has been migrated and reviewed. Do not delete or redesign it during the React conversion.
 
+## Integration status
+
+All six member migration tasks were reviewed and integrated on 16 November 2026. The remaining migration work is the combined responsive/accessibility regression pass and final client-facing content check. Vercel continues to serve the approved static prototype until those checks are complete.
+
 ## Shared rules
 
 1. Create a feature branch from the latest `main` before starting a task.

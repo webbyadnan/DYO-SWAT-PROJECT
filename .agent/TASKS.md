@@ -8,7 +8,7 @@ Update the status and owner before beginning work. Valid statuses: `available`, 
 | --- | --- | --- | --- |
 | React/TypeScript/Vite/Tailwind foundation | complete | Integration owner | `main` |
 | Shared header, footer, router and homepage | complete | Integration owner | `main` |
-| Review and integrate teammate branches | available | Integration owner | `main` |
+| Review and integrate teammate branches | complete | Integration owner | `main` |
 | Responsive and accessibility regression pass | available | Integration owner | to be created |
 | Switch Vercel from static prototype to React | blocked until all routes pass review | Integration owner | to be created |
 
@@ -16,9 +16,9 @@ Update the status and owner before beginning work. Valid statuses: `available`, 
 
 | ID | Task | Status | Owner | Suggested branch |
 | --- | --- | --- | --- | --- |
-| M1-1 | Convert Emerging Youth, Talented Youth, Active Youth and Youth Profiles | available | Member 1 | `feature/react-youth-pages` |
-| M1-2 | Convert About, Officials, Projects, Contributions and Archive | available | Member 1 | `feature/react-organization-pages` |
-| M1-3 | Convert Events, Event Detail, Gallery and News/Notices | available | Member 1 | `feature/react-events-media` |
+| M1-1 | Convert Emerging Youth, Talented Youth, Active Youth and Youth Profiles | complete | Sana Abdus Salam | `feature/react-youth-pages` |
+| M1-2 | Convert About, Officials, Projects, Contributions and Archive | complete | Sana Abdus Salam | `feature/react-organization-pages` |
+| M1-3 | Convert Events, Event Detail, Gallery and News/Notices | complete | Sana Abdus Salam | `feature/react-events-media` |
 
 ## Member 2 — opportunities, services and forms
 
@@ -26,7 +26,7 @@ Update the status and owner before beginning work. Valid statuses: `available`, 
 | --- | --- | --- | --- | --- |
 | M2-1 | Convert Opportunities, Opportunity Detail and Program Detail with React filters | complete | Asim Khan | `branch1` |
 | M2-2 | Convert Services, Jawan Markaz, Mentors, Mentor Booking and Contact | complete | Asim Khan | `branch1` |
-| M2-3 | Convert Youth Registration, Apply, Volunteer and Application Status with modal forms | in review | AI agent | `branch1` |
+| M2-3 | Convert Youth Registration, Apply, Volunteer and Application Status with modal forms | complete | Asim Khan | `branch1` |
 
 ## Later phases
 

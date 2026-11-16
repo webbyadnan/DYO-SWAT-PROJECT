@@ -35,7 +35,7 @@ Youth profiles remain private by default and may be published only after DYO rev
 - Opportunities, opportunity detail and program detail pages are implemented under `src/pages/` with typed data and reusable cards.
 - Services, Jawan Markaz, mentors, mentor booking and contact are reviewed and complete, with reusable cards, a shared appointment dialog and mock form references.
 - Youth registration, apply, volunteer and application status are implemented with the same shared accessible modal, reusable form controls and mock `REG-`/`APP-`/`VOL-` references.
-- Unmigrated React routes currently use `MigrationPlaceholder`.
+- All planned public routes have reviewed React implementations. `MigrationPlaceholder` remains only as a defensive router fallback and is not expected on a defined public route.
 - `static-site/` is the approved content and visual source of truth.
 - Vercel still serves the static prototype intentionally.
 - `scripts/copy-static-prototype.mjs` copies it into the Vite production output.
@@ -53,11 +53,10 @@ Proposed data modules include opportunities, programs/batches, applications, app
 
 ## Current priorities
 
-1. Complete every public React route.
-2. Review mobile behavior, accessibility, content and animations.
-3. Switch the Vercel deployment to the React SPA.
-4. Design the Supabase schema and serverless API.
-5. Build the admin panel and connect public forms.
+1. Review mobile behavior, accessibility, content and animations across the integrated React application.
+2. Switch the Vercel deployment to the React SPA after that regression pass and the final content check.
+3. Design the Supabase schema and serverless API.
+4. Build the admin panel and connect public forms.
 
 ## Non-negotiable constraints
 

@@ -30,5 +30,4 @@ export const routeDefinitions: RouteDefinition[] = [
   { path: 'register', title: 'Youth Registration', description: 'Register youth talent and achievements.' },
   { path: 'volunteer', title: 'Volunteer', description: 'Join volunteer activities in District Swat.' },
   { path: 'application-status', title: 'Application Status', description: 'Check an application using its reference number.' },
-  
 ]

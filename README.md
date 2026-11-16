@@ -11,9 +11,10 @@ The approved frontend prototype is being migrated from static HTML into a produc
 - React homepage: migrated
 - React opportunities, opportunity detail and program detail: reviewed and complete
 - React services, Jawan Markaz, mentors, mentor booking and contact: reviewed and complete
-- React youth registration, apply, volunteer and application status: migrated and in review
+- React youth, organization, events and media pages: reviewed and complete
+- React youth registration, apply, volunteer and application status: reviewed and complete
 - Shared accessible modal, reusable cards, form controls and mock form references: implemented
-- Remaining public pages: assigned for migration
+- Planned public React routes: migrated and integrated; responsive/accessibility regression remains
 - Supabase, ImageKit and API integration: planned after the React migration
 - Admin panel: planned after the backend foundation
 - Current Vercel deployment: intentionally serves the approved static prototype
