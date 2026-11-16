@@ -16,8 +16,9 @@ The approved frontend prototype has been migrated from static HTML into the prod
 - Shared accessible modal, reusable cards, form controls and mock form references: implemented
 - Planned public React routes: migrated, integrated and regression-tested
 - React SPA deep-link and not-found handling: complete
-- Supabase, ImageKit and API integration: planned after the React migration
-- Admin panel: planned after the backend foundation
+- Supabase and ImageKit credentials: locally configured; schema and live data integration remain in progress
+- Express TypeScript API: foundation added with normalized health, not-found and error responses
+- Operations interface: approved ShadCN-style Radix UI foundation with routed Applications, Youth Registry, Programs & Events, Content, Media and Settings page shells; production access remains disabled until authentication is complete
 - Vercel routing: configured to serve the React SPA; the approved static prototype remains in `static-site/`
 
 See [the migration plan](docs/REACT-MIGRATION-PLAN.md) and [the team task board](.agent/TASKS.md) for the detailed status.
@@ -27,6 +28,7 @@ See [the migration plan](docs/REACT-MIGRATION-PLAN.md) and [the team task board]
 | Area | Technology |
 | --- | --- |
 | Frontend | React 19, TypeScript, Vite and Tailwind CSS 4 |
+| Admin UI | Radix UI primitives, ShadCN-style local components and Lucide React icons |
 | Routing | React Router |
 | Icons | Lucide React |
 | Database and authentication | Supabase |
@@ -55,13 +57,15 @@ npm install
 npm run dev
 ```
 
-Create a local environment file only when integration work begins:
+Create a local environment file for integration work:
 
 ```bash
 cp .env.example .env.local
 ```
 
 Never commit `.env`, `.env.local`, Supabase service-role keys or ImageKit private keys.
+
+The admin design preview is enabled only during local Vite development. The environment-configured route is not a security boundary; production activation requires Supabase authentication and server-side active-admin authorization.
 
 ## Available commands
 
@@ -82,6 +86,7 @@ npm run check     # Run the current project verification command
 ├── public/assets/          # React application images and public assets
 ├── scripts/                # Build and migration helper scripts
 ├── src/
+│   ├── admin/              # Routed admin UI foundation and local design preview
 │   ├── components/         # Shared layout and UI components
 │   ├── data/               # Temporary frontend demo data
 │   ├── pages/              # Route-level React TypeScript pages
@@ -91,7 +96,8 @@ npm run check     # Run the current project verification command
 ├── AGENTS.md               # Entry instructions automatically discovered by AI agents
 ├── package.json
 ├── vercel.json
-└── vite.config.js
+├── api/                    # TypeScript Express-style Vercel handlers
+└── vite.config.ts
 ```
 
 The future `api/` directory will contain TypeScript Vercel serverless backend handlers. Do not add secrets or privileged operations to browser-side React code.

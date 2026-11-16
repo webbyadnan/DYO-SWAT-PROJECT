@@ -2,6 +2,59 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 2026-11-16 — Admin foundation coordination
+
+**Owner:** Codex / Integration owner
+
+**Branch:** `codex/admin-foundation`
+
+**Status:** routed UI foundation complete; database/auth foundation remains in progress
+
+### Scope
+
+- Establish the React/TypeScript admin design system using a clean light Radix UI shell and Lucide icons.
+- Add a development-only, environment-configured dashboard preview; production activation remains blocked until Supabase authentication and server-side authorization are complete.
+- Establish the Express TypeScript serverless API base, environment contract and normalized errors.
+- Replace the earlier multi-role plan with one full-access `admin` role as requested by the client.
+
+### Completed
+
+- Replaced the first Material UI concept after client feedback with a richer ShadCN-style dashboard built from Radix UI primitives and Lucide icons.
+- Added layered metric cards with micro charts, an activity trend chart, registration progress timelines, contextual menus, a richer review queue, system-readiness status and a responsive mobile drawer.
+- Kept the preview development-only and tree-shaken from production; the configured path and preview content are absent from the production bundle.
+- Added an Express TypeScript serverless handler with request IDs and normalized health, not-found, malformed-JSON and unexpected-error responses.
+- Added strict browser/server environment schemas and stored supplied credentials only in ignored `.env.local` configuration.
+- Updated the backend/admin plan to use one full-access `admin` role and environment-configured operations routes instead of `/admin`.
+- Added routed foundation pages for Applications, Youth Registry, Programs & Events, News & Content, Media Library and Site Settings under the environment-configured operations base.
+- Added typed page configuration, reusable responsive record tables, summary metrics and explicit ready/loading/error-state guidance. All displayed records are marked as demo data until Supabase adapters are connected.
+- Consolidated the remaining admin work into two non-overlapping tasks for Sana and two for Asim in `.agent/TASKS.md`.
+- Expanded all four member briefs with implementation scope, acceptance criteria and mandatory update-from-main/PR submission instructions. Member PRs must target `main` and are merged only after integration review.
+
+### Shared-file coordination
+
+- This integration-owner task will update `src/App.tsx`, `package.json`, `vercel.json`, environment documentation and backend/admin planning documents.
+- The public `SiteHeader`, `SiteFooter`, approved prototype and global public design are outside this task.
+
+### Verification
+
+- `npm run typecheck`: pass
+- `npm run build`: pass
+- `git diff --check`: pass
+- Production bundle search: operations preview route and content absent
+- Dashboard visual check: pass at 1440×900 and the default 615px-wide preview
+- Revised Radix/ShadCN-style concept visually checked at 1440×900 and the default narrow preview; rich metric cards, charts, deadlines and responsive table render correctly.
+- Mobile drawer: opens, closes with Escape and presents all navigation labels
+- Horizontal overflow: none at desktop or narrow preview widths
+- Browser console warnings/errors: none
+- Routed Applications page: direct-route and narrow responsive visual check pass
+
+### Remaining work
+
+- Supabase migrations, RLS, active-admin table/claim and invitation flow under B0-1/B0-2.
+- Production route activation only after server-side authorization and security checks are complete.
+
+---
+
 ## 2026-11-16 — Backend and admin architecture plan
 
 **Owner:** Integration owner

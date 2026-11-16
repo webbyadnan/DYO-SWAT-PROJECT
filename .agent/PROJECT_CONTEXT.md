@@ -39,7 +39,9 @@ Youth profiles remain private by default and may be published only after DYO rev
 - `static-site/` is the approved content and visual source of truth.
 - Vercel is configured to serve the React SPA with deep-link fallback to `index.html`.
 - `scripts/copy-static-prototype.mjs` retains the approved prototype in the Vite output as reference material.
-- Backend, Supabase, ImageKit and admin features have not been implemented yet.
+- Public Supabase and ImageKit configuration plus server-only credentials are stored locally in ignored environment configuration.
+- The Express TypeScript API foundation provides health, not-found and normalized error responses.
+- A development-only operations interface uses Radix UI primitives, ShadCN-style local components and Lucide icons. Its routed foundation includes Applications, Youth Registry, Programs & Events, Content, Media and Settings page shells. Production routing remains disabled until authentication and authorization are complete.
 
 ## Planned backend architecture
 
@@ -57,7 +59,7 @@ Proposed data modules include opportunities, programs/batches, applications, app
 
 1. Design the Supabase schema, row-level security and TypeScript domain contracts.
 2. Establish the Vercel serverless API foundation and server-side validation.
-3. Build Supabase-authenticated admin access and role permissions.
+3. Build Supabase-authenticated operations access with the single full-access `admin` role.
 4. Connect the public forms and content pages to reviewed dynamic data.
 5. Add ImageKit upload signing and media-management workflows.
 
@@ -68,3 +70,4 @@ Proposed data modules include opportunities, programs/batches, applications, app
 - Clearly distinguish confirmed official content from temporary demo content.
 - Protect applicant documents, phone numbers, consent and unpublished youth profiles.
 - Keep private keys and privileged operations out of the frontend bundle.
+- Do not treat the non-obvious operations path as authentication; enforce active-admin access on the server and return not-found for unauthorized requests.

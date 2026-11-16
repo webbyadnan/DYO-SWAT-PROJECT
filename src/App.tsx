@@ -1,5 +1,5 @@
 import { Route, Routes, useLocation } from 'react-router-dom'
-import { useEffect, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, type ReactNode } from 'react'
 import SiteLayout from './components/layout/SiteLayout'
 import { AppointmentDialogProvider } from './components/appointments/AppointmentDialog'
 import FormDialogProvider from './components/forms/FormDialogProvider'
@@ -33,6 +33,20 @@ import EventsPage from './pages/EventsPage'
 import EventDetailPage from './pages/EventDetailPage'
 import GalleryPage from './pages/GalleryPage'
 import NewsPage from './pages/NewsPage'
+
+const AdminPreviewPage = import.meta.env.DEV
+  ? lazy(() => import('./admin/AdminPreviewPage'))
+  : null
+
+function getAdminPreviewPath() {
+  const configuredPath = import.meta.env.VITE_ADMIN_BASE_PATH?.trim()
+
+  if (!configuredPath || !/^\/[a-z0-9-]+$/i.test(configuredPath)) {
+    return null
+  }
+
+  return configuredPath
+}
 
 const migratedRoutes: Record<string, ReactNode> = {
   opportunities: <OpportunitiesPage />,
@@ -82,11 +96,25 @@ function ScrollToTop() {
 }
 
 export default function App() {
+  const adminPreviewPath = import.meta.env.VITE_ENABLE_ADMIN_DESIGN_PREVIEW === 'true'
+    ? getAdminPreviewPath()
+    : null
+
   return (
     <AppointmentDialogProvider>
       <FormDialogProvider>
         <ScrollToTop />
         <Routes>
+          {AdminPreviewPage && adminPreviewPath ? (
+            <Route
+              path={`${adminPreviewPath}/*`}
+              element={(
+                <Suspense fallback={<div className="route-loading">Loading operations console…</div>}>
+                  <AdminPreviewPage />
+                </Suspense>
+              )}
+            />
+          ) : null}
           <Route element={<SiteLayout />}>
             <Route index element={<HomePage />} />
             {routeDefinitions.map((route) => (

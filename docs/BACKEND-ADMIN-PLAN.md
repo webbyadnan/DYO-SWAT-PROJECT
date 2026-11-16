@@ -8,8 +8,9 @@ Turn the approved React website into a secure, admin-managed application without
 
 | Layer | Responsibility |
 | --- | --- |
-| React + Vite + TypeScript | Public website and authenticated admin interface |
-| React Router | Public routes plus protected `/admin/*` routes |
+| React + Vite + TypeScript | Public website and authenticated operations interface |
+| React Router | Public routes plus an environment-configured operations route that is never `/admin` |
+| Radix UI + Lucide React | Accessible primitives with a richer ShadCN-style operations interface |
 | Supabase Postgres | Structured content, submissions, status history, roles, settings and audit records |
 | Supabase Auth | Invite-only administrator authentication |
 | Supabase private Storage | CNIC/Form-B files, certificates and other sensitive applicant documents |
@@ -19,21 +20,36 @@ Turn the approved React website into a secure, admin-managed application without
 
 The browser may use the Supabase publishable key. Supabase secret keys, ImageKit private keys and Resend keys must exist only in Vercel/server environments.
 
-## Admin roles
+## Admin access model
 
-| Role | Access |
-| --- | --- |
-| `super_admin` | Administrators, roles, settings, all content, all submissions and audit logs |
-| `dyo_admin` | All DYO content, applications, youth records, appointments and reports; no infrastructure secrets |
-| `reviewer` | Review applications, youth profiles, volunteers and requests; add notes and change allowed statuses |
-| `editor` | Create and edit public content and media; cannot view sensitive applicant documents |
-| `viewer` | Read-only dashboards and reports |
+There is one application role: `admin`. An active administrator can manage content, submissions, public profiles, media, settings, notifications and audit records. Infrastructure secrets are never shown in the interface and remain server-only.
 
 Admin accounts are invite-only. Public visitors do not need accounts for applications, registrations, volunteering or status checks.
 
+The operations route is configured per environment through `VITE_ADMIN_BASE_PATH` and must not use `/admin`. This makes casual discovery less likely, but the path is not treated as a secret or security boundary. Production access requires a valid Supabase session, an active `admin` record checked by the server, rate limiting and audit logging. Unauthenticated or inactive access returns the same not-found experience as an unknown route.
+
+The current dashboard is a local design preview only. `VITE_ENABLE_ADMIN_DESIGN_PREVIEW` is ignored by production builds; the production operations route remains disabled until authentication and authorization are implemented.
+
+## Admin design system
+
+The admin uses accessible Radix UI primitives with locally owned ShadCN-style components. It keeps the requested clean light structure while providing richer operational hierarchy:
+
+- light grey application canvas, white work surfaces and dark slate text;
+- restrained teal primary actions, semantic success/warning/error colors, layered data surfaces and DYO identity in the logo only;
+- fixed desktop navigation, temporary mobile drawer and compact top application bar;
+- consistent 8px/16px spacing, 40px minimum controls, readable tables and visible keyboard focus;
+- compact metric visualizations, activity charts, progress timelines, contextual menus and data-rich review queues;
+- reusable loading skeletons, empty states, recoverable error panels, field errors, confirmation dialogs and toasts;
+- responsive cards at small widths and tables that become mobile-safe summaries where needed;
+- Lucide React icons throughout, with text labels retained for primary actions.
+
+Every mutation will report a clear success or error result. API errors include a request ID that an administrator can provide when reporting a problem. Destructive actions require explicit confirmation, and high-impact publication/status changes are recorded in the audit log.
+
 ## Admin navigation and pages
 
-### 1. Dashboard — `/admin`
+In the route examples below, `<operations-base>` means the private environment-configured base path.
+
+### 1. Dashboard — `<operations-base>`
 
 - Open opportunities, upcoming events and approaching deadlines
 - New applications, youth profiles, volunteer entries and appointment requests
@@ -45,12 +61,12 @@ Admin accounts are invite-only. Public visitors do not need accounts for applica
 
 Routes:
 
-- `/admin/opportunities`
-- `/admin/opportunities/new`
-- `/admin/opportunities/:id`
-- `/admin/programs`
-- `/admin/programs/:id`
-- `/admin/programs/:id/batches/:batchId`
+- `<operations-base>/opportunities`
+- `<operations-base>/opportunities/new`
+- `<operations-base>/opportunities/:id`
+- `<operations-base>/programs`
+- `<operations-base>/programs/:id`
+- `<operations-base>/programs/:id/batches/:batchId`
 
 Opportunity details include title, category, organizer, eligibility, age range, gender, location, seats, deadline, status, application fields, official source, SEO fields and publication state. Program details include batches, registration windows, trainers, venues and completion reports.
 
@@ -58,15 +74,15 @@ Opportunity details include title, category, organizer, eligibility, age range, 
 
 Routes:
 
-- `/admin/events`
-- `/admin/events/new`
-- `/admin/events/:id`
+- `<operations-base>/events`
+- `<operations-base>/events/new`
+- `<operations-base>/events/:id`
 
 Event details include schedule, venue/map, capacity, registration status, reminders, partners, attendance, audience figures, report, gallery and completion state.
 
-### 4. Applications — `/admin/applications`
+### 4. Applications — `<operations-base>/applications`
 
-The list supports search, opportunity, status, date and eligibility filters. The detail page `/admin/applications/:id` shows:
+The list supports search, opportunity, status, date and eligibility filters. The detail page `<operations-base>/applications/:id` shows:
 
 - Applicant data and eligibility answers
 - Private documents through short-lived signed URLs
@@ -77,7 +93,7 @@ The list supports search, opportunity, status, date and eligibility filters. The
 
 Status flow: `received → under_review → information_requested → shortlisted → approved/rejected → archived`.
 
-### 5. Youth registry — `/admin/youth`
+### 5. Youth registry — `<operations-base>/youth`
 
 The youth profile detail page shows private submission data, talent categories, evidence and consent. Publication is a separate admin action.
 
@@ -87,28 +103,28 @@ Only an approved public projection is exposed to the website. Phone numbers, ide
 
 ### 6. Volunteers and contributions
 
-- `/admin/volunteers`
-- `/admin/contributions`
+- `<operations-base>/volunteers`
+- `<operations-base>/contributions`
 - Detail pages with availability, interests, assigned activity, notes and status
 
 ### 7. Mentors, appointments and Jawan Markaz requests
 
-- `/admin/mentors`
-- `/admin/appointments`
-- `/admin/facility-requests`
+- `<operations-base>/mentors`
+- `<operations-base>/appointments`
+- `<operations-base>/facility-requests`
 
 Admins can maintain demo/real mentor profiles, availability, appointment outcomes and facility-request status.
 
 ### 8. News, notices, projects and reports
 
-- `/admin/news`
-- `/admin/notices`
-- `/admin/projects`
-- `/admin/reports`
+- `<operations-base>/news`
+- `<operations-base>/notices`
+- `<operations-base>/projects`
+- `<operations-base>/reports`
 
 Each editor supports draft, scheduled, published and archived states, official source links, attachments and preview before publication.
 
-### 9. Gallery and media — `/admin/media`
+### 9. Gallery and media — `<operations-base>/media`
 
 - Upload approved public images to ImageKit using server-generated authentication
 - Record alt text, caption, credit, activity date, tags and linked event/project
@@ -117,29 +133,29 @@ Each editor supports draft, scheduled, published and archived states, official s
 
 ### 10. Officers, services and site settings
 
-- `/admin/officers`: current and former officers, term dates, profile and ordering
-- `/admin/services`: public services and Jawan Markaz facilities
-- `/admin/settings`: office contact data, opening hours, urgent banner, social links, homepage selections and default SEO
+- `<operations-base>/officers`: current and former officers, term dates, profile and ordering
+- `<operations-base>/services`: public services and Jawan Markaz facilities
+- `<operations-base>/settings`: office contact data, opening hours, urgent banner, social links, homepage selections and default SEO
 
 Changing the current officer should automatically move the previous officer into history rather than delete the record.
 
 ### 11. Messages and requests
 
-- `/admin/messages`: contact messages, complaints and suggestions
-- `/admin/partnerships`: sponsorship/partnership requests
+- `<operations-base>/messages`: contact messages, complaints and suggestions
+- `<operations-base>/partnerships`: sponsorship/partnership requests
 - Assignment, internal notes, response status and archive controls
 
 ### 12. System
 
-- `/admin/users`: invite, disable and assign administrator roles
-- `/admin/notifications`: delivery status, failure reason and safe resend controls
-- `/admin/audit-log`: actor, action, entity, before/after summary and timestamp
+- `<operations-base>/users`: invite and disable administrators
+- `<operations-base>/notifications`: delivery status, failure reason and safe resend controls
+- `<operations-base>/audit-log`: actor, action, entity, before/after summary and timestamp
 
 ## Database modules
 
 Initial migrations will cover:
 
-- `admin_profiles`, `user_roles`, `role_permissions`
+- `admin_profiles` with one `admin` role and an active/disabled state
 - `opportunities`, `programs`, `program_batches`
 - `applications`, `application_documents`, `application_status_history`, `application_notes`
 - `events`, `event_registrations`, `event_reports`, `event_partners`
@@ -168,8 +184,8 @@ Public endpoints:
 
 Admin endpoints:
 
-- Authenticated CRUD under `/api/admin/*`
-- Role checks on every action
+- Authenticated CRUD under `/api/internal/*`
+- Active-admin checks on every action
 - Server-side validation and normalized error responses
 - Pagination, filtering and safe sorting
 - Audit event for every publish, status, role and settings mutation
@@ -177,8 +193,8 @@ Admin endpoints:
 
 Upload endpoints:
 
-- `/api/admin/media/auth` returns short-lived ImageKit upload authentication
-- `/api/admin/documents/:id/url` returns an authorized, short-lived Supabase signed URL
+- `/api/internal/media/auth` returns short-lived ImageKit upload authentication
+- `/api/internal/documents/:id/url` returns an authorized, short-lived Supabase signed URL
 - Public forms use controlled private-document upload paths and allowed file type/size rules
 
 ## Email plan with Resend
@@ -223,6 +239,8 @@ Do not send registrar, Vercel, Supabase, ImageKit or Resend passwords through ch
 | `SUPABASE_ACCESS_TOKEN` | Scoped Supabase personal access token | Optional CLI/CI secret | Only if automated project linking is used |
 | `VITE_IMAGEKIT_PUBLIC_KEY` | ImageKit Developer options | Public browser config | Media phase |
 | `VITE_IMAGEKIT_URL_ENDPOINT` | ImageKit URL endpoints | Public browser config | Media phase |
+| `VITE_ADMIN_BASE_PATH` | A non-obvious environment-specific path chosen by the integration owner | Browser config; discoverable in the bundle | Admin activation |
+| `VITE_ENABLE_ADMIN_DESIGN_PREVIEW` | Local development only | Browser config; production build ignores it | Design approval only |
 | `IMAGEKIT_PRIVATE_KEY` | Restricted ImageKit API key | Server only | Media phase |
 | `RESEND_API_KEY` | Domain-scoped sending-only Resend key | Server only | Notification phase |
 | `EMAIL_FROM` | Verified Resend sender, for example `DYO Swat <notifications@mail.example.org>` | Server config | Notification phase |
@@ -267,7 +285,7 @@ Never place secret, private, database-password or access-token values in `VITE_`
 
 - Environment contract and local/preview/production separation
 - Supabase migrations, generated TypeScript types and seed strategy
-- RLS, private buckets, roles and invite-only admin auth
+- RLS, private buckets, the single `admin` role and invite-only admin auth
 - Vercel function router, validation, error handling and audit utility
 - Protected admin shell with dashboard/navigation placeholders
 
@@ -296,7 +314,7 @@ Never place secret, private, database-password or access-token values in `VITE_`
 
 - Migrations reproduce the schema from an empty Supabase project.
 - Every exposed table has reviewed grants and RLS policies.
-- An invited admin can sign in and only see routes permitted by their role.
+- An invited, active administrator can sign in and use the protected operations route; inactive or unauthenticated access receives a not-found response.
 - Public and admin API requests use runtime validation and typed responses.
 - Secret keys are server-only and absent from the browser bundle.
 - Sensitive documents use a private bucket and expiring authorized URLs.
