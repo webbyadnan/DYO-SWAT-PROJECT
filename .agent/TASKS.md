@@ -41,7 +41,17 @@ Update the status and owner before beginning work. Valid statuses: `available`, 
 
 ## Backend and admin foundation — three-member assignment
 
-Complete foundation tasks before feature tasks that depend on them. Branches must start from the latest `main`.
+Complete foundation tasks before feature tasks that depend on them. Every branch must start from the latest `main` and must be updated from `origin/main` again before its pull request is submitted.
+
+### Mandatory workflow for every member task
+
+1. Update locally before starting: `git switch main`, `git pull --ff-only origin main`, then create the task branch shown below.
+2. Change the task status to `in progress` in this file and add a short ownership note to `.agent/HANDOFF.md` in the first commit.
+3. Work only inside the assigned scope. Reuse the approved admin shell, typed interfaces, Lucide icons and existing shared components. Do not edit public-site design or shared routing unless the handoff log records the coordination.
+4. Before submission, run `git fetch origin` and merge `origin/main` into the task branch. Resolve conflicts on the task branch—never by overwriting another member's work.
+5. Run `npm run typecheck`, `npm run build` and `git diff --check`. Test the affected pages at desktop and mobile widths and include screenshots when the work changes UI.
+6. Push the task branch and open a pull request targeting `main`. The PR description must contain: task ID, summary, pages/routes added, files or shared components changed, screenshots, verification results, known limitations, and any Supabase/ImageKit/API assumptions.
+7. Update the task to `in review` and add the PR link to `.agent/HANDOFF.md`. Do not merge your own PR; wait for the integration owner to review and merge it.
 
 ### Integration owner
 
@@ -55,15 +65,47 @@ Complete foundation tasks before feature tasks that depend on them. Branches mus
 
 | ID | Task | Status | Owner | Suggested branch |
 | --- | --- | --- | --- | --- |
-| A1-1 | Content and delivery management — build admin CRUD pages for opportunities, programs, batches and events using the approved shell, shared tables, filters, forms and demo adapters | available after foundation merge | Sana Abdus Salam | `feature/admin-content-delivery` |
-| A1-2 | Editorial, media and site settings — build managers for news, notices, projects, officers, services and mentors, plus the ImageKit media/gallery UI, homepage selections, office settings and SEO forms | available after foundation merge; uploads blocked by B0-2 | Sana Abdus Salam | `feature/admin-media-settings` |
+| A1-1 | Content and delivery management | available | Sana Abdus Salam | `feature/admin-content-delivery` |
+| A1-2 | Editorial, media and site settings | available; live uploads blocked by B0-2 | Sana Abdus Salam | `feature/admin-media-settings` |
+
+#### A1-1 — Content and delivery management
+
+Build complete admin list, create, edit and detail experiences for opportunities, programs, program batches and events. Opportunity forms must cover category, organizer, eligibility, age and gender requirements, location, seats, deadline, status, application requirements and publication state. Program management must support multiple batches, registration periods, trainers, venues and completion reports. Event management must cover schedule, venue/map information, capacity, registration state, partners, attendance figures, post-event reports and gallery assignment.
+
+Use the approved operations shell and extract reusable typed table, filter, form-section and status components where appropriate. Until Supabase APIs are ready, use clearly labelled typed demo adapters that can later be replaced without redesigning the pages. Include loading, empty, validation, error and success states. Actions may be simulated locally, but the interface must never imply that demo changes were permanently saved.
+
+**Acceptance:** responsive list and form pages; working client-side search/filter controls; validated create/edit forms; accessible labels and keyboard behavior; no `any`; no secrets; no changes to the approved public design; typecheck/build/diff checks pass; PR targets `main` and follows the mandatory workflow above.
+
+#### A1-2 — Editorial, media and site settings
+
+Build management pages for news, notices, projects, current/former officers, services, mentors and their publication/order states. Add the ImageKit-ready media library and gallery-management UI with asset search, album assignment, alt text, caption, credit, usage location and publish readiness. Add settings forms for office contact details, opening hours, urgent announcement banner, social links, homepage selections and default SEO metadata.
+
+Use typed demo adapters until the API is available. The media UI must prepare upload and selection flows without putting the ImageKit private key in React; real signing/upload calls remain server-side work under B0-2. Include previews, validation, unsaved-change feedback, empty/error/loading states and confirmation for destructive actions.
+
+**Acceptance:** all assigned managers are reachable from the approved navigation; forms and tables are responsive and keyboard accessible; media metadata and settings validation work locally; sensitive keys never enter browser code; no unrelated public-site changes; typecheck/build/diff checks pass; PR targets `main` and follows the mandatory workflow above.
 
 ### Asim Khan — submissions and notifications
 
 | ID | Task | Status | Owner | Suggested branch |
 | --- | --- | --- | --- | --- |
-| A2-1 | Submission review workflows — build application, youth-registry and volunteer queues with search, filters, detail views, consent/document indicators, status actions and internal notes | available after foundation merge | Asim Khan | `feature/admin-review-workflows` |
-| A2-2 | Service requests and operations log — build appointment, facility, contact and partnership request pages, plus status history, notification logs, safe retry controls and the audit-log interface | available after foundation merge; delivery blocked by B0-2 | Asim Khan | `feature/admin-service-operations` |
+| A2-1 | Submission review workflows | available | Asim Khan | `feature/admin-review-workflows` |
+| A2-2 | Service requests and operations log | available; live delivery blocked by B0-2 | Asim Khan | `feature/admin-service-operations` |
+
+#### A2-1 — Submission review workflows
+
+Build admin queues and detail views for opportunity applications, youth-registry profiles and volunteer registrations. Lists must support search and filters for type, status and submission date. Detail views must clearly separate personal information, eligibility answers, consent, evidence/document indicators, status history and internal notes. Add safe status actions such as new, under review, needs information, shortlisted/approved, rejected and archived, using only the statuses relevant to each submission type.
+
+Youth profiles stay private by default and may only be marked publishable when consent is recorded. Sensitive documents must be represented as protected server-delivered resources—never as public ImageKit URLs or permanent browser credentials. Use typed demo adapters until Supabase and protected document endpoints are ready, with clear simulated-save messaging and complete loading, empty, error and permission-denied states.
+
+**Acceptance:** responsive and accessible queues/detail views; working search and filters; status/notes interactions with confirmation where needed; privacy and consent rules are visible in the UI; no `any`; no exposed personal demo data or secrets; typecheck/build/diff checks pass; PR targets `main` and follows the mandatory workflow above.
+
+#### A2-2 — Service requests and operations log
+
+Build management pages for mentor appointments, Jawan Markaz/facility requests, contact messages, complaints/suggestions and partnership requests. Each queue needs search, status and date filters, a detail view, assignment/internal notes, response state and archive controls. Also build reusable status-history, notification-delivery and audit-log views. Notification records must show channel, recipient-safe summary, delivery state, failure reason and a confirmation-based retry action; the audit log must show actor, action, entity and timestamp without exposing secret values.
+
+Use typed demo adapters until the Express/Supabase/Resend endpoints are available. Retry and response actions must be visibly simulated and structured so real API mutations can replace them later. Include loading, empty, failure, retrying and success states, plus request IDs in error presentation.
+
+**Acceptance:** all assigned queues and log views are responsive, searchable and keyboard accessible; safe confirmations exist for retry/archive actions; notification and audit details avoid secret leakage; no unrelated shared/public changes; typecheck/build/diff checks pass; PR targets `main` and follows the mandatory workflow above.
 
 ## Task completion checklist
 
