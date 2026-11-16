@@ -2,6 +2,34 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 2026-11-16 — Backend and admin architecture plan
+
+**Owner:** Integration owner
+
+**Branch:** `codex/backend-admin-plan`
+
+**Status:** complete
+
+### Completed
+
+- Defined the Supabase, Vercel function, ImageKit, private-document storage and Resend architecture.
+- Defined the admin information architecture, roles, status workflows, database modules, API boundaries and delivery phases.
+- Assigned three sequenced tasks each to the integration owner, Sana Abdus Salam and Asim Khan.
+- Updated `.env.example` to prefer current Supabase publishable/secret keys and separate browser, server, migration and optional configuration.
+- Recorded the domain, DNS, sender verification and credential checklist in `docs/BACKEND-ADMIN-PLAN.md`.
+
+### Security decisions
+
+- ImageKit is for approved public media; sensitive applicant documents use private Supabase Storage.
+- Supabase secret keys, ImageKit private keys and Resend keys remain server-only.
+- Public applicants do not require accounts; administrator accounts are invite-only and role-controlled.
+
+### Next step
+
+- Create the Supabase project and required credentials, then claim B0-1 on `feature/backend-foundation`.
+
+---
+
 ## 2026-11-16 — Integrated React regression and deployment transition
 
 **Owner:** Codex
