@@ -7,7 +7,7 @@ export default function ApplyPage() {
   const opportunity = getApplyOpportunity(searchParams.get('opportunity'))
 
   return (
-    <main id="main-content">
+    <>
       <section className="inner-hero inner-hero--split">
         <div>
           <p className="eyebrow">Application form</p>
@@ -26,6 +26,6 @@ export default function ApplyPage() {
       <section className="content-shell">
         <ApplyForm opportunityId={opportunity?.id} />
       </section>
-    </main>
+    </>
   )
 }

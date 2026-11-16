@@ -2,6 +2,43 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 2026-11-16 — Integrated React regression and deployment transition
+
+**Owner:** Codex
+
+**Branch:** `codex/react-regression-deploy`
+
+**Status:** complete
+
+### Completed
+
+- Audited all 26 public routes at 1440×900 and 390×844 with no broken images, migration placeholders or horizontal overflow.
+- Standardised the shared layout on one focusable `<main id="main-content">`, making the skip link and main landmark available on every route without nested main elements.
+- Added a dedicated React not-found page and wildcard route instead of rendering an empty layout for unknown URLs.
+- Verified mobile navigation, the Youth of Swat dropdown, form labels, duplicate IDs, application and appointment modals, Escape closing and trigger-focus restoration.
+- Replaced the static-prototype Vercel rewrites with the standard Vite SPA fallback to `/index.html`; `static-site/` remains preserved as reference material.
+
+### Shared-file coordination
+
+- `src/App.tsx` now owns the wildcard not-found route and no longer imports the migration placeholder.
+- `src/components/layout/SiteLayout.tsx` now owns the single main landmark for every public page.
+- `vercel.json`, README, migration documentation and task status now record the React deployment transition.
+
+### Verification
+
+- `npm run typecheck`: pass
+- `npm run build`: pass
+- `git diff --check`: pass
+- 27 direct route requests, including the not-found route: HTTP 200 in local production preview
+- Desktop/mobile public-route audit: pass
+- Form label and duplicate-ID audit: pass
+
+### Next phase
+
+- Start the Supabase schema, server-side API contracts and authenticated admin foundation.
+
+---
+
 ## 2026-11-16 — Public React route review fixes and integration
 
 **Owners:** Sana Abdus Salam (M1-1, M1-2 and M1-3), Asim Khan (M2-3), Integration owner (review and merge)

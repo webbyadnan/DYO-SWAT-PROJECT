@@ -35,10 +35,10 @@ Youth profiles remain private by default and may be published only after DYO rev
 - Opportunities, opportunity detail and program detail pages are implemented under `src/pages/` with typed data and reusable cards.
 - Services, Jawan Markaz, mentors, mentor booking and contact are reviewed and complete, with reusable cards, a shared appointment dialog and mock form references.
 - Youth registration, apply, volunteer and application status are implemented with the same shared accessible modal, reusable form controls and mock `REG-`/`APP-`/`VOL-` references.
-- All planned public routes have reviewed React implementations. `MigrationPlaceholder` remains only as a defensive router fallback and is not expected on a defined public route.
+- All planned public routes have reviewed React implementations. The migration placeholder was removed and unknown paths now show a dedicated React not-found page.
 - `static-site/` is the approved content and visual source of truth.
-- Vercel still serves the static prototype intentionally.
-- `scripts/copy-static-prototype.mjs` copies it into the Vite production output.
+- Vercel is configured to serve the React SPA with deep-link fallback to `index.html`.
+- `scripts/copy-static-prototype.mjs` retains the approved prototype in the Vite output as reference material.
 - Backend, Supabase, ImageKit and admin features have not been implemented yet.
 
 ## Planned backend architecture
@@ -53,10 +53,11 @@ Proposed data modules include opportunities, programs/batches, applications, app
 
 ## Current priorities
 
-1. Review mobile behavior, accessibility, content and animations across the integrated React application.
-2. Switch the Vercel deployment to the React SPA after that regression pass and the final content check.
-3. Design the Supabase schema and serverless API.
-4. Build the admin panel and connect public forms.
+1. Design the Supabase schema, row-level security and TypeScript domain contracts.
+2. Establish the Vercel serverless API foundation and server-side validation.
+3. Build Supabase-authenticated admin access and role permissions.
+4. Connect the public forms and content pages to reviewed dynamic data.
+5. Add ImageKit upload signing and media-management workflows.
 
 ## Non-negotiable constraints
 

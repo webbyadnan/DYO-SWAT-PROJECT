@@ -2,7 +2,7 @@ import ApplicationStatusForm from '../components/forms/ApplicationStatusForm'
 
 export default function ApplicationStatusPage() {
   return (
-    <main id="main-content">
+    <>
       <section className="inner-hero inner-hero--split">
         <div>
           <p className="eyebrow">Private status lookup</p>
@@ -21,6 +21,6 @@ export default function ApplicationStatusPage() {
       <section className="content-shell">
         <ApplicationStatusForm />
       </section>
-    </main>
+    </>
   )
 }

@@ -4,7 +4,7 @@ import { contactCards } from '../data/contactData'
 
 export default function ContactPage() {
   return (
-    <main id="main-content">
+    <>
       <section className="inner-hero inner-hero--split">
         <div>
           <p className="eyebrow">Office contact</p>
@@ -41,6 +41,6 @@ export default function ContactPage() {
         </div>
         <ContactForm />
       </section>
-    </main>
+    </>
   )
 }

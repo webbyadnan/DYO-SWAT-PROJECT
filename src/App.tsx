@@ -10,7 +10,7 @@ import HomePage from './pages/HomePage'
 import JawanMarkazPage from './pages/JawanMarkazPage'
 import MentorBookingPage from './pages/MentorBookingPage'
 import MentorsPage from './pages/MentorsPage'
-import MigrationPlaceholder from './pages/MigrationPlaceholder'
+import NotFoundPage from './pages/NotFoundPage'
 import OpportunitiesPage from './pages/OpportunitiesPage'
 import OpportunityDetailPage from './pages/OpportunityDetailPage'
 import ProgramDetailPage from './pages/ProgramDetailPage'
@@ -93,13 +93,10 @@ export default function App() {
               <Route
                 key={route.path}
                 path={route.path}
-                element={
-                  migratedRoutes[route.path] ?? (
-                    <MigrationPlaceholder title={route.title} description={route.description} />
-                  )
-                }
+                element={migratedRoutes[route.path] ?? <NotFoundPage />}
               />
             ))}
+            <Route path="*" element={<NotFoundPage />} />
           </Route>
         </Routes>
       </FormDialogProvider>

@@ -7,7 +7,7 @@ export default function ServicesPage() {
   const { openAppointment } = useAppointmentDialog()
 
   return (
-    <main id="main-content">
+    <>
       <section className="inner-hero inner-hero--split">
         <div>
           <p className="eyebrow">Clear service pathways</p>
@@ -58,6 +58,6 @@ export default function ServicesPage() {
           <ButtonLink to="/contact">Ask for guidance</ButtonLink>
         </div>
       </section>
-    </main>
+    </>
   )
 }

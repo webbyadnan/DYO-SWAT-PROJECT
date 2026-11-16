@@ -7,7 +7,7 @@ export default function MentorsPage() {
   const { openAppointment } = useAppointmentDialog()
 
   return (
-    <main id="main-content">
+    <>
       <section className="inner-hero inner-hero--split">
         <div>
           <p className="eyebrow">Mentorship</p>
@@ -69,6 +69,6 @@ export default function MentorsPage() {
           <ButtonLink to="/contact">Express interest</ButtonLink>
         </div>
       </section>
-    </main>
+    </>
   )
 }

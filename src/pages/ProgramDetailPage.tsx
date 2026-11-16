@@ -8,7 +8,7 @@ export default function ProgramDetailPage() {
 
   if (!program) {
     return (
-      <main id="main-content">
+      <>
         <section className="inner-hero">
           <div>
             <p className="eyebrow">Programs</p>
@@ -23,7 +23,7 @@ export default function ProgramDetailPage() {
             Back to opportunities
           </ButtonLink>
         </section>
-      </main>
+      </>
     )
   }
 
@@ -31,7 +31,7 @@ export default function ProgramDetailPage() {
 
   if (!detail) {
     return (
-      <main id="main-content">
+      <>
         <section className="inner-hero">
           <p className="eyebrow">Program area</p>
           <h1>{program.title}</h1>
@@ -58,12 +58,12 @@ export default function ProgramDetailPage() {
             </section>
           </div>
         </section>
-      </main>
+      </>
     )
   }
 
   return (
-    <main id="main-content">
+    <>
       <section className="inner-hero">
         <p className="eyebrow">{detail.eyebrow}</p>
         <h1>{detail.title}</h1>
@@ -140,6 +140,6 @@ export default function ProgramDetailPage() {
           </div>
         </aside>
       </section>
-    </main>
+    </>
   )
 }

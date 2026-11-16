@@ -14,7 +14,7 @@ The approved static prototype in `static-site/` remains the visual and content s
 
 ## Integration status
 
-All six member migration tasks were reviewed and integrated on 16 November 2026. The remaining migration work is the combined responsive/accessibility regression pass and final client-facing content check. Vercel continues to serve the approved static prototype until those checks are complete.
+All six member migration tasks were reviewed and integrated on 16 November 2026. The combined responsive/accessibility regression passed, the migration placeholder was removed, a React not-found route was added and Vercel was switched to the React SPA fallback. The approved static prototype remains available as reference material.
 
 ## Shared rules
 
@@ -84,3 +84,5 @@ Suggested branch: `feature/react-forms`
 - Navigation, footer, animations and responsive behavior are consistent.
 - `npm run build` succeeds and Vercel SPA rewrites are enabled.
 - The approved static prototype is retained for reference until final client acceptance.
+
+Status: complete on 16 November 2026. Backend, database, media and admin-panel work continue as separate phases.

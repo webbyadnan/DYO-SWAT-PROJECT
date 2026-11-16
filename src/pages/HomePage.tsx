@@ -26,7 +26,7 @@ function RegistrationCard({ item }: RegistrationCardProps) {
 
 export default function HomePage() {
   return (
-    <main id="main-content">
+    <>
       <section className="hero">
         <div className="hero__copy">
           <p className="eyebrow">A public platform for young Swat</p>
@@ -92,6 +92,6 @@ export default function HomePage() {
           <div className="home-gallery-grid">{['01', '02', '04', '05'].map((number) => <Link to="/gallery" key={number}><img src={`/assets/images/gallery/dyo-activity-${number}.jpg`} alt="DYO Swat field activity" /></Link>)}</div>
         </div>
       </section>
-    </main>
+    </>
   )
 }
