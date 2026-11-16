@@ -2,7 +2,7 @@
 
 Official web application project for the District Youth Office (DYO), Swat. The platform will publish youth opportunities, programs, events, services, leadership information, media, youth profiles and application services.
 
-The approved frontend prototype is being migrated from static HTML into a production React application. Backend and admin development will begin after the public React migration is complete.
+The approved frontend prototype has been migrated from static HTML into the production React application. The repository is ready for the Supabase, API and admin-panel phase.
 
 ## Current project status
 
@@ -14,10 +14,11 @@ The approved frontend prototype is being migrated from static HTML into a produc
 - React youth, organization, events and media pages: reviewed and complete
 - React youth registration, apply, volunteer and application status: reviewed and complete
 - Shared accessible modal, reusable cards, form controls and mock form references: implemented
-- Planned public React routes: migrated and integrated; responsive/accessibility regression remains
+- Planned public React routes: migrated, integrated and regression-tested
+- React SPA deep-link and not-found handling: complete
 - Supabase, ImageKit and API integration: planned after the React migration
 - Admin panel: planned after the backend foundation
-- Current Vercel deployment: intentionally serves the approved static prototype
+- Vercel routing: configured to serve the React SPA; the approved static prototype remains in `static-site/`
 
 See [the migration plan](docs/REACT-MIGRATION-PLAN.md) and [the team task board](.agent/TASKS.md) for the detailed status.
 
@@ -64,7 +65,7 @@ Never commit `.env`, `.env.local`, Supabase service-role keys or ImageKit privat
 
 ```bash
 npm run dev       # Start the Vite development server
-npm run build     # Build React and retain the approved static deployment
+npm run build     # Build React and retain a reference copy of the approved static prototype
 npm run preview   # Preview the production build
 npm run typecheck # Run strict TypeScript checking
 npm run check     # Run the current project verification command
@@ -120,17 +121,11 @@ Documentation is part of every change. Update `README.md` and the relevant `.age
 
 A feature is not considered complete when its documentation is stale.
 
-## Deployment transition
+## Deployment
 
-The build currently copies `static-site/` into `dist/static-site/`, and `vercel.json` continues routing visitors to that approved prototype. This protects the client demo while React pages are under construction.
+`vercel.json` now uses the standard Vite SPA fallback to `index.html`, so direct links such as `/events/...` and `/opportunities/...` load through React Router. The approved prototype is still retained in `static-site/` and copied to `dist/static-site/` as a reference artifact; it is no longer the primary site route.
 
-Only switch Vercel to the React SPA after:
-
-- every public route has a reviewed React equivalent;
-- no migration placeholder remains on a public route;
-- responsive navigation, modal forms and footer behavior are verified;
-- `npm run build` passes;
-- the client-facing content is rechecked.
+The public React migration passed route, responsive, form-label, modal-focus, image and horizontal-overflow checks at desktop and mobile sizes. Future deployments must continue to pass `npm run typecheck` and `npm run build`.
 
 ## Project documentation
 

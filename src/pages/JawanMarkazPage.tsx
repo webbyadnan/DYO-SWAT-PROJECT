@@ -9,7 +9,7 @@ export default function JawanMarkazPage() {
   const { openAppointment } = useAppointmentDialog()
 
   return (
-    <main id="main-content">
+    <>
       <section className="inner-hero inner-hero--split">
         <div>
           <p className="eyebrow">A place to learn, work and connect</p>
@@ -78,6 +78,6 @@ export default function JawanMarkazPage() {
         </div>
         <AppointmentForm mode="service" />
       </section>
-    </main>
+    </>
   )
 }

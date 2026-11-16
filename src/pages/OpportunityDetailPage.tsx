@@ -11,7 +11,7 @@ export default function OpportunityDetailPage() {
 
   if (!opportunity) {
     return (
-      <main id="main-content">
+      <>
         <section className="inner-hero">
           <div>
             <p className="eyebrow">Opportunities</p>
@@ -26,14 +26,14 @@ export default function OpportunityDetailPage() {
             Back to opportunities
           </ButtonLink>
         </section>
-      </main>
+      </>
     )
   }
 
   const { detail } = opportunity
 
   return (
-    <main id="main-content">
+    <>
       <section className="inner-hero inner-hero--split">
         <div>
           <p className="eyebrow">{detail.eyebrow}</p>
@@ -148,6 +148,6 @@ export default function OpportunityDetailPage() {
           </div>
         </aside>
       </section>
-    </main>
+    </>
   )
 }

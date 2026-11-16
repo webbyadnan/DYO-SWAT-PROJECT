@@ -2,7 +2,7 @@ import VolunteerForm from '../components/forms/VolunteerForm'
 
 export default function VolunteerPage() {
   return (
-    <main id="main-content">
+    <>
       <section className="inner-hero inner-hero--split">
         <div>
           <p className="eyebrow">Community participation</p>
@@ -24,6 +24,6 @@ export default function VolunteerPage() {
       <section className="content-shell">
         <VolunteerForm />
       </section>
-    </main>
+    </>
   )
 }

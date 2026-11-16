@@ -7,7 +7,7 @@ export default function MentorBookingPage() {
   const mentor = mentorById(searchParams.get('mentor'))
 
   return (
-    <main id="main-content">
+    <>
       <section className="inner-hero">
         <div>
           <p className="eyebrow">Mentor appointment</p>
@@ -22,6 +22,6 @@ export default function MentorBookingPage() {
       <section className="content-shell">
         <AppointmentForm mode="mentor" defaultMentorId={mentor?.id} showHeading />
       </section>
-    </main>
+    </>
   )
 }

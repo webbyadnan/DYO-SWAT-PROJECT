@@ -2,7 +2,7 @@ import RegistrationForm from '../components/forms/RegistrationForm'
 
 export default function RegistrationPage() {
   return (
-    <main id="main-content">
+    <>
       <section className="inner-hero inner-hero--split">
         <div>
           <p className="eyebrow">Swat residents aged 15–29</p>
@@ -24,6 +24,6 @@ export default function RegistrationPage() {
       <section className="content-shell">
         <RegistrationForm />
       </section>
-    </main>
+    </>
   )
 }

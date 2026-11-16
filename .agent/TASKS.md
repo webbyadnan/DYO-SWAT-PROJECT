@@ -9,8 +9,8 @@ Update the status and owner before beginning work. Valid statuses: `available`, 
 | React/TypeScript/Vite/Tailwind foundation | complete | Integration owner | `main` |
 | Shared header, footer, router and homepage | complete | Integration owner | `main` |
 | Review and integrate teammate branches | complete | Integration owner | `main` |
-| Responsive and accessibility regression pass | available | Integration owner | to be created |
-| Switch Vercel from static prototype to React | blocked until all routes pass review | Integration owner | to be created |
+| Responsive and accessibility regression pass | complete | Codex | `codex/react-regression-deploy` |
+| Switch Vercel from static prototype to React | complete | Codex | `codex/react-regression-deploy` |
 
 ## Member 1 — public content and media
 
@@ -32,10 +32,10 @@ Update the status and owner before beginning work. Valid statuses: `available`, 
 
 | Task | Status |
 | --- | --- |
-| Supabase schema and authentication | planned |
+| Supabase schema and authentication | available |
 | ImageKit upload and delivery integration | planned |
-| Vercel serverless Express API | planned |
-| Admin dashboard and role permissions | planned |
+| Vercel serverless Express API | available |
+| Admin dashboard and role permissions | available after schema/API foundation |
 | Email/SMS notifications | planned |
 | Production security, backups and monitoring | planned |
 

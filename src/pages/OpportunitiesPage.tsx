@@ -37,7 +37,7 @@ export default function OpportunitiesPage() {
   }, [query, category, status])
 
   return (
-    <main id="main-content">
+    <>
       <section className="inner-hero inner-hero--split">
         <div>
           <p className="eyebrow">Registrations and program areas</p>
@@ -147,6 +147,6 @@ export default function OpportunitiesPage() {
           ))}
         </div>
       </section>
-    </main>
+    </>
   )
 }

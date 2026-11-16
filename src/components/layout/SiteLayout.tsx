@@ -21,7 +21,9 @@ export default function SiteLayout() {
           <ArrowRight className="ui-icon" aria-hidden="true" />
         </Link>
       </div>
-      <Outlet />
+      <main id="main-content" tabIndex={-1}>
+        <Outlet />
+      </main>
       <SiteFooter />
     </>
   )
