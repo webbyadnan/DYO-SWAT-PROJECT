@@ -27,7 +27,7 @@ Add new entries directly below this introduction, newest first. Keep notes factu
 - Updated the backend/admin plan to use one full-access `admin` role and environment-configured operations routes instead of `/admin`.
 - Added routed foundation pages for Applications, Youth Registry, Programs & Events, News & Content, Media Library and Site Settings under the environment-configured operations base.
 - Added typed page configuration, reusable responsive record tables, summary metrics and explicit ready/loading/error-state guidance. All displayed records are marked as demo data until Supabase adapters are connected.
-- Split the remaining admin work into three non-overlapping tasks for Sana and three for Asim in `.agent/TASKS.md`.
+- Consolidated the remaining admin work into two non-overlapping tasks for Sana and two for Asim in `.agent/TASKS.md`.
 
 ### Shared-file coordination
 

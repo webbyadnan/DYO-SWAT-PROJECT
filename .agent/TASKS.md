@@ -55,17 +55,15 @@ Complete foundation tasks before feature tasks that depend on them. Branches mus
 
 | ID | Task | Status | Owner | Suggested branch |
 | --- | --- | --- | --- | --- |
-| A1-1 | Opportunities, programs, batches and events manager pages using the approved admin components | available after foundation merge | Sana Abdus Salam | `feature/admin-program-delivery` |
-| A1-2 | News, notices, projects, officers, services and mentor manager pages | available after foundation merge | Sana Abdus Salam | `feature/admin-editorial-content` |
-| A1-3 | ImageKit media/gallery manager, homepage selections, office settings and SEO forms | available after foundation merge; uploads blocked by B0-2 | Sana Abdus Salam | `feature/admin-media-settings` |
+| A1-1 | Content and delivery management — build admin CRUD pages for opportunities, programs, batches and events using the approved shell, shared tables, filters, forms and demo adapters | available after foundation merge | Sana Abdus Salam | `feature/admin-content-delivery` |
+| A1-2 | Editorial, media and site settings — build managers for news, notices, projects, officers, services and mentors, plus the ImageKit media/gallery UI, homepage selections, office settings and SEO forms | available after foundation merge; uploads blocked by B0-2 | Sana Abdus Salam | `feature/admin-media-settings` |
 
 ### Asim Khan — submissions and notifications
 
 | ID | Task | Status | Owner | Suggested branch |
 | --- | --- | --- | --- | --- |
-| A2-1 | Applications and youth-registry queues with search, filters, detail drawers and demo adapters | available after foundation merge | Asim Khan | `feature/admin-submission-queues` |
-| A2-2 | Volunteer, appointment, facility, contact and partnership request-management pages | available after foundation merge | Asim Khan | `feature/admin-service-requests` |
-| A2-3 | Status history, internal notes, notification log, safe retry controls and audit-log pages | available after foundation merge; delivery blocked by B0-2 | Asim Khan | `feature/admin-operations-log` |
+| A2-1 | Submission review workflows — build application, youth-registry and volunteer queues with search, filters, detail views, consent/document indicators, status actions and internal notes | available after foundation merge | Asim Khan | `feature/admin-review-workflows` |
+| A2-2 | Service requests and operations log — build appointment, facility, contact and partnership request pages, plus status history, notification logs, safe retry controls and the audit-log interface | available after foundation merge; delivery blocked by B0-2 | Asim Khan | `feature/admin-service-operations` |
 
 ## Task completion checklist
 
