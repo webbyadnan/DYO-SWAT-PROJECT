@@ -10,21 +10,31 @@ import {
   NEWS_UPDATES,
   NEWS_YEARS,
 } from "../data/newsData";
+import type { PublicNewsPost } from "../../shared/publicContent";
+import type { PublicPage } from "../lib/publicContentAdapters";
+import { newsFromApi } from "../lib/publicContentAdapters";
+import { usePublicContent } from "../lib/publicApi";
+import PublicDataState from "../components/content/PublicDataState";
 
 export default function NewsPage() {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState(NEWS_CATEGORIES[0]);
   const [year, setYear] = useState(NEWS_YEARS[0]);
+  const request = usePublicContent<PublicPage<PublicNewsPost> | null>("/api/public/news?pageSize=100", null);
+  const availableUpdates = useMemo(
+    () => request.data?.items.map(newsFromApi) ?? NEWS_UPDATES,
+    [request.data],
+  );
 
   const updates = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return NEWS_UPDATES.filter((u) => {
+    return availableUpdates.filter((u) => {
       const matchesCategory = category === NEWS_CATEGORIES[0] || u.category === category;
       const matchesYear = year === NEWS_YEARS[0] || u.year === year;
       const matchesQuery = !q || [u.title, u.text, u.type].some((v) => v.toLowerCase().includes(q));
       return matchesCategory && matchesYear && matchesQuery;
     });
-  }, [query, category, year]);
+  }, [availableUpdates, query, category, year]);
 
   return (
     <>
@@ -37,6 +47,7 @@ export default function NewsPage() {
       />
 
       <section className="content-shell">
+        <PublicDataState error={request.error} isLoading={request.isLoading} />
         <div className="directory-toolbar">
           <label className="field-label">
             <span>Search updates</span>

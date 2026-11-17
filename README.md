@@ -13,11 +13,12 @@ The approved frontend prototype has been migrated from static HTML into the prod
 - React services, Jawan Markaz, mentors, mentor booking and contact: reviewed and complete
 - React youth, organization, events and media pages: reviewed and complete
 - React youth registration, apply, volunteer and application status: reviewed and complete
+- Public opportunities/programs, events, news, officers, services, Jawan Markaz, mentors and youth profiles now have typed API adapters with approved demo fallback
 - Shared accessible modal, reusable cards, form controls and mock form references: implemented
 - Planned public React routes: migrated, integrated and regression-tested
 - React SPA deep-link and not-found handling: complete
-- Supabase and ImageKit credentials: locally configured; schema and live data integration remain in progress
-- Express TypeScript API: foundation added with normalized health, not-found and error responses
+- Supabase and ImageKit credentials: locally configured; reproducible schema/RLS/storage migrations are in progress under `supabase/`
+- Express TypeScript API: normalized errors/request IDs, active-admin protection, validated submissions and RLS-backed published-content reads
 - Operations interface: approved ShadCN-style Radix UI foundation with routed Applications, Youth Registry, Volunteers, Programs & Events, Content, Media and Settings sections; production access remains disabled until authentication is complete
 - Submission review workflows: typed demo queues and detail views for applications, youth profiles and volunteer registrations with search/filter, consent and protected-document indicators, internal notes, status history and simulated status actions; sensitive documents are never exposed as public URLs
 - Vercel routing: configured to serve the React SPA; the approved static prototype remains in `static-site/`
@@ -75,6 +76,8 @@ npm run dev       # Start the Vite development server
 npm run build     # Build React and retain a reference copy of the approved static prototype
 npm run preview   # Preview the production build
 npm run typecheck # Run strict TypeScript checking
+npm run db:check  # Run repository-level Supabase migration/security checks
+npm run test:api  # Compile and run isolated API/authentication tests
 npm run check     # Run the current project verification command
 ```
 
@@ -86,10 +89,13 @@ npm run check     # Run the current project verification command
 ├── docs/                   # Project plans and technical documentation
 ├── public/assets/          # React application images and public assets
 ├── scripts/                # Build and migration helper scripts
+├── shared/                 # Runtime-validated domain contracts shared by browser and API code
+├── supabase/               # Ordered migrations, private-storage policies and safe local seed data
 ├── src/
 │   ├── admin/              # Routed admin UI foundation and local design preview
 │   ├── components/         # Shared layout and UI components
 │   ├── data/               # Temporary frontend demo data
+│   ├── lib/                # Public API hooks and DTO-to-view adapters
 │   ├── pages/              # Route-level React TypeScript pages
 │   ├── routes/             # Route definitions
 │   └── styles/             # Tailwind entry point and migration styles
@@ -101,7 +107,7 @@ npm run check     # Run the current project verification command
 └── vite.config.ts
 ```
 
-The future `api/` directory will contain TypeScript Vercel serverless backend handlers. Do not add secrets or privileged operations to browser-side React code.
+The `api/` directory contains TypeScript Vercel serverless backend handlers. Do not add secrets or privileged operations to browser-side React code.
 
 ## Team workflow
 

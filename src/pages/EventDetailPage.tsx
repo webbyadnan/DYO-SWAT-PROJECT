@@ -2,10 +2,18 @@ import { Link, useParams } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { PageHero, PrototypeNote } from "../components/media/MediaPageParts";
 import { findEvent } from "../data/eventsData";
+import type { PublicEvent } from "../../shared/publicContent";
+import PublicDataState from "../components/content/PublicDataState";
+import { eventFromApi } from "../lib/publicContentAdapters";
+import { usePublicContent } from "../lib/publicApi";
 
 export default function EventDetailPage() {
   const { eventId } = useParams<{ eventId: string }>();
-  const event = findEvent(eventId);
+  const request = usePublicContent<PublicEvent | null>(
+    eventId ? `/api/public/events/${encodeURIComponent(eventId)}` : "/api/public/events/invalid",
+    null,
+  );
+  const event = request.data ? eventFromApi(request.data) : findEvent(eventId);
 
   if (!event) {
     return (
@@ -55,6 +63,7 @@ export default function EventDetailPage() {
 
       <section className="content-shell detail-layout">
         <div className="detail-content">
+          <PublicDataState error={request.error} isLoading={request.isLoading} />
           {detail.note && <PrototypeNote title={detail.note.title} text={detail.note.text} />}
 
           {event.image && (

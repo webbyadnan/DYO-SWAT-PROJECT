@@ -1,10 +1,20 @@
 import { Link, useParams } from 'react-router-dom'
 import ButtonLink from '../components/ui/ButtonLink'
 import { programs } from '../data/programsData'
+import type { PublicProgram } from '../../shared/publicContent'
+import PublicDataState from '../components/content/PublicDataState'
+import { programFromApi } from '../lib/publicContentAdapters'
+import { usePublicContent } from '../lib/publicApi'
 
 export default function ProgramDetailPage() {
   const { programId } = useParams<{ programId: string }>()
-  const program = programs.find((item) => item.id === programId)
+  const request = usePublicContent<PublicProgram | null>(
+    programId ? `/api/public/programs/${encodeURIComponent(programId)}` : '/api/public/programs/invalid',
+    null,
+  )
+  const program = request.data
+    ? programFromApi(request.data, 0)
+    : programs.find((item) => item.id === programId)
 
   if (!program) {
     return (
@@ -72,6 +82,7 @@ export default function ProgramDetailPage() {
 
       <section className="content-shell detail-layout">
         <div className="detail-content">
+          <PublicDataState error={request.error} isLoading={request.isLoading} />
           <section>
             <h2>Program objectives</h2>
             <p>{detail.objectives}</p>

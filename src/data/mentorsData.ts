@@ -10,6 +10,7 @@ export interface Mentor {
   availability: string
   session: string
   tone: MentorTone
+  isDemo?: boolean
 }
 
 export const mentors: Mentor[] = [

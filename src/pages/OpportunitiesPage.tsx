@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import OpportunityCard from '../components/opportunities/OpportunityCard'
 import ProgramCard from '../components/opportunities/ProgramCard'
+import PublicDataState from '../components/content/PublicDataState'
 import {
   opportunities,
   opportunityCategoryOptions,
@@ -9,16 +10,36 @@ import {
   type OpportunityStatus,
 } from '../data/opportunitiesData'
 import { programs } from '../data/programsData'
+import type { PublicOpportunity, PublicProgram } from '../../shared/publicContent'
+import type { PublicPage } from '../lib/publicContentAdapters'
+import { opportunityFromApi, programFromApi } from '../lib/publicContentAdapters'
+import { usePublicContent } from '../lib/publicApi'
 
 export default function OpportunitiesPage() {
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState<OpportunityCategory | 'all'>('all')
   const [status, setStatus] = useState<OpportunityStatus | 'all'>('all')
+  const opportunityRequest = usePublicContent<PublicPage<PublicOpportunity> | null>(
+    '/api/public/opportunities?pageSize=100',
+    null,
+  )
+  const programRequest = usePublicContent<PublicPage<PublicProgram> | null>(
+    '/api/public/programs?pageSize=100',
+    null,
+  )
+  const availableOpportunities = useMemo(
+    () => opportunityRequest.data?.items.map(opportunityFromApi) ?? opportunities,
+    [opportunityRequest.data],
+  )
+  const availablePrograms = useMemo(
+    () => programRequest.data?.items.map(programFromApi) ?? programs,
+    [programRequest.data],
+  )
 
   const filteredOpportunities = useMemo(() => {
     const search = query.trim().toLowerCase()
 
-    return opportunities.filter((opportunity) => {
+    return availableOpportunities.filter((opportunity) => {
       const matchesCategory = category === 'all' || opportunity.category === category
       const matchesStatus = status === 'all' || opportunity.status === status
       const searchText = [
@@ -34,7 +55,7 @@ export default function OpportunitiesPage() {
 
       return matchesCategory && matchesStatus && matchesSearch
     })
-  }, [query, category, status])
+  }, [availableOpportunities, query, category, status])
 
   return (
     <>
@@ -56,13 +77,19 @@ export default function OpportunitiesPage() {
       </section>
 
       <section className="content-shell">
-        <div className="prototype-note">
-          <strong>First-print prototype</strong>
-          <span>
-            The beautician course below is taken from the official DYO Swat Facebook announcement.
-            Other pathway cards show how future admin-managed listings will appear.
-          </span>
-        </div>
+        <PublicDataState
+          error={opportunityRequest.error ?? programRequest.error}
+          isLoading={opportunityRequest.isLoading || programRequest.isLoading}
+        />
+        {!opportunityRequest.isLive ? (
+          <div className="prototype-note">
+            <strong>First-print prototype</strong>
+            <span>
+              The beautician course below is taken from the official DYO Swat Facebook announcement.
+              Other pathway cards show how future admin-managed listings will appear.
+            </span>
+          </div>
+        ) : null}
 
         <div className="directory-toolbar" aria-label="Opportunity filters">
           <label className="field-label">
@@ -142,7 +169,7 @@ export default function OpportunitiesPage() {
           <p>Programs continue over time; open batches appear in the directory above.</p>
         </div>
         <div className="program-grid program-grid--compact">
-          {programs.map((program) => (
+          {availablePrograms.map((program) => (
             <ProgramCard key={program.id} program={program} />
           ))}
         </div>

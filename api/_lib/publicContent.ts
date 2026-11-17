@@ -1,0 +1,423 @@
+import type { PaginatedResult } from '../../shared/domain.js'
+import type {
+  EventListQuery,
+  NewsListQuery,
+  OpportunityListQuery,
+  ProgramListQuery,
+  PublicEvent,
+  PublicListQuery,
+  PublicMedia,
+  PublicMentor,
+  PublicNewsPost,
+  PublicOfficer,
+  PublicOpportunity,
+  PublicProgram,
+  PublicProgramBatch,
+  PublicService,
+  PublicYouthProfile,
+} from '../../shared/publicContent.js'
+import { getSupabasePublicClient } from './supabasePublic.js'
+
+export interface PublicContentGateway {
+  listOpportunities(query: OpportunityListQuery): Promise<PaginatedResult<PublicOpportunity>>
+  findOpportunity(slug: string): Promise<PublicOpportunity | null>
+  listPrograms(query: ProgramListQuery): Promise<PaginatedResult<PublicProgram>>
+  findProgram(slug: string): Promise<PublicProgram | null>
+  listEvents(query: EventListQuery): Promise<PaginatedResult<PublicEvent>>
+  findEvent(slug: string): Promise<PublicEvent | null>
+  listNews(query: NewsListQuery): Promise<PaginatedResult<PublicNewsPost>>
+  findNewsPost(slug: string): Promise<PublicNewsPost | null>
+  listOfficers(query: PublicListQuery): Promise<PaginatedResult<PublicOfficer>>
+  listServices(query: PublicListQuery): Promise<PaginatedResult<PublicService>>
+  listMentors(query: PublicListQuery): Promise<PaginatedResult<PublicMentor>>
+  listYouthProfiles(query: PublicListQuery): Promise<PaginatedResult<PublicYouthProfile>>
+}
+
+type MediaRow = {
+  id: string
+  url: string
+  alt_text: string
+  caption: string | null
+  credit: string | null
+  width: number | null
+  height: number | null
+}
+
+function range(query: PublicListQuery): [number, number] {
+  const start = (query.page - 1) * query.pageSize
+  return [start, start + query.pageSize - 1]
+}
+
+function escapeLike(value: string): string {
+  return value.replace(/[\\%_]/g, '\\$&')
+}
+
+function result<T>(items: T[], total: number | null, query: PublicListQuery): PaginatedResult<T> {
+  return { items, page: query.page, pageSize: query.pageSize, total: total ?? 0 }
+}
+
+function publicMedia(row: MediaRow): PublicMedia {
+  return {
+    id: row.id,
+    url: row.url,
+    altText: row.alt_text,
+    caption: row.caption,
+    credit: row.credit,
+    width: row.width,
+    height: row.height,
+  }
+}
+
+async function loadMedia(ids: Array<string | null>): Promise<Map<string, PublicMedia>> {
+  const uniqueIds = [...new Set(ids.filter((id): id is string => id !== null))]
+  if (uniqueIds.length === 0) return new Map()
+
+  const client = getSupabasePublicClient()
+  const { data, error } = await client.from('media_assets')
+    .select('id,url,alt_text,caption,credit,width,height')
+    .eq('status', 'published')
+    .in('id', uniqueIds)
+
+  if (error) throw new Error(`Public media lookup failed: ${error.code ?? 'unknown'}`)
+  return new Map((data ?? []).map((row) => [row.id, publicMedia(row)]))
+}
+
+const opportunityColumns = 'id,slug,title,summary,description,category,organizer,eligibility,gender_requirement,minimum_age,maximum_age,location,total_seats,application_opens_at,application_deadline,status,application_fields,official_source_url,published_at'
+const programColumns = 'id,slug,title,summary,description,category,featured,cover_media_id,published_at'
+const eventColumns = 'id,slug,title,summary,description,starts_at,ends_at,venue,map_url,capacity,registration_enabled,registration_deadline,attendance_count,audience_count,cover_media_id,published_at'
+const newsColumns = 'id,slug,title,excerpt,body,category,cover_media_id,published_at'
+
+type OpportunityRow = Awaited<ReturnType<typeof getOpportunityRow>>
+async function getOpportunityRow(slug: string) {
+  const client = getSupabasePublicClient()
+  const { data, error } = await client.from('opportunities').select(opportunityColumns)
+    .eq('slug', slug)
+    .in('status', ['open', 'closed', 'completed'])
+    .not('published_at', 'is', null)
+    .maybeSingle()
+  if (error) throw new Error(`Public opportunity lookup failed: ${error.code ?? 'unknown'}`)
+  return data
+}
+
+function mapOpportunity(row: NonNullable<OpportunityRow>): PublicOpportunity {
+  return {
+    id: row.id,
+    slug: row.slug,
+    title: row.title,
+    summary: row.summary,
+    description: row.description,
+    category: row.category,
+    organizer: row.organizer,
+    eligibility: row.eligibility,
+    genderRequirement: row.gender_requirement,
+    minimumAge: row.minimum_age,
+    maximumAge: row.maximum_age,
+    location: row.location,
+    totalSeats: row.total_seats,
+    applicationOpensAt: row.application_opens_at,
+    applicationDeadline: row.application_deadline,
+    status: row.status as PublicOpportunity['status'],
+    applicationFields: Array.isArray(row.application_fields) ? row.application_fields : [],
+    officialSourceUrl: row.official_source_url,
+    publishedAt: row.published_at as string,
+  }
+}
+
+function mapProgram(row: {
+  id: string; slug: string; title: string; summary: string; description: string; category: string
+  featured: boolean; cover_media_id: string | null; published_at: string | null
+}, media: Map<string, PublicMedia>): PublicProgram {
+  return {
+    id: row.id,
+    slug: row.slug,
+    title: row.title,
+    summary: row.summary,
+    description: row.description,
+    category: row.category,
+    featured: row.featured,
+    cover: row.cover_media_id ? media.get(row.cover_media_id) ?? null : null,
+    publishedAt: row.published_at as string,
+  }
+}
+
+function mapBatch(row: {
+  id: string; title: string; registration_opens_at: string | null; registration_deadline: string | null
+  starts_at: string | null; ends_at: string | null; trainer_names: string[]; venue: string | null
+  capacity: number | null; status: string; completion_report: string | null
+}): PublicProgramBatch {
+  return {
+    id: row.id,
+    title: row.title,
+    registrationOpensAt: row.registration_opens_at,
+    registrationDeadline: row.registration_deadline,
+    startsAt: row.starts_at,
+    endsAt: row.ends_at,
+    trainerNames: row.trainer_names,
+    venue: row.venue,
+    capacity: row.capacity,
+    status: row.status as PublicProgramBatch['status'],
+    completionReport: row.completion_report,
+  }
+}
+
+function mapEvent(row: {
+  id: string; slug: string; title: string; summary: string; description: string; starts_at: string
+  ends_at: string | null; venue: string | null; map_url: string | null; capacity: number | null
+  registration_enabled: boolean; registration_deadline: string | null; attendance_count: number | null
+  audience_count: number | null; cover_media_id: string | null; published_at: string | null
+}, media: Map<string, PublicMedia>): PublicEvent {
+  return {
+    id: row.id,
+    slug: row.slug,
+    title: row.title,
+    summary: row.summary,
+    description: row.description,
+    startsAt: row.starts_at,
+    endsAt: row.ends_at,
+    venue: row.venue,
+    mapUrl: row.map_url,
+    capacity: row.capacity,
+    registrationEnabled: row.registration_enabled,
+    registrationDeadline: row.registration_deadline,
+    attendanceCount: row.attendance_count,
+    audienceCount: row.audience_count,
+    cover: row.cover_media_id ? media.get(row.cover_media_id) ?? null : null,
+    publishedAt: row.published_at as string,
+  }
+}
+
+function mapNews(row: {
+  id: string; slug: string; title: string; excerpt: string; body: string; category: string
+  cover_media_id: string | null; published_at: string | null
+}, media: Map<string, PublicMedia>): PublicNewsPost {
+  return {
+    id: row.id,
+    slug: row.slug,
+    title: row.title,
+    excerpt: row.excerpt,
+    body: row.body,
+    category: row.category,
+    cover: row.cover_media_id ? media.get(row.cover_media_id) ?? null : null,
+    publishedAt: row.published_at as string,
+  }
+}
+
+export const publicContentGateway: PublicContentGateway = {
+  async listOpportunities(query) {
+    const client = getSupabasePublicClient()
+    const [from, to] = range(query)
+    let request = client.from('opportunities').select(opportunityColumns, { count: 'exact' })
+      .in('status', ['open', 'closed', 'completed'])
+      .not('published_at', 'is', null)
+      .order('application_deadline', { ascending: true, nullsFirst: false })
+      .range(from, to)
+    if (query.search) request = request.ilike('title', `%${escapeLike(query.search)}%`)
+    if (query.category) request = request.eq('category', query.category)
+    if (query.status) request = request.eq('status', query.status)
+    const { data, error, count } = await request
+    if (error) throw new Error(`Public opportunity list failed: ${error.code ?? 'unknown'}`)
+    return result((data ?? []).map(mapOpportunity), count, query)
+  },
+
+  async findOpportunity(slug) {
+    const row = await getOpportunityRow(slug)
+    return row ? mapOpportunity(row) : null
+  },
+
+  async listPrograms(query) {
+    const client = getSupabasePublicClient()
+    const [from, to] = range(query)
+    let request = client.from('programs').select(programColumns, { count: 'exact' })
+      .eq('publication_status', 'published')
+      .not('published_at', 'is', null)
+      .order('featured', { ascending: false })
+      .order('published_at', { ascending: false })
+      .range(from, to)
+    if (query.search) request = request.ilike('title', `%${escapeLike(query.search)}%`)
+    if (query.category) request = request.eq('category', query.category)
+    if (query.featured !== undefined) request = request.eq('featured', query.featured)
+    const { data, error, count } = await request
+    if (error) throw new Error(`Public program list failed: ${error.code ?? 'unknown'}`)
+    const rows = data ?? []
+    const media = await loadMedia(rows.map((row) => row.cover_media_id))
+    return result(rows.map((row) => mapProgram(row, media)), count, query)
+  },
+
+  async findProgram(slug) {
+    const client = getSupabasePublicClient()
+    const { data, error } = await client.from('programs').select(programColumns)
+      .eq('slug', slug).eq('publication_status', 'published').not('published_at', 'is', null).maybeSingle()
+    if (error) throw new Error(`Public program lookup failed: ${error.code ?? 'unknown'}`)
+    if (!data) return null
+    const media = await loadMedia([data.cover_media_id])
+    const { data: batches, error: batchError } = await client.from('program_batches')
+      .select('id,title,registration_opens_at,registration_deadline,starts_at,ends_at,trainer_names,venue,capacity,status,completion_report')
+      .eq('program_id', data.id)
+      .in('status', ['open', 'closed', 'completed'])
+      .order('starts_at', { ascending: false, nullsFirst: false })
+    if (batchError) throw new Error(`Public program batch lookup failed: ${batchError.code ?? 'unknown'}`)
+    return { ...mapProgram(data, media), batches: (batches ?? []).map(mapBatch) }
+  },
+
+  async listEvents(query) {
+    const client = getSupabasePublicClient()
+    const [from, to] = range(query)
+    const now = new Date().toISOString()
+    let request = client.from('events').select(eventColumns, { count: 'exact' })
+      .eq('publication_status', 'published')
+      .not('published_at', 'is', null)
+      .order('starts_at', { ascending: query.timing !== 'completed' })
+      .range(from, to)
+    if (query.search) request = request.ilike('title', `%${escapeLike(query.search)}%`)
+    if (query.timing === 'upcoming') request = request.gte('starts_at', now)
+    if (query.timing === 'completed') request = request.lt('starts_at', now)
+    const { data, error, count } = await request
+    if (error) throw new Error(`Public event list failed: ${error.code ?? 'unknown'}`)
+    const rows = data ?? []
+    const media = await loadMedia(rows.map((row) => row.cover_media_id))
+    return result(rows.map((row) => mapEvent(row, media)), count, query)
+  },
+
+  async findEvent(slug) {
+    const client = getSupabasePublicClient()
+    const { data, error } = await client.from('events').select(eventColumns)
+      .eq('slug', slug).eq('publication_status', 'published').not('published_at', 'is', null).maybeSingle()
+    if (error) throw new Error(`Public event lookup failed: ${error.code ?? 'unknown'}`)
+    if (!data) return null
+    return mapEvent(data, await loadMedia([data.cover_media_id]))
+  },
+
+  async listNews(query) {
+    const client = getSupabasePublicClient()
+    const [from, to] = range(query)
+    let request = client.from('news_posts').select(newsColumns, { count: 'exact' })
+      .eq('publication_status', 'published')
+      .not('published_at', 'is', null)
+      .order('published_at', { ascending: false })
+      .range(from, to)
+    if (query.search) request = request.ilike('title', `%${escapeLike(query.search)}%`)
+    if (query.category) request = request.eq('category', query.category)
+    const { data, error, count } = await request
+    if (error) throw new Error(`Public news list failed: ${error.code ?? 'unknown'}`)
+    const rows = data ?? []
+    const media = await loadMedia(rows.map((row) => row.cover_media_id))
+    return result(rows.map((row) => mapNews(row, media)), count, query)
+  },
+
+  async findNewsPost(slug) {
+    const client = getSupabasePublicClient()
+    const { data, error } = await client.from('news_posts').select(newsColumns)
+      .eq('slug', slug).eq('publication_status', 'published').not('published_at', 'is', null).maybeSingle()
+    if (error) throw new Error(`Public news lookup failed: ${error.code ?? 'unknown'}`)
+    if (!data) return null
+    return mapNews(data, await loadMedia([data.cover_media_id]))
+  },
+
+  async listOfficers(query) {
+    const client = getSupabasePublicClient()
+    const [from, to] = range(query)
+    let request = client.from('officers')
+      .select('id,name,title,biography,term_started_on,term_ended_on,portrait_media_id,is_current', { count: 'exact' })
+      .eq('publication_status', 'published')
+      .order('is_current', { ascending: false })
+      .order('display_order', { ascending: true })
+      .range(from, to)
+    if (query.search) request = request.ilike('name', `%${escapeLike(query.search)}%`)
+    const { data, error, count } = await request
+    if (error) throw new Error(`Public officer list failed: ${error.code ?? 'unknown'}`)
+    const rows = data ?? []
+    const media = await loadMedia(rows.map((row) => row.portrait_media_id))
+    return result(rows.map((row) => ({
+      id: row.id, name: row.name, title: row.title, biography: row.biography,
+      termStartedOn: row.term_started_on, termEndedOn: row.term_ended_on, isCurrent: row.is_current,
+      portrait: row.portrait_media_id ? media.get(row.portrait_media_id) ?? null : null,
+    })), count, query)
+  },
+
+  async listServices(query) {
+    const client = getSupabasePublicClient()
+    const [from, to] = range(query)
+    let request = client.from('services')
+      .select('id,slug,title,summary,description,service_type,request_action', { count: 'exact' })
+      .eq('publication_status', 'published').order('display_order').range(from, to)
+    if (query.search) request = request.ilike('title', `%${escapeLike(query.search)}%`)
+    const { data, error, count } = await request
+    if (error) throw new Error(`Public service list failed: ${error.code ?? 'unknown'}`)
+    return result((data ?? []).map((row) => ({
+      id: row.id, slug: row.slug, title: row.title, summary: row.summary, description: row.description,
+      serviceType: row.service_type, requestAction: row.request_action,
+    })), count, query)
+  },
+
+  async listMentors(query) {
+    const client = getSupabasePublicClient()
+    const [from, to] = range(query)
+    let request = client.from('mentors')
+      .select('id,slug,name,title,biography,expertise,portrait_media_id', { count: 'exact' })
+      .eq('publication_status', 'published').order('display_order').range(from, to)
+    if (query.search) request = request.ilike('name', `%${escapeLike(query.search)}%`)
+    const { data, error, count } = await request
+    if (error) throw new Error(`Public mentor list failed: ${error.code ?? 'unknown'}`)
+    const rows = data ?? []
+    const media = await loadMedia(rows.map((row) => row.portrait_media_id))
+    const mentorIds = rows.map((row) => row.id)
+    const availabilityByMentor = new Map<string, Array<{ id: string; startsAt: string; endsAt: string }>>()
+    if (mentorIds.length > 0) {
+      const { data: slots, error: slotError } = await client.from('mentor_availability')
+        .select('id,mentor_id,starts_at,ends_at')
+        .in('mentor_id', mentorIds)
+        .eq('is_available', true)
+        .gt('starts_at', new Date().toISOString())
+        .order('starts_at')
+      if (slotError) throw new Error(`Public mentor availability failed: ${slotError.code ?? 'unknown'}`)
+      for (const slot of slots ?? []) {
+        const entries = availabilityByMentor.get(slot.mentor_id) ?? []
+        entries.push({ id: slot.id, startsAt: slot.starts_at, endsAt: slot.ends_at })
+        availabilityByMentor.set(slot.mentor_id, entries)
+      }
+    }
+    return result(rows.map((row) => ({
+      id: row.id, slug: row.slug, name: row.name, title: row.title, biography: row.biography,
+      expertise: row.expertise,
+      portrait: row.portrait_media_id ? media.get(row.portrait_media_id) ?? null : null,
+      availability: availabilityByMentor.get(row.id) ?? [],
+    })), count, query)
+  },
+
+  async listYouthProfiles(query) {
+    const client = getSupabasePublicClient()
+    const [from, to] = range(query)
+    let request = client.from('public_youth_profiles')
+      .select('youth_profile_id,public_name,public_biography,public_achievements,portrait_media_id,published_at', { count: 'exact' })
+      .eq('is_published', true).not('published_at', 'is', null)
+      .order('published_at', { ascending: false }).range(from, to)
+    if (query.search) request = request.ilike('public_name', `%${escapeLike(query.search)}%`)
+    const { data, error, count } = await request
+    if (error) throw new Error(`Public youth profile list failed: ${error.code ?? 'unknown'}`)
+    const rows = data ?? []
+    const media = await loadMedia(rows.map((row) => row.portrait_media_id))
+    const profileIds = rows.map((row) => row.youth_profile_id)
+    const talentsByProfile = new Map<string, Array<{ category: string; details: string | null }>>()
+    if (profileIds.length > 0) {
+      const { data: talents, error: talentError } = await client.from('youth_talents')
+        .select('youth_profile_id,category,details')
+        .in('youth_profile_id', profileIds)
+        .order('category')
+      if (talentError) throw new Error(`Public youth talent lookup failed: ${talentError.code ?? 'unknown'}`)
+      for (const talent of talents ?? []) {
+        const entries = talentsByProfile.get(talent.youth_profile_id) ?? []
+        entries.push({ category: talent.category, details: talent.details })
+        talentsByProfile.set(talent.youth_profile_id, entries)
+      }
+    }
+    return result(rows.map((row) => ({
+      id: row.youth_profile_id,
+      publicName: row.public_name,
+      biography: row.public_biography,
+      achievements: row.public_achievements,
+      portrait: row.portrait_media_id ? media.get(row.portrait_media_id) ?? null : null,
+      publishedAt: row.published_at as string,
+      talents: talentsByProfile.get(row.youth_profile_id) ?? [],
+    })), count, query)
+  },
+}

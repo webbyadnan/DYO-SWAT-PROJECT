@@ -1,6 +1,14 @@
 import { randomUUID } from 'node:crypto'
-import express, { type ErrorRequestHandler, type RequestHandler } from 'express'
-import type { ApiErrorBody, ApiSuccess } from './_lib/contracts.js'
+import express, { type RequestHandler } from 'express'
+import type { ApiSuccess } from './_lib/contracts.js'
+import { errorHandler, sendNotFound } from './_lib/errors.js'
+import { requireActiveAdmin } from './_lib/auth.js'
+import { createInternalRouter } from './routes/internal.js'
+import { createPublicRouter } from './routes/public.js'
+import type { PublicSubmissionGateway } from './_lib/publicSubmissions.js'
+import { arePublicSubmissionsEnabled, isPublicContentEnabled } from './_lib/serverEnv.js'
+import { createPublicContentRouter } from './routes/publicContent.js'
+import type { PublicContentGateway } from './_lib/publicContent.js'
 
 interface HealthData {
   status: 'ok'
@@ -8,54 +16,48 @@ interface HealthData {
   timestamp: string
 }
 
-const app = express()
-
-app.disable('x-powered-by')
-app.use(express.json({ limit: '100kb' }))
-
 const requestContext: RequestHandler = (_request, response, next) => {
   response.locals.requestId = randomUUID()
   response.setHeader('x-request-id', response.locals.requestId)
   next()
 }
 
-app.use(requestContext)
-
-app.get('/api/health', (_request, response) => {
-  const body: ApiSuccess<HealthData> = {
-    data: {
-      status: 'ok',
-      service: 'dyo-swat-api',
-      timestamp: new Date().toISOString(),
-    },
-    meta: { requestId: response.locals.requestId as string },
-  }
-
-  response.status(200).json(body)
-})
-
-app.use((_request, response) => {
-  const body: ApiErrorBody = {
-    error: { code: 'not_found', message: 'The requested API endpoint does not exist.' },
-    meta: { requestId: response.locals.requestId as string },
-  }
-
-  response.status(404).json(body)
-})
-
-const errorHandler: ErrorRequestHandler = (error: unknown, _request, response, _next) => {
-  const malformedJson = error instanceof SyntaxError && 'body' in error
-  const body: ApiErrorBody = {
-    error: {
-      code: malformedJson ? 'invalid_json' : 'internal_error',
-      message: malformedJson ? 'The request body is not valid JSON.' : 'An unexpected server error occurred.',
-    },
-    meta: { requestId: (response.locals.requestId as string | undefined) ?? randomUUID() },
-  }
-
-  response.status(malformedJson ? 400 : 500).json(body)
+interface ApiAppOptions {
+  internalAuthorization?: RequestHandler
+  publicSubmissions?: PublicSubmissionGateway
+  enablePublicSubmissions?: boolean
+  publicContent?: PublicContentGateway
+  enablePublicContent?: boolean
 }
 
-app.use(errorHandler)
+export function createApiApp(options: ApiAppOptions = {}) {
+  const app = express()
+  app.disable('x-powered-by')
+  app.use(express.json({ limit: '100kb' }))
+  app.use(requestContext)
 
-export default app
+  app.get('/api/health', (_request, response) => {
+    const body: ApiSuccess<HealthData> = {
+      data: {
+        status: 'ok',
+        service: 'dyo-swat-api',
+        timestamp: new Date().toISOString(),
+      },
+      meta: { requestId: response.locals.requestId as string },
+    }
+    response.status(200).json(body)
+  })
+
+  if (options.enablePublicContent ?? isPublicContentEnabled()) {
+    app.use('/api/public', createPublicContentRouter(options.publicContent))
+  }
+  if (options.enablePublicSubmissions ?? arePublicSubmissionsEnabled()) {
+    app.use('/api/public', createPublicRouter(options.publicSubmissions))
+  }
+  app.use('/api/internal', createInternalRouter(options.internalAuthorization ?? requireActiveAdmin))
+  app.use((_request, response) => sendNotFound(response))
+  app.use(errorHandler)
+  return app
+}
+
+export default createApiApp()

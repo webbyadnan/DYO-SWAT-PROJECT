@@ -4,9 +4,20 @@ import InfoCard from '../components/contact/InfoCard'
 import ServiceCard from '../components/services/ServiceCard'
 import { jawanMarkazVisitCards } from '../data/contactData'
 import { jawanMarkazServices } from '../data/servicesData'
+import type { PublicService } from '../../shared/publicContent'
+import type { PublicPage } from '../lib/publicContentAdapters'
+import { serviceFromApi } from '../lib/publicContentAdapters'
+import { usePublicContent } from '../lib/publicApi'
+import PublicDataState from '../components/content/PublicDataState'
 
 export default function JawanMarkazPage() {
   const { openAppointment } = useAppointmentDialog()
+  const request = usePublicContent<PublicPage<PublicService> | null>('/api/public/services?pageSize=100', null)
+  const services = request.data
+    ? request.data.items
+      .filter((service) => /jawan|facility/i.test(service.serviceType))
+      .map(serviceFromApi)
+    : jawanMarkazServices
 
   return (
     <>
@@ -29,6 +40,7 @@ export default function JawanMarkazPage() {
       </section>
 
       <section className="content-shell">
+        <PublicDataState error={request.error} isLoading={request.isLoading} />
         <div className="content-shell__header">
           <div>
             <p className="eyebrow">Facilities and guidance</p>
@@ -37,7 +49,7 @@ export default function JawanMarkazPage() {
           <p>Some services are walk-in while others may require an appointment or facility request.</p>
         </div>
         <div className="service-directory">
-          {jawanMarkazServices.map((service) => (
+          {services.map((service) => (
             <ServiceCard
               key={service.id}
               service={service}
@@ -52,6 +64,7 @@ export default function JawanMarkazPage() {
             />
           ))}
         </div>
+        {!request.isLoading && services.length === 0 && <p role="status">No Jawan Markaz services are currently published.</p>}
       </section>
 
       <section className="content-shell content-shell--soft">

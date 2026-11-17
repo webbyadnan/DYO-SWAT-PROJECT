@@ -40,9 +40,13 @@ Youth profiles remain private by default and may be published only after DYO rev
 - Vercel is configured to serve the React SPA with deep-link fallback to `index.html`.
 - `scripts/copy-static-prototype.mjs` retains the approved prototype in the Vite output as reference material.
 - Public Supabase and ImageKit configuration plus server-only credentials are stored locally in ignored environment configuration.
-- The Express TypeScript API foundation provides health, not-found and normalized error responses.
+- The Express TypeScript API foundation provides health, not-found and normalized error responses, a server-only Supabase client, verified bearer sessions and active-admin protection for internal routes.
+- Validated public APIs now cover applications, youth registrations, volunteers, appointments, contact messages and reference-plus-phone application status lookup. Public forms are not connected to them yet.
+- RLS-backed public reads cover published opportunities, programs/batches, events, news, officers, services, mentors/availability and consent-approved youth projections.
+- Public React content pages now consume those typed read contracts and retain approved prototype data only as a recoverable fallback until the default-off API is enabled. Public submission forms remain mocked.
 - A development-only operations interface uses Radix UI primitives, ShadCN-style local components and Lucide icons. Its routed foundation includes Applications, Youth Registry, Volunteers, Programs & Events, Content, Media and Settings sections. Production routing remains disabled until authentication and authorization are complete.
 - Submission review queues and detail views live under `src/admin/reviews/`. They use typed demo records and a replaceable adapter, keep youth profiles private until consent and approval are recorded, represent documents only as protected metadata, and simulate every mutation in memory.
+- Ordered Supabase migrations now define the core domain schema, explicit RLS/grants, consent-gated public youth projection and private applicant-document bucket. Safe seed data stays unpublished and contains no real people.
 
 ## Planned backend architecture
 
@@ -59,10 +63,18 @@ Proposed data modules include opportunities, programs/batches, applications, app
 ## Current priorities
 
 1. Design the Supabase schema, row-level security and TypeScript domain contracts.
-2. Establish the Vercel serverless API foundation and server-side validation.
+2. Validate the API and submission gateways against a local/remote development Supabase project.
 3. Build Supabase-authenticated operations access with the single full-access `admin` role.
-4. Connect the public forms and content pages to reviewed dynamic data.
+4. Connect the public forms and content pages to reviewed dynamic data and add production anti-abuse controls.
 5. Add ImageKit upload signing and media-management workflows.
+
+## Deferred admin API integration
+
+The team-owned admin pages must be completed and reviewed before their backend adapters are added. Admin API integration is a separate later task that will either be handled by the integration owner or explicitly assigned back to Sana and Asim. Public React integration must not modify or replace their `src/admin/` work.
+
+## Deferred runtime checkpoint
+
+When Docker/Supabase tooling is available, run a clean `supabase db reset` and `supabase db lint`, apply the reviewed migrations to a safe development project, invite the first Supabase Auth administrator, insert the matching active `admin_profiles` row through a controlled server-side operation, and verify `GET /api/internal/session` for missing, invalid, inactive and active-admin sessions. Do not activate production admin routing before this checkpoint passes.
 
 ## Non-negotiable constraints
 

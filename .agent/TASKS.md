@@ -32,9 +32,9 @@ Update the status and owner before beginning work. Valid statuses: `available`, 
 
 | Task | Status |
 | --- | --- |
-| Supabase schema and authentication | available |
+| Supabase schema and authentication | in progress |
 | ImageKit upload and delivery integration | planned |
-| Vercel serverless Express API | available |
+| Vercel serverless Express API | in review; public submission endpoints implemented on `codex/public-submission-api` |
 | Operations dashboard and single-admin authorization | routed UI foundation complete; auth after schema/API foundation |
 | Email/SMS notifications | planned |
 | Production security, backups and monitoring | planned |
@@ -51,14 +51,17 @@ Complete foundation tasks before feature tasks that depend on them. Every branch
 4. Before submission, run `git fetch origin` and merge `origin/main` into the task branch. Resolve conflicts on the task branch—never by overwriting another member's work.
 5. Run `npm run typecheck`, `npm run build` and `git diff --check`. Test the affected pages at desktop and mobile widths and include screenshots when the work changes UI.
 6. Push the task branch and open a pull request targeting `main`. The PR description must contain: task ID, summary, pages/routes added, files or shared components changed, screenshots, verification results, known limitations, and any Supabase/ImageKit/API assumptions.
-7. Update the task to `in review` and add the PR link to `.agent/HANDOFF.md`. Do not merge your own PR; wait for the integration owner to review and merge it.
+7. Before opening the PR, update the task to `in review` and record the branch plus a concise completion note in `.agent/HANDOFF.md`. After the PR is opened, send its link to the integration owner in the task comment/chat; the integration owner records the PR link during review or merge. The member does not need an extra commit only to add the URL. Do not merge your own PR.
 
 ### Integration owner
 
 | ID | Task | Status | Owner | Suggested branch |
 | --- | --- | --- | --- | --- |
-| B0-1 | Supabase migrations, shared TypeScript domain contracts, environment validation and seed strategy | in progress | Codex / Integration owner | `codex/admin-foundation` |
-| B0-2 | Vercel API router, request validation, error/reference utilities, RLS/RBAC and invite-only admin auth | blocked by B0-1 | Integration owner | `feature/api-auth-foundation` |
+| B0-1 | Supabase migrations, shared TypeScript domain contracts, environment validation and seed strategy | in progress | Codex / Integration owner | `codex/supabase-foundation` |
+| B0-2 | Vercel API router, request validation, error/reference utilities, RLS/RBAC and invite-only admin auth | in progress; branch depends on B0-1 | Codex / Integration owner | `codex/api-auth-foundation` |
+| B0-2A | Public application, youth, volunteer, appointment, contact and status APIs | in review; isolated tests pass, live database verification deferred | Codex / Integration owner | `codex/public-submission-api` |
+| B0-2B | Published opportunities, programs, events, news, officers, services, mentors and youth-profile read APIs | in review; isolated tests pass, live database verification deferred | Codex / Integration owner | `codex/public-content-api` |
+| B0-2C | Connect public React content pages to typed APIs with approved demo fallback | in review; excludes all admin files | Codex / Integration owner | `codex/public-content-react` |
 | B0-3 | Integrate member branches, run security/regression checks and control production data/deployment changes | blocked by B0-2 | Integration owner | `main` |
 
 ### Sana Abdus Salam — admin content and media

@@ -2,7 +2,7 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
-## 2026-11-17 — A2-1 submission review workflows
+## 2026-11-17 ΓÇö A2-1 submission review workflows
 
 **Owner:** AI agent
 **Branch:** `branch1`
@@ -15,12 +15,12 @@ Task A2-1 is implemented on `branch1`. It adds typed demo queues and detail view
 ### Scope
 
 - New typed review module under `src/admin/reviews/`:
-  - `reviewTypes.ts` — per-kind status catalogs, action definitions, availability/consent guards and formatters.
-  - `reviewData.ts` — 19 synthetic, masked records across applications, youth profiles and volunteer registrations.
-  - `reviewAdapter.ts` — replaceable typed adapter with normal/empty/permission-denied/error scenarios, list/get queries and simulated status, note and consent mutations.
-  - `ReviewParts.tsx` — status/consent/document badges, state panels, skeleton and confirm dialog built on the shared `ModalDialog`.
-  - `ReviewQueuePage.tsx` and `ReviewDetailPage.tsx` — queue and detail screens.
-  - `ReviewPages.css` — styles scoped under `.ops-review`.
+  - `reviewTypes.ts` ΓÇö per-kind status catalogs, action definitions, availability/consent guards and formatters.
+  - `reviewData.ts` ΓÇö 19 synthetic, masked records across applications, youth profiles and volunteer registrations.
+  - `reviewAdapter.ts` ΓÇö replaceable typed adapter with normal/empty/permission-denied/error scenarios, list/get queries and simulated status, note and consent mutations.
+  - `ReviewParts.tsx` ΓÇö status/consent/document badges, state panels, skeleton and confirm dialog built on the shared `ModalDialog`.
+  - `ReviewQueuePage.tsx` and `ReviewDetailPage.tsx` ΓÇö queue and detail screens.
+  - `ReviewPages.css` ΓÇö styles scoped under `.ops-review`.
 - Added `src/admin/adminPaths.ts` for base-path-aware admin links.
 - Added a Volunteers section config and navigation item; the admin shell now renders queues at `/<admin-base>/applications`, `/youth` and `/volunteers`, and details at `/<section>/<record-id>`, reusing the existing wildcard admin route. `src/App.tsx` and shared routing were not changed.
 
@@ -43,7 +43,7 @@ Task A2-1 is implemented on `branch1`. It adds typed demo queues and detail view
 
 ---
 
-## 2026-11-17 — Page-not-found layout and CTA fix
+## 2026-11-17 ΓÇö Page-not-found layout and CTA fix
 
 **Owner:** AI agent
 **Branch:** `branch1`
@@ -66,7 +66,223 @@ Task A2-1 is implemented on `branch1`. It adds typed demo queues and detail view
 
 ---
 
-## 2026-11-16 — Admin foundation coordination
+## 2026-11-17 ΓÇö B0-2C public React content integration started
+
+**Owner:** Codex / Integration owner
+
+**Branch:** `codex/public-content-react`
+
+**Status:** in review; based on `codex/public-content-api`
+
+### Scope
+
+- Connect only public React content pages to the typed public read APIs.
+- Preserve approved demo data as a fallback while default-off APIs and migrations are awaiting live verification.
+- Add explicit loading, empty and recoverable error states without redesigning approved pages.
+
+### Coordination
+
+- Do not edit `src/admin/`; admin API integration is deferred until teammate admin pages are complete and reviewed.
+- Do not edit shared routing, `SiteHeader`, `SiteFooter` or global styles.
+- A later admin API integration task will be handled by the integration owner or explicitly assigned to the responsible teammate.
+
+### Completed
+
+- Added an abort-safe public fetch hook that keeps approved prototype data available when default-off APIs are unavailable.
+- Added typed DTO-to-view adapters for opportunities, programs/batches, events, news, officers, services, mentors/availability and consent-approved youth profiles.
+- Connected the public opportunities/detail, program detail, events/detail, news, officials, services, Jawan Markaz, mentors and youth profiles pages.
+- Added reusable loading/fallback feedback and explicit empty states without changing the approved design system.
+- Added verified-mentor labeling and optional officer portrait/contact rendering for live records.
+- Did not edit `src/admin/`, shared routing, header, footer or global styles.
+
+### Verification
+
+- `npm run typecheck`: pass
+- `npm run build`: pass
+- `git diff --check`: pass
+- Desktop browser review: pass across 11 connected routes
+- Mobile 375px overflow review: pass across 11 connected routes
+- Browser console errors: none
+
+### Remaining work
+
+- Apply/verify the database migrations and enable `PUBLIC_CONTENT_ENABLED` in a safe environment to test real records.
+- Connect public submission forms in the separate `codex/public-form-react` task.
+- Keep admin API integration deferred until the teammate admin pages are complete and reviewed.
+
+---
+
+## 2026-11-17 ΓÇö B0-2B public content APIs started
+
+**Owner:** Codex / Integration owner
+
+**Branch:** `codex/public-content-api`
+
+**Status:** in review; based on `codex/public-submission-api`
+
+### Scope
+
+- Add paginated public reads for published opportunities, programs, events, news, officers, services, mentors and approved youth profiles.
+- Add safe slug-based detail reads for content used by existing React detail pages.
+- Return approved media metadata without exposing ImageKit identifiers, unpublished records or admin-only columns.
+
+### Coordination
+
+- This branch owns public API contracts, server gateways, tests and related backend documentation.
+- It does not connect or modify the React pages yet and does not edit teammate admin UI or shared layout files.
+
+### Completed
+
+- Added paginated, searchable typed reads for all eight assigned public content groups.
+- Added slug detail reads for opportunities, programs/batches, events and news.
+- Added public media mapping, mentor availability and consent-gated youth talent data without private fields.
+- Used a publishable-key Supabase client so RLS remains active; the privileged secret client is not used for reads.
+- Kept the full public content router behind default-off `PUBLIC_CONTENT_ENABLED`.
+- Added seven route/contract tests; the complete isolated API suite now contains 25 passing tests.
+
+### Verification
+
+- `npm run typecheck`: pass
+- `npm run test:api`: pass (25 tests)
+- Live Supabase reads: deferred until the existing Docker/Supabase runtime checkpoint
+
+### Remaining work
+
+- Apply and verify migrations, then enable the read router in a safe development environment.
+- Replace React demo data with query adapters only after the dependent API/database branches are integrated.
+
+---
+
+## 2026-11-17 ΓÇö B0-2A public submission APIs started
+
+**Owner:** Codex / Integration owner
+
+**Branch:** `codex/public-submission-api`
+
+**Status:** in review; based on `codex/api-auth-foundation`
+
+### Scope
+
+- Add validated public endpoints for applications, youth registry entries, volunteers, appointments and contact messages.
+- Add privacy-preserving application status lookup by reference number plus normalized phone number.
+- Keep database access behind typed injectable gateways so API behavior is testable without live credentials.
+
+### Coordination
+
+- This branch owns `api/`, shared submission contracts and related backend documentation.
+- It does not edit public React forms, admin UI, shared routing, layout components or global styles.
+- Private document uploads and notification delivery remain separate follow-up phases.
+
+### Completed
+
+- Added strict shared contracts and normalized phone handling for all six public workflows.
+- Added injectable server-only Supabase submission gateway and non-cacheable Express routes.
+- Kept every public submission route behind the server-only, default-off `PUBLIC_SUBMISSIONS_ENABLED` release switch.
+- Enforced published/open opportunity windows and privacy-safe status lookup.
+- Added database duplicate guards for active applications, youth profiles and volunteer registrations.
+- Added ten public API tests; the complete isolated API suite now contains 18 passing tests.
+
+### Verification
+
+- `npm run typecheck`: pass
+- `npm run test:api`: pass (18 tests)
+- `npm run db:check`: pass (5 migrations, 37 tables)
+- Live Supabase writes: deferred until the existing Docker/Supabase runtime checkpoint
+
+### Remaining work
+
+- Connect the reviewed React forms only after this branch and its prerequisite branches are integrated.
+- Add controlled private-document uploads, distributed rate limiting/spam protection and Resend delivery before production launch.
+
+---
+
+## 2026-11-17 ΓÇö B0-2 API/auth foundation started
+
+**Owner:** Codex / Integration owner
+
+**Branch:** `codex/api-auth-foundation`
+
+**Status:** in progress; based on `codex/supabase-foundation`
+
+### Scope
+
+- Add a server-only typed Supabase client, bearer-session validation and active-admin authorization middleware.
+- Add normalized API errors, Zod validation helpers, pagination parsing and audit-log utilities.
+- Establish separate public and protected internal routers without changing the admin UI or public pages.
+
+### Coordination
+
+- This branch owns `api/`, shared API contracts and related documentation.
+- It does not edit `src/admin/`, `src/App.tsx`, public pages or global styles.
+- After B0-1 is validated and merged, this branch must be updated from `origin/main` before review.
+
+### Completed in the first increment
+
+- Added a typed, lazily initialized server-only Supabase client with session persistence, refresh and URL detection disabled.
+- Added bearer-token verification through Supabase Auth `getUser(token)` followed by an active `admin_profiles` database check.
+- Added a protected, non-cacheable `GET /api/internal/session` endpoint; missing, invalid, inactive and non-admin sessions share the same not-found response.
+- Extracted normalized HTTP/Zod error handling, request validation/pagination helpers and a typed audit-log writer.
+- Documented the API authorization boundary and server-only environment contract in `api/README.md`.
+- Refactored authorization and audit writes behind typed injectable gateways and added eight Node HTTP/unit tests without introducing another test dependency.
+
+### Verification
+
+- `npm run typecheck`: pass
+- `npm run test:api`: pass (8 tests)
+- `npm run db:check`: pass
+- `npm run build`: pass
+- `git diff --check`: pass
+- Runtime auth verification: pending B0-1 migration execution and an invited test administrator
+
+### Deferred runtime checkpoint
+
+- After Docker/Supabase tooling is installed: run `supabase db reset` and `supabase db lint`, invite the first administrator, create the controlled active `admin_profiles` record, and test protected-session behavior for missing, invalid, inactive and active-admin access.
+- Production admin routing remains disabled until this checkpoint passes.
+
+---
+
+## 2026-11-17 ΓÇö B0-1 Supabase foundation started
+
+**Owner:** Codex / Integration owner
+
+**Branch:** `codex/supabase-foundation`
+
+**Status:** in progress
+
+### Scope
+
+- Add reproducible Supabase migrations for the approved content, submission, media, settings, notification and audit modules.
+- Add explicit grants, RLS policies, private document storage rules and the single active-admin authorization helper.
+- Add shared TypeScript database/domain contracts plus a safe development seed strategy.
+
+### Coordination
+
+- This branch owns `supabase/`, backend/domain contracts and related documentation.
+- It will not edit `src/admin/`, public page components, shared routing or global styles while Sana and Asim complete their assigned admin UI tasks.
+
+### Blockers
+
+- Local Supabase execution is not available on this machine because the Supabase CLI, PostgreSQL client and Docker are not installed. The migrations have structural checks but still require a clean `supabase db reset` and `supabase db lint` before completion or remote application.
+- Live project application and admin invitation will be handled only after the migration is reviewed and credentials are rotated/confirmed.
+
+### Completed in the first increment
+
+- Added four ordered migrations covering 37 tables, shared enums/reference helpers, indexes and updated-at triggers.
+- Added explicit grants and RLS: published content is publicly readable; all management operations require an authenticated active administrator.
+- Added a consent-gated public youth projection and a private `application-documents` Storage bucket.
+- Added intentionally unpublished seed records without real people, shared Zod/TypeScript domain contracts and split server environment validation.
+- Added `npm run db:check` to verify migration transactions, RLS coverage, required security markers and obvious credential/direct-anonymous-insert mistakes.
+
+### Verification
+
+- `npm run db:check`: pass (4 migrations, 37 tables)
+- `npm run typecheck`: pass
+- `npm run build`: pass
+- `git diff --check`: pass
+
+---
+
+## 2026-11-16 ΓÇö Admin foundation coordination
 
 **Owner:** Codex / Integration owner
 
@@ -92,7 +308,7 @@ Task A2-1 is implemented on `branch1`. It adds typed demo queues and detail view
 - Added routed foundation pages for Applications, Youth Registry, Programs & Events, News & Content, Media Library and Site Settings under the environment-configured operations base.
 - Added typed page configuration, reusable responsive record tables, summary metrics and explicit ready/loading/error-state guidance. All displayed records are marked as demo data until Supabase adapters are connected.
 - Consolidated the remaining admin work into two non-overlapping tasks for Sana and two for Asim in `.agent/TASKS.md`.
-- Expanded all four member briefs with implementation scope, acceptance criteria and mandatory update-from-main/PR submission instructions. Member PRs must target `main` and are merged only after integration review.
+- Expanded all four member briefs with implementation scope, acceptance criteria and mandatory update-from-main/PR submission instructions. Member PRs must target `main` and are merged only after integration review. Members record their branch and completion note before opening a PR; the integration owner records the PR URL later so members do not need a URL-only follow-up commit.
 
 ### Shared-file coordination
 
@@ -105,8 +321,8 @@ Task A2-1 is implemented on `branch1`. It adds typed demo queues and detail view
 - `npm run build`: pass
 - `git diff --check`: pass
 - Production bundle search: operations preview route and content absent
-- Dashboard visual check: pass at 1440×900 and the default 615px-wide preview
-- Revised Radix/ShadCN-style concept visually checked at 1440×900 and the default narrow preview; rich metric cards, charts, deadlines and responsive table render correctly.
+- Dashboard visual check: pass at 1440├ù900 and the default 615px-wide preview
+- Revised Radix/ShadCN-style concept visually checked at 1440├ù900 and the default narrow preview; rich metric cards, charts, deadlines and responsive table render correctly.
 - Mobile drawer: opens, closes with Escape and presents all navigation labels
 - Horizontal overflow: none at desktop or narrow preview widths
 - Browser console warnings/errors: none
@@ -119,7 +335,7 @@ Task A2-1 is implemented on `branch1`. It adds typed demo queues and detail view
 
 ---
 
-## 2026-11-16 — Backend and admin architecture plan
+## 2026-11-16 ΓÇö Backend and admin architecture plan
 
 **Owner:** Integration owner
 
@@ -147,7 +363,7 @@ Task A2-1 is implemented on `branch1`. It adds typed demo queues and detail view
 
 ---
 
-## 2026-11-16 — Integrated React regression and deployment transition
+## 2026-11-16 ΓÇö Integrated React regression and deployment transition
 
 **Owner:** Codex
 
@@ -157,7 +373,7 @@ Task A2-1 is implemented on `branch1`. It adds typed demo queues and detail view
 
 ### Completed
 
-- Audited all 26 public routes at 1440×900 and 390×844 with no broken images, migration placeholders or horizontal overflow.
+- Audited all 26 public routes at 1440├ù900 and 390├ù844 with no broken images, migration placeholders or horizontal overflow.
 - Standardised the shared layout on one focusable `<main id="main-content">`, making the skip link and main landmark available on every route without nested main elements.
 - Added a dedicated React not-found page and wildcard route instead of rendering an empty layout for unknown URLs.
 - Verified mobile navigation, the Youth of Swat dropdown, form labels, duplicate IDs, application and appointment modals, Escape closing and trigger-focus restoration.
@@ -184,7 +400,7 @@ Task A2-1 is implemented on `branch1`. It adds typed demo queues and detail view
 
 ---
 
-## 2026-11-16 — Public React route review fixes and integration
+## 2026-11-16 ΓÇö Public React route review fixes and integration
 
 **Owners:** Sana Abdus Salam (M1-1, M1-2 and M1-3), Asim Khan (M2-3), Integration owner (review and merge)
 
@@ -213,7 +429,7 @@ Task A2-1 is implemented on `branch1`. It adds typed demo queues and detail view
 
 ---
 
-## 2026-11-16 — Youth registration, apply, volunteer and status forms
+## 2026-11-16 ΓÇö Youth registration, apply, volunteer and status forms
 
 **Owner:** AI agent
 **Branch:** `branch1`
@@ -247,7 +463,7 @@ Task A2-1 is implemented on `branch1`. It adds typed demo queues and detail view
 
 ---
 
-## 2026-11-15 — M2-2 review fix and integration
+## 2026-11-15 ΓÇö M2-2 review fix and integration
 
 **Owner:** Asim Khan
 
@@ -276,7 +492,7 @@ Task A2-1 is implemented on `branch1`. It adds typed demo queues and detail view
 
 ---
 
-## 2026-11-15 — Home page SVG arrows and CTA sizing
+## 2026-11-15 ΓÇö Home page SVG arrows and CTA sizing
 
 **Owner:** AI agent
 **Branch:** `branch1`
@@ -285,7 +501,7 @@ Task A2-1 is implemented on `branch1`. It adds typed demo queues and detail view
 ### Completed
 
 - Replaced the hero "Check current registrations" text arrow with a Lucide `ArrowRight` icon (`text-link--with-icon`), with `align-items: center`, a hover nudge and the underline kept on the label only.
-- Replaced the registration card footer `→` with a Lucide icon and enlarged the CTA (min-width 115px, min-height 50px, padding 0.9rem 1rem, font 0.8rem).
+- Replaced the registration card footer `ΓåÆ` with a Lucide icon and enlarged the CTA (min-width 115px, min-height 50px, padding 0.9rem 1rem, font 0.8rem).
 - Replaced the un-sized `ArrowRight` in "Explore emerging youth" with a sized `ui-icon` and aligned it with the label via `text-link--with-icon`.
 - Added scoped `HomePage.css` with higher-specificity selectors so the changes survive the shared stylesheet that loads after this file. The `registration-card__cta` class is used to outrank the shared footer-link rules.
 - Left the remaining static-site text arrows (`Activity details`, `Open gallery`) untouched.
@@ -303,7 +519,7 @@ Task A2-1 is implemented on `branch1`. It adds typed demo queues and detail view
 
 ---
 
-## 2026-11-15 — SVG arrow in the announcement banner link
+## 2026-11-15 ΓÇö SVG arrow in the announcement banner link
 
 **Owner:** AI agent
 **Branch:** `branch1`
@@ -311,7 +527,7 @@ Task A2-1 is implemented on `branch1`. It adds typed demo queues and detail view
 
 ### Completed
 
-- Replaced the literal `→` character in the "View current openings" banner link with a Lucide `ArrowRight` icon (`aria-hidden`), matching the other icon buttons on the site.
+- Replaced the literal `ΓåÆ` character in the "View current openings" banner link with a Lucide `ArrowRight` icon (`aria-hidden`), matching the other icon buttons on the site.
 - Converted the banner link from a plain `<a href>` to a React Router `Link` to `/opportunities`, so it no longer forces a full page reload.
 - Added scoped `SiteLayout.css`: inline-flex alignment with `0.35rem` gap, underline kept on the label only, and a `translateX(3px)` icon nudge on hover/focus.
 - No change to the approved static prototype or the global stylesheet.
@@ -329,7 +545,7 @@ Task A2-1 is implemented on `branch1`. It adds typed demo queues and detail view
 
 ---
 
-## 2026-11-15 — Contact form submit button inside the card
+## 2026-11-15 ΓÇö Contact form submit button inside the card
 
 **Owner:** AI agent
 **Branch:** `branch1`
@@ -354,7 +570,7 @@ Task A2-1 is implemented on `branch1`. It adds typed demo queues and detail view
 
 ---
 
-## 2026-11-15 — Contact link in primary navigation
+## 2026-11-15 ΓÇö Contact link in primary navigation
 
 **Owner:** AI agent
 **Branch:** `branch1`
@@ -364,7 +580,7 @@ Task A2-1 is implemented on `branch1`. It adds typed demo queues and detail view
 
 - Added a `Contact` link to the shared header primary navigation, pointing at the existing `/contact` route, using the `MessageSquareText` Lucide icon already used for the footer contact form entry. It renders last, after About.
 - Added the next mobile menu stagger delay (`nth-of-type(6)`, 250ms) so the new link still cascades in.
-- Added a scoped 761–900px rule that drops the decorative nav-link icons (the dropdown chevron stays) so all six labels fit on one header row at the narrowest desktop width.
+- Added a scoped 761ΓÇô900px rule that drops the decorative nav-link icons (the dropdown chevron stays) so all six labels fit on one header row at the narrowest desktop width.
 - No route, footer content or global-style changes were made.
 
 ### Shared-file coordination
@@ -376,11 +592,11 @@ Task A2-1 is implemented on `branch1`. It adds typed demo queues and detail view
 - `npm run typecheck`: pass
 - `npm run build`: pass
 - `git diff --check`: pass
-- Browser checks at 761–1120px remain outstanding because the current instruction forbids opening a browser.
+- Browser checks at 761ΓÇô1120px remain outstanding because the current instruction forbids opening a browser.
 
 ---
 
-## 2026-11-15 — Footer contact and office icons
+## 2026-11-15 ΓÇö Footer contact and office icons
 
 **Owner:** AI agent
 **Branch:** `branch1`
@@ -407,7 +623,7 @@ Task A2-1 is implemented on `branch1`. It adds typed demo queues and detail view
 
 ---
 
-## 2026-11-15 — Footer column order
+## 2026-11-15 ΓÇö Footer column order
 
 **Owner:** AI agent
 **Branch:** `branch1`
@@ -430,7 +646,7 @@ Task A2-1 is implemented on `branch1`. It adds typed demo queues and detail view
 
 ---
 
-## 2026-11-15 — Desktop active nav hover contrast
+## 2026-11-15 ΓÇö Desktop active nav hover contrast
 
 **Owner:** AI agent
 **Branch:** `branch1`
@@ -454,7 +670,7 @@ Task A2-1 is implemented on `branch1`. It adds typed demo queues and detail view
 
 ---
 
-## 2026-11-15 — M2-2 Services, Jawan Markaz, mentors and contact
+## 2026-11-15 ΓÇö M2-2 Services, Jawan Markaz, mentors and contact
 
 **Owner:** AI agent
 **Branch:** `branch1`
@@ -490,7 +706,7 @@ Task A2-1 is implemented on `branch1`. It adds typed demo queues and detail view
 
 ---
 
-## 2026-11-15 — Mobile nav parity for the “Youth of Swat” dropdown
+## 2026-11-15 ΓÇö Mobile nav parity for the ΓÇ£Youth of SwatΓÇ¥ dropdown
 
 **Owner:** AI agent
 **Branch:** `branch1`
@@ -498,7 +714,7 @@ Task A2-1 is implemented on `branch1`. It adds typed demo queues and detail view
 
 ### Completed
 
-- Fixed the mobile-only issue where the “Youth of Swat” summary looked active instead of matching the other nav links.
+- Fixed the mobile-only issue where the ΓÇ£Youth of SwatΓÇ¥ summary looked active instead of matching the other nav links.
 - Hover-to-open now only runs on hover-capable devices wider than the 760px mobile breakpoint, so narrow/hover-capable windows no longer leave the dropdown open.
 - The dropdown now closes when the mobile menu closes and when the viewport crosses to mobile width.
 - Added a scoped `SiteHeader.css` that resets the sticky mobile `:hover` styling on the collapsed summary; the expanded `[open]` state keeps its indicator and submenu.
@@ -515,7 +731,7 @@ Task A2-1 is implemented on `branch1`. It adds typed demo queues and detail view
 
 ---
 
-## 2026-11-14 — M2-1 review and integration
+## 2026-11-14 ΓÇö M2-1 review and integration
 
 **Owner:** Asim Khan
 
@@ -545,7 +761,7 @@ Task A2-1 is implemented on `branch1`. It adds typed demo queues and detail view
 
 ---
 
-## 2026-11-14 — M2-1 Opportunities, opportunity detail and program detail
+## 2026-11-14 ΓÇö M2-1 Opportunities, opportunity detail and program detail
 
 **Owner:** AI agent
 **Branch:** `branch1`
@@ -559,11 +775,11 @@ Task A2-1 is implemented on `branch1`. It adds typed demo queues and detail view
 - Extended `ButtonLink` with a `default` variant so approved outlined buttons render without changing existing homepage usage.
 - Wired only `opportunities`, `opportunities/:opportunityId` and `programs/:programId` in `src/App.tsx`; all other routes still use `MigrationPlaceholder`.
 - Follow-up feedback: the Category and Status selects now use a local `1rem` font size for readability without changing shared global CSS.
-- Follow-up feedback: opportunity age ranges now read “15 to 29” and “18 to 29” instead of using a dash.
-- At client request, the shared service-bar label and homepage registration card now also read “15 to 29”. `SiteLayout.tsx` is a shared layout file, so this small copy change is recorded here.
+- Follow-up feedback: opportunity age ranges now read ΓÇ£15 to 29ΓÇ¥ and ΓÇ£18 to 29ΓÇ¥ instead of using a dash.
+- At client request, the shared service-bar label and homepage registration card now also read ΓÇ£15 to 29ΓÇ¥. `SiteLayout.tsx` is a shared layout file, so this small copy change is recorded here.
 - Follow-up feedback: opportunity card actions now use `1rem` text, and card body, facts, labels and status text were enlarged with improved line-height and contrast in a scoped `OpportunityCard.css`.
-- Follow-up feedback: program cards now use larger readable text, the “Program details” link is `1rem` and uses a Lucide `ArrowRight` SVG in a scoped `ProgramCard.css`.
-- At client request, the “Youth of Swat” nav dropdown now opens on hover on devices that support hover, while click and keyboard keep the native toggle. Escape also closes it and returns focus to the summary. `SiteHeader.tsx` is a shared layout file, so this change is recorded here.
+- Follow-up feedback: program cards now use larger readable text, the ΓÇ£Program detailsΓÇ¥ link is `1rem` and uses a Lucide `ArrowRight` SVG in a scoped `ProgramCard.css`.
+- At client request, the ΓÇ£Youth of SwatΓÇ¥ nav dropdown now opens on hover on devices that support hover, while click and keyboard keep the native toggle. Escape also closes it and returns focus to the summary. `SiteHeader.tsx` is a shared layout file, so this change is recorded here.
 
 ### Files changed
 
@@ -607,7 +823,7 @@ Task A2-1 is implemented on `branch1`. It adds typed demo queues and detail view
 
 ---
 
-## 2026-11-14 — TypeScript foundation correction
+## 2026-11-14 ΓÇö TypeScript foundation correction
 
 **Owner:** Integration owner
 
@@ -631,7 +847,7 @@ Task A2-1 is implemented on `branch1`. It adds typed demo queues and detail view
 
 ---
 
-## 2026-11-14 — React foundation and collaboration setup
+## 2026-11-14 ΓÇö React foundation and collaboration setup
 
 **Owner:** Integration owner  
 **Branch/commit:** `main` / React foundation commit `1ddd3f0`  
@@ -667,7 +883,7 @@ Task A2-1 is implemented on `branch1`. It adds typed demo queues and detail view
 ## Handoff entry template
 
 ```markdown
-## YYYY-MM-DD — Task ID and short title
+## YYYY-MM-DD ΓÇö Task ID and short title
 
 **Owner:** Name or agent  
 **Branch/commit:** branch / commit  
