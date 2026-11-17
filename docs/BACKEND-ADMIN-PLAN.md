@@ -174,6 +174,8 @@ Every table in an exposed schema must have explicit grants and Row Level Securit
 
 ## API foundation
 
+Implementation status (17 November 2026): the dependent `codex/api-auth-foundation` branch adds a typed server-only Supabase client, normalized error handling, Zod parsing helpers, an audit writer and active-admin middleware. `GET /api/internal/session` is the first protected integration endpoint. Runtime/live verification remains dependent on applying the B0-1 schema and creating an invited administrator.
+
 Public endpoints:
 
 - `GET /api/public/opportunities`, programs, events, news, officers, services and approved media

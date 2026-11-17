@@ -40,7 +40,7 @@ Youth profiles remain private by default and may be published only after DYO rev
 - Vercel is configured to serve the React SPA with deep-link fallback to `index.html`.
 - `scripts/copy-static-prototype.mjs` retains the approved prototype in the Vite output as reference material.
 - Public Supabase and ImageKit configuration plus server-only credentials are stored locally in ignored environment configuration.
-- The Express TypeScript API foundation provides health, not-found and normalized error responses.
+- The Express TypeScript API foundation provides health, not-found and normalized error responses, a server-only Supabase client, verified bearer sessions and active-admin protection for internal routes.
 - A development-only operations interface uses Radix UI primitives, ShadCN-style local components and Lucide icons. Its routed foundation includes Applications, Youth Registry, Programs & Events, Content, Media and Settings page shells. Production routing remains disabled until authentication and authorization are complete.
 - Ordered Supabase migrations now define the core domain schema, explicit RLS/grants, consent-gated public youth projection and private applicant-document bucket. Safe seed data stays unpublished and contains no real people.
 

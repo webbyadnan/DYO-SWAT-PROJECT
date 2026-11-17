@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+export type JsonValue = string | number | boolean | null | { [key: string]: JsonValue | undefined } | JsonValue[]
+
 export const publicationStatusSchema = z.enum(['draft', 'scheduled', 'published', 'archived'])
 export const opportunityStatusSchema = z.enum(['draft', 'open', 'closed', 'completed', 'archived'])
 export const submissionStatusSchema = z.enum([
@@ -85,6 +87,6 @@ export interface AuditEventInput {
   action: string
   entityType: string
   entityId?: string
-  beforeSummary?: Readonly<Record<string, unknown>>
-  afterSummary?: Readonly<Record<string, unknown>>
+  beforeSummary?: Record<string, JsonValue>
+  afterSummary?: Record<string, JsonValue>
 }

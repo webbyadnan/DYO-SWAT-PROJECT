@@ -17,7 +17,7 @@ The approved frontend prototype has been migrated from static HTML into the prod
 - Planned public React routes: migrated, integrated and regression-tested
 - React SPA deep-link and not-found handling: complete
 - Supabase and ImageKit credentials: locally configured; reproducible schema/RLS/storage migrations are in progress under `supabase/`
-- Express TypeScript API: foundation added with normalized health, not-found and error responses
+- Express TypeScript API: normalized errors/request IDs plus server-only Supabase client and active-admin protection for `/api/internal/*`
 - Operations interface: approved ShadCN-style Radix UI foundation with routed Applications, Youth Registry, Programs & Events, Content, Media and Settings page shells; production access remains disabled until authentication is complete
 - Vercel routing: configured to serve the React SPA; the approved static prototype remains in `static-site/`
 

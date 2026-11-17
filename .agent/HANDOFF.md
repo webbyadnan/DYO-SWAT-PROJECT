@@ -2,6 +2,41 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 2026-11-17 — B0-2 API/auth foundation started
+
+**Owner:** Codex / Integration owner
+
+**Branch:** `codex/api-auth-foundation`
+
+**Status:** in progress; based on `codex/supabase-foundation`
+
+### Scope
+
+- Add a server-only typed Supabase client, bearer-session validation and active-admin authorization middleware.
+- Add normalized API errors, Zod validation helpers, pagination parsing and audit-log utilities.
+- Establish separate public and protected internal routers without changing the admin UI or public pages.
+
+### Coordination
+
+- This branch owns `api/`, shared API contracts and related documentation.
+- It does not edit `src/admin/`, `src/App.tsx`, public pages or global styles.
+- After B0-1 is validated and merged, this branch must be updated from `origin/main` before review.
+
+### Completed in the first increment
+
+- Added a typed, lazily initialized server-only Supabase client with session persistence, refresh and URL detection disabled.
+- Added bearer-token verification through Supabase Auth `getUser(token)` followed by an active `admin_profiles` database check.
+- Added a protected, non-cacheable `GET /api/internal/session` endpoint; missing, invalid, inactive and non-admin sessions share the same not-found response.
+- Extracted normalized HTTP/Zod error handling, request validation/pagination helpers and a typed audit-log writer.
+- Documented the API authorization boundary and server-only environment contract in `api/README.md`.
+
+### Verification
+
+- `npm run typecheck`: pass
+- Runtime auth verification: pending B0-1 migration execution and an invited test administrator
+
+---
+
 ## 2026-11-17 — B0-1 Supabase foundation started
 
 **Owner:** Codex / Integration owner

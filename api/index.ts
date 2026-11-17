@@ -1,6 +1,8 @@
 import { randomUUID } from 'node:crypto'
-import express, { type ErrorRequestHandler, type RequestHandler } from 'express'
-import type { ApiErrorBody, ApiSuccess } from './_lib/contracts.js'
+import express, { type RequestHandler } from 'express'
+import type { ApiSuccess } from './_lib/contracts.js'
+import { errorHandler, sendNotFound } from './_lib/errors.js'
+import internalRouter from './routes/internal.js'
 
 interface HealthData {
   status: 'ok'
@@ -34,27 +36,8 @@ app.get('/api/health', (_request, response) => {
   response.status(200).json(body)
 })
 
-app.use((_request, response) => {
-  const body: ApiErrorBody = {
-    error: { code: 'not_found', message: 'The requested API endpoint does not exist.' },
-    meta: { requestId: response.locals.requestId as string },
-  }
-
-  response.status(404).json(body)
-})
-
-const errorHandler: ErrorRequestHandler = (error: unknown, _request, response, _next) => {
-  const malformedJson = error instanceof SyntaxError && 'body' in error
-  const body: ApiErrorBody = {
-    error: {
-      code: malformedJson ? 'invalid_json' : 'internal_error',
-      message: malformedJson ? 'The request body is not valid JSON.' : 'An unexpected server error occurred.',
-    },
-    meta: { requestId: (response.locals.requestId as string | undefined) ?? randomUUID() },
-  }
-
-  response.status(malformedJson ? 400 : 500).json(body)
-}
+app.use('/api/internal', internalRouter)
+app.use((_request, response) => sendNotFound(response))
 
 app.use(errorHandler)
 
