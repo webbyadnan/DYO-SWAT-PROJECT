@@ -29,10 +29,15 @@ Add new entries directly below this introduction, newest first. Keep notes factu
 - Added a protected, non-cacheable `GET /api/internal/session` endpoint; missing, invalid, inactive and non-admin sessions share the same not-found response.
 - Extracted normalized HTTP/Zod error handling, request validation/pagination helpers and a typed audit-log writer.
 - Documented the API authorization boundary and server-only environment contract in `api/README.md`.
+- Refactored authorization and audit writes behind typed injectable gateways and added eight Node HTTP/unit tests without introducing another test dependency.
 
 ### Verification
 
 - `npm run typecheck`: pass
+- `npm run test:api`: pass (8 tests)
+- `npm run db:check`: pass
+- `npm run build`: pass
+- `git diff --check`: pass
 - Runtime auth verification: pending B0-1 migration execution and an invited test administrator
 
 ### Deferred runtime checkpoint

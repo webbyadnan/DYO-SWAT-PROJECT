@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "typecheck": "tsc -b",
     "db:check": "node scripts/check-supabase-foundation.mjs",
+    "test:api": "tsc -p tsconfig.api-test.json && node --test .tmp/api-test/api/api.test.js",
     "check": "npm run build"
   },
   "dependencies": {

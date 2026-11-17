@@ -9,6 +9,22 @@ export interface AuthenticatedAdmin {
   role: 'admin'
 }
 
+interface VerifiedUser {
+  userId: string
+  email: string | null
+}
+
+interface ActiveAdminProfile {
+  userId: string
+  displayName: string
+  role: 'admin'
+}
+
+export interface AdminAuthGateway {
+  verifyUser(accessToken: string): Promise<VerifiedUser | null>
+  findActiveAdmin(userId: string): Promise<ActiveAdminProfile | null>
+}
+
 function extractBearerToken(authorization: string | undefined): string | null {
   if (!authorization) return null
   const match = /^Bearer\s+([^\s]+)$/i.exec(authorization)
@@ -16,46 +32,65 @@ function extractBearerToken(authorization: string | undefined): string | null {
   return token && token.length <= 8192 ? token : null
 }
 
-export const requireActiveAdmin: RequestHandler = async (request, response, next) => {
-  try {
-    const accessToken = extractBearerToken(request.header('authorization'))
-    if (!accessToken) {
-      sendNotFound(response)
-      return
-    }
-
+const supabaseAdminAuthGateway: AdminAuthGateway = {
+  async verifyUser(accessToken) {
     const supabase = getSupabaseServerClient()
-    const { data: userData, error: userError } = await supabase.auth.getUser(accessToken)
-    if (userError || !userData.user) {
-      sendNotFound(response)
-      return
-    }
-
-    const { data: profile, error: profileError } = await supabase
+    const { data, error } = await supabase.auth.getUser(accessToken)
+    if (error || !data.user) return null
+    return { userId: data.user.id, email: data.user.email ?? null }
+  },
+  async findActiveAdmin(userId) {
+    const supabase = getSupabaseServerClient()
+    const { data, error } = await supabase
       .from('admin_profiles')
       .select('user_id, role, display_name, is_active')
-      .eq('user_id', userData.user.id)
+      .eq('user_id', userId)
       .eq('role', 'admin')
       .eq('is_active', true)
       .maybeSingle()
 
-    if (profileError || !profile) {
-      sendNotFound(response)
-      return
-    }
+    if (error) throw new Error(`Active administrator lookup failed: ${error.code}`)
+    if (!data) return null
+    return { userId: data.user_id, displayName: data.display_name, role: data.role }
+  },
+}
 
-    const admin: AuthenticatedAdmin = {
-      userId: profile.user_id,
-      email: userData.user.email ?? null,
-      displayName: profile.display_name,
-      role: profile.role,
+export function createRequireActiveAdmin(gateway: AdminAuthGateway): RequestHandler {
+  return async (request, response, next) => {
+    try {
+      const accessToken = extractBearerToken(request.header('authorization'))
+      if (!accessToken) {
+        sendNotFound(response)
+        return
+      }
+
+      const user = await gateway.verifyUser(accessToken)
+      if (!user) {
+        sendNotFound(response)
+        return
+      }
+
+      const profile = await gateway.findActiveAdmin(user.userId)
+      if (!profile) {
+        sendNotFound(response)
+        return
+      }
+
+      const admin: AuthenticatedAdmin = {
+        userId: profile.userId,
+        email: user.email,
+        displayName: profile.displayName,
+        role: profile.role,
+      }
+      response.locals.admin = admin
+      next()
+    } catch (error: unknown) {
+      next(error)
     }
-    response.locals.admin = admin
-    next()
-  } catch (error: unknown) {
-    next(error)
   }
 }
+
+export const requireActiveAdmin = createRequireActiveAdmin(supabaseAdminAuthGateway)
 
 export function readAuthenticatedAdmin(locals: Record<string, unknown>): AuthenticatedAdmin {
   const admin = locals.admin

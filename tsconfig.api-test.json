@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.api.json",
+  "compilerOptions": {
+    "composite": false,
+    "noEmit": false,
+    "outDir": ".tmp/api-test",
+    "rootDir": ".",
+    "sourceMap": true
+  },
+  "include": ["api", "shared"]
+}

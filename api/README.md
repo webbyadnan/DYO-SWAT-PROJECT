@@ -33,3 +33,13 @@ Both are read lazily on the server. The secret key must never use a `VITE_` pref
 - `_lib/database.types.ts` is a temporary typed subset for foundation tables. Replace it with CLI-generated database types after a clean migration reset.
 
 The implementation follows Supabase's official [`getUser(jwt)`](https://supabase.com/docs/reference/javascript/auth-getuser) and [server-side client](https://supabase.com/docs/reference/javascript/auth) guidance. It disables session persistence, refresh and URL detection in the Vercel runtime.
+
+## Tests
+
+Run the isolated API suite with:
+
+```bash
+npm run test:api
+```
+
+The suite compiles API/shared TypeScript into ignored `.tmp/api-test/` output and uses Node's built-in test runner over an ephemeral HTTP server. Supabase is replaced by a typed injected gateway; no live credentials or database are used. It covers request IDs, missing/invalid tokens, inactive or missing admin profiles, successful active-admin sessions, cache headers, database failures, malformed JSON and audit-write failures.
