@@ -35,6 +35,11 @@ Add new entries directly below this introduction, newest first. Keep notes factu
 - `npm run typecheck`: pass
 - Runtime auth verification: pending B0-1 migration execution and an invited test administrator
 
+### Deferred runtime checkpoint
+
+- After Docker/Supabase tooling is installed: run `supabase db reset` and `supabase db lint`, invite the first administrator, create the controlled active `admin_profiles` record, and test protected-session behavior for missing, invalid, inactive and active-admin access.
+- Production admin routing remains disabled until this checkpoint passes.
+
 ---
 
 ## 2026-11-17 — B0-1 Supabase foundation started

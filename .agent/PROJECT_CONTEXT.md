@@ -64,6 +64,10 @@ Proposed data modules include opportunities, programs/batches, applications, app
 4. Connect the public forms and content pages to reviewed dynamic data.
 5. Add ImageKit upload signing and media-management workflows.
 
+## Deferred runtime checkpoint
+
+When Docker/Supabase tooling is available, run a clean `supabase db reset` and `supabase db lint`, apply the reviewed migrations to a safe development project, invite the first Supabase Auth administrator, insert the matching active `admin_profiles` row through a controlled server-side operation, and verify `GET /api/internal/session` for missing, invalid, inactive and active-admin sessions. Do not activate production admin routing before this checkpoint passes.
+
 ## Non-negotiable constraints
 
 - Preserve the approved prototype during migration.
