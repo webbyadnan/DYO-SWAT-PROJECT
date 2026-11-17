@@ -16,7 +16,7 @@ The approved frontend prototype has been migrated from static HTML into the prod
 - Shared accessible modal, reusable cards, form controls and mock form references: implemented
 - Planned public React routes: migrated, integrated and regression-tested
 - React SPA deep-link and not-found handling: complete
-- Supabase and ImageKit credentials: locally configured; schema and live data integration remain in progress
+- Supabase and ImageKit credentials: locally configured; reproducible schema/RLS/storage migrations are in progress under `supabase/`
 - Express TypeScript API: foundation added with normalized health, not-found and error responses
 - Operations interface: approved ShadCN-style Radix UI foundation with routed Applications, Youth Registry, Programs & Events, Content, Media and Settings page shells; production access remains disabled until authentication is complete
 - Vercel routing: configured to serve the React SPA; the approved static prototype remains in `static-site/`
@@ -74,6 +74,7 @@ npm run dev       # Start the Vite development server
 npm run build     # Build React and retain a reference copy of the approved static prototype
 npm run preview   # Preview the production build
 npm run typecheck # Run strict TypeScript checking
+npm run db:check  # Run repository-level Supabase migration/security checks
 npm run check     # Run the current project verification command
 ```
 
@@ -85,6 +86,8 @@ npm run check     # Run the current project verification command
 ├── docs/                   # Project plans and technical documentation
 ├── public/assets/          # React application images and public assets
 ├── scripts/                # Build and migration helper scripts
+├── shared/                 # Runtime-validated domain contracts shared by browser and API code
+├── supabase/               # Ordered migrations, private-storage policies and safe local seed data
 ├── src/
 │   ├── admin/              # Routed admin UI foundation and local design preview
 │   ├── components/         # Shared layout and UI components
@@ -100,7 +103,7 @@ npm run check     # Run the current project verification command
 └── vite.config.ts
 ```
 
-The future `api/` directory will contain TypeScript Vercel serverless backend handlers. Do not add secrets or privileged operations to browser-side React code.
+The `api/` directory contains TypeScript Vercel serverless backend handlers. Do not add secrets or privileged operations to browser-side React code.
 
 ## Team workflow
 

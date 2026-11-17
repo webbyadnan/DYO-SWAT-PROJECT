@@ -32,7 +32,7 @@ Update the status and owner before beginning work. Valid statuses: `available`, 
 
 | Task | Status |
 | --- | --- |
-| Supabase schema and authentication | available |
+| Supabase schema and authentication | in progress |
 | ImageKit upload and delivery integration | planned |
 | Vercel serverless Express API | available |
 | Operations dashboard and single-admin authorization | routed UI foundation complete; auth after schema/API foundation |
@@ -57,7 +57,7 @@ Complete foundation tasks before feature tasks that depend on them. Every branch
 
 | ID | Task | Status | Owner | Suggested branch |
 | --- | --- | --- | --- | --- |
-| B0-1 | Supabase migrations, shared TypeScript domain contracts, environment validation and seed strategy | in progress | Codex / Integration owner | `codex/admin-foundation` |
+| B0-1 | Supabase migrations, shared TypeScript domain contracts, environment validation and seed strategy | in progress | Codex / Integration owner | `codex/supabase-foundation` |
 | B0-2 | Vercel API router, request validation, error/reference utilities, RLS/RBAC and invite-only admin auth | blocked by B0-1 | Integration owner | `feature/api-auth-foundation` |
 | B0-3 | Integrate member branches, run security/regression checks and control production data/deployment changes | blocked by B0-2 | Integration owner | `main` |
 

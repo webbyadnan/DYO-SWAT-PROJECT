@@ -2,6 +2,47 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 2026-11-17 — B0-1 Supabase foundation started
+
+**Owner:** Codex / Integration owner
+
+**Branch:** `codex/supabase-foundation`
+
+**Status:** in progress
+
+### Scope
+
+- Add reproducible Supabase migrations for the approved content, submission, media, settings, notification and audit modules.
+- Add explicit grants, RLS policies, private document storage rules and the single active-admin authorization helper.
+- Add shared TypeScript database/domain contracts plus a safe development seed strategy.
+
+### Coordination
+
+- This branch owns `supabase/`, backend/domain contracts and related documentation.
+- It will not edit `src/admin/`, public page components, shared routing or global styles while Sana and Asim complete their assigned admin UI tasks.
+
+### Blockers
+
+- Local Supabase execution is not available on this machine because the Supabase CLI, PostgreSQL client and Docker are not installed. The migrations have structural checks but still require a clean `supabase db reset` and `supabase db lint` before completion or remote application.
+- Live project application and admin invitation will be handled only after the migration is reviewed and credentials are rotated/confirmed.
+
+### Completed in the first increment
+
+- Added four ordered migrations covering 37 tables, shared enums/reference helpers, indexes and updated-at triggers.
+- Added explicit grants and RLS: published content is publicly readable; all management operations require an authenticated active administrator.
+- Added a consent-gated public youth projection and a private `application-documents` Storage bucket.
+- Added intentionally unpublished seed records without real people, shared Zod/TypeScript domain contracts and split server environment validation.
+- Added `npm run db:check` to verify migration transactions, RLS coverage, required security markers and obvious credential/direct-anonymous-insert mistakes.
+
+### Verification
+
+- `npm run db:check`: pass (4 migrations, 37 tables)
+- `npm run typecheck`: pass
+- `npm run build`: pass
+- `git diff --check`: pass
+
+---
+
 ## 2026-11-16 — Admin foundation coordination
 
 **Owner:** Codex / Integration owner

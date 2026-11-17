@@ -153,6 +153,8 @@ Changing the current officer should automatically move the previous officer into
 
 ## Database modules
 
+Implementation status (17 November 2026): four ordered migrations under `supabase/migrations/` now define 37 tables, shared enums/helpers, public-read policies, active-admin management policies, consent-gated youth publication and the private applicant-document bucket. They have passed repository-level structural checks but still require `supabase db reset` and `supabase db lint` in a machine with the Supabase CLI and Docker before remote application.
+
 Initial migrations will cover:
 
 - `admin_profiles` with one `admin` role and an active/disabled state
@@ -233,6 +235,7 @@ Do not send registrar, Vercel, Supabase, ImageKit or Resend passwords through ch
 | --- | --- | --- | --- |
 | `VITE_SUPABASE_URL` | Supabase project Connect/API settings | Public browser config | Foundation |
 | `VITE_SUPABASE_PUBLISHABLE_KEY` | Supabase publishable key (`sb_publishable_...`) | Public browser config; protected by RLS | Foundation |
+| `SUPABASE_URL` | Supabase project Connect/API settings | Server-only runtime configuration, though the URL itself is not secret | Foundation/API |
 | `SUPABASE_SECRET_KEY` | Supabase secret key (`sb_secret_...`) | Server only; bypasses RLS | Foundation/API |
 | `SUPABASE_PROJECT_REF` | Supabase project settings/URL | Migration config | Foundation |
 | `SUPABASE_DB_PASSWORD` | Supabase database settings | Migration/CI secret only | Foundation |
