@@ -10,6 +10,7 @@ The workflow follows Supabase's official [local migration](https://supabase.com/
 2. `202611170002_domain_schema.sql` — opportunities, programs, events and private submission/youth modules.
 3. `202611170003_content_operations.sql` — services, editorial content, media, requests, notifications and audit records.
 4. `202611170004_security_storage.sql` — grants, RLS, public-read policies, consent enforcement and the private document bucket.
+5. `202611170005_submission_guards.sql` — active-submission uniqueness guards after server-side phone normalization.
 
 `seed.sql` contains intentionally unpublished demonstration records only. It never creates an administrator because an administrator profile must reference a real, invited Supabase Auth user.
 

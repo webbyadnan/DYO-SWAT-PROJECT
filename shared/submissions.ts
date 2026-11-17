@@ -1,0 +1,155 @@
+import { z } from 'zod'
+import { referenceNumberSchema, slugSchema, submissionStatusSchema } from './domain.js'
+
+const compactText = (minimum: number, maximum: number) => z.string().trim().min(minimum).max(maximum)
+const optionalText = (maximum: number) => z.string().trim().max(maximum).optional()
+const emptyToUndefined = (value: unknown) => value === '' ? undefined : value
+const optionalEmail = z.preprocess(emptyToUndefined, z.string().trim().email().max(254).optional())
+const isoDateSchema = z.string().date()
+
+function ageOn(dateOfBirth: string, today = new Date()): number {
+  const birthDate = new Date(`${dateOfBirth}T00:00:00.000Z`)
+  let age = today.getUTCFullYear() - birthDate.getUTCFullYear()
+  const birthdayHasPassed = today.getUTCMonth() > birthDate.getUTCMonth()
+    || (today.getUTCMonth() === birthDate.getUTCMonth() && today.getUTCDate() >= birthDate.getUTCDate())
+  if (!birthdayHasPassed) age -= 1
+  return age
+}
+
+export function normalizePhoneNumber(value: string): string {
+  const trimmed = value.trim()
+  const digits = trimmed.replace(/\D/g, '')
+
+  if (digits.startsWith('0092') && digits.length === 14) return `+${digits.slice(2)}`
+  if (digits.startsWith('92') && digits.length === 12) return `+${digits}`
+  if (digits.startsWith('0') && digits.length === 11) return `+92${digits.slice(1)}`
+  if (trimmed.startsWith('+') && digits.length >= 8 && digits.length <= 15) return `+${digits}`
+  return digits
+}
+
+export const phoneNumberSchema = z.string()
+  .trim()
+  .regex(/^[+0-9][0-9\s()-]{7,19}$/)
+  .transform(normalizePhoneNumber)
+  .refine((value) => /^\+?\d{8,15}$/.test(value), 'Enter a valid phone number.')
+
+const optionalPhoneNumberSchema = z.preprocess(emptyToUndefined, phoneNumberSchema.optional())
+
+const commonPersonFields = {
+  fullName: compactText(2, 120),
+  phone: phoneNumberSchema,
+  email: optionalEmail,
+}
+
+const honeypotField = z.string().max(0).optional()
+
+const answerValueSchema = z.union([
+  z.string().trim().max(2000),
+  z.number().finite(),
+  z.boolean(),
+  z.array(z.string().trim().max(300)).max(20),
+])
+
+const applicationAnswersSchema = z.record(z.string().trim().min(1).max(80), answerValueSchema)
+  .refine((answers) => Object.keys(answers).length <= 30, 'Too many application answers.')
+
+export const applicationSubmissionSchema = z.object({
+  opportunitySlug: slugSchema,
+  ...commonPersonFields,
+  guardianName: optionalText(120),
+  dateOfBirth: isoDateSchema.optional(),
+  gender: optionalText(40),
+  address: optionalText(500),
+  district: compactText(2, 80).default('Swat'),
+  answers: applicationAnswersSchema.default({}),
+  acceptedPrivacy: z.literal(true),
+  website: honeypotField,
+}).strict()
+
+export const youthRegistrationSchema = z.object({
+  ...commonPersonFields,
+  guardianName: optionalText(120),
+  dateOfBirth: isoDateSchema,
+  gender: optionalText(40),
+  address: optionalText(500),
+  district: compactText(2, 80).default('Swat'),
+  biography: optionalText(3000),
+  achievements: optionalText(3000),
+  talents: z.array(z.object({
+    category: compactText(2, 80),
+    details: optionalText(1000),
+  }).strict()).min(1).max(8),
+  consentToPublish: z.boolean().default(false),
+  acceptedPrivacy: z.literal(true),
+  website: honeypotField,
+}).strict().refine((value) => {
+  const age = ageOn(value.dateOfBirth)
+  return age >= 15 && age <= 29
+}, {
+  message: 'Youth registry applicants must be between 15 and 29 years old.',
+  path: ['dateOfBirth'],
+})
+
+export const volunteerSubmissionSchema = z.object({
+  ...commonPersonFields,
+  dateOfBirth: isoDateSchema.optional(),
+  interests: z.array(compactText(2, 80)).min(1).max(10),
+  availability: optionalText(1000),
+  skills: optionalText(2000),
+  acceptedPrivacy: z.literal(true),
+  website: honeypotField,
+}).strict()
+
+export const appointmentSubmissionSchema = z.object({
+  ...commonPersonFields,
+  mentorId: z.uuid().optional(),
+  requestType: z.enum([
+    'mentor_appointment',
+    'career_counselling',
+    'psychosocial_guidance',
+    'business_guidance',
+  ]).default('mentor_appointment'),
+  preferredAt: z.string().datetime({ offset: true }).optional(),
+  message: compactText(2, 2000),
+  acceptedPrivacy: z.literal(true),
+  website: honeypotField,
+}).strict()
+
+export const contactSubmissionSchema = z.object({
+  fullName: compactText(2, 120),
+  phone: optionalPhoneNumberSchema,
+  email: optionalEmail,
+  messageType: z.enum(['contact', 'complaint', 'suggestion']).default('contact'),
+  subject: compactText(2, 180),
+  message: compactText(5, 4000),
+  acceptedPrivacy: z.literal(true),
+  website: honeypotField,
+}).strict().refine((value) => value.phone || value.email, {
+  message: 'Provide a phone number or email address.',
+  path: ['phone'],
+})
+
+export const applicationStatusLookupSchema = z.object({
+  referenceNumber: referenceNumberSchema.refine((value) => value.startsWith('APP-')),
+  phone: phoneNumberSchema,
+}).strict()
+
+export type ApplicationSubmission = z.infer<typeof applicationSubmissionSchema>
+export type YouthRegistrationSubmission = z.infer<typeof youthRegistrationSchema>
+export type VolunteerSubmission = z.infer<typeof volunteerSubmissionSchema>
+export type AppointmentSubmission = z.infer<typeof appointmentSubmissionSchema>
+export type ContactSubmission = z.infer<typeof contactSubmissionSchema>
+export type ApplicationStatusLookup = z.infer<typeof applicationStatusLookupSchema>
+
+export interface SubmissionReceipt {
+  referenceNumber: string
+  submittedAt: string
+}
+
+export interface PublicApplicationStatus {
+  referenceNumber: string
+  status: z.infer<typeof submissionStatusSchema>
+  submittedAt: string
+  updatedAt: string
+  publicMessage: string | null
+}

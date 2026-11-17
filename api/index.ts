@@ -4,6 +4,9 @@ import type { ApiSuccess } from './_lib/contracts.js'
 import { errorHandler, sendNotFound } from './_lib/errors.js'
 import { requireActiveAdmin } from './_lib/auth.js'
 import { createInternalRouter } from './routes/internal.js'
+import { createPublicRouter } from './routes/public.js'
+import type { PublicSubmissionGateway } from './_lib/publicSubmissions.js'
+import { arePublicSubmissionsEnabled } from './_lib/serverEnv.js'
 
 interface HealthData {
   status: 'ok'
@@ -19,6 +22,8 @@ const requestContext: RequestHandler = (_request, response, next) => {
 
 interface ApiAppOptions {
   internalAuthorization?: RequestHandler
+  publicSubmissions?: PublicSubmissionGateway
+  enablePublicSubmissions?: boolean
 }
 
 export function createApiApp(options: ApiAppOptions = {}) {
@@ -39,6 +44,9 @@ export function createApiApp(options: ApiAppOptions = {}) {
     response.status(200).json(body)
   })
 
+  if (options.enablePublicSubmissions ?? arePublicSubmissionsEnabled()) {
+    app.use('/api/public', createPublicRouter(options.publicSubmissions))
+  }
   app.use('/api/internal', createInternalRouter(options.internalAuthorization ?? requireActiveAdmin))
   app.use((_request, response) => sendNotFound(response))
   app.use(errorHandler)

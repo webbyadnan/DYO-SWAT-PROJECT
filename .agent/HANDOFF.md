@@ -2,6 +2,49 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 2026-11-17 — B0-2A public submission APIs started
+
+**Owner:** Codex / Integration owner
+
+**Branch:** `codex/public-submission-api`
+
+**Status:** in review; based on `codex/api-auth-foundation`
+
+### Scope
+
+- Add validated public endpoints for applications, youth registry entries, volunteers, appointments and contact messages.
+- Add privacy-preserving application status lookup by reference number plus normalized phone number.
+- Keep database access behind typed injectable gateways so API behavior is testable without live credentials.
+
+### Coordination
+
+- This branch owns `api/`, shared submission contracts and related backend documentation.
+- It does not edit public React forms, admin UI, shared routing, layout components or global styles.
+- Private document uploads and notification delivery remain separate follow-up phases.
+
+### Completed
+
+- Added strict shared contracts and normalized phone handling for all six public workflows.
+- Added injectable server-only Supabase submission gateway and non-cacheable Express routes.
+- Kept every public submission route behind the server-only, default-off `PUBLIC_SUBMISSIONS_ENABLED` release switch.
+- Enforced published/open opportunity windows and privacy-safe status lookup.
+- Added database duplicate guards for active applications, youth profiles and volunteer registrations.
+- Added ten public API tests; the complete isolated API suite now contains 18 passing tests.
+
+### Verification
+
+- `npm run typecheck`: pass
+- `npm run test:api`: pass (18 tests)
+- `npm run db:check`: pass (5 migrations, 37 tables)
+- Live Supabase writes: deferred until the existing Docker/Supabase runtime checkpoint
+
+### Remaining work
+
+- Connect the reviewed React forms only after this branch and its prerequisite branches are integrated.
+- Add controlled private-document uploads, distributed rate limiting/spam protection and Resend delivery before production launch.
+
+---
+
 ## 2026-11-17 — B0-2 API/auth foundation started
 
 **Owner:** Codex / Integration owner

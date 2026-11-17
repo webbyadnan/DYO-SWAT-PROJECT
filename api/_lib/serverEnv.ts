@@ -14,6 +14,10 @@ const migrationEnvironmentSchema = z.object({
   SUPABASE_DB_URL: z.url().refine((url) => url.startsWith('postgresql:'), 'Expected a PostgreSQL connection URL'),
 })
 
+const serverFeatureEnvironmentSchema = z.object({
+  PUBLIC_SUBMISSIONS_ENABLED: z.enum(['true', 'false']).default('false'),
+})
+
 export type SupabaseServerEnvironment = z.infer<typeof supabaseServerEnvironmentSchema>
 export type ImageKitServerEnvironment = z.infer<typeof imageKitServerEnvironmentSchema>
 export type MigrationEnvironment = z.infer<typeof migrationEnvironmentSchema>
@@ -28,4 +32,8 @@ export function readImageKitServerEnvironment(): ImageKitServerEnvironment {
 
 export function readMigrationEnvironment(): MigrationEnvironment {
   return migrationEnvironmentSchema.parse(process.env)
+}
+
+export function arePublicSubmissionsEnabled(): boolean {
+  return serverFeatureEnvironmentSchema.parse(process.env).PUBLIC_SUBMISSIONS_ENABLED === 'true'
 }

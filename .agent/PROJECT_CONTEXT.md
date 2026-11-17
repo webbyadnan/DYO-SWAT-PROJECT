@@ -41,6 +41,7 @@ Youth profiles remain private by default and may be published only after DYO rev
 - `scripts/copy-static-prototype.mjs` retains the approved prototype in the Vite output as reference material.
 - Public Supabase and ImageKit configuration plus server-only credentials are stored locally in ignored environment configuration.
 - The Express TypeScript API foundation provides health, not-found and normalized error responses, a server-only Supabase client, verified bearer sessions and active-admin protection for internal routes.
+- Validated public APIs now cover applications, youth registrations, volunteers, appointments, contact messages and reference-plus-phone application status lookup. Public forms are not connected to them yet.
 - A development-only operations interface uses Radix UI primitives, ShadCN-style local components and Lucide icons. Its routed foundation includes Applications, Youth Registry, Programs & Events, Content, Media and Settings page shells. Production routing remains disabled until authentication and authorization are complete.
 - Ordered Supabase migrations now define the core domain schema, explicit RLS/grants, consent-gated public youth projection and private applicant-document bucket. Safe seed data stays unpublished and contains no real people.
 
@@ -59,9 +60,9 @@ Proposed data modules include opportunities, programs/batches, applications, app
 ## Current priorities
 
 1. Design the Supabase schema, row-level security and TypeScript domain contracts.
-2. Establish the Vercel serverless API foundation and server-side validation.
+2. Validate the API and submission gateways against a local/remote development Supabase project.
 3. Build Supabase-authenticated operations access with the single full-access `admin` role.
-4. Connect the public forms and content pages to reviewed dynamic data.
+4. Connect the public forms and content pages to reviewed dynamic data and add production anti-abuse controls.
 5. Add ImageKit upload signing and media-management workflows.
 
 ## Deferred runtime checkpoint
