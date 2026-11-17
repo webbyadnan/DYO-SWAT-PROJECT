@@ -9,6 +9,8 @@ export interface Officer {
   focus?: string;
   sourceLabel: string;
   sourceUrl: string;
+  portraitUrl?: string;
+  portraitAlt?: string;
 }
 
 export const CURRENT_OFFICER: Officer = {

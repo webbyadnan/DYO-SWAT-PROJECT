@@ -2,9 +2,16 @@ import ButtonLink from '../components/ui/ButtonLink'
 import ServiceCard from '../components/services/ServiceCard'
 import { useAppointmentDialog } from '../components/appointments/AppointmentDialog'
 import { youthServices } from '../data/servicesData'
+import type { PublicService } from '../../shared/publicContent'
+import type { PublicPage } from '../lib/publicContentAdapters'
+import { serviceFromApi } from '../lib/publicContentAdapters'
+import { usePublicContent } from '../lib/publicApi'
+import PublicDataState from '../components/content/PublicDataState'
 
 export default function ServicesPage() {
   const { openAppointment } = useAppointmentDialog()
+  const request = usePublicContent<PublicPage<PublicService> | null>('/api/public/services?pageSize=100', null)
+  const services = request.data?.items.map(serviceFromApi) ?? youthServices
 
   return (
     <>
@@ -27,8 +34,9 @@ export default function ServicesPage() {
       </section>
 
       <section className="content-shell">
+        <PublicDataState error={request.error} isLoading={request.isLoading} />
         <div className="service-directory">
-          {youthServices.map((service) => (
+          {services.map((service) => (
             <ServiceCard
               key={service.id}
               service={service}
@@ -43,6 +51,7 @@ export default function ServicesPage() {
             />
           ))}
         </div>
+        {!request.isLoading && services.length === 0 && <p role="status">No services are published.</p>}
       </section>
 
       <section className="register-section">

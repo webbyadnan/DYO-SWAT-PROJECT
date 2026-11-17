@@ -13,6 +13,7 @@ The approved frontend prototype has been migrated from static HTML into the prod
 - React services, Jawan Markaz, mentors, mentor booking and contact: reviewed and complete
 - React youth, organization, events and media pages: reviewed and complete
 - React youth registration, apply, volunteer and application status: reviewed and complete
+- Public opportunities/programs, events, news, officers, services, Jawan Markaz, mentors and youth profiles now have typed API adapters with approved demo fallback
 - Shared accessible modal, reusable cards, form controls and mock form references: implemented
 - Planned public React routes: migrated, integrated and regression-tested
 - React SPA deep-link and not-found handling: complete
@@ -93,6 +94,7 @@ npm run check     # Run the current project verification command
 │   ├── admin/              # Routed admin UI foundation and local design preview
 │   ├── components/         # Shared layout and UI components
 │   ├── data/               # Temporary frontend demo data
+│   ├── lib/                # Public API hooks and DTO-to-view adapters
 │   ├── pages/              # Route-level React TypeScript pages
 │   ├── routes/             # Route definitions
 │   └── styles/             # Tailwind entry point and migration styles

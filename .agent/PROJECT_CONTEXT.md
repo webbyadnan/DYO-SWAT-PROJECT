@@ -42,7 +42,8 @@ Youth profiles remain private by default and may be published only after DYO rev
 - Public Supabase and ImageKit configuration plus server-only credentials are stored locally in ignored environment configuration.
 - The Express TypeScript API foundation provides health, not-found and normalized error responses, a server-only Supabase client, verified bearer sessions and active-admin protection for internal routes.
 - Validated public APIs now cover applications, youth registrations, volunteers, appointments, contact messages and reference-plus-phone application status lookup. Public forms are not connected to them yet.
-- RLS-backed public reads now cover published opportunities, programs/batches, events, news, officers, services, mentors/availability and consent-approved youth projections. React pages are not connected to them yet.
+- RLS-backed public reads cover published opportunities, programs/batches, events, news, officers, services, mentors/availability and consent-approved youth projections.
+- Public React content pages now consume those typed read contracts and retain approved prototype data only as a recoverable fallback until the default-off API is enabled. Public submission forms remain mocked.
 - A development-only operations interface uses Radix UI primitives, ShadCN-style local components and Lucide icons. Its routed foundation includes Applications, Youth Registry, Programs & Events, Content, Media and Settings page shells. Production routing remains disabled until authentication and authorization are complete.
 - Ordered Supabase migrations now define the core domain schema, explicit RLS/grants, consent-gated public youth projection and private applicant-document bucket. Safe seed data stays unpublished and contains no real people.
 
@@ -65,6 +66,10 @@ Proposed data modules include opportunities, programs/batches, applications, app
 3. Build Supabase-authenticated operations access with the single full-access `admin` role.
 4. Connect the public forms and content pages to reviewed dynamic data and add production anti-abuse controls.
 5. Add ImageKit upload signing and media-management workflows.
+
+## Deferred admin API integration
+
+The team-owned admin pages must be completed and reviewed before their backend adapters are added. Admin API integration is a separate later task that will either be handled by the integration owner or explicitly assigned back to Sana and Asim. Public React integration must not modify or replace their `src/admin/` work.
 
 ## Deferred runtime checkpoint
 

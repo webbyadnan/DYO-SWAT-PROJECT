@@ -2,6 +2,52 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 2026-11-17 — B0-2C public React content integration started
+
+**Owner:** Codex / Integration owner
+
+**Branch:** `codex/public-content-react`
+
+**Status:** in review; based on `codex/public-content-api`
+
+### Scope
+
+- Connect only public React content pages to the typed public read APIs.
+- Preserve approved demo data as a fallback while default-off APIs and migrations are awaiting live verification.
+- Add explicit loading, empty and recoverable error states without redesigning approved pages.
+
+### Coordination
+
+- Do not edit `src/admin/`; admin API integration is deferred until teammate admin pages are complete and reviewed.
+- Do not edit shared routing, `SiteHeader`, `SiteFooter` or global styles.
+- A later admin API integration task will be handled by the integration owner or explicitly assigned to the responsible teammate.
+
+### Completed
+
+- Added an abort-safe public fetch hook that keeps approved prototype data available when default-off APIs are unavailable.
+- Added typed DTO-to-view adapters for opportunities, programs/batches, events, news, officers, services, mentors/availability and consent-approved youth profiles.
+- Connected the public opportunities/detail, program detail, events/detail, news, officials, services, Jawan Markaz, mentors and youth profiles pages.
+- Added reusable loading/fallback feedback and explicit empty states without changing the approved design system.
+- Added verified-mentor labeling and optional officer portrait/contact rendering for live records.
+- Did not edit `src/admin/`, shared routing, header, footer or global styles.
+
+### Verification
+
+- `npm run typecheck`: pass
+- `npm run build`: pass
+- `git diff --check`: pass
+- Desktop browser review: pass across 11 connected routes
+- Mobile 375px overflow review: pass across 11 connected routes
+- Browser console errors: none
+
+### Remaining work
+
+- Apply/verify the database migrations and enable `PUBLIC_CONTENT_ENABLED` in a safe environment to test real records.
+- Connect public submission forms in the separate `codex/public-form-react` task.
+- Keep admin API integration deferred until the teammate admin pages are complete and reviewed.
+
+---
+
 ## 2026-11-17 — B0-2B public content APIs started
 
 **Owner:** Codex / Integration owner

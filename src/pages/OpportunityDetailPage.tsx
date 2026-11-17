@@ -4,10 +4,20 @@ import ButtonLink from '../components/ui/ButtonLink'
 import { opportunityStatusClassNames } from '../components/opportunities/opportunityStyles'
 import { opportunities } from '../data/opportunitiesData'
 import './OpportunityDetailPage.css'
+import type { PublicOpportunity } from '../../shared/publicContent'
+import PublicDataState from '../components/content/PublicDataState'
+import { opportunityFromApi } from '../lib/publicContentAdapters'
+import { usePublicContent } from '../lib/publicApi'
 
 export default function OpportunityDetailPage() {
   const { opportunityId } = useParams<{ opportunityId: string }>()
-  const opportunity = opportunities.find((item) => item.id === opportunityId)
+  const request = usePublicContent<PublicOpportunity | null>(
+    opportunityId ? `/api/public/opportunities/${encodeURIComponent(opportunityId)}` : '/api/public/opportunities/invalid',
+    null,
+  )
+  const opportunity = request.data
+    ? opportunityFromApi(request.data)
+    : opportunities.find((item) => item.id === opportunityId)
 
   if (!opportunity) {
     return (
@@ -52,6 +62,7 @@ export default function OpportunityDetailPage() {
 
       <section className="content-shell detail-layout">
         <div className="detail-content">
+          <PublicDataState error={request.error} isLoading={request.isLoading} />
           {detail.note ? (
             <div className="prototype-note">
               <strong>{detail.note.strong}</strong>

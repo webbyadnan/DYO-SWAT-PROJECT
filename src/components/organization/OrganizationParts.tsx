@@ -13,6 +13,7 @@ export function ArrowLink({ to, className, children }: { to: string; className?:
 }
 
 export function ExternalLink({ href, className, children }: { href: string; className?: string; children: ReactNode }) {
+  if (href.startsWith('/')) return <Link className={className} to={href}>{children}</Link>;
   return (
     <a className={className} href={href} target="_blank" rel="noreferrer">
       {children}
@@ -61,9 +62,13 @@ export function OfficerFeature({ officer }: { officer: Officer }) {
   return (
     <article className="officer-feature">
       <Landmark className="ui-icon" aria-hidden="true" strokeWidth={1.8} />
-      <div className="profile-placeholder profile-placeholder--pending" aria-hidden="true">
-        <span>Photo pending verification</span>
-      </div>
+      {officer.portraitUrl ? (
+        <img src={officer.portraitUrl} alt={officer.portraitAlt ?? `${officer.name}, ${officer.office ?? 'DYO Swat'}`} />
+      ) : (
+        <div className="profile-placeholder profile-placeholder--pending" aria-hidden="true">
+          <span>Photo pending verification</span>
+        </div>
+      )}
       <div>
         <span className="status-label">Currently serving</span>
         <h3>{officer.name}</h3>
@@ -73,12 +78,14 @@ export function OfficerFeature({ officer }: { officer: Officer }) {
             <dt>Office</dt>
             <dd>{officer.office}</dd>
           </div>
-          <div>
-            <dt>Phone</dt>
-            <dd>
-              <a href={officer.phoneHref}>{officer.phone}</a>
-            </dd>
-          </div>
+          {officer.phone ? (
+            <div>
+              <dt>Phone</dt>
+              <dd>
+                <a href={officer.phoneHref}>{officer.phone}</a>
+              </dd>
+            </div>
+          ) : null}
           <div>
             <dt>Focus</dt>
             <dd>{officer.focus}</dd>

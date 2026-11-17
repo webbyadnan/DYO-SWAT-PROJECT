@@ -2,10 +2,17 @@ import { PageHero, SectionHeader } from "../components/media/MediaPageParts";
 import EventCard from "../components/events/EventCard";
 import MediaCard from "../components/gallery/MediaCard";
 import { EVENTS } from "../data/eventsData";
+import type { PublicEvent } from "../../shared/publicContent";
+import type { PublicPage } from "../lib/publicContentAdapters";
+import { eventFromApi } from "../lib/publicContentAdapters";
+import { usePublicContent } from "../lib/publicApi";
+import PublicDataState from "../components/content/PublicDataState";
 
 export default function EventsPage() {
-  const upcoming = EVENTS.filter((e) => e.status === "upcoming");
-  const recent = EVENTS.filter((e) => e.status === "completed");
+  const request = usePublicContent<PublicPage<PublicEvent> | null>("/api/public/events?pageSize=100", null);
+  const records = request.data?.items.map(eventFromApi) ?? EVENTS;
+  const upcoming = records.filter((e) => e.status === "upcoming");
+  const recent = records.filter((e) => e.status === "completed");
 
   return (
     <>
@@ -18,12 +25,14 @@ export default function EventsPage() {
       />
 
       <section className="content-shell">
+        <PublicDataState error={request.error} isLoading={request.isLoading} />
         <SectionHeader eyebrow="Upcoming" title="Next confirmed activity" />
         <div className="deadline-list">
           {upcoming.map((event) => (
             <EventCard key={event.id} event={event} />
           ))}
         </div>
+        {!request.isLoading && upcoming.length === 0 && <p role="status">No upcoming events are published.</p>}
       </section>
 
       <section className="content-shell content-shell--soft">
@@ -45,6 +54,7 @@ export default function EventsPage() {
             />
           ))}
         </div>
+        {!request.isLoading && recent.length === 0 && <p role="status">No completed events are published.</p>}
       </section>
     </>
   );
