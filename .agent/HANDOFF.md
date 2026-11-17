@@ -2,6 +2,70 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 2026-11-17 — A2-1 submission review workflows
+
+**Owner:** AI agent
+**Branch:** `branch1`
+**Status:** in review; uncommitted, PR pending
+
+### Completion summary
+
+Task A2-1 is implemented on `branch1`. It adds typed demo queues and detail views for opportunity applications, youth talent registry profiles and volunteer registrations. Queues support debounced search plus status, type and submission-date filters, with loading, empty, permission-denied and error states. Detail views separate applicant information, kind-specific context, eligibility answers, consent, protected-document indicators, internal notes and status history. Status actions cover under review, request information, shortlist, approve, reject and archive, plus youth publish/unpublish with destructive-action confirmation. Youth profiles remain private by default and publication is blocked in both UI and adapter until consent is recorded and the private profile is approved. Sensitive documents are protected metadata only with no public ImageKit URLs, and every write is a clearly labelled in-memory simulation. A Volunteers section and navigation item and base-path-aware admin links were added without changing shared routing, global styles or `static-site/`. Typecheck, build and diff checks pass. The branch has not been committed or pushed and no PR has been opened yet.
+
+### Scope
+
+- New typed review module under `src/admin/reviews/`:
+  - `reviewTypes.ts` — per-kind status catalogs, action definitions, availability/consent guards and formatters.
+  - `reviewData.ts` — 19 synthetic, masked records across applications, youth profiles and volunteer registrations.
+  - `reviewAdapter.ts` — replaceable typed adapter with normal/empty/permission-denied/error scenarios, list/get queries and simulated status, note and consent mutations.
+  - `ReviewParts.tsx` — status/consent/document badges, state panels, skeleton and confirm dialog built on the shared `ModalDialog`.
+  - `ReviewQueuePage.tsx` and `ReviewDetailPage.tsx` — queue and detail screens.
+  - `ReviewPages.css` — styles scoped under `.ops-review`.
+- Added `src/admin/adminPaths.ts` for base-path-aware admin links.
+- Added a Volunteers section config and navigation item; the admin shell now renders queues at `/<admin-base>/applications`, `/youth` and `/volunteers`, and details at `/<section>/<record-id>`, reusing the existing wildcard admin route. `src/App.tsx` and shared routing were not changed.
+
+### Behavior accepted for review
+
+- Queue search (debounced) plus status, type and submission-date filters, summary cards and a preview-state selector.
+- Detail views separate applicant information, kind-specific context, eligibility answers, consent, protected documents, internal notes and status history.
+- Actions cover new/under review, request information, shortlist, approve, reject, archive and youth publish/unpublish. Destructive and publication actions use confirmation.
+- Youth profiles remain private by default. Publication is blocked in both the UI and the adapter until consent is recorded and the private profile is approved; a record-consent action is available while consent is pending.
+- `ReviewDocument` has no URL field. The "Request secure link" action explains the planned authorized `GET /api/internal/documents/:id/url` short-lived signed URL and issues no file URL. No public ImageKit URL is used for applicant documents.
+- Loading, empty, not-found, permission-denied and error states are implemented on queues and details, with request IDs in error panels. All writes show simulated-save messaging and reset on reload.
+
+### Verification
+
+- `npm run typecheck`: pass
+- `npm run build`: pass
+- `git diff --check`: pass (only an existing CRLF warning on `src/pages/NotFoundPage.tsx`); new files scanned separately for trailing whitespace.
+- Browser verification was not performed; the user asked to defer it.
+- No commit, push or PR was created; no `static-site/` or shared global style changes.
+
+---
+
+## 2026-11-17 — Page-not-found layout and CTA fix
+
+**Owner:** AI agent
+**Branch:** `branch1`
+**Status:** complete, uncommitted
+
+### Completed
+
+- Added `src/pages/NotFoundPage.css`, scoped under `.not-found`, and imported it from the page.
+- Defined `.button-row` for the two hero actions: flex layout, 0.85rem gap, wrapping, and 1.6rem top margin. Buttons stack full width below 760px.
+- The right card's previously unstyled "Need help?" line now uses the shared `.eyebrow` class, so the label, heading, copy and action share one left-aligned rhythm.
+- "Open contact page" uses the Lucide `ArrowRight` SVG, a 1rem / weight 800 label and a full-width text link with the arrow pushed to the card's right edge.
+- No shared stylesheet, header, footer or `static-site/` changes.
+
+### Verification
+
+- `npm run typecheck`: pass
+- `npm run build`: pass
+- `git diff --check`: pass
+- Local dependencies were installed from the existing `package.json` because the merged admin foundation packages were absent from `node_modules`; `package-lock.json` was left unchanged.
+
+---
+
 ## 2026-11-16 — Admin foundation coordination
 
 **Owner:** Codex / Integration owner
