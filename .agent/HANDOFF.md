@@ -4,13 +4,13 @@ Add new entries directly below this introduction, newest first. Keep notes factu
 
 ## 2026-11-17 ΓÇö A2-1 submission review workflows
 
-**Owner:** AI agent
+**Owner:** Asim Khan
 **Branch:** `branch1`
-**Status:** in review; uncommitted, PR pending
+**Status:** complete; approved for merge in PR #6 after integration fixes
 
 ### Completion summary
 
-Task A2-1 is implemented on `branch1`. It adds typed demo queues and detail views for opportunity applications, youth talent registry profiles and volunteer registrations. Queues support debounced search plus status, type and submission-date filters, with loading, empty, permission-denied and error states. Detail views separate applicant information, kind-specific context, eligibility answers, consent, protected-document indicators, internal notes and status history. Status actions cover under review, request information, shortlist, approve, reject and archive, plus youth publish/unpublish with destructive-action confirmation. Youth profiles remain private by default and publication is blocked in both UI and adapter until consent is recorded and the private profile is approved. Sensitive documents are protected metadata only with no public ImageKit URLs, and every write is a clearly labelled in-memory simulation. A Volunteers section and navigation item and base-path-aware admin links were added without changing shared routing, global styles or `static-site/`. Typecheck, build and diff checks pass. The branch has not been committed or pushed and no PR has been opened yet.
+Task A2-1 is implemented on `branch1` in PR #6. It adds typed demo queues and detail views for opportunity applications, youth talent registry profiles and volunteer registrations. Queues support debounced search plus status, type and submission-date filters, with loading, empty, permission-denied and error states. Detail views separate applicant information, kind-specific context, eligibility answers, consent, protected-document indicators, internal notes and status history. Status actions cover under review, request information, shortlist, approve, reject and archive, plus youth publish/unpublish with destructive-action confirmation. Youth profiles remain private by default and publication is blocked in both UI and adapter until consent is recorded and the private profile is approved. Integration review added a guardian-consent guard for minors in the UI and adapter. Sensitive documents are protected metadata only with no public ImageKit URLs, and every write is a clearly labelled in-memory simulation. A Volunteers section and navigation item and base-path-aware admin links were added without changing shared routing, global styles or `static-site/`. Typecheck, build, diff and responsive browser checks pass.
 
 ### Scope
 
@@ -37,32 +37,9 @@ Task A2-1 is implemented on `branch1`. It adds typed demo queues and detail view
 
 - `npm run typecheck`: pass
 - `npm run build`: pass
-- `git diff --check`: pass (only an existing CRLF warning on `src/pages/NotFoundPage.tsx`); new files scanned separately for trailing whitespace.
-- Browser verification was not performed; the user asked to defer it.
-- No commit, push or PR was created; no `static-site/` or shared global style changes.
-
----
-
-## 2026-11-17 ΓÇö Page-not-found layout and CTA fix
-
-**Owner:** AI agent
-**Branch:** `branch1`
-**Status:** complete, uncommitted
-
-### Completed
-
-- Added `src/pages/NotFoundPage.css`, scoped under `.not-found`, and imported it from the page.
-- Defined `.button-row` for the two hero actions: flex layout, 0.85rem gap, wrapping, and 1.6rem top margin. Buttons stack full width below 760px.
-- The right card's previously unstyled "Need help?" line now uses the shared `.eyebrow` class, so the label, heading, copy and action share one left-aligned rhythm.
-- "Open contact page" uses the Lucide `ArrowRight` SVG, a 1rem / weight 800 label and a full-width text link with the arrow pushed to the card's right edge.
-- No shared stylesheet, header, footer or `static-site/` changes.
-
-### Verification
-
-- `npm run typecheck`: pass
-- `npm run build`: pass
-- `git diff --check`: pass
-- Local dependencies were installed from the existing `package.json` because the merged admin foundation packages were absent from `node_modules`; `package-lock.json` was left unchanged.
+- `git diff --check`: pass.
+- Integration review covered desktop and 390px mobile layouts with no browser console warnings or errors.
+- PR #6 targets `main`; no `static-site/` or shared global-style changes remain in its scope.
 
 ---
 

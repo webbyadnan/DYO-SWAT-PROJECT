@@ -215,6 +215,13 @@ export async function applyStatusAction(
       )
     }
 
+    if (current.age < 18 && !current.consent.guardianIncluded) {
+      throw new ReviewAdapterError(
+        'permission_denied',
+        'Publication is refused because verified guardian consent has not been recorded.',
+      )
+    }
+
     if (current.status !== 'approved' && current.status !== 'unpublished') {
       throw new ReviewAdapterError(
         'network_error',
@@ -303,8 +310,19 @@ export async function recordConsent(recordId: string): Promise<ReviewRecord> {
 
   const current = store[index]
 
+  if (current.kind !== 'youth-profile') {
+    throw new ReviewAdapterError('network_error', 'Consent can only be recorded for a youth profile.')
+  }
+
   if (current.consent.given) {
     return cloneRecord(current)
+  }
+
+  if (current.age < 18 && !current.consent.guardianIncluded) {
+    throw new ReviewAdapterError(
+      'permission_denied',
+      'Verified guardian consent is required before consent can be recorded for a minor.',
+    )
   }
 
   const recordedAt = new Date().toISOString()

@@ -265,7 +265,10 @@ function ConsentPanel({
   onRecord: () => void
 }) {
   const { consent } = record
-  const canRecordConsent = record.kind === 'youth-profile' && !consent.given
+  const guardianConsentRequired =
+    record.kind === 'youth-profile' && record.age < 18 && !consent.guardianIncluded
+  const canRecordConsent =
+    record.kind === 'youth-profile' && !consent.given && !guardianConsentRequired
 
   return (
     <section className="ops-panel ops-detail-card">
@@ -291,7 +294,15 @@ function ConsentPanel({
           <small><ShieldCheck size={13} aria-hidden="true" /> Guardian consent included</small>
         ) : null}
       </div>
-      {canRecordConsent ? (
+      {guardianConsentRequired ? (
+        <div className="ops-consent-action">
+          <p>
+            <LockKeyhole size={14} aria-hidden="true" />
+            Verified guardian consent is required for this minor. Consent recording and publication remain
+            locked until that evidence is present.
+          </p>
+        </div>
+      ) : canRecordConsent ? (
         <div className="ops-consent-action">
           <p>
             <LockKeyhole size={14} aria-hidden="true" />

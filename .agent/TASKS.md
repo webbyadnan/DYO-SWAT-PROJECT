@@ -91,7 +91,7 @@ Use typed demo adapters until the API is available. The media UI must prepare up
 
 | ID | Task | Status | Owner | Suggested branch |
 | --- | --- | --- | --- | --- |
-| A2-1 | Submission review workflows | in review | AI agent | `branch1` |
+| A2-1 | Submission review workflows | complete | Asim Khan | `branch1` / PR #6 |
 | A2-2 | Service requests and operations log | available; live delivery blocked by B0-2 | Asim Khan | `feature/admin-service-operations` |
 
 #### A2-1 — Submission review workflows

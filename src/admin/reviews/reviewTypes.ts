@@ -288,6 +288,10 @@ export function getActionDisabledReason(
       return 'Publication is locked until consent is recorded.'
     }
 
+    if (record.age < 18 && !record.consent.guardianIncluded) {
+      return 'Publication is locked until verified guardian consent is recorded.'
+    }
+
     if (record.status !== 'approved' && record.status !== 'unpublished') {
       return 'Only an approved private profile can be published.'
     }
