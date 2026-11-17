@@ -44,7 +44,8 @@ Youth profiles remain private by default and may be published only after DYO rev
 - Validated public APIs now cover applications, youth registrations, volunteers, appointments, contact messages and reference-plus-phone application status lookup. Public forms are not connected to them yet.
 - RLS-backed public reads cover published opportunities, programs/batches, events, news, officers, services, mentors/availability and consent-approved youth projections.
 - Public React content pages now consume those typed read contracts and retain approved prototype data only as a recoverable fallback until the default-off API is enabled. Public submission forms remain mocked.
-- A development-only operations interface uses Radix UI primitives, ShadCN-style local components and Lucide icons. Its routed foundation includes Applications, Youth Registry, Programs & Events, Content, Media and Settings page shells. Production routing remains disabled until authentication and authorization are complete.
+- A development-only operations interface uses Radix UI primitives, ShadCN-style local components and Lucide icons. Its routed foundation includes Applications, Youth Registry, Volunteers, Programs & Events, Content, Media and Settings sections. Production routing remains disabled until authentication and authorization are complete.
+- Submission review queues and detail views live under `src/admin/reviews/`. They use typed demo records and a replaceable adapter, keep youth profiles private until consent and approval are recorded, represent documents only as protected metadata, and simulate every mutation in memory.
 - Ordered Supabase migrations now define the core domain schema, explicit RLS/grants, consent-gated public youth projection and private applicant-document bucket. Safe seed data stays unpublished and contains no real people.
 
 ## Planned backend architecture

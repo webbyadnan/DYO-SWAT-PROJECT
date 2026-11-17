@@ -2,7 +2,48 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
-## 2026-11-17 — B0-2C public React content integration started
+## 2026-11-17 ΓÇö A2-1 submission review workflows
+
+**Owner:** Asim Khan
+**Branch:** `branch1`
+**Status:** complete; approved for merge in PR #6 after integration fixes
+
+### Completion summary
+
+Task A2-1 is implemented on `branch1` in PR #6. It adds typed demo queues and detail views for opportunity applications, youth talent registry profiles and volunteer registrations. Queues support debounced search plus status, type and submission-date filters, with loading, empty, permission-denied and error states. Detail views separate applicant information, kind-specific context, eligibility answers, consent, protected-document indicators, internal notes and status history. Status actions cover under review, request information, shortlist, approve, reject and archive, plus youth publish/unpublish with destructive-action confirmation. Youth profiles remain private by default and publication is blocked in both UI and adapter until consent is recorded and the private profile is approved. Integration review added a guardian-consent guard for minors in the UI and adapter. Sensitive documents are protected metadata only with no public ImageKit URLs, and every write is a clearly labelled in-memory simulation. A Volunteers section and navigation item and base-path-aware admin links were added without changing shared routing, global styles or `static-site/`. Typecheck, build, diff and responsive browser checks pass.
+
+### Scope
+
+- New typed review module under `src/admin/reviews/`:
+  - `reviewTypes.ts` ΓÇö per-kind status catalogs, action definitions, availability/consent guards and formatters.
+  - `reviewData.ts` ΓÇö 19 synthetic, masked records across applications, youth profiles and volunteer registrations.
+  - `reviewAdapter.ts` ΓÇö replaceable typed adapter with normal/empty/permission-denied/error scenarios, list/get queries and simulated status, note and consent mutations.
+  - `ReviewParts.tsx` ΓÇö status/consent/document badges, state panels, skeleton and confirm dialog built on the shared `ModalDialog`.
+  - `ReviewQueuePage.tsx` and `ReviewDetailPage.tsx` ΓÇö queue and detail screens.
+  - `ReviewPages.css` ΓÇö styles scoped under `.ops-review`.
+- Added `src/admin/adminPaths.ts` for base-path-aware admin links.
+- Added a Volunteers section config and navigation item; the admin shell now renders queues at `/<admin-base>/applications`, `/youth` and `/volunteers`, and details at `/<section>/<record-id>`, reusing the existing wildcard admin route. `src/App.tsx` and shared routing were not changed.
+
+### Behavior accepted for review
+
+- Queue search (debounced) plus status, type and submission-date filters, summary cards and a preview-state selector.
+- Detail views separate applicant information, kind-specific context, eligibility answers, consent, protected documents, internal notes and status history.
+- Actions cover new/under review, request information, shortlist, approve, reject, archive and youth publish/unpublish. Destructive and publication actions use confirmation.
+- Youth profiles remain private by default. Publication is blocked in both the UI and the adapter until consent is recorded and the private profile is approved; a record-consent action is available while consent is pending.
+- `ReviewDocument` has no URL field. The "Request secure link" action explains the planned authorized `GET /api/internal/documents/:id/url` short-lived signed URL and issues no file URL. No public ImageKit URL is used for applicant documents.
+- Loading, empty, not-found, permission-denied and error states are implemented on queues and details, with request IDs in error panels. All writes show simulated-save messaging and reset on reload.
+
+### Verification
+
+- `npm run typecheck`: pass
+- `npm run build`: pass
+- `git diff --check`: pass.
+- Integration review covered desktop and 390px mobile layouts with no browser console warnings or errors.
+- PR #6 targets `main`; no `static-site/` or shared global-style changes remain in its scope.
+
+---
+
+## 2026-11-17 ΓÇö B0-2C public React content integration started
 
 **Owner:** Codex / Integration owner
 
@@ -48,7 +89,7 @@ Add new entries directly below this introduction, newest first. Keep notes factu
 
 ---
 
-## 2026-11-17 — B0-2B public content APIs started
+## 2026-11-17 ΓÇö B0-2B public content APIs started
 
 **Owner:** Codex / Integration owner
 
@@ -89,7 +130,7 @@ Add new entries directly below this introduction, newest first. Keep notes factu
 
 ---
 
-## 2026-11-17 — B0-2A public submission APIs started
+## 2026-11-17 ΓÇö B0-2A public submission APIs started
 
 **Owner:** Codex / Integration owner
 
@@ -132,7 +173,7 @@ Add new entries directly below this introduction, newest first. Keep notes factu
 
 ---
 
-## 2026-11-17 — B0-2 API/auth foundation started
+## 2026-11-17 ΓÇö B0-2 API/auth foundation started
 
 **Owner:** Codex / Integration owner
 
@@ -177,7 +218,7 @@ Add new entries directly below this introduction, newest first. Keep notes factu
 
 ---
 
-## 2026-11-17 — B0-1 Supabase foundation started
+## 2026-11-17 ΓÇö B0-1 Supabase foundation started
 
 **Owner:** Codex / Integration owner
 
@@ -218,7 +259,7 @@ Add new entries directly below this introduction, newest first. Keep notes factu
 
 ---
 
-## 2026-11-16 — Admin foundation coordination
+## 2026-11-16 ΓÇö Admin foundation coordination
 
 **Owner:** Codex / Integration owner
 
@@ -257,8 +298,8 @@ Add new entries directly below this introduction, newest first. Keep notes factu
 - `npm run build`: pass
 - `git diff --check`: pass
 - Production bundle search: operations preview route and content absent
-- Dashboard visual check: pass at 1440×900 and the default 615px-wide preview
-- Revised Radix/ShadCN-style concept visually checked at 1440×900 and the default narrow preview; rich metric cards, charts, deadlines and responsive table render correctly.
+- Dashboard visual check: pass at 1440├ù900 and the default 615px-wide preview
+- Revised Radix/ShadCN-style concept visually checked at 1440├ù900 and the default narrow preview; rich metric cards, charts, deadlines and responsive table render correctly.
 - Mobile drawer: opens, closes with Escape and presents all navigation labels
 - Horizontal overflow: none at desktop or narrow preview widths
 - Browser console warnings/errors: none
@@ -271,7 +312,7 @@ Add new entries directly below this introduction, newest first. Keep notes factu
 
 ---
 
-## 2026-11-16 — Backend and admin architecture plan
+## 2026-11-16 ΓÇö Backend and admin architecture plan
 
 **Owner:** Integration owner
 
@@ -299,7 +340,7 @@ Add new entries directly below this introduction, newest first. Keep notes factu
 
 ---
 
-## 2026-11-16 — Integrated React regression and deployment transition
+## 2026-11-16 ΓÇö Integrated React regression and deployment transition
 
 **Owner:** Codex
 
@@ -309,7 +350,7 @@ Add new entries directly below this introduction, newest first. Keep notes factu
 
 ### Completed
 
-- Audited all 26 public routes at 1440×900 and 390×844 with no broken images, migration placeholders or horizontal overflow.
+- Audited all 26 public routes at 1440├ù900 and 390├ù844 with no broken images, migration placeholders or horizontal overflow.
 - Standardised the shared layout on one focusable `<main id="main-content">`, making the skip link and main landmark available on every route without nested main elements.
 - Added a dedicated React not-found page and wildcard route instead of rendering an empty layout for unknown URLs.
 - Verified mobile navigation, the Youth of Swat dropdown, form labels, duplicate IDs, application and appointment modals, Escape closing and trigger-focus restoration.
@@ -336,7 +377,7 @@ Add new entries directly below this introduction, newest first. Keep notes factu
 
 ---
 
-## 2026-11-16 — Public React route review fixes and integration
+## 2026-11-16 ΓÇö Public React route review fixes and integration
 
 **Owners:** Sana Abdus Salam (M1-1, M1-2 and M1-3), Asim Khan (M2-3), Integration owner (review and merge)
 
@@ -365,7 +406,7 @@ Add new entries directly below this introduction, newest first. Keep notes factu
 
 ---
 
-## 2026-11-16 — Youth registration, apply, volunteer and status forms
+## 2026-11-16 ΓÇö Youth registration, apply, volunteer and status forms
 
 **Owner:** AI agent
 **Branch:** `branch1`
@@ -399,7 +440,7 @@ Add new entries directly below this introduction, newest first. Keep notes factu
 
 ---
 
-## 2026-11-15 — M2-2 review fix and integration
+## 2026-11-15 ΓÇö M2-2 review fix and integration
 
 **Owner:** Asim Khan
 
@@ -428,7 +469,7 @@ Add new entries directly below this introduction, newest first. Keep notes factu
 
 ---
 
-## 2026-11-15 — Home page SVG arrows and CTA sizing
+## 2026-11-15 ΓÇö Home page SVG arrows and CTA sizing
 
 **Owner:** AI agent
 **Branch:** `branch1`
@@ -437,7 +478,7 @@ Add new entries directly below this introduction, newest first. Keep notes factu
 ### Completed
 
 - Replaced the hero "Check current registrations" text arrow with a Lucide `ArrowRight` icon (`text-link--with-icon`), with `align-items: center`, a hover nudge and the underline kept on the label only.
-- Replaced the registration card footer `→` with a Lucide icon and enlarged the CTA (min-width 115px, min-height 50px, padding 0.9rem 1rem, font 0.8rem).
+- Replaced the registration card footer `ΓåÆ` with a Lucide icon and enlarged the CTA (min-width 115px, min-height 50px, padding 0.9rem 1rem, font 0.8rem).
 - Replaced the un-sized `ArrowRight` in "Explore emerging youth" with a sized `ui-icon` and aligned it with the label via `text-link--with-icon`.
 - Added scoped `HomePage.css` with higher-specificity selectors so the changes survive the shared stylesheet that loads after this file. The `registration-card__cta` class is used to outrank the shared footer-link rules.
 - Left the remaining static-site text arrows (`Activity details`, `Open gallery`) untouched.
@@ -455,7 +496,7 @@ Add new entries directly below this introduction, newest first. Keep notes factu
 
 ---
 
-## 2026-11-15 — SVG arrow in the announcement banner link
+## 2026-11-15 ΓÇö SVG arrow in the announcement banner link
 
 **Owner:** AI agent
 **Branch:** `branch1`
@@ -463,7 +504,7 @@ Add new entries directly below this introduction, newest first. Keep notes factu
 
 ### Completed
 
-- Replaced the literal `→` character in the "View current openings" banner link with a Lucide `ArrowRight` icon (`aria-hidden`), matching the other icon buttons on the site.
+- Replaced the literal `ΓåÆ` character in the "View current openings" banner link with a Lucide `ArrowRight` icon (`aria-hidden`), matching the other icon buttons on the site.
 - Converted the banner link from a plain `<a href>` to a React Router `Link` to `/opportunities`, so it no longer forces a full page reload.
 - Added scoped `SiteLayout.css`: inline-flex alignment with `0.35rem` gap, underline kept on the label only, and a `translateX(3px)` icon nudge on hover/focus.
 - No change to the approved static prototype or the global stylesheet.
@@ -481,7 +522,7 @@ Add new entries directly below this introduction, newest first. Keep notes factu
 
 ---
 
-## 2026-11-15 — Contact form submit button inside the card
+## 2026-11-15 ΓÇö Contact form submit button inside the card
 
 **Owner:** AI agent
 **Branch:** `branch1`
@@ -506,7 +547,7 @@ Add new entries directly below this introduction, newest first. Keep notes factu
 
 ---
 
-## 2026-11-15 — Contact link in primary navigation
+## 2026-11-15 ΓÇö Contact link in primary navigation
 
 **Owner:** AI agent
 **Branch:** `branch1`
@@ -516,7 +557,7 @@ Add new entries directly below this introduction, newest first. Keep notes factu
 
 - Added a `Contact` link to the shared header primary navigation, pointing at the existing `/contact` route, using the `MessageSquareText` Lucide icon already used for the footer contact form entry. It renders last, after About.
 - Added the next mobile menu stagger delay (`nth-of-type(6)`, 250ms) so the new link still cascades in.
-- Added a scoped 761–900px rule that drops the decorative nav-link icons (the dropdown chevron stays) so all six labels fit on one header row at the narrowest desktop width.
+- Added a scoped 761ΓÇô900px rule that drops the decorative nav-link icons (the dropdown chevron stays) so all six labels fit on one header row at the narrowest desktop width.
 - No route, footer content or global-style changes were made.
 
 ### Shared-file coordination
@@ -528,11 +569,11 @@ Add new entries directly below this introduction, newest first. Keep notes factu
 - `npm run typecheck`: pass
 - `npm run build`: pass
 - `git diff --check`: pass
-- Browser checks at 761–1120px remain outstanding because the current instruction forbids opening a browser.
+- Browser checks at 761ΓÇô1120px remain outstanding because the current instruction forbids opening a browser.
 
 ---
 
-## 2026-11-15 — Footer contact and office icons
+## 2026-11-15 ΓÇö Footer contact and office icons
 
 **Owner:** AI agent
 **Branch:** `branch1`
@@ -559,7 +600,7 @@ Add new entries directly below this introduction, newest first. Keep notes factu
 
 ---
 
-## 2026-11-15 — Footer column order
+## 2026-11-15 ΓÇö Footer column order
 
 **Owner:** AI agent
 **Branch:** `branch1`
@@ -582,7 +623,7 @@ Add new entries directly below this introduction, newest first. Keep notes factu
 
 ---
 
-## 2026-11-15 — Desktop active nav hover contrast
+## 2026-11-15 ΓÇö Desktop active nav hover contrast
 
 **Owner:** AI agent
 **Branch:** `branch1`
@@ -606,7 +647,7 @@ Add new entries directly below this introduction, newest first. Keep notes factu
 
 ---
 
-## 2026-11-15 — M2-2 Services, Jawan Markaz, mentors and contact
+## 2026-11-15 ΓÇö M2-2 Services, Jawan Markaz, mentors and contact
 
 **Owner:** AI agent
 **Branch:** `branch1`
@@ -642,7 +683,7 @@ Add new entries directly below this introduction, newest first. Keep notes factu
 
 ---
 
-## 2026-11-15 — Mobile nav parity for the “Youth of Swat” dropdown
+## 2026-11-15 ΓÇö Mobile nav parity for the ΓÇ£Youth of SwatΓÇ¥ dropdown
 
 **Owner:** AI agent
 **Branch:** `branch1`
@@ -650,7 +691,7 @@ Add new entries directly below this introduction, newest first. Keep notes factu
 
 ### Completed
 
-- Fixed the mobile-only issue where the “Youth of Swat” summary looked active instead of matching the other nav links.
+- Fixed the mobile-only issue where the ΓÇ£Youth of SwatΓÇ¥ summary looked active instead of matching the other nav links.
 - Hover-to-open now only runs on hover-capable devices wider than the 760px mobile breakpoint, so narrow/hover-capable windows no longer leave the dropdown open.
 - The dropdown now closes when the mobile menu closes and when the viewport crosses to mobile width.
 - Added a scoped `SiteHeader.css` that resets the sticky mobile `:hover` styling on the collapsed summary; the expanded `[open]` state keeps its indicator and submenu.
@@ -667,7 +708,7 @@ Add new entries directly below this introduction, newest first. Keep notes factu
 
 ---
 
-## 2026-11-14 — M2-1 review and integration
+## 2026-11-14 ΓÇö M2-1 review and integration
 
 **Owner:** Asim Khan
 
@@ -697,7 +738,7 @@ Add new entries directly below this introduction, newest first. Keep notes factu
 
 ---
 
-## 2026-11-14 — M2-1 Opportunities, opportunity detail and program detail
+## 2026-11-14 ΓÇö M2-1 Opportunities, opportunity detail and program detail
 
 **Owner:** AI agent
 **Branch:** `branch1`
@@ -711,11 +752,11 @@ Add new entries directly below this introduction, newest first. Keep notes factu
 - Extended `ButtonLink` with a `default` variant so approved outlined buttons render without changing existing homepage usage.
 - Wired only `opportunities`, `opportunities/:opportunityId` and `programs/:programId` in `src/App.tsx`; all other routes still use `MigrationPlaceholder`.
 - Follow-up feedback: the Category and Status selects now use a local `1rem` font size for readability without changing shared global CSS.
-- Follow-up feedback: opportunity age ranges now read “15 to 29” and “18 to 29” instead of using a dash.
-- At client request, the shared service-bar label and homepage registration card now also read “15 to 29”. `SiteLayout.tsx` is a shared layout file, so this small copy change is recorded here.
+- Follow-up feedback: opportunity age ranges now read ΓÇ£15 to 29ΓÇ¥ and ΓÇ£18 to 29ΓÇ¥ instead of using a dash.
+- At client request, the shared service-bar label and homepage registration card now also read ΓÇ£15 to 29ΓÇ¥. `SiteLayout.tsx` is a shared layout file, so this small copy change is recorded here.
 - Follow-up feedback: opportunity card actions now use `1rem` text, and card body, facts, labels and status text were enlarged with improved line-height and contrast in a scoped `OpportunityCard.css`.
-- Follow-up feedback: program cards now use larger readable text, the “Program details” link is `1rem` and uses a Lucide `ArrowRight` SVG in a scoped `ProgramCard.css`.
-- At client request, the “Youth of Swat” nav dropdown now opens on hover on devices that support hover, while click and keyboard keep the native toggle. Escape also closes it and returns focus to the summary. `SiteHeader.tsx` is a shared layout file, so this change is recorded here.
+- Follow-up feedback: program cards now use larger readable text, the ΓÇ£Program detailsΓÇ¥ link is `1rem` and uses a Lucide `ArrowRight` SVG in a scoped `ProgramCard.css`.
+- At client request, the ΓÇ£Youth of SwatΓÇ¥ nav dropdown now opens on hover on devices that support hover, while click and keyboard keep the native toggle. Escape also closes it and returns focus to the summary. `SiteHeader.tsx` is a shared layout file, so this change is recorded here.
 
 ### Files changed
 
@@ -759,7 +800,7 @@ Add new entries directly below this introduction, newest first. Keep notes factu
 
 ---
 
-## 2026-11-14 — TypeScript foundation correction
+## 2026-11-14 ΓÇö TypeScript foundation correction
 
 **Owner:** Integration owner
 
@@ -783,7 +824,7 @@ Add new entries directly below this introduction, newest first. Keep notes factu
 
 ---
 
-## 2026-11-14 — React foundation and collaboration setup
+## 2026-11-14 ΓÇö React foundation and collaboration setup
 
 **Owner:** Integration owner  
 **Branch/commit:** `main` / React foundation commit `1ddd3f0`  
@@ -819,7 +860,7 @@ Add new entries directly below this introduction, newest first. Keep notes factu
 ## Handoff entry template
 
 ```markdown
-## YYYY-MM-DD — Task ID and short title
+## YYYY-MM-DD ΓÇö Task ID and short title
 
 **Owner:** Name or agent  
 **Branch/commit:** branch / commit  

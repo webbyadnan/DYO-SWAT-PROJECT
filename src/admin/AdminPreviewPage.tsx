@@ -4,10 +4,13 @@ import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 import * as Progress from '@radix-ui/react-progress'
 import * as Tabs from '@radix-ui/react-tabs'
 import * as Tooltip from '@radix-ui/react-tooltip'
-import { ArrowUpRight, Bell, CalendarClock, CalendarDays, Check, ChevronDown, ChevronRight, CircleHelp, Clock3, FileCheck2, GalleryHorizontalEnd, House, Menu, MoreHorizontal, Newspaper, Plus, Search, Settings, ShieldCheck, Sparkles, TrendingUp, UserRoundCheck, Users, X, type LucideIcon } from 'lucide-react'
+import { ArrowUpRight, Bell, CalendarClock, CalendarDays, Check, ChevronDown, ChevronRight, CircleHelp, Clock3, FileCheck2, GalleryHorizontalEnd, HeartHandshake, House, Menu, MoreHorizontal, Newspaper, Plus, Search, Settings, ShieldCheck, Sparkles, TrendingUp, UserRoundCheck, Users, X, type LucideIcon } from 'lucide-react'
 import { ErrorBoundary, type FallbackProps } from 'react-error-boundary'
 import { useLocation, useNavigate } from 'react-router-dom'
 import AdminSectionPage, { adminSectionBySlug, type AdminSectionSlug } from './AdminSectionPage'
+import ReviewDetailPage from './reviews/ReviewDetailPage'
+import ReviewQueuePage from './reviews/ReviewQueuePage'
+import type { ReviewKind } from './reviews/reviewTypes'
 import './AdminPreviewPage.css'
 
 interface NavItem { label: string; icon: LucideIcon; path: AdminSectionSlug; badge?: number }
@@ -16,9 +19,16 @@ interface Review { reference: string; applicant: string; initials: string; type:
 
 const nav: NavItem[] = [
   { label: 'Overview', icon: House, path: 'overview' }, { label: 'Applications', icon: FileCheck2, path: 'applications', badge: 12 },
-  { label: 'Youth registry', icon: Users, path: 'youth', badge: 5 }, { label: 'Programs & events', icon: CalendarDays, path: 'programs-events' },
+  { label: 'Youth registry', icon: Users, path: 'youth', badge: 5 }, { label: 'Volunteers', icon: HeartHandshake, path: 'volunteers' },
+  { label: 'Programs & events', icon: CalendarDays, path: 'programs-events' },
   { label: 'News & content', icon: Newspaper, path: 'content' }, { label: 'Media library', icon: GalleryHorizontalEnd, path: 'media' },
 ]
+
+const reviewKindBySlug: Partial<Record<AdminSectionSlug, ReviewKind>> = {
+  applications: 'application',
+  youth: 'youth-profile',
+  volunteers: 'volunteer',
+}
 const metrics: Metric[] = [
   { label: 'Awaiting review', value: '17', change: '+8.2%', helper: '12 applications · 5 profiles', icon: FileCheck2, accent: '#0f8c91', bars: [36, 52, 41, 68, 58, 78, 92] },
   { label: 'Open registrations', value: '04', change: '2 closing', helper: 'Digital skills leads demand', icon: CalendarClock, accent: '#e78a24', bars: [48, 44, 62, 54, 72, 67, 82] },
@@ -82,12 +92,15 @@ function AdminShell() {
   const location = useLocation()
   const navigate = useNavigate()
   const configuredBase = import.meta.env.VITE_ADMIN_BASE_PATH ?? ''
-  const relativePath = location.pathname.slice(configuredBase.length).replace(/^\//, '').split('/')[0]
-  const active = (relativePath && relativePath in adminSectionBySlug ? relativePath : 'overview') as AdminSectionSlug
+  const segments = location.pathname.slice(configuredBase.length).replace(/^\//, '').split('/').filter(Boolean)
+  const sectionSegment = segments[0] ?? 'overview'
+  const recordId = segments[1]
+  const active = (sectionSegment in adminSectionBySlug ? sectionSegment : 'overview') as AdminSectionSlug
   const activeLabel = adminSectionBySlug[active].label
+  const reviewKind = reviewKindBySlug[active]
   const goTo = (path: AdminSectionSlug) => { setOpen(false); void navigate(path === 'overview' ? configuredBase : `${configuredBase}/${path}`) }
   useEffect(() => { if (!open) return; const close = (event: KeyboardEvent) => { if (event.key === 'Escape') setOpen(false) }; document.addEventListener('keydown', close); return () => document.removeEventListener('keydown', close) }, [open])
-  return <Tooltip.Provider delayDuration={250}><div className="ops-shell"><aside className="ops-sidebar" data-open={open || undefined}><button className="ops-close" type="button" aria-label="Close navigation" onClick={() => setOpen(false)}><X size={20} /></button><Navigation active={active} onNavigate={goTo} /></aside>{open ? <button className="ops-backdrop" type="button" aria-label="Close navigation" onClick={() => setOpen(false)} /> : null}<header className="ops-topbar"><button className="ops-icon ops-toggle" type="button" aria-label="Open navigation" onClick={() => setOpen(true)}><Menu size={20} /></button><div className="ops-breadcrumb"><span>Workspace</span><ChevronRight size={14} /><strong>{activeLabel}</strong></div><div className="ops-topbar__right"><Tooltip.Root><Tooltip.Trigger asChild><button className="ops-icon" type="button" aria-label="Help center"><CircleHelp size={18} /></button></Tooltip.Trigger><Tooltip.Portal><Tooltip.Content className="ops-tooltip" sideOffset={7}>Help center</Tooltip.Content></Tooltip.Portal></Tooltip.Root><button className="ops-icon ops-bell" type="button" aria-label="Notifications"><Bell size={18} /><span /></button><button className="ops-user" type="button"><Avatar.Root className="ops-avatar ops-avatar--admin"><Avatar.Fallback>AD</Avatar.Fallback></Avatar.Root><span><strong>Administrator</strong><small>Full access</small></span><ChevronDown size={14} /></button></div></header>{active === 'overview' ? <Dashboard /> : <AdminSectionPage section={active} />}</div></Tooltip.Provider>
+  return <Tooltip.Provider delayDuration={250}><div className="ops-shell"><aside className="ops-sidebar" data-open={open || undefined}><button className="ops-close" type="button" aria-label="Close navigation" onClick={() => setOpen(false)}><X size={20} /></button><Navigation active={active} onNavigate={goTo} /></aside>{open ? <button className="ops-backdrop" type="button" aria-label="Close navigation" onClick={() => setOpen(false)} /> : null}<header className="ops-topbar"><button className="ops-icon ops-toggle" type="button" aria-label="Open navigation" onClick={() => setOpen(true)}><Menu size={20} /></button><div className="ops-breadcrumb"><span>Workspace</span><ChevronRight size={14} /><strong>{activeLabel}</strong></div><div className="ops-topbar__right"><Tooltip.Root><Tooltip.Trigger asChild><button className="ops-icon" type="button" aria-label="Help center"><CircleHelp size={18} /></button></Tooltip.Trigger><Tooltip.Portal><Tooltip.Content className="ops-tooltip" sideOffset={7}>Help center</Tooltip.Content></Tooltip.Portal></Tooltip.Root><button className="ops-icon ops-bell" type="button" aria-label="Notifications"><Bell size={18} /><span /></button><button className="ops-user" type="button"><Avatar.Root className="ops-avatar ops-avatar--admin"><Avatar.Fallback>AD</Avatar.Fallback></Avatar.Root><span><strong>Administrator</strong><small>Full access</small></span><ChevronDown size={14} /></button></div></header>{active === 'overview' ? <Dashboard /> : reviewKind ? (recordId ? <ReviewDetailPage kind={reviewKind} recordId={decodeURIComponent(recordId)} /> : <ReviewQueuePage kind={reviewKind} />) : <AdminSectionPage section={active} />}</div></Tooltip.Provider>
 }
 
 function PreviewError({ error, resetErrorBoundary }: FallbackProps) { const message = error instanceof Error ? error.message : 'Unknown preview error'; return <div className="ops-error"><div><ShieldCheck /><h1>Dashboard preview unavailable</h1><p>{message}</p><button className="ops-button ops-button--primary" type="button" onClick={resetErrorBoundary}>Try again</button></div></div> }
