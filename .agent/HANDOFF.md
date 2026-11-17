@@ -28,7 +28,7 @@ Add new entries directly below this introduction, newest first. Keep notes factu
 - Added routed foundation pages for Applications, Youth Registry, Programs & Events, News & Content, Media Library and Site Settings under the environment-configured operations base.
 - Added typed page configuration, reusable responsive record tables, summary metrics and explicit ready/loading/error-state guidance. All displayed records are marked as demo data until Supabase adapters are connected.
 - Consolidated the remaining admin work into two non-overlapping tasks for Sana and two for Asim in `.agent/TASKS.md`.
-- Expanded all four member briefs with implementation scope, acceptance criteria and mandatory update-from-main/PR submission instructions. Member PRs must target `main` and are merged only after integration review.
+- Expanded all four member briefs with implementation scope, acceptance criteria and mandatory update-from-main/PR submission instructions. Member PRs must target `main` and are merged only after integration review. Members record their branch and completion note before opening a PR; the integration owner records the PR URL later so members do not need a URL-only follow-up commit.
 
 ### Shared-file coordination
 

@@ -51,7 +51,7 @@ Complete foundation tasks before feature tasks that depend on them. Every branch
 4. Before submission, run `git fetch origin` and merge `origin/main` into the task branch. Resolve conflicts on the task branch—never by overwriting another member's work.
 5. Run `npm run typecheck`, `npm run build` and `git diff --check`. Test the affected pages at desktop and mobile widths and include screenshots when the work changes UI.
 6. Push the task branch and open a pull request targeting `main`. The PR description must contain: task ID, summary, pages/routes added, files or shared components changed, screenshots, verification results, known limitations, and any Supabase/ImageKit/API assumptions.
-7. Update the task to `in review` and add the PR link to `.agent/HANDOFF.md`. Do not merge your own PR; wait for the integration owner to review and merge it.
+7. Before opening the PR, update the task to `in review` and record the branch plus a concise completion note in `.agent/HANDOFF.md`. After the PR is opened, send its link to the integration owner in the task comment/chat; the integration owner records the PR link during review or merge. The member does not need an extra commit only to add the URL. Do not merge your own PR.
 
 ### Integration owner
 
