@@ -3,6 +3,14 @@
 The Vercel serverless entry point is `api/index.ts`. It exposes:
 
 - `GET /api/health` — public process-health response with a request ID.
+- `GET /api/public/opportunities` and `GET /api/public/opportunities/:slug` — published opportunity list/detail.
+- `GET /api/public/programs` and `GET /api/public/programs/:slug` — published programs and public batches.
+- `GET /api/public/events` and `GET /api/public/events/:slug` — published events.
+- `GET /api/public/news` and `GET /api/public/news/:slug` — published news.
+- `GET /api/public/officers` — current and former published officers.
+- `GET /api/public/services` — published youth and Jawan Markaz services.
+- `GET /api/public/mentors` — published mentors with future public availability.
+- `GET /api/public/youth-profiles` — consent-gated, approved public youth projections and talent categories.
 - `POST /api/public/applications` — submit an application to a published, currently open opportunity.
 - `POST /api/public/youth-registrations` — submit a private youth profile and explicit publication-consent choice.
 - `POST /api/public/volunteers` — register a volunteer.
@@ -26,10 +34,13 @@ The environment-configured operations path is only a discoverability measure. Th
 
 ```text
 SUPABASE_URL
+SUPABASE_PUBLISHABLE_KEY
 SUPABASE_SECRET_KEY
+PUBLIC_CONTENT_ENABLED
+PUBLIC_SUBMISSIONS_ENABLED
 ```
 
-Both are read lazily on the server. The secret key must never use a `VITE_` prefix or appear in browser code, logs, responses or committed files.
+They are read lazily on the server. The publishable key is constrained by RLS; the secret key bypasses RLS and must never use a `VITE_` prefix or appear in browser code, logs, responses or committed files. Both feature switches default to `false`.
 
 ## Shared utilities
 
@@ -52,6 +63,14 @@ Both are read lazily on the server. The secret key must never use a `VITE_` pref
 Private document uploads, distributed rate limiting/spam controls and transactional email are intentionally separate follow-up work and must be completed before production launch.
 
 The routes are disabled by default. Set the server-only `PUBLIC_SUBMISSIONS_ENABLED=true` only after migrations, live gateway tests and production anti-abuse controls pass. When disabled, these paths receive the normal API not-found response.
+
+## Public content reads
+
+List endpoints accept validated `page`, `pageSize` and `search` query parameters. Opportunities also accept `category` and public `status`; programs accept `category` and `featured`; events accept `timing=all|upcoming|completed`; news accepts `category`.
+
+Public content uses a separate Supabase client configured with `SUPABASE_PUBLISHABLE_KEY`, not the secret key. Database RLS therefore independently enforces published content, published media, active mentor availability, and approved/granted-consent youth projections. The gateway also applies explicit publication filters and maps only public DTO fields. Successful reads use short CDN caching; validation, not-found and server errors are not intentionally cached.
+
+These routes are also default-off. Set `PUBLIC_CONTENT_ENABLED=true` only after applying and verifying the database migrations. `SUPABASE_PUBLISHABLE_KEY` is the same non-secret publishable value used by the browser, provided under a server runtime name so API code does not depend on Vite variables.
 
 The implementation follows Supabase's official [`getUser(jwt)`](https://supabase.com/docs/reference/javascript/auth-getuser) and [server-side client](https://supabase.com/docs/reference/javascript/auth) guidance. It disables session persistence, refresh and URL detection in the Vercel runtime.
 

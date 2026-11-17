@@ -60,6 +60,7 @@ Complete foundation tasks before feature tasks that depend on them. Every branch
 | B0-1 | Supabase migrations, shared TypeScript domain contracts, environment validation and seed strategy | in progress | Codex / Integration owner | `codex/supabase-foundation` |
 | B0-2 | Vercel API router, request validation, error/reference utilities, RLS/RBAC and invite-only admin auth | in progress; branch depends on B0-1 | Codex / Integration owner | `codex/api-auth-foundation` |
 | B0-2A | Public application, youth, volunteer, appointment, contact and status APIs | in review; isolated tests pass, live database verification deferred | Codex / Integration owner | `codex/public-submission-api` |
+| B0-2B | Published opportunities, programs, events, news, officers, services, mentors and youth-profile read APIs | in review; isolated tests pass, live database verification deferred | Codex / Integration owner | `codex/public-content-api` |
 | B0-3 | Integrate member branches, run security/regression checks and control production data/deployment changes | blocked by B0-2 | Integration owner | `main` |
 
 ### Sana Abdus Salam — admin content and media

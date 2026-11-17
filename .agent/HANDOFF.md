@@ -2,6 +2,47 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 2026-11-17 — B0-2B public content APIs started
+
+**Owner:** Codex / Integration owner
+
+**Branch:** `codex/public-content-api`
+
+**Status:** in review; based on `codex/public-submission-api`
+
+### Scope
+
+- Add paginated public reads for published opportunities, programs, events, news, officers, services, mentors and approved youth profiles.
+- Add safe slug-based detail reads for content used by existing React detail pages.
+- Return approved media metadata without exposing ImageKit identifiers, unpublished records or admin-only columns.
+
+### Coordination
+
+- This branch owns public API contracts, server gateways, tests and related backend documentation.
+- It does not connect or modify the React pages yet and does not edit teammate admin UI or shared layout files.
+
+### Completed
+
+- Added paginated, searchable typed reads for all eight assigned public content groups.
+- Added slug detail reads for opportunities, programs/batches, events and news.
+- Added public media mapping, mentor availability and consent-gated youth talent data without private fields.
+- Used a publishable-key Supabase client so RLS remains active; the privileged secret client is not used for reads.
+- Kept the full public content router behind default-off `PUBLIC_CONTENT_ENABLED`.
+- Added seven route/contract tests; the complete isolated API suite now contains 25 passing tests.
+
+### Verification
+
+- `npm run typecheck`: pass
+- `npm run test:api`: pass (25 tests)
+- Live Supabase reads: deferred until the existing Docker/Supabase runtime checkpoint
+
+### Remaining work
+
+- Apply and verify migrations, then enable the read router in a safe development environment.
+- Replace React demo data with query adapters only after the dependent API/database branches are integrated.
+
+---
+
 ## 2026-11-17 — B0-2A public submission APIs started
 
 **Owner:** Codex / Integration owner

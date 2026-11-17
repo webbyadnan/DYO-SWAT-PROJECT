@@ -25,13 +25,159 @@ type AuditLogRow = {
 
 type SubmissionStatus = 'new' | 'under_review' | 'needs_information' | 'shortlisted' | 'approved' | 'rejected' | 'archived'
 type RequestStatus = 'new' | 'in_progress' | 'awaiting_applicant' | 'confirmed' | 'completed' | 'cancelled' | 'archived'
+type PublicationStatus = 'draft' | 'scheduled' | 'published' | 'archived'
+type OpportunityStatus = 'draft' | 'open' | 'closed' | 'completed' | 'archived'
 
 type OpportunityRow = {
   id: string
   slug: string
-  status: 'draft' | 'open' | 'closed' | 'completed' | 'archived'
+  title: string
+  summary: string
+  description: string
+  category: string
+  organizer: string
+  eligibility: string
+  gender_requirement: 'any' | 'female' | 'male'
+  minimum_age: number | null
+  maximum_age: number | null
+  location: string | null
+  total_seats: number | null
   application_opens_at: string | null
   application_deadline: string | null
+  status: OpportunityStatus
+  application_fields: Json
+  official_source_url: string | null
+  published_at: string | null
+}
+
+type ProgramRow = {
+  id: string
+  slug: string
+  title: string
+  summary: string
+  description: string
+  category: string
+  publication_status: PublicationStatus
+  featured: boolean
+  cover_media_id: string | null
+  published_at: string | null
+}
+
+type ProgramBatchRow = {
+  id: string
+  program_id: string
+  title: string
+  registration_opens_at: string | null
+  registration_deadline: string | null
+  starts_at: string | null
+  ends_at: string | null
+  trainer_names: string[]
+  venue: string | null
+  capacity: number | null
+  status: OpportunityStatus
+  completion_report: string | null
+}
+
+type EventRow = {
+  id: string
+  slug: string
+  title: string
+  summary: string
+  description: string
+  starts_at: string
+  ends_at: string | null
+  venue: string | null
+  map_url: string | null
+  capacity: number | null
+  registration_enabled: boolean
+  registration_deadline: string | null
+  attendance_count: number | null
+  audience_count: number | null
+  publication_status: PublicationStatus
+  cover_media_id: string | null
+  published_at: string | null
+}
+
+type NewsPostRow = {
+  id: string
+  slug: string
+  title: string
+  excerpt: string
+  body: string
+  category: string
+  cover_media_id: string | null
+  publication_status: PublicationStatus
+  published_at: string | null
+}
+
+type MediaAssetRow = {
+  id: string
+  imagekit_file_id: string
+  imagekit_path: string
+  url: string
+  file_name: string
+  mime_type: string
+  size_bytes: number | null
+  alt_text: string
+  caption: string | null
+  credit: string | null
+  width: number | null
+  height: number | null
+  status: 'draft' | 'ready' | 'published' | 'archived'
+}
+
+type OfficerRow = {
+  id: string
+  name: string
+  title: string
+  biography: string
+  term_started_on: string | null
+  term_ended_on: string | null
+  portrait_media_id: string | null
+  is_current: boolean
+  publication_status: PublicationStatus
+  display_order: number
+}
+
+type ServiceRow = {
+  id: string
+  slug: string
+  title: string
+  summary: string
+  description: string
+  service_type: string
+  request_action: string | null
+  publication_status: PublicationStatus
+  display_order: number
+}
+
+type MentorRow = {
+  id: string
+  slug: string
+  name: string
+  title: string
+  biography: string
+  expertise: string[]
+  portrait_media_id: string | null
+  publication_status: PublicationStatus
+  display_order: number
+}
+
+type MentorAvailabilityRow = {
+  id: string
+  mentor_id: string
+  starts_at: string
+  ends_at: string
+  is_available: boolean
+}
+
+type PublicYouthProfileRow = {
+  youth_profile_id: string
+  public_name: string
+  public_biography: string
+  public_achievements: string
+  portrait_media_id: string | null
+  is_published: boolean
   published_at: string | null
 }
 
@@ -133,8 +279,68 @@ export type Database = {
       }
       opportunities: {
         Row: OpportunityRow
-        Insert: Partial<OpportunityRow> & Pick<OpportunityRow, 'slug'>
+        Insert: Partial<OpportunityRow> & Pick<OpportunityRow, 'slug' | 'title' | 'category' | 'organizer'>
         Update: Partial<OpportunityRow>
+        Relationships: []
+      }
+      programs: {
+        Row: ProgramRow
+        Insert: Partial<ProgramRow> & Pick<ProgramRow, 'slug' | 'title' | 'category'>
+        Update: Partial<ProgramRow>
+        Relationships: []
+      }
+      program_batches: {
+        Row: ProgramBatchRow
+        Insert: Partial<ProgramBatchRow> & Pick<ProgramBatchRow, 'program_id' | 'title'>
+        Update: Partial<ProgramBatchRow>
+        Relationships: []
+      }
+      events: {
+        Row: EventRow
+        Insert: Partial<EventRow> & Pick<EventRow, 'slug' | 'title' | 'starts_at'>
+        Update: Partial<EventRow>
+        Relationships: []
+      }
+      news_posts: {
+        Row: NewsPostRow
+        Insert: Partial<NewsPostRow> & Pick<NewsPostRow, 'slug' | 'title'>
+        Update: Partial<NewsPostRow>
+        Relationships: []
+      }
+      media_assets: {
+        Row: MediaAssetRow
+        Insert: Partial<MediaAssetRow> & Pick<MediaAssetRow, 'imagekit_file_id' | 'imagekit_path' | 'url' | 'file_name' | 'mime_type'>
+        Update: Partial<MediaAssetRow>
+        Relationships: []
+      }
+      officers: {
+        Row: OfficerRow
+        Insert: Partial<OfficerRow> & Pick<OfficerRow, 'name'>
+        Update: Partial<OfficerRow>
+        Relationships: []
+      }
+      services: {
+        Row: ServiceRow
+        Insert: Partial<ServiceRow> & Pick<ServiceRow, 'slug' | 'title' | 'service_type'>
+        Update: Partial<ServiceRow>
+        Relationships: []
+      }
+      mentors: {
+        Row: MentorRow
+        Insert: Partial<MentorRow> & Pick<MentorRow, 'slug' | 'name' | 'title'>
+        Update: Partial<MentorRow>
+        Relationships: []
+      }
+      mentor_availability: {
+        Row: MentorAvailabilityRow
+        Insert: Partial<MentorAvailabilityRow> & Pick<MentorAvailabilityRow, 'mentor_id' | 'starts_at' | 'ends_at'>
+        Update: Partial<MentorAvailabilityRow>
+        Relationships: []
+      }
+      public_youth_profiles: {
+        Row: PublicYouthProfileRow
+        Insert: Partial<PublicYouthProfileRow> & Pick<PublicYouthProfileRow, 'youth_profile_id' | 'public_name'>
+        Update: Partial<PublicYouthProfileRow>
         Relationships: []
       }
       applications: {

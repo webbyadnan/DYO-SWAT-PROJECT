@@ -6,7 +6,9 @@ import { requireActiveAdmin } from './_lib/auth.js'
 import { createInternalRouter } from './routes/internal.js'
 import { createPublicRouter } from './routes/public.js'
 import type { PublicSubmissionGateway } from './_lib/publicSubmissions.js'
-import { arePublicSubmissionsEnabled } from './_lib/serverEnv.js'
+import { arePublicSubmissionsEnabled, isPublicContentEnabled } from './_lib/serverEnv.js'
+import { createPublicContentRouter } from './routes/publicContent.js'
+import type { PublicContentGateway } from './_lib/publicContent.js'
 
 interface HealthData {
   status: 'ok'
@@ -24,6 +26,8 @@ interface ApiAppOptions {
   internalAuthorization?: RequestHandler
   publicSubmissions?: PublicSubmissionGateway
   enablePublicSubmissions?: boolean
+  publicContent?: PublicContentGateway
+  enablePublicContent?: boolean
 }
 
 export function createApiApp(options: ApiAppOptions = {}) {
@@ -44,6 +48,9 @@ export function createApiApp(options: ApiAppOptions = {}) {
     response.status(200).json(body)
   })
 
+  if (options.enablePublicContent ?? isPublicContentEnabled()) {
+    app.use('/api/public', createPublicContentRouter(options.publicContent))
+  }
   if (options.enablePublicSubmissions ?? arePublicSubmissionsEnabled()) {
     app.use('/api/public', createPublicRouter(options.publicSubmissions))
   }

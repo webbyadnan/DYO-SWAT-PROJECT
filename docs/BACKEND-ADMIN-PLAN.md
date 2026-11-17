@@ -174,7 +174,7 @@ Every table in an exposed schema must have explicit grants and Row Level Securit
 
 ## API foundation
 
-Implementation status (17 November 2026): the dependent `codex/api-auth-foundation` branch adds a typed server-only Supabase client, normalized error handling, Zod parsing helpers, an audit writer and active-admin middleware. `GET /api/internal/session` is the first protected integration endpoint. The follow-up `codex/public-submission-api` branch implements the five planned public write endpoints plus reference-and-phone application status lookup, strict shared contracts, phone normalization, non-cacheable responses and database duplicate guards. Runtime/live verification remains dependent on applying the migrations to a safe development project.
+Implementation status (17 November 2026): the dependent `codex/api-auth-foundation` branch adds a typed server-only Supabase client, normalized error handling, Zod parsing helpers, an audit writer and active-admin middleware. `GET /api/internal/session` is the first protected integration endpoint. The follow-up `codex/public-submission-api` branch implements the five planned public write endpoints plus reference-and-phone application status lookup, strict shared contracts, phone normalization, non-cacheable responses and database duplicate guards. `codex/public-content-api` adds paginated published-content reads through a publishable-key client so RLS remains an independent enforcement layer. Runtime/live verification remains dependent on applying the migrations to a safe development project.
 
 Public endpoints:
 
@@ -238,7 +238,9 @@ Do not send registrar, Vercel, Supabase, ImageKit or Resend passwords through ch
 | `VITE_SUPABASE_URL` | Supabase project Connect/API settings | Public browser config | Foundation |
 | `VITE_SUPABASE_PUBLISHABLE_KEY` | Supabase publishable key (`sb_publishable_...`) | Public browser config; protected by RLS | Foundation |
 | `SUPABASE_URL` | Supabase project Connect/API settings | Server-only runtime configuration, though the URL itself is not secret | Foundation/API |
+| `SUPABASE_PUBLISHABLE_KEY` | Supabase project API settings; same non-secret value as the browser publishable key | Server runtime public-read client constrained by RLS | Public content API |
 | `SUPABASE_SECRET_KEY` | Supabase secret key (`sb_secret_...`) | Server only; bypasses RLS | Foundation/API |
+| `PUBLIC_CONTENT_ENABLED` | Deployment environment; defaults to `false` | Server-only release switch | Enable after database verification |
 | `PUBLIC_SUBMISSIONS_ENABLED` | Deployment environment; defaults to `false` | Server-only release switch | Enable only after database and anti-abuse verification |
 | `SUPABASE_PROJECT_REF` | Supabase project settings/URL | Migration config | Foundation |
 | `SUPABASE_DB_PASSWORD` | Supabase database settings | Migration/CI secret only | Foundation |
