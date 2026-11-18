@@ -1,0 +1,277 @@
+/* Service requests and operations log. Scoped under .ops-operations so the
+   shared admin shell and other admin modules are unaffected. */
+
+.ops-operations .ops-archive-toggle {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  align-self: end;
+  min-height: 38px;
+  color: #52656e;
+  font-size: .66rem;
+  font-weight: 750;
+}
+
+.ops-operations .ops-archive-toggle input {
+  width: 15px;
+  height: 15px;
+  accent-color: #0f8c91;
+}
+
+.ops-operations .ops-operations-table {
+  min-width: 980px;
+}
+
+.ops-operations .ops-log-table {
+  min-width: 900px;
+}
+
+.ops-operations .ops-table-sub {
+  display: block;
+  margin-top: 3px;
+  color: #8b979c;
+  font-size: .58rem;
+  font-weight: 600;
+}
+
+.ops-operations .ops-recipient {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #51646d;
+  font-size: .66rem;
+  overflow-wrap: anywhere;
+}
+
+.ops-operations .ops-recipient svg {
+  flex: 0 0 auto;
+  color: #0b787d;
+}
+
+.ops-operations .ops-failure-cell {
+  display: grid;
+  gap: 2px;
+  max-width: 250px;
+}
+
+.ops-operations .ops-failure-cell strong {
+  color: #a83232;
+  font-size: .61rem;
+}
+
+.ops-operations .ops-failure-cell small {
+  display: -webkit-box;
+  overflow: hidden;
+  color: #8a969c;
+  font-size: .59rem;
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.ops-operations .ops-row-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.ops-operations .ops-list-notice {
+  margin: 12px 18px 0;
+}
+
+.ops-operations .ops-inline-form {
+  display: grid;
+  gap: 8px;
+  padding: 14px 18px 17px;
+}
+
+.ops-operations .ops-inline-form label {
+  color: #64757d;
+  font-size: .62rem;
+  font-weight: 800;
+  letter-spacing: .02em;
+}
+
+.ops-operations .ops-inline-form select {
+  width: 100%;
+  min-height: 38px;
+  border: 1px solid #dbe2e4;
+  border-radius: 9px;
+  background: #fff;
+  color: #30444d;
+  padding: 0 10px;
+  font-size: .71rem;
+  font-family: inherit;
+}
+
+.ops-operations .ops-inline-form select:focus {
+  border-color: #4fa9ac;
+  outline: 3px solid #71c7ca40;
+  outline-offset: 1px;
+}
+
+.ops-operations .ops-inline-form .ops-button {
+  justify-content: center;
+}
+
+.ops-operations .ops-log-safety {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 14px;
+  border: 1px solid #c7e0e1;
+  border-radius: 11px;
+  background: #f0f9f9;
+  padding: 12px 15px;
+  color: #0a7378;
+}
+
+.ops-operations .ops-log-safety svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+}
+
+.ops-operations .ops-log-safety p {
+  margin: 0;
+  color: #527077;
+  font-size: .68rem;
+  line-height: 1.6;
+}
+
+.ops-operations .ops-log-safety strong {
+  color: #0a6368;
+}
+
+.ops-operations .ops-transition {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #8a969c;
+  font-size: .64rem;
+}
+
+.ops-operations .ops-transition strong {
+  color: #2d424c;
+  font-weight: 750;
+}
+
+.ops-operations .ops-log-detail-row td {
+  border-top: 0;
+  background: #f8fbfb;
+  padding: 0 12px 12px;
+}
+
+.ops-operations .ops-log-detail {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  border: 1px solid #e0ecec;
+  border-radius: 9px;
+  background: #fff;
+  padding: 11px 13px;
+}
+
+.ops-operations .ops-log-detail > svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+  color: #0b787d;
+}
+
+.ops-operations .ops-log-detail > div {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.ops-operations .ops-log-detail strong {
+  color: #2d424c;
+  font-size: .68rem;
+}
+
+.ops-operations .ops-log-detail p {
+  margin: 0;
+  color: #5e717a;
+  font-size: .66rem;
+  line-height: 1.55;
+}
+
+.ops-operations .ops-log-detail small {
+  color: #8b979c;
+  font-size: .59rem;
+}
+
+.ops-operations .ops-audit-changes {
+  display: grid;
+  gap: 3px;
+  margin: 2px 0 0;
+  padding-left: 15px;
+  color: #6c7d85;
+  font-size: .63rem;
+}
+
+.ops-operations .ops-audit-changes strong {
+  color: #2f7a50;
+  font-weight: 750;
+}
+
+.ops-operations .ops-failure-card .ops-failure-detail {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 14px 18px 17px;
+  border: 1px solid #edc8c8;
+  border-radius: 10px;
+  background: #fdf5f5;
+  padding: 12px 13px;
+}
+
+.ops-operations .ops-failure-detail > svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+  color: #b43b3b;
+}
+
+.ops-operations .ops-failure-detail strong {
+  color: #a83232;
+  font-size: .7rem;
+}
+
+.ops-operations .ops-failure-detail p {
+  margin: 4px 0;
+  color: #6d5151;
+  font-size: .69rem;
+  line-height: 1.6;
+}
+
+.ops-operations .ops-failure-detail small {
+  color: #977d7d;
+  font-size: .6rem;
+}
+
+.ops-operations .ops-delivery-icon {
+  display: grid;
+  place-items: center;
+  background: #e7f1f2;
+  color: #0b787d;
+}
+
+.ops-operations .ops-detail-security p a {
+  color: #0a7d82;
+  font-weight: 700;
+}
+
+@media (max-width: 760px) {
+  .ops-operations .ops-failure-cell {
+    max-width: 200px;
+  }
+
+  .ops-operations .ops-list-notice {
+    margin-inline: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ops-operations .ops-skeleton__row span {
+    animation: none;
+  }
+}

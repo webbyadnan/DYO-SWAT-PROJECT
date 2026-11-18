@@ -92,7 +92,7 @@ Use typed demo adapters until the API is available. The media UI must prepare up
 | ID | Task | Status | Owner | Suggested branch |
 | --- | --- | --- | --- | --- |
 | A2-1 | Submission review workflows | in review | AI agent | `branch1` |
-| A2-2 | Service requests and operations log | available; live delivery blocked by B0-2 | Asim Khan | `feature/admin-service-operations` |
+| A2-2 | Service requests and operations log | in review | AI agent | `branch1` |
 
 #### A2-1 — Submission review workflows
 
@@ -109,6 +109,8 @@ Build management pages for mentor appointments, Jawan Markaz/facility requests, 
 Use typed demo adapters until the Express/Supabase/Resend endpoints are available. Retry and response actions must be visibly simulated and structured so real API mutations can replace them later. Include loading, empty, failure, retrying and success states, plus request IDs in error presentation.
 
 **Acceptance:** all assigned queues and log views are responsive, searchable and keyboard accessible; safe confirmations exist for retry/archive actions; notification and audit details avoid secret leakage; no unrelated shared/public changes; typecheck/build/diff checks pass; PR targets `main` and follows the mandatory workflow above.
+
+**Completion note (17 November 2026):** implemented on `branch1` in `src/admin/operations/` with typed domain interfaces, synthetic demo data, a replaceable adapter, shared UI parts, five request queue/detail screens, notification queue/detail screens with confirmed simulated retries, and reusable status-history and audit-log views. Filters cover search, status, response state, type, assignee, entity, actor, outcome and date ranges. Mutations simulate loading, busy, success, empty, permission-denied, failure and retry states with request IDs. Audit entries contain only safe administrator, action, entity, timestamp, masked address and field-change values. Admin nav/routing were extended without changing `src/App.tsx`, public pages, `static-site/` or shared global styles.
 
 ## Task completion checklist
 

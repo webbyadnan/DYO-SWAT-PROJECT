@@ -2,7 +2,7 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
-## 2026-11-17 ΓÇö A2-1 submission review workflows
+## 2026-11-17 — A2-2 service requests and operations log
 
 **Owner:** AI agent
 **Branch:** `branch1`
@@ -10,7 +10,33 @@ Add new entries directly below this introduction, newest first. Keep notes factu
 
 ### Completion summary
 
-Task A2-1 is implemented on `branch1`. It adds typed demo queues and detail views for opportunity applications, youth talent registry profiles and volunteer registrations. Queues support debounced search plus status, type and submission-date filters, with loading, empty, permission-denied and error states. Detail views separate applicant information, kind-specific context, eligibility answers, consent, protected-document indicators, internal notes and status history. Status actions cover under review, request information, shortlist, approve, reject and archive, plus youth publish/unpublish with destructive-action confirmation. Youth profiles remain private by default and publication is blocked in both UI and adapter until consent is recorded and the private profile is approved. Sensitive documents are protected metadata only with no public ImageKit URLs, and every write is a clearly labelled in-memory simulation. A Volunteers section and navigation item and base-path-aware admin links were added without changing shared routing, global styles or `static-site/`. Typecheck, build and diff checks pass. The branch has not been committed or pushed and no PR has been opened yet.
+Task A2-2 is implemented on `branch1`. It adds five typed service request queues and detail views — mentor appointments, Jawan Markaz/facility requests, contact messages, complaints/suggestions and partnership requests — with debounced search, status/response/type/assignee/date filters, an archived-records toggle, and assignment, internal note, response-state, workflow-status and archive actions. All mutations are clearly labelled in-memory simulations with loading, busy, success, empty, permission-denied, failure and retry states; errors carry demo request IDs. Notification delivery records show masked recipients, channel, delivery state, failure code/reason, attempts and attempt history, and retries require confirmation before queueing a simulated attempt. Reusable status-history and audit-log views support search, entity/actor/outcome/date filters and expandable safe detail. Audit interfaces intentionally have no payload, token, key, password or raw-request fields; masked network addresses and field-level changes are the only extra detail. The adapter appends safe audit and history entries when operations actions, assignments, notes, response states and retries are applied.
+
+Admin section configs and navigation were extended in `src/admin/AdminSectionPage.tsx` and `src/admin/AdminPreviewPage.tsx`, with a small sidebar scroll adjustment in `src/admin/AdminPreviewPage.css` for the longer navigation. `src/App.tsx`, public pages, `static-site/`, `SiteHeader`, `SiteFooter` and global styles are unchanged. Live delivery APIs remain blocked by B0-2, so the typed demo adapter stays in place until integration.
+
+### Scope
+
+- New typed module under `src/admin/operations/`:
+  - `operationsTypes.ts` — domain contracts, per-queue config, action guards, notification/log models and formatters.
+  - `operationsData.ts` — 15 synthetic masked requests, six delivery records, ten status-history entries and eight audit entries.
+  - `operationsAdapter.ts` — replaceable adapter with scenario controls, list/get queries, simulated mutations and safe log appends.
+  - `OperationsParts.tsx` — status/response/delivery badges, state panels, skeleton, notices and shared confirmation dialog.
+  - `OperationQueuePage.tsx` and `OperationDetailPage.tsx` — request queues and detail screens.
+  - `NotificationsPage.tsx` and `NotificationDetailPage.tsx` — delivery log with confirmation-based retries.
+  - `LogsPage.tsx` — reusable status-history and audit-log views.
+  - `OperationsPages.css` — scoped styling for the new controls.
+- Updated: `.agent/TASKS.md`, this handoff log, `README.md` and `.agent/PROJECT_CONTEXT.md`.
+- Verification: `npm run typecheck`, `npm run build` and `git diff --check` pass. No commit, push or PR has been made yet.
+
+## 2026-11-17 ΓÇö A2-1 submission review workflows
+
+**Owner:** AI agent
+**Branch:** `branch1`
+**Status:** in review; committed as `d1094c4`, merge `69b4d24`, PR pending
+
+### Completion summary
+
+Task A2-1 is implemented on `branch1`. It adds typed demo queues and detail views for opportunity applications, youth talent registry profiles and volunteer registrations. Queues support debounced search plus status, type and submission-date filters, with loading, empty, permission-denied and error states. Detail views separate applicant information, kind-specific context, eligibility answers, consent, protected-document indicators, internal notes and status history. Status actions cover under review, request information, shortlist, approve, reject and archive, plus youth publish/unpublish with destructive-action confirmation. Youth profiles remain private by default and publication is blocked in both UI and adapter until consent is recorded and the private profile is approved. Sensitive documents are protected metadata only with no public ImageKit URLs, and every write is a clearly labelled in-memory simulation. A Volunteers section and navigation item and base-path-aware admin links were added without changing shared routing, global styles or `static-site/`. Typecheck, build and diff checks pass. The branch work is committed locally and merged with `main`; it has not been pushed and no PR has been opened yet.
 
 ### Scope
 

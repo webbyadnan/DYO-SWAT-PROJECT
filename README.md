@@ -21,6 +21,7 @@ The approved frontend prototype has been migrated from static HTML into the prod
 - Express TypeScript API: normalized errors/request IDs, active-admin protection, validated submissions and RLS-backed published-content reads
 - Operations interface: approved ShadCN-style Radix UI foundation with routed Applications, Youth Registry, Volunteers, Programs & Events, Content, Media and Settings sections; production access remains disabled until authentication is complete
 - Submission review workflows: typed demo queues and detail views for applications, youth profiles and volunteer registrations with search/filter, consent and protected-document indicators, internal notes, status history and simulated status actions; sensitive documents are never exposed as public URLs
+- Service requests and operations log: typed demo queues for mentor appointments, Jawan Markaz/facility requests, contact messages, complaints/suggestions and partnership requests with search, filters, assignment, internal notes, response status and archive controls; notification delivery records show masked recipients, delivery state, failure reasons and confirmed simulated retries; status-history and audit-log views expose only safe administrator, action, entity and timestamp fields
 - Vercel routing: configured to serve the React SPA; the approved static prototype remains in `static-site/`
 
 See [the migration plan](docs/REACT-MIGRATION-PLAN.md) and [the team task board](.agent/TASKS.md) for the detailed status.
@@ -93,6 +94,8 @@ npm run check     # Run the current project verification command
 ├── supabase/               # Ordered migrations, private-storage policies and safe local seed data
 ├── src/
 │   ├── admin/              # Routed admin UI foundation and local design preview
+│   │   ├── reviews/        # Submission review queues, detail views and demo adapter
+│   │   └── operations/     # Service request queues, delivery records and log views
 │   ├── components/         # Shared layout and UI components
 │   ├── data/               # Temporary frontend demo data
 │   ├── lib/                # Public API hooks and DTO-to-view adapters
