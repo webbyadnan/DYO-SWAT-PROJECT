@@ -1,12 +1,36 @@
-﻿# Handoff log
+# Handoff log
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
+
+## 2026-11-18 — A2-2 integration review and approval
+
+**Owners:** Asim Khan (implementation), Integration owner (review and fixes)
+**Branch/PR:** `branch1` / PR #7
+**Status:** complete and approved for merge
+
+### Review result
+
+- Service-request queues, notification delivery records, status history and audit logs meet the A2-2 scope.
+- Corrected demo email and notification-recipient masking so the UI's privacy claims match every displayed record.
+- Aligned audit samples with the single-admin-role architecture; denied unauthenticated access remains clearly distinguished without introducing another role.
+- Connected the header notification bell to the notification records page.
+- Hid the closed mobile navigation drawer from assistive technology while retaining its smooth transition and keyboard-accessible open state.
+
+### Verification
+
+- `npm run typecheck`: pass
+- `npm run build`: pass
+- `npm run test:api`: pass (25 tests)
+- `git diff --check`: pass
+- Desktop rendered review: request queue/detail, notification records and audit log pass.
+- Mobile rendered review at 390×844: responsive layout and closed-drawer accessibility pass.
+- Archive confirmation: Escape closes the dialog and restores focus to the triggering action.
 
 ## 2026-11-17 — A2-2 service requests and operations log
 
 **Owner:** Asim Khan
 **Branch:** `branch1`
-**Status:** in review; committed locally on `branch1`; PR pending
+**Status:** complete; reviewed and approved in PR #7
 
 ### Completion summary
 

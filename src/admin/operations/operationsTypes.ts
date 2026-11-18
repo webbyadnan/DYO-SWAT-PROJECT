@@ -408,7 +408,7 @@ export interface AuditLogEntry {
   id: string
   at: string
   administrator: string
-  role: string
+  role: 'Administrator' | 'Not authenticated'
   action: string
   entityType: string
   entityReference: string
