@@ -1,4 +1,4 @@
-# Team task board
+﻿# Team task board
 
 Update the status and owner before beginning work. Valid statuses: `available`, `in progress`, `blocked`, `in review`, `complete`.
 
@@ -91,8 +91,8 @@ Use typed demo adapters until the API is available. The media UI must prepare up
 
 | ID | Task | Status | Owner | Suggested branch |
 | --- | --- | --- | --- | --- |
-| A2-1 | Submission review workflows | in review | AI agent | `branch1` |
-| A2-2 | Service requests and operations log | in review | AI agent | `branch1` |
+| A2-1 | Submission review workflows | complete | Asim Khan / AI agent | `branch1` / PR #6 |
+| A2-2 | Service requests and operations log | in review; live delivery blocked by B0-2 | Asim Khan / AI agent | `branch1`; originally suggested `feature/admin-service-operations` |
 
 #### A2-1 — Submission review workflows
 
