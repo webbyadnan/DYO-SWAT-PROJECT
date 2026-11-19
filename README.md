@@ -43,6 +43,8 @@ See [the migration plan](docs/REACT-MIGRATION-PLAN.md) and [the team task board]
 
 The frontend and backend will remain in this repository as one application.
 
+The secured canonical repository is the private `webbyadnan/DYO-SWAT-PROJECT` repository. The former `gfixdigital` repository is compromised and must not be used for pushes, pull requests or teammate remotes.
+
 ## Getting started
 
 Requirements:
@@ -54,7 +56,7 @@ Requirements:
 Install and run the React application:
 
 ```bash
-git clone https://github.com/gfixdigital/DYO-SWAT-PROJECT.git
+git clone https://github.com/webbyadnan/DYO-SWAT-PROJECT.git
 cd DYO-SWAT-PROJECT
 npm install
 npm run dev

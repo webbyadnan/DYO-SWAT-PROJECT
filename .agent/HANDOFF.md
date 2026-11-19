@@ -2,6 +2,25 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 2026-11-19 - Secured GitHub repository migration
+
+**Owner:** Integration owner
+**Repository:** `webbyadnan/DYO-SWAT-PROJECT`
+**Status:** complete
+
+### Completed
+
+- Created the new repository as private under the secured `webbyadnan` account and set `main` as its default branch.
+- Migrated the complete Git commit history plus every branch available in the emergency mirror and four additional local review branches; the new repository contains 16 branches and no tags existed to migrate.
+- Renamed the compromised local remote to `compromised-origin`, kept its fetch URL for recovery comparison and disabled its push URL.
+- Configured the secured repository as `origin` and moved local branch tracking to it without force-pushing or overwriting the newer `branch1` history.
+- Updated setup documentation to use the secured clone URL.
+
+### Teammate rule
+
+- Teammates must preserve uncommitted work before changing remotes, add the secured repository as `origin`, fetch it, rebase or merge their task branch with `origin/main`, and open future pull requests only against `webbyadnan/DYO-SWAT-PROJECT`.
+- The old `gfixdigital` repository must not receive new pushes, pull requests, credentials or deployment connections.
+
 ## 2026-11-18 — A2-2 integration review and approval
 
 **Owners:** Asim Khan (implementation), Integration owner (review and fixes)

@@ -29,6 +29,8 @@ Youth profiles remain private by default and may be published only after DYO rev
 
 ## Current technical state
 
+- The canonical GitHub repository is the private `webbyadnan/DYO-SWAT-PROJECT` repository. The former `gfixdigital` remote was compromised and is retained locally only as a fetch-only recovery reference with pushing disabled.
+
 - React 19, TypeScript, Vite, Tailwind CSS 4, React Router and Lucide React are installed.
 - Strict TypeScript checking is required across frontend components, shared models and future API handlers.
 - The homepage, shared header, shared footer and route foundation exist under `src/`.
