@@ -80,6 +80,8 @@ npm run build     # Build React and retain a reference copy of the approved stat
 npm run preview   # Preview the production build
 npm run typecheck # Run strict TypeScript checking
 npm run db:check  # Run repository-level Supabase migration/security checks
+npm run db:runtime-check # Read-only hosted schema/Auth/Storage/RLS readiness check
+npm run db:ensure-storage # Idempotently create the approved private document bucket when missing
 npm run test:api  # Compile and run isolated API/authentication tests
 npm run check     # Run the current project verification command
 ```

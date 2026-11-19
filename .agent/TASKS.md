@@ -62,6 +62,7 @@ Complete foundation tasks before feature tasks that depend on them. Every branch
 | B0-2A | Public application, youth, volunteer, appointment, contact and status APIs | in review; isolated tests pass, live database verification deferred | Codex / Integration owner | `codex/public-submission-api` |
 | B0-2B | Published opportunities, programs, events, news, officers, services, mentors and youth-profile read APIs | in review; isolated tests pass, live database verification deferred | Codex / Integration owner | `codex/public-content-api` |
 | B0-2C | Connect public React content pages to typed APIs with approved demo fallback | in review; excludes all admin files | Codex / Integration owner | `codex/public-content-react` |
+| B0-2E | Verify hosted Supabase schema, Auth administration, RLS visibility and private document storage without exposing records | in review; hosted checks pass, first active-admin invitation pending, no push authorized | Codex / Integration owner | `codex/supabase-runtime-auth` |
 | B0-3 | Integrate member branches, run security/regression checks and control production data/deployment changes | blocked by B0-2 | Integration owner | `main` |
 
 ### Sana Abdus Salam — admin content and media

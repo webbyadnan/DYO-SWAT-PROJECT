@@ -2,6 +2,44 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 2026-11-19 - B0-2E hosted Supabase runtime verification started
+
+**Owner:** Codex / Integration owner
+**Branch:** `codex/supabase-runtime-auth`
+**Status:** in review; hosted checks pass, first active-admin invitation pending, no push authorized
+
+### Scope
+
+- Add a repeatable read-only runtime check for hosted schema availability, service-side Auth access, active administrator readiness, public/anonymous RLS behavior and the private applicant-document bucket.
+- Run a migration dry-run before any hosted schema change and never print connection strings, keys or record data.
+- Keep all work outside Sana Abdus Salam's admin Content, Media and Settings scope and outside Asim Khan's future operations-integration scope.
+
+### Coordination
+
+- The direct Postgres hostname is not reachable from this IPv4-only environment. Do not guess a shared-pooler cluster hostname; use the exact Session Pooler URL from the Supabase Connect panel if migrations must be applied.
+- Keep all commits local and do not push, open a pull request or merge until the user explicitly authorizes it.
+
+### Completed
+
+- Added a repeatable hosted runtime checker that reports only readiness and counts; it never prints keys, URLs or record contents.
+- Verified the hosted schema tables used by content, submissions, service requests and audit logging through the server client.
+- Verified server-side access to the Supabase Auth administration API.
+- Verified anonymous clients can see no private application rows while published-content policies remain queryable.
+- Added an idempotent storage bootstrap command and created the missing private `application-documents` bucket with a 10 MB limit and PDF/JPEG/PNG allowlist.
+- Confirmed the hosted runtime checker passes after the storage repair. No application, youth or contact records were created.
+- Installed the Supabase CLI only in a task-specific cache on D: because C: has insufficient free space. A migration dry-run made no database changes and confirmed the direct Postgres hostname is unreachable from this IPv4-only environment.
+
+### Verification
+
+- `node --env-file-if-exists=.env.local scripts/check-supabase-runtime.mjs`: pass, with active administrator correctly reported as pending
+- `node --env-file-if-exists=.env.local scripts/ensure-supabase-storage.mjs`: pass and idempotent
+- Hosted schema, Auth admin API, private Storage and anonymous RLS checks: pass
+
+### Remaining checkpoint
+
+- Obtain the intended administrator email, send the invite only after explicit confirmation, create the matching active `admin_profiles` row through a controlled server-side operation and verify the live protected session endpoint.
+- Copy the exact Session Pooler URL from the Supabase Connect panel before running remote CLI lint or future migration pushes; do not infer the pooler cluster hostname from the region.
+
 ## 2026-11-19 - Secured GitHub repository migration
 
 **Owner:** Integration owner

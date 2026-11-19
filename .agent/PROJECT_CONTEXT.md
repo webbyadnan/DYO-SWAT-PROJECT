@@ -50,6 +50,7 @@ Youth profiles remain private by default and may be published only after DYO rev
 - Submission review queues and detail views live under `src/admin/reviews/`. They use typed demo records and a replaceable adapter, keep youth profiles private until consent and approval are recorded, represent documents only as protected metadata, and simulate every mutation in memory.
 - Service request queues and operations log views live under `src/admin/operations/`. Five typed request queues cover mentor appointments, Jawan Markaz/facility requests, contact messages, complaints/suggestions and partnership requests with search, filters, assignment, internal notes, response state and archive controls. Notification records show masked recipients, delivery state, failure reasons and confirmation-based simulated retries. Status-history and audit-log views are append-only, expose request IDs in errors, and intentionally define no fields for secrets or raw payloads.
 - Ordered Supabase migrations now define the core domain schema, explicit RLS/grants, consent-gated public youth projection and private applicant-document bucket. Safe seed data stays unpublished and contains no real people.
+- Hosted runtime verification confirms the core schema, Auth administration API, anonymous submission privacy and the private `application-documents` bucket. The first active administrator invitation/profile and live protected-session check remain pending.
 
 ## Planned backend architecture
 
