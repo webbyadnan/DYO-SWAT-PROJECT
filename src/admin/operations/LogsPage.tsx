@@ -13,17 +13,14 @@ import {
   Search,
   ShieldCheck,
 } from 'lucide-react'
+import { ListPagination } from '../reviews/ReviewParts'
 import {
   describeAdapterError,
-  getDemoScenario,
-  getLogActors,
-  getLogEntityTypes,
   listAuditLog,
   listStatusHistory,
-  setDemoScenario,
-  type DemoScenario,
+  OPERATIONS_PAGE_SIZE,
 } from './operationsAdapter'
-import { OpsSkeleton, OpsStatePanel, ScenarioControl } from './OperationsParts'
+import { OpsSkeleton, OpsStatePanel } from './OperationsParts'
 import {
   formatDateTime,
   logViewConfig,
@@ -51,11 +48,12 @@ export default function LogsPage({ view }: { view: LogView }) {
   const [outcome, setOutcome] = useState('all')
   const [dateFrom, setDateFrom] = useState('')
   const [dateTo, setDateTo] = useState('')
-  const [scenario, setScenario] = useState<DemoScenario>(getDemoScenario())
+  const [page, setPage] = useState(1)
+  const [total, setTotal] = useState(0)
+  const [entityOptions, setEntityOptions] = useState<string[]>([])
+  const [actorOptions, setActorOptions] = useState<string[]>([])
   const [reloadToken, setReloadToken] = useState(0)
   const [expandedId, setExpandedId] = useState<string | null>(null)
-  const entityOptions = getLogEntityTypes(view)
-  const actorOptions = getLogActors(view)
   const hasFilters = searchInput.trim().length > 0 || entityType !== 'all' || actor !== 'all' || outcome !== 'all' || dateFrom.length > 0 || dateTo.length > 0
   const rowCount = view === 'audit-log' ? auditEntries.length : historyEntries.length
 
@@ -67,12 +65,14 @@ export default function LogsPage({ view }: { view: LogView }) {
     setOutcome('all')
     setDateFrom('')
     setDateTo('')
+    setPage(1)
     setExpandedId(null)
   }, [view])
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
       setSearch(searchInput.trim())
+      setPage(1)
     }, 250)
 
     return () => {
@@ -86,22 +86,40 @@ export default function LogsPage({ view }: { view: LogView }) {
     setErrorMessage('')
     setErrorRequestId(null)
 
-    const query = { view, search, entityType, actor, outcome, dateFrom, dateTo }
-    const request = view === 'audit-log' ? listAuditLog(query) : listStatusHistory(query)
+    const query = {
+      view,
+      search,
+      entityType,
+      actor,
+      outcome,
+      dateFrom,
+      dateTo,
+      page,
+      pageSize: OPERATIONS_PAGE_SIZE,
+    }
 
-    request
-      .then((rows) => {
-        if (cancelled) {
-          return
-        }
+    const load = async () => {
+      if (view === 'audit-log') {
+        const result = await listAuditLog(query)
+        if (cancelled) return
+        setAuditEntries(result.items)
+        setEntityOptions(result.entityTypes)
+        setActorOptions(result.actors)
+        setTotal(result.total)
+        return
+      }
 
-        if (view === 'audit-log') {
-          setAuditEntries(rows as AuditLogEntry[])
-        } else {
-          setHistoryEntries(rows as StatusHistoryLogEntry[])
-        }
+      const result = await listStatusHistory(query)
+      if (cancelled) return
+      setHistoryEntries(result.items)
+      setEntityOptions(result.entityTypes)
+      setActorOptions(result.actors)
+      setTotal(result.total)
+    }
 
-        setLoadState('ready')
+    load()
+      .then(() => {
+        if (!cancelled) setLoadState('ready')
       })
       .catch((error: unknown) => {
         if (cancelled) {
@@ -117,10 +135,15 @@ export default function LogsPage({ view }: { view: LogView }) {
     return () => {
       cancelled = true
     }
-  }, [view, search, entityType, actor, outcome, dateFrom, dateTo, reloadToken])
+  }, [view, search, entityType, actor, outcome, dateFrom, dateTo, page, reloadToken])
 
   const refresh = () => {
     setReloadToken((token) => token + 1)
+  }
+
+  const changeFilter = (update: () => void) => {
+    update()
+    setPage(1)
   }
 
   const resetFilters = () => {
@@ -131,19 +154,8 @@ export default function LogsPage({ view }: { view: LogView }) {
     setOutcome('all')
     setDateFrom('')
     setDateTo('')
+    setPage(1)
     setExpandedId(null)
-  }
-
-  const clearDemoState = () => {
-    setDemoScenario('normal')
-    setScenario('normal')
-    refresh()
-  }
-
-  const changeScenario = (next: DemoScenario) => {
-    setDemoScenario(next)
-    setScenario(next)
-    refresh()
   }
 
   return (
@@ -187,14 +199,20 @@ export default function LogsPage({ view }: { view: LogView }) {
           </label>
           <label className="ops-review-field">
             <span>Entity type</span>
-            <select value={entityType} onChange={(event) => setEntityType(event.target.value)}>
+            <select
+              value={entityType}
+              onChange={(event) => changeFilter(() => setEntityType(event.target.value))}
+            >
               <option value="all">All entities</option>
               {entityOptions.map((item) => <option key={item} value={item}>{item}</option>)}
             </select>
           </label>
           <label className="ops-review-field">
             <span>{view === 'audit-log' ? 'Administrator' : 'Actor'}</span>
-            <select value={actor} onChange={(event) => setActor(event.target.value)}>
+            <select
+              value={actor}
+              onChange={(event) => changeFilter(() => setActor(event.target.value))}
+            >
               <option value="all">Everyone</option>
               {actorOptions.map((item) => <option key={item} value={item}>{item}</option>)}
             </select>
@@ -202,7 +220,10 @@ export default function LogsPage({ view }: { view: LogView }) {
           {view === 'audit-log' ? (
             <label className="ops-review-field">
               <span>Outcome</span>
-              <select value={outcome} onChange={(event) => setOutcome(event.target.value)}>
+              <select
+                value={outcome}
+                onChange={(event) => changeFilter(() => setOutcome(event.target.value))}
+              >
                 <option value="all">All outcomes</option>
                 <option value="success">Success</option>
                 <option value="denied">Denied</option>
@@ -212,22 +233,29 @@ export default function LogsPage({ view }: { view: LogView }) {
           ) : null}
           <label className="ops-review-field">
             <span>From</span>
-            <input type="date" value={dateFrom} onChange={(event) => setDateFrom(event.target.value)} />
+            <input
+              type="date"
+              value={dateFrom}
+              onChange={(event) => changeFilter(() => setDateFrom(event.target.value))}
+            />
           </label>
           <label className="ops-review-field">
             <span>To</span>
-            <input type="date" value={dateTo} onChange={(event) => setDateTo(event.target.value)} />
+            <input
+              type="date"
+              value={dateTo}
+              onChange={(event) => changeFilter(() => setDateTo(event.target.value))}
+            />
           </label>
         </div>
         <div className="ops-review-filters__foot">
           <span className="ops-review-count">
-            {loadState === 'ready' ? `${rowCount} matching entries` : 'Loading log entries…'}
+            {loadState === 'ready' ? `${total} matching entries` : 'Loading log entries…'}
           </span>
           <button className="ops-button ops-button--secondary" type="button" onClick={resetFilters} disabled={!hasFilters}>
             <FilterX size={15} aria-hidden="true" />
             Clear filters
           </button>
-          <ScenarioControl value={scenario} onChange={changeScenario} />
         </div>
       </section>
 
@@ -243,89 +271,103 @@ export default function LogsPage({ view }: { view: LogView }) {
         {loadState === 'loading' ? <OpsSkeleton /> : null}
 
         {loadState === 'permission-denied' ? (
-          <OpsStatePanel variant="permission" title="Permission denied" message={errorMessage} requestId={errorRequestId ?? undefined} onRetry={refresh} onReset={clearDemoState} />
+          <OpsStatePanel variant="permission" title="Permission denied" message={errorMessage} requestId={errorRequestId ?? undefined} onRetry={refresh} />
         ) : null}
 
         {loadState === 'error' ? (
-          <OpsStatePanel variant="error" title="Log could not be loaded" message={errorMessage} requestId={errorRequestId ?? undefined} onRetry={refresh} onReset={clearDemoState} />
+          <OpsStatePanel variant="error" title="Log could not be loaded" message={errorMessage} requestId={errorRequestId ?? undefined} onRetry={refresh} />
         ) : null}
 
         {loadState === 'ready' && rowCount === 0 ? (
           <OpsStatePanel
             variant="empty"
-            title={scenario === 'empty' ? 'No entries in this demo state' : 'No entries match these filters'}
-            message={
-              scenario === 'empty'
-                ? 'The demo adapter is returning an empty log. Clear the preview state to restore the sample entries.'
-                : 'Adjust or clear the search and filters to see more log entries.'
-            }
-            onReset={scenario === 'empty' ? clearDemoState : resetFilters}
-            resetLabel={scenario === 'empty' ? 'Clear demo state' : 'Clear filters'}
+            title="No entries match these filters"
+            message="Adjust or clear the search and filters to see more log entries."
+            onReset={resetFilters}
+            resetLabel="Clear filters"
           />
         ) : null}
 
         {loadState === 'ready' && view === 'status-history' && historyEntries.length > 0 ? (
-          <div className="ops-table-wrap">
-            <table className="ops-table ops-review-table ops-operations-table ops-log-table">
-              <thead>
-                <tr>
-                  <th>Timestamp</th>
-                  <th>Entity</th>
-                  <th>Reference</th>
-                  <th>Transition</th>
-                  <th>Actor</th>
-                  <th>Request</th>
-                  <th><span className="ops-visually-hidden">Show detail</span></th>
-                </tr>
-              </thead>
-              <tbody>
-                {historyEntries.map((entry) => (
-                  <HistoryLogRow
-                    key={entry.id}
-                    entry={entry}
-                    expanded={expandedId === entry.id}
-                    onToggle={() => setExpandedId(expandedId === entry.id ? null : entry.id)}
-                  />
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <>
+            <div className="ops-table-wrap">
+              <table className="ops-table ops-review-table ops-operations-table ops-log-table">
+                <thead>
+                  <tr>
+                    <th>Timestamp</th>
+                    <th>Entity</th>
+                    <th>Reference</th>
+                    <th>Transition</th>
+                    <th>Actor</th>
+                    <th>Request</th>
+                    <th><span className="ops-visually-hidden">Show detail</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {historyEntries.map((entry) => (
+                    <HistoryLogRow
+                      key={entry.id}
+                      entry={entry}
+                      expanded={expandedId === entry.id}
+                      onToggle={() => setExpandedId(expandedId === entry.id ? null : entry.id)}
+                    />
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <ListPagination
+              page={page}
+              pageSize={OPERATIONS_PAGE_SIZE}
+              total={total}
+              onPageChange={setPage}
+              noun="entries"
+            />
+          </>
         ) : null}
 
         {loadState === 'ready' && view === 'audit-log' && auditEntries.length > 0 ? (
-          <div className="ops-table-wrap">
-            <table className="ops-table ops-review-table ops-operations-table ops-log-table">
-              <thead>
-                <tr>
-                  <th>Timestamp</th>
-                  <th>Administrator</th>
-                  <th>Action</th>
-                  <th>Entity</th>
-                  <th>Outcome</th>
-                  <th>Request</th>
-                  <th><span className="ops-visually-hidden">Show detail</span></th>
-                </tr>
-              </thead>
-              <tbody>
-                {auditEntries.map((entry) => (
-                  <AuditLogRow
-                    key={entry.id}
-                    entry={entry}
-                    expanded={expandedId === entry.id}
-                    onToggle={() => setExpandedId(expandedId === entry.id ? null : entry.id)}
-                  />
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <>
+            <div className="ops-table-wrap">
+              <table className="ops-table ops-review-table ops-operations-table ops-log-table">
+                <thead>
+                  <tr>
+                    <th>Timestamp</th>
+                    <th>Administrator</th>
+                    <th>Action</th>
+                    <th>Entity</th>
+                    <th>Outcome</th>
+                    <th>Request</th>
+                    <th><span className="ops-visually-hidden">Show detail</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {auditEntries.map((entry) => (
+                    <AuditLogRow
+                      key={entry.id}
+                      entry={entry}
+                      expanded={expandedId === entry.id}
+                      onToggle={() => setExpandedId(expandedId === entry.id ? null : entry.id)}
+                    />
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <ListPagination
+              page={page}
+              pageSize={OPERATIONS_PAGE_SIZE}
+              total={total}
+              onPageChange={setPage}
+              noun="entries"
+            />
+          </>
         ) : null}
       </section>
 
       <p className="ops-note">
         {view === 'audit-log'
-          ? 'Audit entries are append-only in production. Demo entries are synthetic and include a denied-access example.'
+          ? 'Audit entries are append-only and are written for protected administrator actions.'
           : 'Status history is generated from service-request workflows and confirmed notification retries.'}
-        {' '}<Database size={13} aria-hidden="true" /> Typed demo adapter.
+        {' '}<Database size={13} aria-hidden="true" /> Protected internal API.
       </p>
     </main>
   )

@@ -31,7 +31,10 @@ for (const migration of migrations) {
 const combinedSql = migrations.map(({ sql }) => sql).join('\n')
 const createdTables = [...combinedSql.matchAll(/create table public\.([a-z0-9_]+)/gi)]
   .map((match) => match[1])
-const securitySql = migrations.find(({ name }) => name.includes('security_storage'))?.sql ?? ''
+const securitySql = migrations
+  .filter(({ name }) => name.includes('security'))
+  .map(({ sql }) => sql)
+  .join('\n')
 
 for (const table of createdTables) {
   if (!securitySql.includes(`'${table}'`)) {

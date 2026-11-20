@@ -1,6 +1,5 @@
 import { AlertTriangle, CheckCircle2, Inbox, RefreshCw, ShieldX, X } from 'lucide-react'
 import ModalDialog from '../../components/ui/ModalDialog'
-import type { DemoScenario } from './operationsAdapter'
 import {
   getNotificationMeta,
   getResponseMeta,
@@ -40,26 +39,6 @@ export function DeliveryBadge({ state }: { state: NotificationState }) {
   )
 }
 
-export function ScenarioControl({
-  value,
-  onChange,
-}: {
-  value: DemoScenario
-  onChange: (next: DemoScenario) => void
-}) {
-  return (
-    <label className="ops-review-scenario">
-      <span>Preview state</span>
-      <select value={value} onChange={(event) => onChange(event.target.value as DemoScenario)}>
-        <option value="normal">Normal</option>
-        <option value="empty">Empty</option>
-        <option value="permission-denied">Permission denied</option>
-        <option value="error">Error</option>
-      </select>
-    </label>
-  )
-}
-
 interface OpsStatePanelProps {
   variant: 'empty' | 'error' | 'permission'
   title: string
@@ -77,7 +56,7 @@ export function OpsStatePanel({
   requestId,
   onRetry,
   onReset,
-  resetLabel = 'Clear demo state',
+  resetLabel = 'Clear filters',
 }: OpsStatePanelProps) {
   const Icon = variant === 'permission' ? ShieldX : variant === 'error' ? AlertTriangle : Inbox
 
