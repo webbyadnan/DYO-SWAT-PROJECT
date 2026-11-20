@@ -27,6 +27,9 @@ Add new entries directly below this introduction, newest first. Keep notes factu
 **Branch/PR:** `branch1` / PR #7
 **Status:** complete and approved for merge
 
+
+
+
 ### Review result
 
 - Service-request queues, notification delivery records, status history and audit logs meet the A2-2 scope.
@@ -951,3 +954,92 @@ Task A2-1 is implemented on `branch1` in PR #6. It adds typed demo queues and de
 ### Blockers or decisions needed
 - None / ...
 ```
+
+## 2026-11-20 ΓÇö A1-1 — Content and delivery management
+
+**Owner:** Sana Salam  
+**Branch/commit:**   `feature/admin-content-delivery`
+**Status:** complete
+## A1-1 — Content and delivery management
+**Branch:** `feature/admin-content-delivery`
+
+Added React admin list, create, detail, and edit pages for opportunities,
+training programs, program batches, and events. The pages reuse the operations
+shell and use typed, session-only demo adapters.
+
+## A1-1 PR description
+## Task and summary
+
+A1-1 — Content and delivery management. Adds admin list, create, detail, and
+edit pages with search, filters, sorting, publication status, and validation.
+
+## Pages and routes
+
+Under `{VITE_ADMIN_BASE_PATH}/programs-events`:
+
+- `/opportunities`
+- `/programs`
+- `/batches`
+- `/events`
+
+Each section supports `/new`, `/:id`, and `/:id/edit` under its list path.
+
+## Shared components changed
+
+Updated `AdminPreviewPage.tsx` to route the Programs & events entry.
+The delivery pages share list, filter, publication status, and form components.
+
+## Screenshots
+
+- Taken On desktop.
+
+## Verification
+
+- `npm run typecheck` — no errors
+- `npm run build` — done
+
+
+## 2026-11-20    A1-2 Editorial , media and site sitting
+
+**Owner:** Sana Salam  
+**Branch/commit:**   `feature/admin-content-delivery`
+**Status:** complete
+## A1-2 — Editorial , media and site sitting
+**Branch:** ` feature/admin-media-settings`
+## Task and summary
+
+A1-2 — Editorial, media and site settings. Adds editorial management, media
+search and album assignment, publication-readiness checks, and settings forms.
+
+## Pages and routes
+
+Under `{VITE_ADMIN_BASE_PATH}`:
+
+- `/content/news`, `/content/projects`, `/content/officers`,
+  `/content/services`, `/content/mentors`
+- `/media/assets`, `/media/galleries`
+- `/settings/homepage`, `/settings/office`, `/settings/website`
+
+Editorial and media sections support `/new`, `/:id`, and `/:id/edit`.
+Each settings page has its own edit form.
+
+## Shared components changed
+
+Updated `AdminPreviewPage.tsx` to route News & content, Media library,
+and Site settings. The feature shares record lists, status indicators,
+and forms across its sections.
+- editorial/editorialpage.tsx
+- editorial/editorialpage.css
+
+## Screenshots
+
+- Desktop 
+
+
+## Verification
+
+- `npm run typecheck` — [no issues]
+- `npm run build` — [done]
+
+
+

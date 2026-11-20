@@ -19,6 +19,7 @@ import ReviewQueuePage from './reviews/ReviewQueuePage'
 import type { ReviewKind } from './reviews/reviewTypes'
 import './AdminPreviewPage.css'
 import DeliveryPage from './delivery/DeliveryPage'
+import EditorialPage from './editorial/EditorialPage'
 
 interface NavItem { label: string; icon: LucideIcon; path: AdminSectionSlug; badge?: number }
 interface Metric { label: string; value: string; change: string; helper: string; icon: LucideIcon; accent: string; bars: number[] }
@@ -149,7 +150,24 @@ function AdminShell() {
         />
       </Routes>
     )
+     : active === 'content' || active === 'media' || active === 'settings' ? (
+      <Routes>
+        <Route
+          path="content/*"
+          element={<EditorialPage section="content" base={`${configuredBase}/content`} />}
+        />
+        <Route
+          path="media/*"
+          element={<EditorialPage section="media" base={`${configuredBase}/media`} />}
+        />
+        <Route
+          path="settings/*"
+          element={<EditorialPage section="settings" base={`${configuredBase}/settings`} />}
+        />
+      </Routes>
+    )
     : <AdminSectionPage section={active} />}</div></Tooltip.Provider>
+
 }
 
 function PreviewError({ error, resetErrorBoundary }: FallbackProps) { const message = error instanceof Error ? error.message : 'Unknown preview error'; return <div className="ops-error"><div><ShieldCheck /><h1>Dashboard preview unavailable</h1><p>{message}</p><button className="ops-button ops-button--primary" type="button" onClick={resetErrorBoundary}>Try again</button></div></div> }

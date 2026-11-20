@@ -1,0 +1,71 @@
+.editorial-nav,
+.editorial-header,
+.editorial-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .75rem;
+}
+
+.editorial-nav { margin-bottom: 1.5rem; }
+.editorial-nav a { padding: .6rem .8rem; border-radius: .5rem; }
+.editorial-nav a[aria-current] { background: #e0f2ed; font-weight: 700; }
+.editorial-header { justify-content: space-between; margin-bottom: 1rem; }
+.editorial-actions { margin-top: 1rem; }
+.editorial a { color: #075c57; text-underline-offset: .2em; }
+.editorial a.ops-button { color: #fff; text-decoration: none; }
+
+.editorial-panel {
+  padding: clamp(1rem, 3vw, 1.75rem);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.editorial-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.editorial-fields { border: 0; margin: 0; padding: 0; min-inline-size: 0; }
+.editorial-fields legend { margin-bottom: .75rem; }
+.editorial-wide { grid-column: 1 / -1; }
+.editorial label { display: grid; gap: .35rem; font-weight: 600; }
+
+.editorial :is(input, textarea, select) {
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+  padding: .65rem;
+  border: 1px solid #788986;
+  border-radius: .5rem;
+  background: #fff;
+  color: #152624;
+  font: inherit;
+}
+
+.editorial textarea { min-height: 6rem; resize: vertical; }
+.editorial :focus-visible { outline: 2px solid #03645c; outline-offset: 3px; }
+.editorial [aria-invalid="true"] { border-color: #a52222; }
+.editorial-error { color: #a52222; }
+.editorial-details dt { font-weight: 700; }
+.editorial-details dd { margin: .25rem 0; white-space: pre-wrap; }
+.editorial-notice { background: #dff3e8; color: #174c3c; padding: .75rem; }
+
+.editorial-status {
+  display: inline-block;
+  border-radius: .5rem;
+  padding: .25rem .5rem;
+  color: #324541;
+  background: #eef0ef;
+}
+
+.editorial-status[data-status="ready"] { color: #634600; background: #fdf0cc; }
+.editorial-status[data-status="published"] { color: #156247; background: #dff3e8; }
+
+@media (max-width: 560px) {
+  .editorial-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+
+
