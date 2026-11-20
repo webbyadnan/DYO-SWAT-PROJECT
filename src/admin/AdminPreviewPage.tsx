@@ -6,7 +6,7 @@ import * as Tabs from '@radix-ui/react-tabs'
 import * as Tooltip from '@radix-ui/react-tooltip'
 import { ArrowUpRight, Bell, CalendarClock, CalendarDays, Check, ChevronDown, ChevronRight, CircleHelp, Clock3, FileCheck2, GalleryHorizontalEnd, HeartHandshake, History, House, Menu, MoreHorizontal, Newspaper, Plus, ScrollText, Search, Settings, ShieldCheck, Sparkles, TrendingUp, UserRoundCheck, Users, X, type LucideIcon } from 'lucide-react'
 import { ErrorBoundary, type FallbackProps } from 'react-error-boundary'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate , Route , Routes , Navigate } from 'react-router-dom'
 import AdminSectionPage, { adminSectionBySlug, type AdminSectionSlug } from './AdminSectionPage'
 import LogsPage from './operations/LogsPage'
 import NotificationDetailPage from './operations/NotificationDetailPage'
@@ -18,6 +18,7 @@ import ReviewDetailPage from './reviews/ReviewDetailPage'
 import ReviewQueuePage from './reviews/ReviewQueuePage'
 import type { ReviewKind } from './reviews/reviewTypes'
 import './AdminPreviewPage.css'
+import DeliveryPage from './delivery/DeliveryPage'
 
 interface NavItem { label: string; icon: LucideIcon; path: AdminSectionSlug; badge?: number }
 interface Metric { label: string; value: string; change: string; helper: string; icon: LucideIcon; accent: string; bars: number[] }
@@ -118,7 +119,7 @@ function AdminShell() {
   const [open, setOpen] = useState(false)
   const location = useLocation()
   const navigate = useNavigate()
-  const configuredBase = import.meta.env.VITE_ADMIN_BASE_PATH ?? ''
+  const configuredBase = import.meta.env.VITE_ADMIN_BASE_PATH?.trim() ??''
   const segments = location.pathname.slice(configuredBase.length).replace(/^\//, '').split('/').filter(Boolean)
   const sectionSegment = segments[0] ?? 'overview'
   const recordId = segments[1]
@@ -135,7 +136,19 @@ function AdminShell() {
     : reviewKind ? (recordId ? <ReviewDetailPage kind={reviewKind} recordId={decodeURIComponent(recordId)} /> : <ReviewQueuePage kind={reviewKind} />)
     : activeOperationKind ? (recordId ? <OperationDetailPage kind={activeOperationKind} recordId={decodeURIComponent(recordId)} /> : <OperationQueuePage kind={activeOperationKind} />)
     : active === 'notifications' ? (recordId ? <NotificationDetailPage recordId={decodeURIComponent(recordId)} /> : <NotificationsPage />)
-    : activeLogView ? <LogsPage view={activeLogView} />
+   : activeLogView ? <LogsPage view={activeLogView} />
+    : active === 'programs-events' ? (
+      <Routes>
+        <Route
+          path="programs-events"
+          element={<Navigate to={`${configuredBase}/programs-events/programs`} replace />}
+        />
+        <Route
+          path="programs-events/*"
+          element={<DeliveryPage base={`${configuredBase}/programs-events`} />}
+        />
+      </Routes>
+    )
     : <AdminSectionPage section={active} />}</div></Tooltip.Provider>
 }
 

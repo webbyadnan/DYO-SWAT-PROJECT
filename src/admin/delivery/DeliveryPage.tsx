@@ -1,0 +1,285 @@
+import { useEffect, useState, type FormEvent } from 'react'
+import { Link, NavLink, Route, Routes, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import {
+  deliveryAdapters, deliveryConfig, deliveryKinds, publicationLabels,
+  type DeliveryKind, type DeliveryRecord, type Publication,
+} from './deliveryData'
+import './DeliveryPage.css'
+
+type RecordData = DeliveryRecord<DeliveryKind>
+type WorkspaceData = {
+  records: RecordData[]
+  programs: DeliveryRecord<'programs'>[]
+  batches: DeliveryRecord<'batches'>[]
+}
+type LoadState = { status: 'loading' | 'error' } | { status: 'ready'; data: WorkspaceData }
+
+function Status({ publication }: { publication: Publication }) {
+  return <span className="ops-status delivery-status" data-status={publication}>{publicationLabels[publication]}</span>
+}
+
+function RecordList({ kind, data, root }: { kind: DeliveryKind; data: WorkspaceData; root: string }) {
+  const [query, setQuery] = useState('')
+  const [publication, setPublication] = useState('')
+  const [filter, setFilter] = useState('')
+  const [sort, setSort] = useState('recent')
+  const filterKey = { opportunities: 'category', programs: 'category', batches: 'programId', events: 'registration' } as const
+  const filterLabel = { opportunities: 'Category', programs: 'Category', batches: 'Training program', events: 'Registration status' }
+  const key = filterKey[kind]
+  const programName = (id: string) => data.programs.find(program => program.id === id)?.title ?? id
+  const options = [...new Set(data.records.map(record => record.fields[key]).filter((value): value is string => !!value))].sort()
+  const records = data.records.filter(record => {
+    const searchable = [record.title, record.description, ...Object.values(record.fields), programName(record.fields.programId ?? '')]
+    return searchable.some(value => value?.toLowerCase().includes(query.trim().toLowerCase()))
+      && (!publication || publication === record.publication)
+      && (!filter || filter === record.fields[key])
+  }).sort((first, second) => sort === 'title' ? first.title.localeCompare(second.title) : second.updatedAt.localeCompare(first.updatedAt))
+
+  return <section className="ops-panel delivery-panel" aria-label="Records">
+    <div className="delivery-filters">
+      <label>Search<input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search records" /></label>
+      <label>Publication<select value={publication} onChange={event => setPublication(event.target.value)}>
+        <option value="">All statuses</option>
+        {Object.entries(publicationLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+      </select></label>
+      <label>{filterLabel[kind]}<select value={filter} onChange={event => setFilter(event.target.value)}>
+        <option value="">All</option>
+        {options.map(value => <option key={value} value={value}>{kind === 'batches' ? programName(value) : value}</option>)}
+      </select></label>
+      <label>Sort<select value={sort} onChange={event => setSort(event.target.value)}>
+        <option value="recent">Recently updated</option>
+        <option value="title">Title (A–Z)</option>
+      </select></label>
+    </div>
+    <p role="status">{records.length} {records.length === 1 ? 'record' : 'records'}</p>
+    {records.length ? <div className="ops-table-wrap"><table className="ops-table">
+      <thead><tr><th scope="col">Title</th><th scope="col">{filterLabel[kind]}</th><th scope="col">Publication</th><th scope="col">Actions</th></tr></thead>
+      <tbody>{records.map(record => <tr key={record.id}>
+        <td data-label="Title"><Link to={`${root}/${record.id}`}>{record.title}</Link></td>
+        <td data-label={filterLabel[kind]}>{(kind === 'batches' ? programName(record.fields[key] ?? '') : record.fields[key]) || '—'}</td>
+        <td data-label="Publication"><Status publication={record.publication} /></td>
+        <td data-label="Actions"><Link aria-label={`Edit ${record.title}`} to={`${root}/${record.id}/edit`}>Edit</Link></td>
+      </tr>)}</tbody>
+    </table></div> : <p>{data.records.length ? 'No records match your search or filters.' : 'No records yet. Create a record to get started.'}</p>}
+  </section>
+}
+
+function validate(kind: DeliveryKind, record: RecordData, programs: WorkspaceData['programs']) {
+  const errors: Record<string, string> = {}
+  if (!record.title) errors.title = 'Enter a title.'
+  if (!record.description) errors.description = 'Enter a description.'
+  for (const field of deliveryConfig[kind].fields) {
+    const value = record.fields[field.name]
+    if (!value && field.required) errors[field.name] = `Enter ${field.label.toLowerCase()}.`
+    if (value && field.type === 'number' && (!Number.isSafeInteger(Number(value)) || Number(value) < 0)) {
+      errors[field.name] = 'Enter a whole number of zero or more.'
+    }
+    if (value && field.type === 'url') {
+      const url = URL.canParse(value) ? new URL(value) : null
+      if (!url || !['http:', 'https:'].includes(url.protocol)) errors[field.name] = 'Enter an HTTP or HTTPS URL.'
+    }
+  }
+  const { minAge, maxAge, start, end, opens, closes, programId, capacity, attendance } = record.fields
+  if (minAge && maxAge && Number(minAge) > Number(maxAge)) errors.maxAge = 'Maximum age must be at least the minimum age.'
+  if (start && end && end <= start) errors.end = 'End must be after the start.'
+  if (opens && closes && closes <= opens) errors.closes = 'Registration must close after it opens.'
+  if (start && closes && closes > start) errors.closes = 'Registration must close by the batch start.'
+  if (programId && !programs.some(program => program.id === programId)) errors.programId = 'Select an existing training program.'
+  if (attendance && capacity && Number(attendance) > Number(capacity)) errors.attendance = 'Attendance must fit within capacity.'
+  return errors
+}
+
+function Editor({ kind, record, data, root, onSave }: {
+  kind: DeliveryKind
+  record?: RecordData
+  data: WorkspaceData
+  root: string
+  onSave: (record: RecordData) => void
+}) {
+  const [errors, setErrors] = useState<Record<string, string>>({})
+  const [saving, setSaving] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const config = deliveryConfig[kind]
+  const [searchParams] = useSearchParams()
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (saving) return
+    const form = event.currentTarget
+    const values = new FormData(form)
+    const read = (name: string) => String(values.get(name) ?? '').trim()
+    const next: RecordData = {
+      id: record?.id ?? '',
+      updatedAt: record?.updatedAt ?? '',
+      title: read('title'),
+      description: read('description'),
+      publication: read('publication') as Publication,
+      fields: Object.fromEntries(config.fields.map(field => [field.name, read(field.name)])),
+    }
+    const problems = validate(kind, next, data.programs)
+    setErrors(problems)
+    setFailed(false)
+    const first = Object.keys(problems)[0]
+    if (first) {
+      const control = form.elements.namedItem(first)
+      if (control instanceof HTMLElement) control.focus()
+      return
+    }
+    setSaving(true)
+    try {
+      onSave(await deliveryAdapters[kind].save(next))
+    } catch {
+      setFailed(true)
+      setSaving(false)
+    }
+  }
+
+  function inputProps(name: string, defaultValue: string | undefined, required?: boolean) {
+    return {
+      name, defaultValue, required,
+      'aria-invalid': !!errors[name],
+      'aria-describedby': errors[name] ? `delivery-error-${name}` : undefined,
+    }
+  }
+
+  function issue(name: string) {
+    return errors[name] && <small className="delivery-error" id={`delivery-error-${name}`}>{errors[name]}</small>
+  }
+
+  return <form className="ops-panel delivery-panel" onSubmit={submit} noValidate>
+    <h2>{record ? 'Edit' : 'Create'} {config.singular}</h2>
+    {Object.keys(errors).length > 0 && <p role="alert" className="delivery-error">Correct the highlighted fields before saving.</p>}
+    {failed && <p role="alert" className="delivery-error">Couldn’t update the demo record. Try again.</p>}
+    {kind === 'batches' && data.programs.length === 0 && <p>Create a training program before adding a batch.</p>}
+    <fieldset disabled={saving} className="delivery-form">
+      <legend>Record details</legend>
+      <div><label>Title<input {...inputProps('title', record?.title, true)} /></label>{issue('title')}</div>
+      <label>Publication<select name="publication" defaultValue={record?.publication ?? 'draft'}>
+        {Object.entries(publicationLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+      </select></label>
+      <div className="delivery-wide"><label>Description<textarea {...inputProps('description', record?.description, true)} /></label>{issue('description')}</div>
+      {config.fields.map(field => {
+        const defaultValue = record?.fields[field.name] ?? (!record && field.name === 'programId' ? searchParams.get('program') ?? undefined : undefined)
+        const props = inputProps(field.name, defaultValue, field.required)
+        const options = field.name === 'programId'
+          ? data.programs.map(program => ({ value: program.id, label: program.title }))
+          : field.options?.map(value => ({ value, label: value }))
+        return <div key={field.name} className={field.type === 'textarea' ? 'delivery-wide' : undefined}>
+          <label>{field.label}
+            {options ? <select {...props}>
+              <option value="">Select</option>
+              {options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+            </select> : field.type === 'textarea' ? <textarea {...props} />
+              : <input {...props} type={field.type ?? 'text'} min={field.type === 'number' ? 0 : undefined} />}
+          </label>
+          {issue(field.name)}
+        </div>
+      })}
+    </fieldset>
+    <div className="ops-actions delivery-actions">
+      <button className="ops-button ops-button--primary" type="submit" disabled={saving || (kind === 'batches' && !data.programs.length)}>
+        {saving ? 'Saving…' : 'Save demo record'}
+      </button>
+      <Link to={record ? `${root}/${record.id}` : root}>Cancel</Link>
+    </div>
+  </form>
+}
+
+function RecordRoute({ kind, data, root, canEdit, onSave }: {
+  kind: DeliveryKind
+  data: WorkspaceData
+  root: string
+  canEdit?: boolean
+  onSave: (record: RecordData) => void
+}) {
+  const { id } = useParams()
+  const record = data.records.find(item => item.id === id)
+  if (!record) return <section className="ops-panel delivery-panel"><h2>Record not found</h2><Link to={root}>Return to records</Link></section>
+  if (canEdit) return <Editor key={record.id} kind={kind} data={data} record={record} root={root} onSave={onSave} />
+  const related = data.batches.filter(batch => batch.fields.programId === record.id)
+  const deliveryRoot = root.slice(0, root.lastIndexOf('/'))
+
+  return <section className="ops-panel delivery-panel">
+    <div className="delivery-heading"><h2>{record.title}</h2><Link to={`${root}/${record.id}/edit`}>Edit record</Link></div>
+    <Status publication={record.publication} />
+    <p className="delivery-value">{record.description}</p>
+    <dl className="delivery-details">
+      {deliveryConfig[kind].fields.map(field => {
+        const value = record.fields[field.name]
+        return <div key={field.name}><dt>{field.label}</dt><dd>{field.name === 'programId' && value
+          ? <Link to={`${deliveryRoot}/programs/${value}`}>{data.programs.find(program => program.id === value)?.title ?? value}</Link>
+          : value?.replace(/^(\d{4}-\d{2}-\d{2})T/, '$1 ') || '—'}</dd></div>
+      })}
+    </dl>
+    {kind === 'programs' && <section>
+      <h3>Program batches</h3>
+      {related.length ? <ul>{related.map(batch => <li key={batch.id}>
+        <Link to={`${deliveryRoot}/batches/${batch.id}`}>{batch.title}</Link>
+      </li>)}</ul> : <p>No batches assigned.</p>}
+      <Link to={`${deliveryRoot}/batches/new?program=${encodeURIComponent(record.id)}`}>Create a batch</Link>
+    </section>}
+    <p><Link to={root}>Return to records</Link></p>
+  </section>
+}
+
+function Workspace({ kind, base }: { kind: DeliveryKind; base: string }) {
+  const [load, setLoad] = useState<LoadState>({ status: 'loading' })
+  const [attempt, setAttempt] = useState(0)
+  const [notice, setNotice] = useState('')
+  const navigate = useNavigate()
+  const root = `${base}/${kind}`
+
+  useEffect(() => {
+    let active = true
+    void Promise.all([deliveryAdapters[kind].list(), deliveryAdapters.programs.list(), deliveryAdapters.batches.list()])
+      .then(([records, programs, batches]) => {
+        if (active) setLoad({ status: 'ready', data: { records, programs, batches } })
+      })
+      .catch(() => { if (active) setLoad({ status: 'error' }) })
+    return () => { active = false }
+  }, [kind, attempt])
+
+  function onSave(record: RecordData) {
+    setLoad(previous => {
+      if (previous.status !== 'ready') return previous
+      return { status: 'ready', data: { ...previous.data, records: [...previous.data.records.filter(item => item.id !== record.id), record] } }
+    })
+    setNotice(`${record.title} updated in this preview session.`)
+    void navigate(`${root}/${record.id}`, { replace: true })
+  }
+
+  return <>
+    <header className="ops-section-head delivery-heading">
+      <div><h1>{deliveryConfig[kind].label}</h1><p>Demo records. Reloading the page resets changes.</p></div>
+      <Link className="ops-button ops-button--primary" to={`${root}/new`} onClick={() => setNotice('')}>
+        Create {deliveryConfig[kind].singular}
+      </Link>
+    </header>
+    {notice && <p className="delivery-notice"><span role="status">{notice}</span> <button type="button" onClick={() => setNotice('')}>Dismiss</button></p>}
+    {load.status === 'loading' && <p role="status">Loading records…</p>}
+    {load.status === 'error' && <div role="alert">Couldn’t load demo records. <button type="button" onClick={() => {
+      setLoad({ status: 'loading' })
+      setAttempt(value => value + 1)
+    }}>Retry</button></div>}
+    {load.status === 'ready' && <Routes>
+      <Route index element={<RecordList kind={kind} data={load.data} root={root} />} />
+      <Route path="new" element={<Editor kind={kind} data={load.data} root={root} onSave={onSave} />} />
+      <Route path=":id" element={<RecordRoute kind={kind} data={load.data} root={root} onSave={onSave} />} />
+      <Route path=":id/edit" element={<RecordRoute canEdit kind={kind} data={load.data} root={root} onSave={onSave} />} />
+      <Route path="*" element={<p>Page not found. <Link to={root}>Return to records</Link></p>} />
+    </Routes>}
+  </>
+}
+
+export default function DeliveryPage({ base }: { base: string }) {
+  return <main className="ops-main ops-section-page delivery">
+    <nav className="delivery-navigation" aria-label="Content and delivery">
+      {deliveryKinds.map(kind => <NavLink key={kind} to={`${base}/${kind}`}>{deliveryConfig[kind].label}</NavLink>)}
+    </nav>
+    <Routes>
+      {deliveryKinds.map(kind => <Route key={kind} path={`${kind}/*`} element={<Workspace key={kind} kind={kind} base={base} />} />)}
+      <Route path="*" element={<p>Page not found. <Link to={base}>Return to content and delivery</Link></p>} />
+    </Routes>
+  </main>
+}
+
