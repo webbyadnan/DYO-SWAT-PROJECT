@@ -1,0 +1,478 @@
+import { useEffect, useState, type FormEvent } from 'react'
+import { Link, Navigate, NavLink, Route, Routes, useNavigate, useParams } from 'react-router-dom'
+import './EditorialPage.css'
+
+export type EditorialSection = 'content' | 'media' | 'settings'
+type Publication = 'draft' | 'ready' | 'published' | 'archived'
+
+type Field = {
+  name: string
+  label: string
+  type?: 'text' | 'textarea' | 'url' | 'email' | 'number' | 'album'
+  required?: boolean
+  options?: string[]
+}
+
+type SectionConfig = {
+  label: string
+  fields: Field[]
+  singleton?: boolean
+}
+
+const configs = {
+  news: {
+    label: 'News and notices',
+    fields: [
+      { name: 'type', label: 'Content type', required: true, options: ['News', 'Notice'] },
+      { name: 'summary', label: 'Summary', type: 'textarea', required: true },
+      { name: 'body', label: 'Article or notice', type: 'textarea', required: true },
+    ],
+  },
+  projects: {
+    label: 'Projects',
+    fields: [
+      { name: 'summary', label: 'Description', type: 'textarea', required: true },
+      { name: 'stage', label: 'Project status', options: ['Planned', 'Active', 'Completed'] },
+      { name: 'location', label: 'Location' },
+    ],
+  },
+  officers: {
+    label: 'Current and former officers',
+    fields: [
+      { name: 'position', label: 'Position', required: true },
+      { name: 'term', label: 'Officer status', required: true, options: ['Current', 'Former'] },
+      { name: 'bio', label: 'Biography', type: 'textarea' },
+    ],
+  },
+  services: {
+    label: 'Services',
+    fields: [
+      { name: 'description', label: 'Description', type: 'textarea', required: true },
+      { name: 'audience', label: 'Who can apply' },
+      { name: 'url', label: 'Service URL', type: 'url' },
+    ],
+  },
+  mentors: {
+    label: 'Mentors',
+    fields: [
+      { name: 'expertise', label: 'Areas of expertise', required: true },
+      { name: 'bio', label: 'Biography', type: 'textarea', required: true },
+      { name: 'booking', label: 'Booking URL', type: 'url' },
+    ],
+  },
+  assets: {
+    label: 'Media assets',
+    fields: [
+      { name: 'url', label: 'Public image URL', type: 'url', required: true },
+      { name: 'album', label: 'Gallery album', type: 'album' },
+      { name: 'caption', label: 'Caption', type: 'textarea' },
+      { name: 'credit', label: 'Credit' },
+      { name: 'alt', label: 'Alt text' },
+      { name: 'usage', label: 'Usage locations', type: 'textarea' },
+    ],
+  },
+  galleries: {
+    label: 'Gallery albums',
+    fields: [
+      { name: 'description', label: 'Description', type: 'textarea' },
+      { name: 'location', label: 'Website placement' },
+    ],
+  },
+  homepage: {
+    label: 'Homepage selections',
+    singleton: true,
+    fields: [
+      { name: 'intro', label: 'Homepage introduction', type: 'textarea' },
+    ],
+  },
+  office: {
+    label: 'Office details and opening hours',
+    singleton: true,
+    fields: [
+      { name: 'address', label: 'Office address', type: 'textarea', required: true },
+      { name: 'phone', label: 'Phone' },
+      { name: 'email', label: 'Email', type: 'email' },
+      { name: 'hours', label: 'Opening hours', type: 'textarea', required: true },
+      { name: 'map', label: 'Office map URL', type: 'url' },
+    ],
+  },
+  website: {
+    label: 'SEO and website settings',
+    singleton: true,
+    fields: [
+      { name: 'siteName', label: 'Site name', required: true },
+      { name: 'metaTitle', label: 'Default SEO title', required: true },
+      { name: 'metaDescription', label: 'Default SEO description', type: 'textarea', required: true },
+      { name: 'socialImage', label: 'Default social image URL', type: 'url' },
+      { name: 'facebook', label: 'Facebook URL', type: 'url' },
+      { name: 'instagram', label: 'Instagram URL', type: 'url' },
+      { name: 'banner', label: 'Urgent banner message', type: 'textarea' },
+      { name: 'bannerState', label: 'Urgent banner', options: ['Hidden', 'Visible'] },
+    ],
+  },
+} satisfies Record<string, SectionConfig>
+
+type Kind = keyof typeof configs
+
+type Entry = {
+  id: string
+  kind: Kind
+  title: string
+  publication: Publication
+  order: number
+  values: Record<string, string>
+}
+
+interface EditorialAdapter {
+  list(): Promise<Entry[]>
+  save(entry: Entry): Promise<Entry>
+}
+
+const tabs: Record<EditorialSection, Kind[]> = {
+  content: ['news', 'projects', 'officers', 'services', 'mentors'],
+  media: ['assets', 'galleries'],
+  settings: ['homepage', 'office', 'website'],
+}
+
+const publicationLabels: Record<Publication, string> = {
+  draft: 'Draft',
+  ready: 'Ready for publication',
+  published: 'Published',
+  archived: 'Archived',
+}
+
+const featuredKinds = ['news', 'projects', 'services', 'mentors'] as const
+
+const records = new Map<string, Entry>([
+  ['demo-notice', {
+    id: 'demo-notice', kind: 'news', title: 'Youth office updates',
+    publication: 'published', order: 1,
+    values: { type: 'Notice', summary: 'Updates from the youth office.', body: 'Check the office hours before visiting.' },
+  }],
+  ['demo-gallery', {
+    id: 'demo-gallery', kind: 'galleries', title: 'Community activities',
+    publication: 'published', order: 1,
+    values: { description: 'Photos from community activities.' },
+  }],
+  ['demo-asset', {
+    id: 'demo-asset', kind: 'assets', title: 'Community activities cover',
+    publication: 'draft', order: 1,
+    values: { album: 'demo-gallery', caption: 'Community activities', usage: 'Gallery cover' },
+  }],
+])
+
+const editorialAdapter: EditorialAdapter = {
+  async list() {
+    return structuredClone([...records.values()])
+  },
+  async save(entry) {
+    const existing = entry.id ? records.get(entry.id) : undefined
+    if (entry.id && existing?.kind !== entry.kind) throw new Error('Record unavailable')
+    const saved = {
+      ...entry,
+      id: entry.id || (sectionConfig(entry.kind).singleton ? entry.kind : crypto.randomUUID()),
+    }
+    records.set(saved.id, structuredClone(saved))
+    return saved
+  },
+}
+
+function sectionConfig(kind: Kind): SectionConfig {
+  return configs[kind]
+}
+
+function Status({ value }: { value: Publication }) {
+  return <span className="editorial-status" data-status={value}>{publicationLabels[value]}</span>
+}
+
+function EntryList({ kind, all, root }: { kind: Kind; all: Entry[]; root: string }) {
+  const [search, setSearch] = useState('')
+  const [status, setStatus] = useState('')
+  const [album, setAlbum] = useState('')
+  const [sort, setSort] = useState('order')
+  const albums = all.filter(entry => entry.kind === 'galleries')
+  const query = search.trim().toLowerCase()
+  const entries = all.filter(entry => {
+    const albumTitle = albums.find(item => item.id === entry.values.album)?.title ?? ''
+    const searchable = [entry.title, albumTitle, ...Object.values(entry.values)].join(' ').toLowerCase()
+    return entry.kind === kind && searchable.includes(query)
+      && (!status || entry.publication === status)
+      && (!album || entry.values.album === album)
+  }).sort((first, second) => sort === 'title'
+    ? first.title.localeCompare(second.title)
+    : first.order - second.order || first.title.localeCompare(second.title))
+
+  return <section className="ops-panel editorial-panel">
+    <div className="editorial-grid">
+      <label>Search<input type="search" value={search} onChange={event => setSearch(event.target.value)} /></label>
+      <label>Publication<select value={status} onChange={event => setStatus(event.target.value)}>
+        <option value="">All statuses</option>
+        {Object.entries(publicationLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+      </select></label>
+      {kind === 'assets' && <label>Album<select value={album} onChange={event => setAlbum(event.target.value)}>
+        <option value="">All albums</option>
+        {albums.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}
+      </select></label>}
+      <label>Sort<select value={sort} onChange={event => setSort(event.target.value)}>
+        <option value="order">Display order</option><option value="title">Title (A–Z)</option>
+      </select></label>
+    </div>
+    <p role="status">{entries.length} {entries.length === 1 ? 'record' : 'records'}</p>
+    {entries.length ? <div className="ops-table-wrap"><table className="ops-table">
+      <thead><tr><th scope="col">Title</th><th scope="col">Publication</th><th scope="col">Actions</th></tr></thead>
+      <tbody>{entries.map(entry => <tr key={entry.id}>
+        <td data-label="Title"><Link to={`${root}/${entry.id}`}>{entry.title}</Link></td>
+        <td data-label="Publication"><Status value={entry.publication} /></td>
+        <td data-label="Actions"><Link to={`${root}/${entry.id}/edit`} aria-label={`Edit ${entry.title}`}>Edit</Link></td>
+      </tr>)}</tbody>
+    </table></div> : <p>{query || status || album ? 'No records match these filters.' : 'No records yet.'}</p>}
+  </section>
+}
+
+function EntryForm({ kind, entry, all, root, onSave }: {
+  kind: Kind
+  entry?: Entry
+  all: Entry[]
+  root: string
+  onSave: (entry: Entry) => void
+}) {
+  const config = sectionConfig(kind)
+  const [errors, setErrors] = useState<Record<string, string>>({})
+  const [saving, setSaving] = useState(false)
+  const [failed, setFailed] = useState(false)
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (saving) return
+    const form = event.currentTarget
+    const formData = new FormData(form)
+    const read = (name: string) => String(formData.get(name) ?? '').trim()
+    const problems: Record<string, string> = {}
+    const title = config.singleton ? config.label : read('title')
+    const publication = config.singleton ? 'draft' : read('publication') as Publication
+    const order = config.singleton ? 0 : Number(read('order'))
+    const values = Object.fromEntries(config.fields.map(field => [field.name, read(field.name)]))
+
+    if (!title) problems.title = 'Enter a title.'
+    if (!Number.isSafeInteger(order) || order < 0) problems.order = 'Enter a non-negative whole number.'
+
+    for (const field of config.fields) {
+      const value = values[field.name]
+      if (field.required && !value) problems[field.name] = `Enter ${field.label.toLowerCase()}.`
+      if (value && field.type === 'url') {
+        const url = URL.canParse(value) ? new URL(value) : null
+        if (!url || !['http:', 'https:'].includes(url.protocol)) problems[field.name] = 'Enter an HTTP or HTTPS URL.'
+      }
+      if (value && field.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+        problems[field.name] = 'Enter a valid email address.'
+      }
+    }
+
+    if (kind === 'assets') {
+      if (values.album && !all.some(item => item.kind === 'galleries' && item.id === values.album)) {
+        problems.album = 'Choose an existing album.'
+      }
+      if (publication === 'ready' || publication === 'published') {
+        if (!values.alt) problems.alt = 'Add alt text before marking the asset ready or published.'
+        if (!values.credit) problems.credit = 'Add a credit before marking the asset ready or published.'
+      }
+    }
+
+    if (kind === 'homepage') {
+      for (const featuredKind of featuredKinds) {
+        const id = read(featuredKind)
+        if (id && !all.some(item => item.kind === featuredKind && item.id === id && item.publication === 'published')) {
+          problems[featuredKind] = 'Choose a published record.'
+        }
+        values[featuredKind] = id
+      }
+    }
+
+    setErrors(problems)
+    setFailed(false)
+    const firstError = Object.keys(problems)[0]
+    if (firstError) {
+      const control = form.elements.namedItem(firstError)
+      if (control instanceof HTMLElement) control.focus()
+      return
+    }
+
+    setSaving(true)
+    try {
+      onSave(await editorialAdapter.save({ id: entry?.id ?? '', kind, title, publication, order, values }))
+      setSaving(false)
+    } catch {
+      setFailed(true)
+      setSaving(false)
+    }
+  }
+
+  function props(name: string, required?: boolean) {
+    return {
+      name,
+      required,
+      'aria-invalid': Boolean(errors[name]),
+      'aria-describedby': errors[name] ? `editorial-error-${name}` : undefined,
+    }
+  }
+
+  function issue(name: string) {
+    return errors[name] && <small id={`editorial-error-${name}`} className="editorial-error">{errors[name]}</small>
+  }
+
+  return <form className="ops-panel editorial-panel" onSubmit={submit} noValidate>
+    <h2>{config.singleton ? config.label : entry ? 'Edit record' : 'Create record'}</h2>
+    {Object.keys(errors).length > 0 && <p role="alert" className="editorial-error">Correct the highlighted fields.</p>}
+    {failed && <p role="alert" className="editorial-error">Couldn’t save the demo record. Try again.</p>}
+    <fieldset disabled={saving} className="editorial-grid editorial-fields">
+      <legend>Details</legend>
+      {!config.singleton && <>
+        <div><label>Title<input {...props('title', true)} defaultValue={entry?.title} /></label>{issue('title')}</div>
+        <div><label>Display order<input {...props('order')} type="number" min="0" defaultValue={entry?.order ?? 0} /></label>{issue('order')}</div>
+        <label>Publication<select name="publication" defaultValue={entry?.publication ?? 'draft'}>
+          {Object.entries(publicationLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+        </select></label>
+      </>}
+      {config.fields.map(field => {
+        const options = field.type === 'album'
+          ? all.filter(item => item.kind === 'galleries').map(item => ({ value: item.id, label: item.title }))
+          : field.options?.map(option => ({ value: option, label: option }))
+        const inputProps = { ...props(field.name, field.required), defaultValue: entry?.values[field.name] ?? '' }
+        return <div key={field.name} className={field.type === 'textarea' ? 'editorial-wide' : undefined}>
+          <label>{field.label}
+            {options ? <select {...inputProps}>
+              <option value="">Select</option>
+              {options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+            </select> : field.type === 'textarea' ? <textarea {...inputProps} />
+              : <input {...inputProps} type={field.type ?? 'text'} />}
+          </label>
+          {issue(field.name)}
+        </div>
+      })}
+      {kind === 'homepage' && featuredKinds.map(featuredKind => {
+        const choices = all.filter(item => item.kind === featuredKind && item.publication === 'published')
+        const saved = entry?.values[featuredKind]
+        return <div key={featuredKind}>
+          <label>Featured {sectionConfig(featuredKind).label.toLowerCase()}
+            <select {...props(featuredKind)} defaultValue={choices.some(item => item.id === saved) ? saved : ''}>
+              <option value="">None</option>
+              {choices.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}
+            </select>
+          </label>
+          {saved && !choices.some(item => item.id === saved) && <small>Previous selection is no longer published.</small>}
+          {issue(featuredKind)}
+        </div>
+      })}
+    </fieldset>
+    {kind === 'assets' && <p>Use a public image URL for this preview. Uploads will use a server-generated ImageKit signature.</p>}
+    <div className="editorial-actions">
+      <button type="submit" disabled={saving} className="ops-button ops-button--primary">
+        {saving ? 'Saving…' : 'Save demo changes'}
+      </button>
+      {!config.singleton && <Link to={entry ? `${root}/${entry.id}` : root}>Cancel</Link>}
+    </div>
+  </form>
+}
+
+function EntryDetail({ kind, all, root, edit, onSave }: {
+  kind: Kind
+  all: Entry[]
+  root: string
+  edit?: boolean
+  onSave: (entry: Entry) => void
+}) {
+  const { id } = useParams()
+  const entry = all.find(item => item.id === id && item.kind === kind)
+  if (!entry) return <section className="ops-panel editorial-panel">
+    <h2>Record not found</h2><Link to={root}>Return to records</Link>
+  </section>
+  if (edit) return <EntryForm key={entry.id} kind={kind} entry={entry} all={all} root={root} onSave={onSave} />
+
+  const assets = kind === 'galleries'
+    ? all.filter(item => item.kind === 'assets' && item.values.album === entry.id)
+    : []
+
+  return <section className="ops-panel editorial-panel">
+    <h2>{entry.title}</h2>
+    <Status value={entry.publication} />
+    <dl className="editorial-grid editorial-details">
+      <div><dt>Display order</dt><dd>{entry.order}</dd></div>
+      {sectionConfig(kind).fields.map(field => {
+        const value = entry.values[field.name]
+        const display = field.type === 'album'
+          ? all.find(item => item.kind === 'galleries' && item.id === value)?.title
+          : value
+        return <div key={field.name}><dt>{field.label}</dt><dd>{display || '—'}</dd></div>
+      })}
+    </dl>
+    {kind === 'galleries' && <>
+      <h3>Album assets</h3>
+      {assets.length ? <ul>{assets.map(asset => <li key={asset.id}>{asset.title}</li>)}</ul> : <p>No assets assigned.</p>}
+    </>}
+    <div className="editorial-actions"><Link to={`${root}/${entry.id}/edit`}>Edit record</Link><Link to={root}>Return to records</Link></div>
+  </section>
+}
+
+type LoadState = { status: 'loading' | 'error' } | { status: 'ready'; entries: Entry[] }
+
+function Category({ kind, base }: { kind: Kind; base: string }) {
+  const [load, setLoad] = useState<LoadState>({ status: 'loading' })
+  const [attempt, setAttempt] = useState(0)
+  const [notice, setNotice] = useState('')
+  const navigate = useNavigate()
+  const config = sectionConfig(kind)
+  const root = `${base}/${kind}`
+
+  useEffect(() => {
+    let active = true
+    void editorialAdapter.list().then(entries => {
+      if (active) setLoad({ status: 'ready', entries })
+    }).catch(() => {
+      if (active) setLoad({ status: 'error' })
+    })
+    return () => { active = false }
+  }, [attempt])
+
+  function onSave(entry: Entry) {
+    setLoad(previous => previous.status === 'ready'
+      ? { status: 'ready', entries: [...previous.entries.filter(item => item.id !== entry.id), entry] }
+      : previous)
+    setNotice('Changes saved for this preview session.')
+    if (!config.singleton) void navigate(`${root}/${entry.id}`, { replace: true })
+  }
+
+  return <>
+    <header className="editorial-header">
+      <div><h1>{config.label}</h1><p>Demo records. Reloading resets changes.</p></div>
+      {!config.singleton && load.status === 'ready' && <Link className="ops-button ops-button--primary" to={`${root}/new`} onClick={() => setNotice('')}>Add record</Link>}
+    </header>
+    {notice && <p role="status" className="editorial-notice">{notice}</p>}
+    {load.status === 'loading' && <p role="status">Loading records…</p>}
+    {load.status === 'error' && <p role="alert">Couldn’t load records. <button type="button" onClick={() => {
+      setLoad({ status: 'loading' })
+      setAttempt(value => value + 1)
+    }}>Retry</button></p>}
+    {load.status === 'ready' && (config.singleton
+      ? <EntryForm kind={kind} entry={load.entries.find(entry => entry.kind === kind)} all={load.entries} root={root} onSave={onSave} />
+      : <Routes>
+        <Route index element={<EntryList kind={kind} all={load.entries} root={root} />} />
+        <Route path="new" element={<EntryForm kind={kind} all={load.entries} root={root} onSave={onSave} />} />
+        <Route path=":id" element={<EntryDetail kind={kind} all={load.entries} root={root} onSave={onSave} />} />
+        <Route path=":id/edit" element={<EntryDetail edit kind={kind} all={load.entries} root={root} onSave={onSave} />} />
+        <Route path="*" element={<Navigate to={root} replace />} />
+      </Routes>)}
+  </>
+}
+
+export default function EditorialPage({ section, base }: { section: EditorialSection; base: string }) {
+  const kinds = tabs[section]
+  return <main className="ops-main ops-section-page editorial">
+    <nav className="editorial-nav" aria-label={`${section} sections`}>
+      {kinds.map(kind => <NavLink key={kind} to={`${base}/${kind}`}>{sectionConfig(kind).label}</NavLink>)}
+    </nav>
+    <Routes>
+      {kinds.map(kind => <Route key={kind} path={`${kind}/*`} element={<Category key={kind} kind={kind} base={base} />} />)}
+      <Route path="*" element={<Navigate to={`${base}/${kinds[0]}`} replace />} />
+    </Routes>
+  </main>
+}

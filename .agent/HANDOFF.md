@@ -2,6 +2,26 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 2026-11-21 - A1-2 editorial, media and settings review
+
+**Owners:** Sana Abdus Salam (implementation), Integration owner (review cleanup)
+**Branch/PR:** `feature/admin-media-settings` / PR #2
+**Status:** in review; implementation and required checks pass
+
+### Completed
+
+- Added typed demo management routes for news, projects, officers, services, mentors, media assets, galleries and site settings.
+- Added publication readiness validation, album assignment, homepage selections, office details, urgent banner, social links and SEO settings.
+- Kept ImageKit uploads server-signing-ready without exposing a private key, and kept all changes inside the development-only admin workspace.
+- Consolidated the duplicated handoff notes and cleaned repository diff formatting during integration review.
+
+### Verification
+
+- `npm run typecheck`: pass
+- `npm run build`: pass
+- `npm run test:api`: pass (25 tests)
+- `git diff --check`: pass
+
 ## 2026-11-21 - A1-1 content and delivery management review
 
 **Owners:** Sana Abdus Salam (implementation), Integration owner (review cleanup)
@@ -45,6 +65,9 @@ Add new entries directly below this introduction, newest first. Keep notes factu
 **Owners:** Asim Khan (implementation), Integration owner (review and fixes)
 **Branch/PR:** `branch1` / PR #7
 **Status:** complete and approved for merge
+
+
+
 
 ### Review result
 
@@ -970,3 +993,4 @@ Task A2-1 is implemented on `branch1` in PR #6. It adds typed demo queues and de
 ### Blockers or decisions needed
 - None / ...
 ```
+
