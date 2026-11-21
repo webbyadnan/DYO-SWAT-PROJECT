@@ -2,11 +2,62 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 2026-11-21 - Next team assignments prepared
+
+**Owners:** Sana Abdus Salam and Asim Khan
+**Deadline:** end of day 25 November 2026 (Pakistan time)
+**Status:** available; branches must start from the latest `main`
+
+### Assignment boundaries
+
+- Sana owns A1-3: authenticated content/delivery/editorial CRUD plus server-signed ImageKit media management in dedicated admin-content modules.
+- Asim owns A2-4: Supabase admin sign-in, session restoration/refresh, recovery/logout UX and protected-route activation.
+- Sana must not modify Asim's auth components; Asim must not modify Sana's delivery/editorial components or content API modules.
+- Shared router mounting or `src/App.tsx` changes must stay minimal, be recorded here and be synchronized with `origin/main` before either PR is submitted.
+
+## 2026-11-21 - B0-2E hosted Supabase runtime verification
+
+**Owner:** Codex / Integration owner
+**Branch:** `codex/supabase-runtime-auth`
+**Status:** complete; hosted checks pass and integration is authorized
+
+### Scope
+
+- Add a repeatable read-only runtime check for hosted schema availability, service-side Auth access, active administrator readiness, public/anonymous RLS behavior and the private applicant-document bucket.
+- Run a migration dry-run before any hosted schema change and never print connection strings, keys or record data.
+- Keep all work outside Sana Abdus Salam's admin Content, Media and Settings scope and outside Asim Khan's future operations-integration scope.
+
+### Coordination
+
+- The direct Postgres hostname is not reachable from this IPv4-only environment. Do not guess a shared-pooler cluster hostname; use the exact Session Pooler URL from the Supabase Connect panel if migrations must be applied.
+- Integration was authorized on 21 November 2026 after the three team pull requests were merged.
+
+### Completed
+
+- Added a repeatable hosted runtime checker that reports only readiness and counts; it never prints keys, URLs or record contents.
+- Verified the hosted schema tables used by content, submissions, service requests and audit logging through the server client.
+- Verified server-side access to the Supabase Auth administration API.
+- Verified anonymous clients can see no private application rows while published-content policies remain queryable.
+- Added an idempotent storage bootstrap command and created the missing private `application-documents` bucket with a 10 MB limit and PDF/JPEG/PNG allowlist.
+- Confirmed the hosted runtime checker passes after the storage repair. No application, youth or contact records were created.
+- Installed the Supabase CLI only in a task-specific cache on D: because C: has insufficient free space. A migration dry-run made no database changes and confirmed the direct Postgres hostname is unreachable from this IPv4-only environment.
+
+### Verification
+
+- `node --env-file-if-exists=.env.local scripts/check-supabase-runtime.mjs`: pass, with active administrator correctly reported as pending
+- `node --env-file-if-exists=.env.local scripts/ensure-supabase-storage.mjs`: pass and idempotent
+- Hosted schema, Auth admin API, private Storage and anonymous RLS checks: pass
+
+### Remaining checkpoint
+
+- Obtain the intended administrator email, send the invite only after explicit confirmation, create the matching active `admin_profiles` row through a controlled server-side operation and verify the live protected session endpoint.
+- Copy the exact Session Pooler URL from the Supabase Connect panel before running remote CLI lint or future migration pushes; do not infer the pooler cluster hostname from the region.
+
 ## 2026-11-21 - A2-3 review and operations API integration
 
 **Owner:** Asim Khan / AI agent
 **Branch/PR:** `branch1` / PR #3
-**Status:** implementation complete; integration review fixes pushed and approved for merge
+**Status:** complete; reviewed and merged in PR #3
 
 ### Completed
 
@@ -23,8 +74,8 @@ Add new entries directly below this introduction, newest first. Keep notes factu
 
 - No changes were made to Sana's Content, Media, Programs, Events or Settings pages, shared routing, `SiteHeader`, `SiteFooter`, global admin layout, public pages, `static-site/` or the Vercel rewrite.
 - No secrets, service-role keys or private ImageKit credentials were added to browser code or environment examples.
-- Live Supabase and Resend verification remains pending because runtime credentials were not provided in this session.
-- The integration owner should review the branch, confirm the API environment and run an authenticated admin smoke test before release.
+- Hosted schema, Auth administration, private storage and anonymous RLS checks pass; the first active administrator, authenticated session smoke test and live Resend delivery remain pending.
+- The integration owner must control the first administrator invitation/profile and complete the authenticated smoke test before production activation.
 ## 2026-11-21 - A1-2 editorial, media and settings review
 
 **Owners:** Sana Abdus Salam (implementation), Integration owner (review cleanup)

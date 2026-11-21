@@ -9,6 +9,8 @@
     "preview": "vite preview",
     "typecheck": "tsc -b",
     "db:check": "node scripts/check-supabase-foundation.mjs",
+    "db:runtime-check": "node --env-file-if-exists=.env.local scripts/check-supabase-runtime.mjs",
+    "db:ensure-storage": "node --env-file-if-exists=.env.local scripts/ensure-supabase-storage.mjs",
     "test:api": "tsc -p tsconfig.api-test.json && node --test .tmp/api-test/api/*.test.js",
     "check": "npm run build"
   },

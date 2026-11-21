@@ -52,6 +52,7 @@ Youth profiles remain private by default and may be published only after DYO rev
 - Review and operations adapters now call protected internal APIs with the active Supabase access token. The server verifies active-admin status on every request, validates input, paginates and filters records, records audit/status history, and returns normalized errors with request IDs. Notification retry dispatch is server-controlled and recipient details remain masked in the browser.
 - Youth publication remains consent- and approval-gated in both the browser and API. Applicant documents are exposed to admins as metadata plus short-lived authorized links; private bucket credentials and admin secrets never enter browser responses.
 - Ordered Supabase migrations now define the core domain schema, explicit RLS/grants, consent-gated public youth projection and private applicant-document bucket. Safe seed data stays unpublished and contains no real people.
+- Hosted runtime verification confirms the core schema, Auth administration API, anonymous submission privacy and the private `application-documents` bucket. The first active administrator invitation/profile and live protected-session check remain pending.
 
 ## Planned backend architecture
 

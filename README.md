@@ -80,6 +80,8 @@ npm run build     # Build React and retain a reference copy of the approved stat
 npm run preview   # Preview the production build
 npm run typecheck # Run strict TypeScript checking
 npm run db:check  # Run repository-level Supabase migration/security checks
+npm run db:runtime-check # Read-only hosted schema/Auth/Storage/RLS readiness check
+npm run db:ensure-storage # Idempotently create the approved private document bucket when missing
 npm run test:api  # Compile and run isolated API/authentication tests
 npm run check     # Run the current project verification command
 ```
@@ -127,6 +129,14 @@ The `api/` directory contains TypeScript Vercel serverless backend handlers. Int
 9. The integration owner reviews and merges completed branches.
 
 Do not edit shared routing, `SiteHeader`, `SiteFooter` or global styles without coordinating with the integration owner.
+
+### Active team assignments
+
+- Sana Abdus Salam — A1-3 live admin content, programs, events, media and settings integration on `feature/admin-content-api-integration`.
+- Asim Khan — A2-4 secure admin authentication, protected-route activation and session management on `feature/admin-auth-session`.
+- Both tasks are due by end of day 25 November 2026 (Pakistan time). Each branch must start from and be synchronized with the latest `main` before its pull request is opened.
+
+The detailed boundaries, acceptance criteria and submission requirements are maintained in [the team task board](.agent/TASKS.md).
 
 ## Documentation maintenance rule
 
