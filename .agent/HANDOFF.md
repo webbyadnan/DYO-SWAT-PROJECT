@@ -2,7 +2,7 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
-## 2026-11-20 - A2-3 review and operations API integration
+## 2026-11-21 - A2-3 review and operations API integration
 
 **Owner:** Asim Khan / AI agent
 **Branch/PR:** `branch1` / PR #3
@@ -25,7 +25,44 @@ Add new entries directly below this introduction, newest first. Keep notes factu
 - No secrets, service-role keys or private ImageKit credentials were added to browser code or environment examples.
 - Live Supabase and Resend verification remains pending because runtime credentials were not provided in this session.
 - The integration owner should review the branch, confirm the API environment and run an authenticated admin smoke test before release.
+## 2026-11-21 - A1-2 editorial, media and settings review
 
+**Owners:** Sana Abdus Salam (implementation), Integration owner (review cleanup)
+**Branch/PR:** `feature/admin-media-settings` / PR #2
+**Status:** complete; reviewed and merged in PR #2
+
+### Completed
+
+- Added typed demo management routes for news, projects, officers, services, mentors, media assets, galleries and site settings.
+- Added publication readiness validation, album assignment, homepage selections, office details, urgent banner, social links and SEO settings.
+- Kept ImageKit uploads server-signing-ready without exposing a private key, and kept all changes inside the development-only admin workspace.
+- Consolidated the duplicated handoff notes and cleaned repository diff formatting during integration review.
+
+### Verification
+
+- `npm run typecheck`: pass
+- `npm run build`: pass
+- `npm run test:api`: pass (25 tests)
+- `git diff --check`: pass
+
+## 2026-11-21 - A1-1 content and delivery management review
+
+**Owners:** Sana Abdus Salam (implementation), Integration owner (review cleanup)
+**Branch/PR:** `feature/admin-content-delivery` / PR #1
+**Status:** complete; reviewed and merged in PR #1
+
+### Completed
+
+- Added typed demo management routes for opportunities, programs, batches and events with list, create, detail and edit states.
+- Added responsive search, filters, publication state, validation and session-only save feedback without changing the approved public website.
+- Cleaned shared admin routing imports and repository diff formatting during integration review.
+
+### Verification
+
+- `npm run typecheck`: pass
+- `npm run build`: pass
+- `npm run test:api`: pass (25 tests)
+- `git diff --check`: pass
 ## 2026-11-19 - Secured GitHub repository migration
 
 **Owner:** Integration owner
@@ -50,6 +87,9 @@ Add new entries directly below this introduction, newest first. Keep notes factu
 **Owners:** Asim Khan (implementation), Integration owner (review and fixes)
 **Branch/PR:** `branch1` / PR #7
 **Status:** complete and approved for merge
+
+
+
 
 ### Review result
 

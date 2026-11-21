@@ -68,8 +68,8 @@ Complete foundation tasks before feature tasks that depend on them. Every branch
 
 | ID | Task | Status | Owner | Suggested branch |
 | --- | --- | --- | --- | --- |
-| A1-1 | Content and delivery management | available | Sana Abdus Salam | `feature/admin-content-delivery` |
-| A1-2 | Editorial, media and site settings | available; live uploads blocked by B0-2 | Sana Abdus Salam | `feature/admin-media-settings` |
+| A1-1 | Content and delivery management | complete; reviewed and merged in PR #1 | Sana Abdus Salam | `feature/admin-content-delivery` |
+| A1-2 | Editorial, media and site settings | complete; reviewed and merged in PR #2, live uploads blocked by B0-2 | Sana Abdus Salam | `feature/admin-media-settings` |
 
 #### A1-1 — Content and delivery management
 
@@ -93,7 +93,7 @@ Use typed demo adapters until the API is available. The media UI must prepare up
 | --- | --- | --- | --- | --- |
 | A2-1 | Submission review workflows | complete | Asim Khan / AI agent | `branch1` / PR #6 |
 | A2-2 | Service requests and operations log | complete; live delivery remains blocked by B0-2 | Asim Khan / Integration owner | `branch1` / PR #7 |
-| A2-3 | Submission review and operations API integration | complete on `branch1`; live Supabase/Resend verification pending | Asim Khan / AI agent | `branch1` |
+| A2-3 | Submission review and operations API integration | complete and approved in PR #3; live Supabase/Resend verification pending | Asim Khan / Integration owner | `branch1` |
 
 #### A2-1 — Submission review workflows
 
