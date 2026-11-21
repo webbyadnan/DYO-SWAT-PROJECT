@@ -37,8 +37,15 @@ const securitySql = migrations
   .join('\n')
 
 for (const table of createdTables) {
-  if (!securitySql.includes(`'${table}'`)) {
-    throw new Error(`Table public.${table} is missing from the explicit RLS table list.`)
+  const securedByCentralMigration = securitySql.includes(`'${table}'`)
+  const securedByOwnMigration = [
+    `alter table public.${table} enable row level security;`,
+    `alter table public.${table} force row level security;`,
+    `revoke all on public.${table} from anon, authenticated;`,
+  ].every((marker) => combinedSql.includes(marker))
+
+  if (!securedByCentralMigration && !securedByOwnMigration) {
+    throw new Error(`Table public.${table} is missing explicit RLS, forced-RLS and grant protection.`)
   }
 }
 
