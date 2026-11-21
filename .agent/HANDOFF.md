@@ -2,6 +2,25 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 2026-11-21 - A1-1 content and delivery management review
+
+**Owners:** Sana Abdus Salam (implementation), Integration owner (review cleanup)
+**Branch/PR:** `feature/admin-content-delivery` / PR #1
+**Status:** in review; implementation and required checks pass
+
+### Completed
+
+- Added typed demo management routes for opportunities, programs, batches and events with list, create, detail and edit states.
+- Added responsive search, filters, publication state, validation and session-only save feedback without changing the approved public website.
+- Cleaned shared admin routing imports and repository diff formatting during integration review.
+
+### Verification
+
+- `npm run typecheck`: pass
+- `npm run build`: pass
+- `npm run test:api`: pass (25 tests)
+- `git diff --check`: pass
+
 ## 2026-11-19 - Secured GitHub repository migration
 
 **Owner:** Integration owner

@@ -282,4 +282,3 @@ export default function DeliveryPage({ base }: { base: string }) {
     </Routes>
   </main>
 }
-

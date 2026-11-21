@@ -68,7 +68,7 @@ Complete foundation tasks before feature tasks that depend on them. Every branch
 
 | ID | Task | Status | Owner | Suggested branch |
 | --- | --- | --- | --- | --- |
-| A1-1 | Content and delivery management | available | Sana Abdus Salam | `feature/admin-content-delivery` |
+| A1-1 | Content and delivery management | in review; implementation complete in PR #1 | Sana Abdus Salam | `feature/admin-content-delivery` |
 | A1-2 | Editorial, media and site settings | available; live uploads blocked by B0-2 | Sana Abdus Salam | `feature/admin-media-settings` |
 
 #### A1-1 — Content and delivery management
