@@ -5,8 +5,8 @@ Add new entries directly below this introduction, newest first. Keep notes factu
 ## 2026-11-20 - A2-3 review and operations API integration
 
 **Owner:** Asim Khan / AI agent
-**Branch:** `branch1`
-**Status:** complete on the current branch; no commit, push or pull request was opened by request
+**Branch/PR:** `branch1` / PR #3
+**Status:** implementation complete; integration review fixes pushed and approved for merge
 
 ### Completed
 
@@ -16,7 +16,8 @@ Add new entries directly below this introduction, newest first. Keep notes factu
 - Replaced review and operations demo adapters with API-backed adapters while preserving the approved screens, domain interfaces, loading/empty/success/error states and confirmation flows.
 - Added server- and client-side publication consent checks, metadata-only document handling with short-lived authorized links, and masked notification recipients.
 - Corrected live-data lookups to resolve opportunity, mentor and notification-template labels from their foreign keys instead of record IDs; missing notification and document records now produce safe not-found responses.
-- Added isolated admin API tests and verified `npm run typecheck`, `npm run build`, `npm run test:api` and `git diff --check`.
+- Added isolated admin API tests and verified `npm run typecheck`, `npm run build`, `npm run test:api`, `npm run db:check` and `git diff --check`.
+- Integration review updated the Supabase foundation checker so self-contained migrations must prove RLS, forced RLS and revoked anonymous/authenticated defaults.
 
 ### Coordination and limitations
 
