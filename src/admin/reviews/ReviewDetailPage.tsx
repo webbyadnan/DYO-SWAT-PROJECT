@@ -9,7 +9,6 @@ import {
   Clock3,
   FileLock2,
   History,
-  Info,
   LockKeyhole,
   Mail,
   MapPin,
@@ -20,16 +19,15 @@ import {
   UserRound,
   X,
 } from 'lucide-react'
+import type { AdminDocumentUrlDTO } from '../../../shared/adminApi'
 import { adminSectionPath } from '../adminPaths'
 import {
   addInternalNote,
   applyStatusAction,
-  getDemoScenario,
+  describeReviewError,
+  getDocumentUrl,
   getReview,
   recordConsent,
-  setDemoScenario,
-  ReviewAdapterError,
-  type DemoScenario,
 } from './reviewAdapter'
 import { ConsentIndicator, ConfirmActionDialog, QueueSkeleton, ReviewStatePanel, StatusBadge } from './ReviewParts'
 import {
@@ -161,8 +159,34 @@ function KindDetails({ record }: { record: ReviewRecord }) {
   )
 }
 
+interface DocumentLinkState {
+  status: 'loading' | 'ready' | 'error'
+  data?: AdminDocumentUrlDTO
+  message?: string
+  requestId?: string | null
+}
+
 function ProtectedDocuments({ documents }: { documents: ReviewDocument[] }) {
-  const [requestedId, setRequestedId] = useState<string | null>(null)
+  const [links, setLinks] = useState<Record<string, DocumentLinkState>>({})
+
+  const requestLink = async (documentId: string) => {
+    setLinks((current) => ({ ...current, [documentId]: { status: 'loading' } }))
+
+    try {
+      const data = await getDocumentUrl(documentId)
+      setLinks((current) => ({ ...current, [documentId]: { status: 'ready', data } }))
+    } catch (error: unknown) {
+      const described = describeReviewError(error, 'A secure document link could not be created.')
+      setLinks((current) => ({
+        ...current,
+        [documentId]: {
+          status: 'error',
+          message: described.message,
+          requestId: described.requestId,
+        },
+      }))
+    }
+  }
 
   return (
     <section className="ops-panel ops-detail-card ops-documents">
@@ -170,41 +194,52 @@ function ProtectedDocuments({ documents }: { documents: ReviewDocument[] }) {
         <span className="ops-kicker">Access controlled</span>
         <h2>Protected documents</h2>
         <p>
-          Files stay in private storage. This preview exposes metadata only — no public ImageKit URL is
-          ever rendered for an applicant document.
+          Files stay in private storage. Metadata is shown here; a short-lived signed link is created
+          only when an administrator requests one.
         </p>
       </div>
       {documents.length === 0 ? (
         <p className="ops-inline-empty">No documents were submitted with this record.</p>
       ) : (
         <ul className="ops-document-list">
-          {documents.map((item) => (
-            <li key={item.id}>
-              <span className="ops-document-list__icon"><FileLock2 size={18} aria-hidden="true" /></span>
-              <span className="ops-document-list__meta">
-                <strong>{item.label}</strong>
-                <small>
-                  {item.fileName} · {item.sizeLabel} · uploaded {formatDate(item.uploadedAt)}
-                </small>
-              </span>
-              <button
-                className="ops-button ops-button--secondary"
-                type="button"
-                onClick={() => setRequestedId(item.id)}
-                aria-expanded={requestedId === item.id}
-              >
-                Request secure link
-              </button>
-              {requestedId === item.id ? (
-                <p className="ops-document-list__notice">
-                  <Info size={14} aria-hidden="true" />
-                  In production the admin calls <code>GET /api/internal/documents/:id/url</code> after an
-                  authorization check. It returns a short-lived signed URL from private Supabase Storage.
-                  The preview stops here and issues no file URL.
-                </p>
-              ) : null}
-            </li>
-          ))}
+          {documents.map((item) => {
+            const link = links[item.id]
+            return (
+              <li key={item.id}>
+                <span className="ops-document-list__icon"><FileLock2 size={18} aria-hidden="true" /></span>
+                <span className="ops-document-list__meta">
+                  <strong>{item.label}</strong>
+                  <small>
+                    {item.fileName} · {item.sizeLabel} · uploaded {formatDate(item.uploadedAt)}
+                  </small>
+                </span>
+                <button
+                  className="ops-button ops-button--secondary"
+                  type="button"
+                  onClick={() => { void requestLink(item.id) }}
+                  disabled={link?.status === 'loading'}
+                >
+                  {link?.status === 'loading' ? 'Requesting…' : 'Request secure link'}
+                </button>
+                {link?.status === 'ready' && link.data ? (
+                  <p className="ops-document-list__notice">
+                    <CheckCircle2 size={14} aria-hidden="true" />
+                    <a href={link.data.url} target="_blank" rel="noreferrer">
+                      Open secure link
+                    </a>
+                    {' '}· expires {formatDateTime(link.data.expiresAt)}
+                  </p>
+                ) : null}
+                {link?.status === 'error' ? (
+                  <p className="ops-document-list__notice" role="alert">
+                    <AlertCircle size={14} aria-hidden="true" />
+                    {link.message}
+                    {link.requestId ? ` Request ${link.requestId}.` : ''}
+                  </p>
+                ) : null}
+              </li>
+            )
+          })}
         </ul>
       )}
     </section>
@@ -306,8 +341,8 @@ function ConsentPanel({
         <div className="ops-consent-action">
           <p>
             <LockKeyhole size={14} aria-hidden="true" />
-            Publication stays blocked until consent is recorded. Recording it here is simulated and would
-            be attributed and audited in production.
+            Publication stays blocked until consent is recorded. This action is attributed to the active
+            administrator and written to the audit log.
           </p>
           <button
             className="ops-button ops-button--primary"
@@ -361,19 +396,19 @@ export default function ReviewDetailPage({ kind, recordId }: DetailProps) {
   const [record, setRecord] = useState<ReviewRecord | null>(null)
   const [loadState, setLoadState] = useState<DetailLoadState>('loading')
   const [errorMessage, setErrorMessage] = useState('')
-  const [scenario, setScenario] = useState<DemoScenario>(getDemoScenario())
+  const [errorRequestId, setErrorRequestId] = useState<string | null>(null)
   const [reloadToken, setReloadToken] = useState(0)
   const [busyKey, setBusyKey] = useState<string | null>(null)
   const [confirmAction, setConfirmAction] = useState<ReviewActionDefinition | null>(null)
   const [noteText, setNoteText] = useState('')
   const [saveMessage, setSaveMessage] = useState('')
   const [actionError, setActionError] = useState('')
-  const [requestId] = useState(() => `REQ-DEMO-${Math.floor(Math.random() * 900000 + 100000)}`)
 
   useEffect(() => {
     let cancelled = false
     setLoadState('loading')
     setErrorMessage('')
+    setErrorRequestId(null)
     setSaveMessage('')
     setActionError('')
 
@@ -397,13 +432,13 @@ export default function ReviewDetailPage({ kind, recordId }: DetailProps) {
           return
         }
 
-        if (error instanceof ReviewAdapterError) {
-          setErrorMessage(error.message)
-          setLoadState(error.code === 'permission_denied' ? 'permission-denied' : 'error')
-        } else {
-          setErrorMessage('An unexpected error occurred while loading this record.')
-          setLoadState('error')
-        }
+        const described = describeReviewError(
+          error,
+          'An unexpected error occurred while loading this record.',
+        )
+        setErrorMessage(described.message)
+        setErrorRequestId(described.requestId)
+        setLoadState(described.code === 'permission_denied' ? 'permission-denied' : 'error')
       })
 
     return () => {
@@ -415,27 +450,9 @@ export default function ReviewDetailPage({ kind, recordId }: DetailProps) {
     setReloadToken((token) => token + 1)
   }
 
-  const clearDemoState = () => {
-    setDemoScenario('normal')
-    setScenario('normal')
-    refresh()
-  }
-
-  const changeScenario = (next: DemoScenario) => {
-    setDemoScenario(next)
-    setScenario(next)
-    refresh()
-  }
-
-  const handleMutationError = (error: unknown, fallback: string) => {
-    if (error instanceof ReviewAdapterError) {
-      setActionError(error.message)
-      if (error.code === 'permission_denied') {
-        setLoadState('permission-denied')
-      }
-    } else {
-      setActionError(fallback)
-    }
+  const describeFailure = (error: unknown, fallback: string): string => {
+    const described = describeReviewError(error, fallback)
+    return described.requestId ? `${described.message} Request ${described.requestId}.` : described.message
   }
 
   const runAction = async (action: ReviewActionDefinition) => {
@@ -455,11 +472,11 @@ export default function ReviewDetailPage({ kind, recordId }: DetailProps) {
     setConfirmAction(null)
 
     try {
-      const updated = await applyStatusAction(record.id, action)
+      const updated = await applyStatusAction(kind, record.id, action)
       setRecord(updated)
-      setSaveMessage(`Saved in demo memory — status changed to ${getStatusMeta(kind, updated.status).label}.`)
+      setSaveMessage(`Status changed to ${getStatusMeta(kind, updated.status).label}.`)
     } catch (error: unknown) {
-      handleMutationError(error, 'The status change could not be saved. Nothing was stored.')
+      setActionError(describeFailure(error, 'The status change could not be saved. No data was changed.'))
     } finally {
       setBusyKey(null)
     }
@@ -486,9 +503,9 @@ export default function ReviewDetailPage({ kind, recordId }: DetailProps) {
     try {
       const updated = await recordConsent(record.id)
       setRecord(updated)
-      setSaveMessage('Saved in demo memory — consent recorded. Publication can now be approved.')
+      setSaveMessage('Consent recorded. Publication can now be approved.')
     } catch (error: unknown) {
-      handleMutationError(error, 'Consent could not be recorded. Nothing was stored.')
+      setActionError(describeFailure(error, 'Consent could not be recorded. No data was changed.'))
     } finally {
       setBusyKey(null)
     }
@@ -506,12 +523,12 @@ export default function ReviewDetailPage({ kind, recordId }: DetailProps) {
     setSaveMessage('')
 
     try {
-      const updated = await addInternalNote(record.id, noteText)
+      const updated = await addInternalNote(kind, record.id, noteText)
       setRecord(updated)
       setNoteText('')
-      setSaveMessage('Saved in demo memory — internal note added to this record.')
+      setSaveMessage('Internal note added to this record.')
     } catch (error: unknown) {
-      handleMutationError(error, 'The note could not be saved. Nothing was stored.')
+      setActionError(describeFailure(error, 'The note could not be saved. No data was changed.'))
     } finally {
       setBusyKey(null)
     }
@@ -543,18 +560,6 @@ export default function ReviewDetailPage({ kind, recordId }: DetailProps) {
           </p>
         </div>
         <div className="ops-actions">
-          <label className="ops-review-scenario">
-            <span>Preview state</span>
-            <select
-              value={scenario}
-              onChange={(event) => changeScenario(event.target.value as DemoScenario)}
-            >
-              <option value="normal">Normal</option>
-              <option value="empty">Empty</option>
-              <option value="permission-denied">Permission denied</option>
-              <option value="error">Error</option>
-            </select>
-          </label>
           <button className="ops-button ops-button--secondary" type="button" onClick={refresh} disabled={loadState === 'loading'}>
             <RefreshCw size={15} aria-hidden="true" />
             Refresh
@@ -569,9 +574,8 @@ export default function ReviewDetailPage({ kind, recordId }: DetailProps) {
           variant="permission"
           title="Permission denied"
           message={errorMessage}
-          requestId={requestId}
+          requestId={errorRequestId ?? undefined}
           onRetry={refresh}
-          onReset={clearDemoState}
         />
       ) : null}
 
@@ -580,9 +584,8 @@ export default function ReviewDetailPage({ kind, recordId }: DetailProps) {
           variant="error"
           title="Record could not be loaded"
           message={errorMessage}
-          requestId={requestId}
+          requestId={errorRequestId ?? undefined}
           onRetry={refresh}
-          onReset={clearDemoState}
         />
       ) : null}
 
@@ -590,7 +593,7 @@ export default function ReviewDetailPage({ kind, recordId }: DetailProps) {
         <ReviewStatePanel
           variant="empty"
           title="Record not found"
-          message="This review record does not exist, or the demo adapter is returning an empty queue. Return to the queue to choose another record."
+          message="This review record does not exist or is no longer available. Return to the queue to choose another record."
           onReset={() => navigate(backLink)}
           resetLabel="Back to queue"
         />
@@ -627,7 +630,7 @@ export default function ReviewDetailPage({ kind, recordId }: DetailProps) {
                   <div>
                     <span className="ops-kicker">Applicant information</span>
                     <h2>{record.applicantName}</h2>
-                    <p>Contact details are masked in this preview.</p>
+                    <p>Contact details are masked in this workspace.</p>
                   </div>
                   <StatusBadge kind={kind} status={record.status} />
                 </div>
@@ -672,7 +675,7 @@ export default function ReviewDetailPage({ kind, recordId }: DetailProps) {
                 <div className="ops-detail-card__head">
                   <span className="ops-kicker">Internal only</span>
                   <h2>Admin notes</h2>
-                  <p>Notes are visible to administrators only and would be attributed in production.</p>
+                  <p>Notes are visible to administrators only and are attributed to the active administrator.</p>
                 </div>
                 {record.notes.length === 0 ? (
                   <p className="ops-inline-empty">No internal notes have been added yet.</p>
@@ -699,7 +702,7 @@ export default function ReviewDetailPage({ kind, recordId }: DetailProps) {
                     rows={3}
                   />
                   <div className="ops-note-form__foot">
-                    <small>Simulated save — nothing is written to a database in this preview.</small>
+                    <small>Saved to the protected internal notes store.</small>
                     <button
                       className="ops-button ops-button--primary"
                       type="submit"
@@ -764,8 +767,8 @@ export default function ReviewDetailPage({ kind, recordId }: DetailProps) {
                 <div>
                   <strong>Protected workspace</strong>
                   <p>
-                    This detail view is a design preview. Production access requires Supabase Auth and a
-                    server-side active-admin check; the hidden route is not a security boundary.
+                    Access requires an active Supabase administrator session. The server re-checks
+                    administrator status on every request; the hidden route is not a security boundary.
                   </p>
                 </div>
               </section>
@@ -784,8 +787,8 @@ export default function ReviewDetailPage({ kind, recordId }: DetailProps) {
       />
 
       <p className="ops-note">
-        Typed demo adapter — records are synthetic, contact data is masked and all saves are simulated in
-        memory. Supabase will replace the adapter without changing these screens.
+        Protected internal API — records, notes and status changes use the active administrator session.
+        Contact data is masked and document files require a short-lived signed link.
       </p>
     </main>
   )

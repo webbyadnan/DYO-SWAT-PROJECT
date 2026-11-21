@@ -68,8 +68,8 @@ Complete foundation tasks before feature tasks that depend on them. Every branch
 
 | ID | Task | Status | Owner | Suggested branch |
 | --- | --- | --- | --- | --- |
-| A1-1 | Content and delivery management | in review; implementation complete in PR #1 | Sana Abdus Salam | `feature/admin-content-delivery` |
-| A1-2 | Editorial, media and site settings | in review; implementation complete in PR #2, live uploads blocked by B0-2 | Sana Abdus Salam | `feature/admin-media-settings` |
+| A1-1 | Content and delivery management | complete; reviewed and merged in PR #1 | Sana Abdus Salam | `feature/admin-content-delivery` |
+| A1-2 | Editorial, media and site settings | complete; reviewed and merged in PR #2, live uploads blocked by B0-2 | Sana Abdus Salam | `feature/admin-media-settings` |
 
 #### A1-1 — Content and delivery management
 
@@ -93,6 +93,7 @@ Use typed demo adapters until the API is available. The media UI must prepare up
 | --- | --- | --- | --- | --- |
 | A2-1 | Submission review workflows | complete | Asim Khan / AI agent | `branch1` / PR #6 |
 | A2-2 | Service requests and operations log | complete; live delivery remains blocked by B0-2 | Asim Khan / Integration owner | `branch1` / PR #7 |
+| A2-3 | Submission review and operations API integration | complete and approved in PR #3; live Supabase/Resend verification pending | Asim Khan / Integration owner | `branch1` |
 
 #### A2-1 — Submission review workflows
 
@@ -111,6 +112,14 @@ Use typed demo adapters until the Express/Supabase/Resend endpoints are availabl
 **Acceptance:** all assigned queues and log views are responsive, searchable and keyboard accessible; safe confirmations exist for retry/archive actions; notification and audit details avoid secret leakage; no unrelated shared/public changes; typecheck/build/diff checks pass; PR targets `main` and follows the mandatory workflow above.
 
 **Completion note (17 November 2026):** implemented on `branch1` in `src/admin/operations/` with typed domain interfaces, synthetic demo data, a replaceable adapter, shared UI parts, five request queue/detail screens, notification queue/detail screens with confirmed simulated retries, and reusable status-history and audit-log views. Filters cover search, status, response state, type, assignee, entity, actor, outcome and date ranges. Mutations simulate loading, busy, success, empty, permission-denied, failure and retry states with request IDs. Audit entries contain only safe administrator, action, entity, timestamp, masked address and field-change values. Admin nav/routing were extended without changing `src/App.tsx`, public pages, `static-site/` or shared global styles.
+
+#### A2-3 — Submission review and operations API integration
+
+Replace the review and operations demo adapters with authenticated internal APIs backed by Supabase. Cover applications, youth profiles, volunteers, mentor appointments, facility requests, contact messages, complaints/suggestions, partnerships, notifications, status history and audit logs. Preserve the approved UI, domain interfaces, privacy rules, loading/empty/success/error states and request-ID error presentation. Every protected request must carry the active Supabase access token and be verified server-side; the hidden admin route remains only a navigation affordance.
+
+**Acceptance:** server-side active-admin authorization and request validation; safe errors with request IDs and no database details, secrets or personal data; paginated and filterable lists; detail and mutation endpoints for review, assignment, notes, archive, publish consent and notification retry; document metadata only through protected endpoints; youth publication requires recorded consent and admin approval; no changes to Sana's pages, shared routing, header, footer, global admin layout or the public website; typecheck, build, API tests and diff checks pass.
+
+**Completion note (20 November 2026):** implemented on `branch1` and submitted in PR #3. Added protected internal API routes and server data/audit helpers for all assigned data areas, plus a browser internal API client that sends the active Supabase bearer token. Review and operations adapters now use those endpoints instead of synthetic records; lists support server-side filtering and pagination, and mutations preserve confirmation, busy, success and error states. Publication consent is enforced server-side and in the admin UI; document records remain metadata-only. Verification passed with `npm run typecheck`, `npm run build`, `npm run test:api`, `npm run db:check` and `git diff --check`; live authenticated Supabase/Resend verification remains for the integration owner.
 
 ## Task completion checklist
 

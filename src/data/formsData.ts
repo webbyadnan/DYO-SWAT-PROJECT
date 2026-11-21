@@ -4,8 +4,8 @@ export interface FormOption {
 }
 
 export const genderOptions: FormOption[] = [
-  { value: 'woman', label: 'Woman' },
-  { value: 'man', label: 'Man' },
+  { value: 'female', label: 'Female' },
+  { value: 'male', label: 'Male' },
   { value: 'prefer-not-to-say', label: 'Prefer not to say' },
 ]
 

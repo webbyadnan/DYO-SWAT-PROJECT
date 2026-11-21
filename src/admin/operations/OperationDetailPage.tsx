@@ -22,12 +22,9 @@ import {
   applyOperationAction,
   assignOperation,
   describeAdapterError,
-  getDemoScenario,
   getOperation,
-  getAssigneeOptions,
-  setDemoScenario,
-  setResponseStatus,
-  type DemoScenario,
+  listOperationAssigneeOptions,
+  setOperationResponse,
 } from './operationsAdapter'
 import {
   ConfirmDialog,
@@ -36,7 +33,6 @@ import {
   OpsStatePanel,
   OpsStatusBadge,
   ResponseBadge,
-  ScenarioControl,
 } from './OperationsParts'
 import {
   formatDate,
@@ -55,6 +51,12 @@ import '../reviews/ReviewPages.css'
 import './OperationsPages.css'
 
 type DetailLoadState = 'loading' | 'ready' | 'not-found' | 'error' | 'permission-denied'
+
+type AssigneeOption = { id: string; label: string }
+
+function assigneeIdForLabel(options: AssigneeOption[], label: string): string {
+  return options.find((option) => option.label === label)?.id ?? UNASSIGNED
+}
 
 function KindDetails({ record }: { record: OperationRecord }) {
   if (record.kind === 'mentor-appointment') {
@@ -153,9 +155,9 @@ function confirmationBody(action: OperationActionDefinition | null): string {
     case 'close':
       return 'The request is closed without a response being sent. The response state changes to “No response needed”.'
     case 'resolve':
-      return 'The request is marked resolved and the response is recorded as sent in this preview.'
+      return 'The request is marked resolved and the response is recorded as sent.'
     default:
-      return 'The change is applied to the in-memory record and appended to its status history.'
+      return 'This change is saved to the protected service and appended to the status history and audit log.'
   }
 }
 
@@ -172,12 +174,12 @@ export default function OperationDetailPage({ kind, recordId }: DetailProps) {
   const [loadState, setLoadState] = useState<DetailLoadState>('loading')
   const [errorMessage, setErrorMessage] = useState('')
   const [errorRequestId, setErrorRequestId] = useState<string | null>(null)
-  const [scenario, setScenario] = useState<DemoScenario>(getDemoScenario())
   const [reloadToken, setReloadToken] = useState(0)
   const [busyKey, setBusyKey] = useState<string | null>(null)
   const [confirmAction, setConfirmAction] = useState<OperationActionDefinition | null>(null)
   const [noteText, setNoteText] = useState('')
   const [assignmentChoice, setAssignmentChoice] = useState(UNASSIGNED)
+  const [assigneeOptions, setAssigneeOptions] = useState<AssigneeOption[]>([])
   const [responseChoice, setResponseChoice] = useState<ResponseStatus>('not_started')
   const [saveMessage, setSaveMessage] = useState('')
   const [actionError, setActionError] = useState('')
@@ -190,11 +192,13 @@ export default function OperationDetailPage({ kind, recordId }: DetailProps) {
     setSaveMessage('')
     setActionError('')
 
-    getOperation(kind, recordId)
-      .then((found) => {
+    Promise.all([getOperation(kind, recordId), listOperationAssigneeOptions(kind)])
+      .then(([found, options]) => {
         if (cancelled) {
           return
         }
+
+        setAssigneeOptions(options)
 
         if (!found) {
           setRecord(null)
@@ -203,7 +207,7 @@ export default function OperationDetailPage({ kind, recordId }: DetailProps) {
         }
 
         setRecord(found)
-        setAssignmentChoice(found.assignedTo)
+        setAssignmentChoice(assigneeIdForLabel(options, found.assignedTo))
         setResponseChoice(found.responseStatus)
         setLoadState('ready')
       })
@@ -227,18 +231,6 @@ export default function OperationDetailPage({ kind, recordId }: DetailProps) {
     setReloadToken((token) => token + 1)
   }
 
-  const clearDemoState = () => {
-    setDemoScenario('normal')
-    setScenario('normal')
-    refresh()
-  }
-
-  const changeScenario = (next: DemoScenario) => {
-    setDemoScenario(next)
-    setScenario(next)
-    refresh()
-  }
-
   const describeFailure = (error: unknown, fallback: string): string => {
     const described = describeAdapterError(error, fallback)
     return described.requestId ? `${described.message} Request ${described.requestId}.` : described.message
@@ -255,12 +247,13 @@ export default function OperationDetailPage({ kind, recordId }: DetailProps) {
     setConfirmAction(null)
 
     try {
-      const updated = await applyOperationAction(record.id, action)
+      const updated = await applyOperationAction(kind, record.id, action)
       setRecord(updated)
+      setAssignmentChoice(assigneeIdForLabel(assigneeOptions, updated.assignedTo))
       setResponseChoice(updated.responseStatus)
-      setSaveMessage(`Saved in demo memory — status changed to ${getStatusMeta(updated.status).label}.`)
+      setSaveMessage(`Status changed to ${getStatusMeta(updated.status).label}.`)
     } catch (error: unknown) {
-      setActionError(describeFailure(error, 'The status change could not be saved. Nothing was stored.'))
+      setActionError(describeFailure(error, 'The status change could not be saved. No data was changed.'))
     } finally {
       setBusyKey(null)
     }
@@ -278,7 +271,7 @@ export default function OperationDetailPage({ kind, recordId }: DetailProps) {
   const onSaveAssignment = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
 
-    if (!record || assignmentChoice === record.assignedTo) {
+    if (!record || assignmentChoice === UNASSIGNED || assignmentChoice === assigneeIdForLabel(assigneeOptions, record.assignedTo)) {
       return
     }
 
@@ -287,11 +280,12 @@ export default function OperationDetailPage({ kind, recordId }: DetailProps) {
     setSaveMessage('')
 
     try {
-      const updated = await assignOperation(record.id, assignmentChoice)
+      const updated = await assignOperation(kind, record.id, assignmentChoice)
       setRecord(updated)
-      setSaveMessage(`Saved in demo memory — assigned to ${updated.assignedTo}.`)
+      setAssignmentChoice(assigneeIdForLabel(assigneeOptions, updated.assignedTo))
+      setSaveMessage(`Assigned to ${updated.assignedTo}.`)
     } catch (error: unknown) {
-      setActionError(describeFailure(error, 'The assignment could not be saved. Nothing was stored.'))
+      setActionError(describeFailure(error, 'The assignment could not be saved. No data was changed.'))
     } finally {
       setBusyKey(null)
     }
@@ -309,11 +303,12 @@ export default function OperationDetailPage({ kind, recordId }: DetailProps) {
     setSaveMessage('')
 
     try {
-      const updated = await setResponseStatus(record.id, responseChoice)
+      const updated = await setOperationResponse(kind, record.id, responseChoice)
       setRecord(updated)
-      setSaveMessage('Saved in demo memory — response state updated.')
+      setResponseChoice(updated.responseStatus)
+      setSaveMessage('Response state updated.')
     } catch (error: unknown) {
-      setActionError(describeFailure(error, 'The response state could not be saved. Nothing was stored.'))
+      setActionError(describeFailure(error, 'The response state could not be saved. No data was changed.'))
     } finally {
       setBusyKey(null)
     }
@@ -331,12 +326,12 @@ export default function OperationDetailPage({ kind, recordId }: DetailProps) {
     setSaveMessage('')
 
     try {
-      const updated = await addOperationNote(record.id, noteText)
+      const updated = await addOperationNote(kind, record.id, noteText)
       setRecord(updated)
       setNoteText('')
-      setSaveMessage('Saved in demo memory — internal note added to this request.')
+      setSaveMessage('Internal note added to this request.')
     } catch (error: unknown) {
-      setActionError(describeFailure(error, 'The note could not be saved. Nothing was stored.'))
+      setActionError(describeFailure(error, 'The note could not be saved. No data was changed.'))
     } finally {
       setBusyKey(null)
     }
@@ -344,7 +339,7 @@ export default function OperationDetailPage({ kind, recordId }: DetailProps) {
 
   const backLink = adminSectionPath(config.slug)
   const availableActions = record ? getAvailableActions(record) : []
-  const assigneeOptions = getAssigneeOptions(kind)
+  const currentAssigneeId = record ? assigneeIdForLabel(assigneeOptions, record.assignedTo) : UNASSIGNED
 
   return (
     <main className="ops-main ops-review ops-operations ops-request-detail">
@@ -366,7 +361,6 @@ export default function OperationDetailPage({ kind, recordId }: DetailProps) {
           </p>
         </div>
         <div className="ops-actions">
-          <ScenarioControl value={scenario} onChange={changeScenario} />
           <button className="ops-button ops-button--secondary" type="button" onClick={refresh} disabled={loadState === 'loading'}>
             <RefreshCw size={15} aria-hidden="true" />
             Refresh
@@ -383,7 +377,6 @@ export default function OperationDetailPage({ kind, recordId }: DetailProps) {
           message={errorMessage}
           requestId={errorRequestId ?? undefined}
           onRetry={refresh}
-          onReset={clearDemoState}
         />
       ) : null}
 
@@ -394,7 +387,6 @@ export default function OperationDetailPage({ kind, recordId }: DetailProps) {
           message={errorMessage}
           requestId={errorRequestId ?? undefined}
           onRetry={refresh}
-          onReset={clearDemoState}
         />
       ) : null}
 
@@ -402,7 +394,7 @@ export default function OperationDetailPage({ kind, recordId }: DetailProps) {
         <OpsStatePanel
           variant="empty"
           title="Request not found"
-          message="This service request does not exist, or the demo adapter is returning an empty queue. Return to the queue to choose another record."
+          message="This service request does not exist or is no longer available. Return to the queue to choose another record."
           onReset={() => navigate(backLink)}
           resetLabel="Back to queue"
         />
@@ -423,7 +415,7 @@ export default function OperationDetailPage({ kind, recordId }: DetailProps) {
                   <div>
                     <span className="ops-kicker">Requester information</span>
                     <h2>{record.requesterName}</h2>
-                    <p>Contact details are masked in this preview.</p>
+                    <p>Contact details are masked in this workspace.</p>
                   </div>
                   <OpsStatusBadge status={record.status} />
                 </div>
@@ -443,7 +435,7 @@ export default function OperationDetailPage({ kind, recordId }: DetailProps) {
                 <div className="ops-detail-card__head">
                   <span className="ops-kicker">Internal only</span>
                   <h2>Admin notes</h2>
-                  <p>Notes are visible to administrators only. In production they would be attributed and audited.</p>
+                  <p>Notes are visible to administrators only and are attributed to the active administrator.</p>
                 </div>
                 {record.notes.length === 0 ? (
                   <p className="ops-inline-empty">No internal notes have been added yet.</p>
@@ -470,7 +462,7 @@ export default function OperationDetailPage({ kind, recordId }: DetailProps) {
                     rows={3}
                   />
                   <div className="ops-note-form__foot">
-                    <small>Simulated save — nothing is written to a database in this preview.</small>
+                    <small>Saved to the protected internal notes store.</small>
                     <button
                       className="ops-button ops-button--primary"
                       type="submit"
@@ -517,12 +509,12 @@ export default function OperationDetailPage({ kind, recordId }: DetailProps) {
                     onChange={(event) => setAssignmentChoice(event.target.value)}
                   >
                     <option value={UNASSIGNED}>Unassigned</option>
-                    {assigneeOptions.map((item) => <option key={item} value={item}>{item}</option>)}
+                    {assigneeOptions.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
                   </select>
                   <button
                     className="ops-button ops-button--primary"
                     type="submit"
-                    disabled={assignmentChoice === record.assignedTo || busyKey === 'assignment'}
+                    disabled={assignmentChoice === UNASSIGNED || assignmentChoice === currentAssigneeId || busyKey === 'assignment'}
                   >
                     <UserRound size={14} aria-hidden="true" />
                     {busyKey === 'assignment' ? 'Saving…' : 'Save assignment'}
@@ -594,8 +586,8 @@ export default function OperationDetailPage({ kind, recordId }: DetailProps) {
                 <div>
                   <strong>Protected workspace</strong>
                   <p>
-                    Production access requires Supabase Auth and a server-side active-admin check. The hidden
-                    admin route is not a security boundary.
+                    Access requires an active Supabase administrator session. The server re-checks
+                    administrator status on every request; the hidden admin route is not a security boundary.
                   </p>
                 </div>
               </section>
@@ -607,7 +599,7 @@ export default function OperationDetailPage({ kind, recordId }: DetailProps) {
       <ConfirmDialog
         open={confirmAction !== null}
         title={confirmAction ? `${confirmAction.label} ${record?.reference ?? ''}?` : 'Confirm action'}
-        lead="This is a simulated preview. Confirming updates the in-memory record only."
+        lead="This change is saved to the protected service and added to the audit trail."
         body={confirmationBody(confirmAction)}
         confirmLabel={confirmAction?.label ?? 'Confirm'}
         tone={confirmAction?.tone === 'danger' ? 'danger' : 'primary'}
@@ -620,7 +612,8 @@ export default function OperationDetailPage({ kind, recordId }: DetailProps) {
 
       <p className="ops-note">
         {record ? <><Info size={13} aria-hidden="true" /> Priority: {record.priority}. </> : null}
-        Typed demo adapter — all saves are simulated in memory and request IDs identify demo operations.
+        Protected internal API — assignments, notes, response states and status changes use the active
+        administrator session. Request IDs identify support traces.
       </p>
     </main>
   )

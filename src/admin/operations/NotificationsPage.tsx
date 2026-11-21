@@ -14,14 +14,13 @@ import {
   Search,
 } from 'lucide-react'
 import { adminSectionPath } from '../adminPaths'
+import { ListPagination } from '../reviews/ReviewParts'
 import {
   describeAdapterError,
-  getDemoScenario,
-  getNotificationSummary,
   listNotifications,
+  OPERATIONS_PAGE_SIZE,
   retryNotification,
-  setDemoScenario,
-  type DemoScenario,
+  type NotificationSummary,
 } from './operationsAdapter'
 import {
   ConfirmDialog,
@@ -29,7 +28,6 @@ import {
   InlineNotice,
   OpsSkeleton,
   OpsStatePanel,
-  ScenarioControl,
 } from './OperationsParts'
 import {
   canRetryNotification,
@@ -53,9 +51,15 @@ export default function NotificationsPage() {
   const [state, setState] = useState('all')
   const [dateFrom, setDateFrom] = useState('')
   const [dateTo, setDateTo] = useState('')
-  const [scenario, setScenario] = useState<DemoScenario>(getDemoScenario())
+  const [page, setPage] = useState(1)
+  const [total, setTotal] = useState(0)
   const [reloadToken, setReloadToken] = useState(0)
-  const [summary, setSummary] = useState(() => getNotificationSummary())
+  const [summary, setSummary] = useState<NotificationSummary>({
+    total: 0,
+    delivered: 0,
+    needsAttention: 0,
+    queued: 0,
+  })
   const [confirmRecord, setConfirmRecord] = useState<NotificationRecord | null>(null)
   const [busy, setBusy] = useState(false)
   const [saveMessage, setSaveMessage] = useState('')
@@ -65,6 +69,7 @@ export default function NotificationsPage() {
   useEffect(() => {
     const timer = window.setTimeout(() => {
       setSearch(searchInput.trim())
+      setPage(1)
     }, 250)
 
     return () => {
@@ -78,19 +83,24 @@ export default function NotificationsPage() {
     setErrorMessage('')
     setErrorRequestId(null)
 
-    listNotifications({ search, channel, state, dateFrom, dateTo })
-      .then((rows) => {
+    listNotifications({
+      search,
+      channel,
+      state,
+      dateFrom,
+      dateTo,
+      page,
+      pageSize: OPERATIONS_PAGE_SIZE,
+    })
+      .then((result) => {
         if (cancelled) {
           return
         }
 
-        setRecords(rows)
+        setRecords(result.items)
+        setSummary(result.summary)
+        setTotal(result.total)
         setLoadState('ready')
-        setSummary(
-          getDemoScenario() === 'empty'
-            ? { total: 0, delivered: 0, needsAttention: 0, queued: 0 }
-            : getNotificationSummary(),
-        )
       })
       .catch((error: unknown) => {
         if (cancelled) {
@@ -106,10 +116,15 @@ export default function NotificationsPage() {
     return () => {
       cancelled = true
     }
-  }, [search, channel, state, dateFrom, dateTo, reloadToken])
+  }, [search, channel, state, dateFrom, dateTo, page, reloadToken])
 
   const refresh = () => {
     setReloadToken((token) => token + 1)
+  }
+
+  const changeFilter = (update: () => void) => {
+    update()
+    setPage(1)
   }
 
   const resetFilters = () => {
@@ -119,18 +134,7 @@ export default function NotificationsPage() {
     setState('all')
     setDateFrom('')
     setDateTo('')
-  }
-
-  const clearDemoState = () => {
-    setDemoScenario('normal')
-    setScenario('normal')
-    refresh()
-  }
-
-  const changeScenario = (next: DemoScenario) => {
-    setDemoScenario(next)
-    setScenario(next)
-    refresh()
+    setPage(1)
   }
 
   const runRetry = async () => {
@@ -146,12 +150,10 @@ export default function NotificationsPage() {
     try {
       const updated = await retryNotification(record.id)
       setRecords((current) => current.map((item) => (item.id === updated.id ? updated : item)))
-      setSummary(getNotificationSummary())
-      setSaveMessage(
-        `Retry queued in demo memory for ${updated.reference}. Tracking request ${updated.requestId}.`,
-      )
+      setSaveMessage(`Retry queued for ${updated.reference}. Tracking request ${updated.requestId}.`)
+      refresh()
     } catch (error: unknown) {
-      const described = describeAdapterError(error, 'The retry could not be queued. Nothing was stored.')
+      const described = describeAdapterError(error, 'The retry could not be queued. No data was changed.')
       setActionError(described.requestId ? `${described.message} Request ${described.requestId}.` : described.message)
     } finally {
       setBusy(false)
@@ -179,7 +181,7 @@ export default function NotificationsPage() {
         <article>
           <span>Total messages</span>
           <strong>{summary.total}</strong>
-          <small><Database size={13} aria-hidden="true" /> Typed demo adapter</small>
+          <small><Database size={13} aria-hidden="true" /> Protected API</small>
         </article>
         <article>
           <span>Delivered</span>
@@ -214,7 +216,7 @@ export default function NotificationsPage() {
           </label>
           <label className="ops-review-field">
             <span>Channel</span>
-            <select value={channel} onChange={(event) => setChannel(event.target.value)}>
+            <select value={channel} onChange={(event) => changeFilter(() => setChannel(event.target.value))}>
               <option value="all">All channels</option>
               {notificationChannels.map((item) => (
                 <option key={item.value} value={item.value}>{item.label}</option>
@@ -223,7 +225,7 @@ export default function NotificationsPage() {
           </label>
           <label className="ops-review-field">
             <span>Delivery state</span>
-            <select value={state} onChange={(event) => setState(event.target.value)}>
+            <select value={state} onChange={(event) => changeFilter(() => setState(event.target.value))}>
               <option value="all">All states</option>
               {notificationStates.map((item) => (
                 <option key={item.value} value={item.value}>{item.label}</option>
@@ -232,17 +234,25 @@ export default function NotificationsPage() {
           </label>
           <label className="ops-review-field">
             <span>Created from</span>
-            <input type="date" value={dateFrom} onChange={(event) => setDateFrom(event.target.value)} />
+            <input
+              type="date"
+              value={dateFrom}
+              onChange={(event) => changeFilter(() => setDateFrom(event.target.value))}
+            />
           </label>
           <label className="ops-review-field">
             <span>Created to</span>
-            <input type="date" value={dateTo} onChange={(event) => setDateTo(event.target.value)} />
+            <input
+              type="date"
+              value={dateTo}
+              onChange={(event) => changeFilter(() => setDateTo(event.target.value))}
+            />
           </label>
         </div>
         <div className="ops-review-filters__foot">
           <span className="ops-review-count">
             {loadState === 'ready'
-              ? `${records.length} matching delivery record${records.length === 1 ? '' : 's'}`
+              ? `${total} matching delivery record${total === 1 ? '' : 's'}`
               : 'Loading delivery records…'}
           </span>
           <button
@@ -254,7 +264,6 @@ export default function NotificationsPage() {
             <FilterX size={15} aria-hidden="true" />
             Clear filters
           </button>
-          <ScenarioControl value={scenario} onChange={changeScenario} />
         </div>
       </section>
 
@@ -279,7 +288,6 @@ export default function NotificationsPage() {
             message={errorMessage}
             requestId={errorRequestId ?? undefined}
             onRetry={refresh}
-            onReset={clearDemoState}
           />
         ) : null}
 
@@ -290,97 +298,101 @@ export default function NotificationsPage() {
             message={errorMessage}
             requestId={errorRequestId ?? undefined}
             onRetry={refresh}
-            onReset={clearDemoState}
           />
         ) : null}
 
         {loadState === 'ready' && records.length === 0 ? (
           <OpsStatePanel
             variant="empty"
-            title={scenario === 'empty' ? 'No messages in this demo state' : 'No messages match these filters'}
-            message={
-              scenario === 'empty'
-                ? 'The demo adapter is returning an empty delivery log. Clear the preview state to restore the sample records.'
-                : 'Adjust or clear the search and filters to see more delivery records.'
-            }
-            onReset={scenario === 'empty' ? clearDemoState : resetFilters}
-            resetLabel={scenario === 'empty' ? 'Clear demo state' : 'Clear filters'}
+            title="No messages match these filters"
+            message="Adjust or clear the search and filters to see more delivery records."
+            onReset={resetFilters}
+            resetLabel="Clear filters"
           />
         ) : null}
 
         {loadState === 'ready' && records.length > 0 ? (
-          <div className="ops-table-wrap">
-            <table className="ops-table ops-review-table ops-operations-table">
-              <thead>
-                <tr>
-                  <th>Message</th>
-                  <th>Channel</th>
-                  <th>Recipient</th>
-                  <th>Related record</th>
-                  <th>State</th>
-                  <th>Failure reason</th>
-                  <th>Attempts</th>
-                  <th><span className="ops-visually-hidden">Actions</span></th>
-                </tr>
-              </thead>
-              <tbody>
-                {records.map((record) => (
-                  <tr key={record.id}>
-                    <td data-label="Message">
-                      <strong>{record.template}</strong>
-                      <small className="ops-table-sub"><code>{record.reference}</code></small>
-                    </td>
-                    <td data-label="Channel">{record.channel.replaceAll('_', ' ')}</td>
-                    <td data-label="Recipient">
-                      <span className="ops-recipient"><LockKeyhole size={12} aria-hidden="true" />{record.recipientMasked}</span>
-                    </td>
-                    <td data-label="Related record">{record.relatedReference}</td>
-                    <td data-label="State"><DeliveryBadge state={record.state} /></td>
-                    <td data-label="Failure reason">
-                      {record.failureReason ? (
-                        <span className="ops-failure-cell" title={record.failureReason}>
-                          <strong>{record.failureCode ?? 'Failure'}</strong>
-                          <small>{record.failureReason}</small>
-                        </span>
-                      ) : (
-                        <span className="ops-muted">None</span>
-                      )}
-                    </td>
-                    <td data-label="Attempts">{record.attempts}</td>
-                    <td>
-                      <span className="ops-row-actions">
-                        {canRetryNotification(record) ? (
-                          <button
-                            className="ops-icon ops-icon--quiet"
-                            type="button"
-                            onClick={() => { setActionError(''); setConfirmRecord(record) }}
-                            aria-label={`Retry ${record.reference}`}
-                            title="Retry delivery"
-                          >
-                            <RotateCcw size={15} aria-hidden="true" />
-                          </button>
-                        ) : null}
-                        <Link
-                          className="ops-icon ops-icon--quiet"
-                          to={adminSectionPath('notifications', record.id)}
-                          aria-label={`Open ${record.reference}`}
-                        >
-                          <ArrowUpRight size={16} aria-hidden="true" />
-                        </Link>
-                      </span>
-                    </td>
+          <>
+            <div className="ops-table-wrap">
+              <table className="ops-table ops-review-table ops-operations-table">
+                <thead>
+                  <tr>
+                    <th>Message</th>
+                    <th>Channel</th>
+                    <th>Recipient</th>
+                    <th>Related record</th>
+                    <th>State</th>
+                    <th>Failure reason</th>
+                    <th>Attempts</th>
+                    <th><span className="ops-visually-hidden">Actions</span></th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {records.map((record) => (
+                    <tr key={record.id}>
+                      <td data-label="Message">
+                        <strong>{record.template}</strong>
+                        <small className="ops-table-sub"><code>{record.reference}</code></small>
+                      </td>
+                      <td data-label="Channel">{record.channel.replaceAll('_', ' ')}</td>
+                      <td data-label="Recipient">
+                        <span className="ops-recipient"><LockKeyhole size={12} aria-hidden="true" />{record.recipientMasked}</span>
+                      </td>
+                      <td data-label="Related record">{record.relatedReference}</td>
+                      <td data-label="State"><DeliveryBadge state={record.state} /></td>
+                      <td data-label="Failure reason">
+                        {record.failureReason ? (
+                          <span className="ops-failure-cell" title={record.failureReason}>
+                            <strong>{record.failureCode ?? 'Failure'}</strong>
+                            <small>{record.failureReason}</small>
+                          </span>
+                        ) : (
+                          <span className="ops-muted">None</span>
+                        )}
+                      </td>
+                      <td data-label="Attempts">{record.attempts}</td>
+                      <td>
+                        <span className="ops-row-actions">
+                          {canRetryNotification(record) ? (
+                            <button
+                              className="ops-icon ops-icon--quiet"
+                              type="button"
+                              onClick={() => { setActionError(''); setConfirmRecord(record) }}
+                              aria-label={`Retry ${record.reference}`}
+                              title="Retry delivery"
+                            >
+                              <RotateCcw size={15} aria-hidden="true" />
+                            </button>
+                          ) : null}
+                          <Link
+                            className="ops-icon ops-icon--quiet"
+                            to={adminSectionPath('notifications', record.id)}
+                            aria-label={`Open ${record.reference}`}
+                          >
+                            <ArrowUpRight size={16} aria-hidden="true" />
+                          </Link>
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <ListPagination
+              page={page}
+              pageSize={OPERATIONS_PAGE_SIZE}
+              total={total}
+              onPageChange={setPage}
+              noun="delivery records"
+            />
+          </>
         ) : null}
       </section>
 
       <ConfirmDialog
         open={confirmRecord !== null}
         title={`Retry ${confirmRecord?.reference ?? ''}?`}
-        lead="Retries are simulated. In production this calls a server-side endpoint after an active-admin check."
+        lead="This retry is sent to the protected service after an active administrator check."
         body={
           confirmRecord
             ? `The ${confirmRecord.channel} message to ${confirmRecord.recipientMasked} will be queued again after failure “${confirmRecord.failureCode ?? 'unknown'}”. The previous failure is kept in this record's history.`
@@ -396,8 +408,8 @@ export default function NotificationsPage() {
       />
 
       <p className="ops-note">
-        Typed demo adapter — delivery attempts and tracking request IDs are simulated. Suppressed messages
-        cannot be retried.
+        Protected internal API — delivery history and tracking request IDs are loaded from the active
+        administrator session. Suppressed messages cannot be retried.
       </p>
     </main>
   )

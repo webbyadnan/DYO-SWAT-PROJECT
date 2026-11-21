@@ -1,26 +1,54 @@
-import { demoRecords } from './reviewData'
 import {
-  getRecordType,
-  getStatusMeta,
-  isStatusForKind,
+  adminDocumentUrlSchema,
+  adminReviewListDataSchema,
+  adminReviewRecordSchema,
+  type AdminDocumentUrlDTO,
+  type AdminReviewRecordDTO,
+} from '../../../shared/adminApi'
+import {
+  AdminApiError,
+  adminQuery,
+  requestAdminApi,
+  type AdminApiErrorCode,
+} from '../../lib/adminApiClient'
+import {
+  type ApplicationRecord,
+  type EligibilityAnswer,
+  type InternalNote,
   type ReviewActionDefinition,
+  type ReviewDocument,
   type ReviewKind,
   type ReviewRecord,
-  type ReviewStatus,
+  type StatusHistoryEntry,
+  type VolunteerRecord,
+  type YouthProfileRecord,
 } from './reviewTypes'
 
-export type DemoScenario = 'normal' | 'empty' | 'permission-denied' | 'error'
-
-export type ReviewAdapterErrorCode = 'permission_denied' | 'network_error'
+export type ReviewAdapterErrorCode = AdminApiErrorCode
 
 export class ReviewAdapterError extends Error {
   readonly code: ReviewAdapterErrorCode
+  readonly requestId: string | null
 
-  constructor(code: ReviewAdapterErrorCode, message: string) {
+  constructor(code: ReviewAdapterErrorCode, message: string, requestId: string | null = null) {
     super(message)
     this.name = 'ReviewAdapterError'
     this.code = code
+    this.requestId = requestId
   }
+}
+
+export interface AdapterErrorDescription {
+  message: string
+  code: ReviewAdapterErrorCode | null
+  requestId: string | null
+}
+
+export function describeReviewError(error: unknown, fallback: string): AdapterErrorDescription {
+  if (error instanceof ReviewAdapterError || error instanceof AdminApiError) {
+    return { message: error.message, code: error.code, requestId: error.requestId }
+  }
+  return { message: fallback, code: null, requestId: null }
 }
 
 export interface ReviewListQuery {
@@ -30,6 +58,8 @@ export interface ReviewListQuery {
   type?: string
   dateFrom?: string
   dateTo?: string
+  page?: number
+  pageSize?: number
 }
 
 export interface ReviewQueueSummary {
@@ -39,310 +69,216 @@ export interface ReviewQueueSummary {
   consentPending: number
 }
 
-const decidedStatuses: ReviewStatus[] = ['approved', 'rejected', 'archived', 'published', 'unpublished']
+export interface ReviewListResult {
+  items: ReviewRecord[]
+  page: number
+  pageSize: number
+  total: number
+  summary: ReviewQueueSummary
+  typeOptions: string[]
+}
 
-let scenario: DemoScenario = 'normal'
-let sequence = 0
+export const REVIEW_PAGE_SIZE = 25
 
-function cloneRecord(record: ReviewRecord): ReviewRecord {
-  return {
-    ...record,
-    consent: { ...record.consent },
-    documents: record.documents.map((item) => ({ ...item })),
-    eligibility: record.eligibility.map((item) => ({ ...item })),
-    notes: record.notes.map((item) => ({ ...item })),
-    history: record.history.map((item) => ({ ...item })),
+function apiFilter(value: string | undefined): string | undefined {
+  return !value || value === 'all' ? undefined : value
+}
+
+async function guarded<T>(task: () => Promise<T>, fallback: string): Promise<T> {
+  try {
+    return await task()
+  } catch (error) {
+    if (error instanceof ReviewAdapterError) throw error
+    if (error instanceof AdminApiError) {
+      throw new ReviewAdapterError(error.code, error.message, error.requestId)
+    }
+    throw new ReviewAdapterError('network_error', fallback)
   }
 }
 
-let store: ReviewRecord[] = demoRecords.map(cloneRecord)
-
-function delay(milliseconds: number): Promise<void> {
-  return new Promise((resolve) => {
-    setTimeout(resolve, milliseconds)
-  })
+function mapDocuments(documents: AdminReviewRecordDTO['documents']): ReviewDocument[] {
+  return documents.map((item) => ({
+    id: item.id,
+    label: item.label,
+    category: item.category,
+    fileName: item.fileName,
+    sizeLabel: item.sizeLabel,
+    uploadedAt: item.uploadedAt,
+  }))
 }
 
-function nextId(prefix: string): string {
-  sequence += 1
-  return `${prefix}-${Date.now()}-${sequence}`
+function mapEligibility(answers: AdminReviewRecordDTO['eligibility']): EligibilityAnswer[] {
+  return answers.map((item) => ({
+    question: item.question,
+    answer: item.answer,
+    outcome: item.outcome,
+  }))
 }
 
-async function simulateLoad(): Promise<boolean> {
-  await delay(320)
+function mapNotes(notes: AdminReviewRecordDTO['notes']): InternalNote[] {
+  return notes.map((item) => ({
+    id: item.id,
+    author: item.author,
+    body: item.body,
+    createdAt: item.createdAt,
+  }))
+}
 
-  if (scenario === 'permission-denied') {
-    throw new ReviewAdapterError(
-      'permission_denied',
-      'This account is not an active administrator. The server refuses the request.',
-    )
+function mapHistory(entries: AdminReviewRecordDTO['history']): StatusHistoryEntry[] {
+  return entries.map((item) => ({
+    id: item.id,
+    status: item.status as StatusHistoryEntry['status'],
+    label: item.label,
+    actor: item.actor,
+    at: item.at,
+    ...(item.note ? { note: item.note } : {}),
+  }))
+}
+
+function mapReviewRecord(record: AdminReviewRecordDTO): ReviewRecord {
+  const base = {
+    id: record.id,
+    reference: record.reference,
+    applicantName: record.applicantName,
+    applicantInitials: record.applicantInitials,
+    phoneMasked: record.phoneMasked,
+    emailMasked: record.emailMasked,
+    city: record.city,
+    age: record.age,
+    submittedAt: record.submittedAt,
+    assignedReviewer: record.assignedReviewer || 'Unassigned',
+    consent: {
+      given: record.consent.given,
+      scope: record.consent.scope,
+      guardianIncluded: record.consent.guardianIncluded,
+      ...(record.consent.recordedAt ? { recordedAt: record.consent.recordedAt } : {}),
+      ...(record.consent.recordedBy ? { recordedBy: record.consent.recordedBy } : {}),
+    },
+    documents: mapDocuments(record.documents),
+    eligibility: mapEligibility(record.eligibility),
+    notes: mapNotes(record.notes),
+    history: mapHistory(record.history),
   }
 
-  if (scenario === 'error') {
-    throw new ReviewAdapterError(
-      'network_error',
-      'The review records could not be loaded. No data was changed.',
-    )
+  if (record.kind === 'application') {
+    const mapped: ApplicationRecord = {
+      ...base,
+      kind: 'application',
+      status: record.status as ApplicationRecord['status'],
+      opportunityId: record.opportunity?.id ?? '',
+      opportunityTitle: record.opportunity?.title ?? 'Not linked',
+      opportunityCategory: record.opportunity?.category ?? 'Not specified',
+    }
+    return mapped
   }
 
-  return scenario !== 'empty'
-}
-
-async function simulateMutation(): Promise<void> {
-  await delay(280)
-
-  if (scenario === 'permission-denied') {
-    throw new ReviewAdapterError(
-      'permission_denied',
-      'This account is not an active administrator. The change was refused.',
-    )
+  if (record.kind === 'youth-profile') {
+    const mapped: YouthProfileRecord = {
+      ...base,
+      kind: 'youth-profile',
+      status: record.status as YouthProfileRecord['status'],
+      talentCategory: record.youth?.talentCategory ?? 'Not specified',
+      talentSummary: record.youth?.talentSummary ?? 'No summary was submitted.',
+      publicationState: record.youth?.publicationState ?? 'private',
+    }
+    return mapped
   }
 
-  if (scenario === 'error') {
-    throw new ReviewAdapterError(
-      'network_error',
-      'The change could not be saved. Nothing was stored.',
-    )
+  const mapped: VolunteerRecord = {
+    ...base,
+    kind: 'volunteer',
+    status: record.status as VolunteerRecord['status'],
+    interestArea: record.volunteer?.interestArea ?? 'Not specified',
+    availability: record.volunteer?.availability ?? 'Not specified',
+    skills: record.volunteer?.skills ?? [],
   }
+  return mapped
 }
 
-export function getDemoScenario(): DemoScenario {
-  return scenario
-}
+/** Loads a protected, paginated review queue from the internal API. */
+export async function listReviews(query: ReviewListQuery): Promise<ReviewListResult> {
+  const data = await guarded(
+    () => requestAdminApi(
+      `/reviews/${query.kind}${adminQuery({
+        page: query.page ?? 1,
+        pageSize: query.pageSize ?? REVIEW_PAGE_SIZE,
+        search: apiFilter(query.search?.trim()),
+        status: apiFilter(query.status),
+        type: apiFilter(query.type),
+        dateFrom: apiFilter(query.dateFrom),
+        dateTo: apiFilter(query.dateTo),
+      })}`,
+      adminReviewListDataSchema,
+    ),
+    'The review queue could not be loaded. No data was changed.',
+  )
 
-export function setDemoScenario(next: DemoScenario): void {
-  scenario = next
-}
-
-export function getReviewSummary(kind: ReviewKind): ReviewQueueSummary {
-  const scoped = store.filter((record) => record.kind === kind)
-  const decided = scoped.filter((record) => decidedStatuses.includes(record.status)).length
-
-  return {
-    total: scoped.length,
-    awaiting: scoped.length - decided,
-    decided,
-    consentPending: scoped.filter((record) => !record.consent.given).length,
-  }
-}
-
-export function getTypeOptions(kind: ReviewKind): string[] {
-  const types = store
-    .filter((record) => record.kind === kind)
-    .map((record) => getRecordType(record))
-
-  return Array.from(new Set(types)).sort((left, right) => left.localeCompare(right))
-}
-
-export async function listReviews(query: ReviewListQuery): Promise<ReviewRecord[]> {
-  const hasData = await simulateLoad()
-
-  if (!hasData) {
-    return []
-  }
-
-  const search = (query.search ?? '').trim().toLowerCase()
-  const from = query.dateFrom ?? ''
-  const to = query.dateTo ?? ''
-
-  return store
-    .filter((record) => record.kind === query.kind)
-    .filter((record) => !query.status || query.status === 'all' || record.status === query.status)
-    .filter((record) => !query.type || query.type === 'all' || getRecordType(record) === query.type)
-    .filter((record) => {
-      const submitted = record.submittedAt.slice(0, 10)
-      return (!from || submitted >= from) && (!to || submitted <= to)
-    })
-    .filter((record) => {
-      if (!search) {
-        return true
-      }
-
-      return [
-        record.reference,
-        record.applicantName,
-        record.city,
-        record.phoneMasked,
-        record.assignedReviewer,
-        getRecordType(record),
-      ]
-        .join(' ')
-        .toLowerCase()
-        .includes(search)
-    })
-    .sort((left, right) => right.submittedAt.localeCompare(left.submittedAt))
-    .map(cloneRecord)
+  return { ...data, items: data.items.map(mapReviewRecord) }
 }
 
 export async function getReview(kind: ReviewKind, id: string): Promise<ReviewRecord | null> {
-  const hasData = await simulateLoad()
-
-  if (!hasData) {
-    return null
-  }
-
-  const found = store.find((record) => record.kind === kind && record.id === id)
-  return found ? cloneRecord(found) : null
+  const record = await guarded(
+    () => requestAdminApi(
+      `/reviews/${kind}/${encodeURIComponent(id)}`,
+      adminReviewRecordSchema.nullable(),
+    ),
+    'This review record could not be loaded. No data was changed.',
+  )
+  return record ? mapReviewRecord(record) : null
 }
 
 export async function applyStatusAction(
+  kind: ReviewKind,
   recordId: string,
-  action: ReviewActionDefinition,
+  action: ReviewActionDefinition | string,
 ): Promise<ReviewRecord> {
-  await simulateMutation()
-
-  const index = store.findIndex((record) => record.id === recordId)
-
-  if (index < 0) {
-    throw new ReviewAdapterError('network_error', 'This record is no longer available.')
-  }
-
-  const current = store[index]
-
-  if (!isStatusForKind(current.kind, action.targetStatus)) {
-    throw new ReviewAdapterError('network_error', 'This action is not valid for the record type.')
-  }
-
-  if (action.id === 'publish') {
-    if (current.kind !== 'youth-profile') {
-      throw new ReviewAdapterError('network_error', 'Only youth profiles can be published.')
-    }
-
-    if (!current.consent.given) {
-      throw new ReviewAdapterError(
-        'permission_denied',
-        'Publication is refused because consent has not been recorded.',
-      )
-    }
-
-    if (current.age < 18 && !current.consent.guardianIncluded) {
-      throw new ReviewAdapterError(
-        'permission_denied',
-        'Publication is refused because verified guardian consent has not been recorded.',
-      )
-    }
-
-    if (current.status !== 'approved' && current.status !== 'unpublished') {
-      throw new ReviewAdapterError(
-        'network_error',
-        'Approve the private profile before publishing it.',
-      )
-    }
-  }
-
-  if (action.id === 'unpublish' && current.kind !== 'youth-profile') {
-    throw new ReviewAdapterError('network_error', 'Only youth profiles can be unpublished.')
-  }
-
-  const meta = getStatusMeta(current.kind, action.targetStatus)
-  let next = {
-    ...current,
-    status: action.targetStatus,
-    history: [
-      ...current.history,
-      {
-        id: nextId('history'),
-        status: action.targetStatus,
-        label: meta.label,
-        actor: 'Demo administrator',
-        at: new Date().toISOString(),
-      },
-    ],
-  } as ReviewRecord
-
-  if (next.kind === 'youth-profile') {
-    if (action.targetStatus === 'published') {
-      next = { ...next, publicationState: 'published' }
-    } else if (action.targetStatus === 'unpublished') {
-      next = { ...next, publicationState: 'publishable' }
-    } else if (action.targetStatus === 'approved' && next.consent.given) {
-      next = { ...next, publicationState: 'publishable' }
-    } else if (action.targetStatus === 'rejected' || action.targetStatus === 'archived') {
-      next = { ...next, publicationState: 'private' }
-    }
-  }
-
-  store[index] = next
-  return cloneRecord(next)
+  const actionId = typeof action === 'string' ? action : action.id
+  const record = await guarded(
+    () => requestAdminApi(
+      `/reviews/${kind}/${encodeURIComponent(recordId)}/actions`,
+      adminReviewRecordSchema,
+      { method: 'POST', body: { action: actionId } },
+    ),
+    'The status change could not be saved. No data was changed.',
+  )
+  return mapReviewRecord(record)
 }
 
-export async function addInternalNote(recordId: string, body: string): Promise<ReviewRecord> {
-  await simulateMutation()
-
-  const trimmed = body.trim()
-
-  if (!trimmed) {
-    throw new ReviewAdapterError('network_error', 'Write a note before saving.')
-  }
-
-  const index = store.findIndex((record) => record.id === recordId)
-
-  if (index < 0) {
-    throw new ReviewAdapterError('network_error', 'This record is no longer available.')
-  }
-
-  const current = store[index]
-  const next: ReviewRecord = {
-    ...current,
-    notes: [
-      ...current.notes,
-      {
-        id: nextId('note'),
-        author: 'Demo administrator',
-        body: trimmed,
-        createdAt: new Date().toISOString(),
-      },
-    ],
-  }
-
-  store[index] = next
-  return cloneRecord(next)
+export async function addInternalNote(
+  kind: ReviewKind,
+  recordId: string,
+  body: string,
+): Promise<ReviewRecord> {
+  const record = await guarded(
+    () => requestAdminApi(
+      `/reviews/${kind}/${encodeURIComponent(recordId)}/notes`,
+      adminReviewRecordSchema,
+      { method: 'POST', body: { body } },
+    ),
+    'The internal note could not be saved. No data was changed.',
+  )
+  return mapReviewRecord(record)
 }
 
 export async function recordConsent(recordId: string): Promise<ReviewRecord> {
-  await simulateMutation()
+  const record = await guarded(
+    () => requestAdminApi(
+      `/reviews/youth-profile/${encodeURIComponent(recordId)}/consent`,
+      adminReviewRecordSchema,
+      { method: 'POST' },
+    ),
+    'Consent could not be recorded. No data was changed.',
+  )
+  return mapReviewRecord(record)
+}
 
-  const index = store.findIndex((record) => record.id === recordId)
-
-  if (index < 0) {
-    throw new ReviewAdapterError('network_error', 'This record is no longer available.')
-  }
-
-  const current = store[index]
-
-  if (current.kind !== 'youth-profile') {
-    throw new ReviewAdapterError('network_error', 'Consent can only be recorded for a youth profile.')
-  }
-
-  if (current.consent.given) {
-    return cloneRecord(current)
-  }
-
-  if (current.age < 18 && !current.consent.guardianIncluded) {
-    throw new ReviewAdapterError(
-      'permission_denied',
-      'Verified guardian consent is required before consent can be recorded for a minor.',
-    )
-  }
-
-  const recordedAt = new Date().toISOString()
-  let next: ReviewRecord = {
-    ...current,
-    consent: {
-      ...current.consent,
-      given: true,
-      recordedAt,
-      recordedBy: 'Demo administrator',
-    },
-  }
-
-  if (
-    next.kind === 'youth-profile' &&
-    (next.status === 'approved' || next.status === 'unpublished')
-  ) {
-    next = { ...next, publicationState: 'publishable' }
-  }
-
-  store[index] = next
-  return cloneRecord(next)
+/** Requests a short-lived signed URL; normal review responses contain metadata only. */
+export async function getDocumentUrl(id: string): Promise<AdminDocumentUrlDTO> {
+  return guarded(
+    () => requestAdminApi(
+      `/documents/${encodeURIComponent(id)}/url`,
+      adminDocumentUrlSchema,
+    ),
+    'A secure document link could not be created. No data was changed.',
+  )
 }

@@ -2,11 +2,34 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 2026-11-21 - A2-3 review and operations API integration
+
+**Owner:** Asim Khan / AI agent
+**Branch/PR:** `branch1` / PR #3
+**Status:** implementation complete; integration review fixes pushed and approved for merge
+
+### Completed
+
+- Added protected internal API routes for application, youth, volunteer, mentor appointment, facility request, contact message, complaint/suggestion, partnership, notification, status-history and audit-log data.
+- Added authenticated server data/audit helpers with active-admin enforcement, Zod-validated requests, paginated filtered queries, safe DTO mapping, audit/status-history writes and normalized request-ID errors.
+- Added a browser internal API client that sends the active Supabase access token and handles expired sessions, network failures, permission denials and safe error messages.
+- Replaced review and operations demo adapters with API-backed adapters while preserving the approved screens, domain interfaces, loading/empty/success/error states and confirmation flows.
+- Added server- and client-side publication consent checks, metadata-only document handling with short-lived authorized links, and masked notification recipients.
+- Corrected live-data lookups to resolve opportunity, mentor and notification-template labels from their foreign keys instead of record IDs; missing notification and document records now produce safe not-found responses.
+- Added isolated admin API tests and verified `npm run typecheck`, `npm run build`, `npm run test:api`, `npm run db:check` and `git diff --check`.
+- Integration review updated the Supabase foundation checker so self-contained migrations must prove RLS, forced RLS and revoked anonymous/authenticated defaults.
+
+### Coordination and limitations
+
+- No changes were made to Sana's Content, Media, Programs, Events or Settings pages, shared routing, `SiteHeader`, `SiteFooter`, global admin layout, public pages, `static-site/` or the Vercel rewrite.
+- No secrets, service-role keys or private ImageKit credentials were added to browser code or environment examples.
+- Live Supabase and Resend verification remains pending because runtime credentials were not provided in this session.
+- The integration owner should review the branch, confirm the API environment and run an authenticated admin smoke test before release.
 ## 2026-11-21 - A1-2 editorial, media and settings review
 
 **Owners:** Sana Abdus Salam (implementation), Integration owner (review cleanup)
 **Branch/PR:** `feature/admin-media-settings` / PR #2
-**Status:** in review; implementation and required checks pass
+**Status:** complete; reviewed and merged in PR #2
 
 ### Completed
 
@@ -26,7 +49,7 @@ Add new entries directly below this introduction, newest first. Keep notes factu
 
 **Owners:** Sana Abdus Salam (implementation), Integration owner (review cleanup)
 **Branch/PR:** `feature/admin-content-delivery` / PR #1
-**Status:** in review; implementation and required checks pass
+**Status:** complete; reviewed and merged in PR #1
 
 ### Completed
 
@@ -40,7 +63,6 @@ Add new entries directly below this introduction, newest first. Keep notes factu
 - `npm run build`: pass
 - `npm run test:api`: pass (25 tests)
 - `git diff --check`: pass
-
 ## 2026-11-19 - Secured GitHub repository migration
 
 **Owner:** Integration owner
@@ -993,4 +1015,3 @@ Task A2-1 is implemented on `branch1` in PR #6. It adds typed demo queues and de
 ### Blockers or decisions needed
 - None / ...
 ```
-

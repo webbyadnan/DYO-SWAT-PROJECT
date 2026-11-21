@@ -66,4 +66,3 @@
 @media (max-width: 560px) {
   .editorial-grid { grid-template-columns: minmax(0, 1fr); }
 }
-

@@ -50,7 +50,7 @@ export function ReviewStatePanel({
   requestId,
   onRetry,
   onReset,
-  resetLabel = 'Clear demo state',
+  resetLabel = 'Clear filters',
 }: ReviewStatePanelProps) {
   const Icon = variant === 'permission' ? ShieldX : variant === 'error' ? AlertTriangle : Inbox
 
@@ -100,6 +100,48 @@ export function QueueSkeleton({ rows = 5 }: { rows?: number }) {
   )
 }
 
+export function ListPagination({
+  page,
+  pageSize,
+  total,
+  onPageChange,
+  noun = 'records',
+}: {
+  page: number
+  pageSize: number
+  total: number
+  onPageChange: (page: number) => void
+  noun?: string
+}) {
+  const pageCount = Math.max(1, Math.ceil(total / pageSize))
+
+  return (
+    <nav className="ops-list-pagination" aria-label="Pagination">
+      <span>
+        Page {page} of {pageCount} · {total} {noun}
+      </span>
+      <div className="ops-list-pagination__actions">
+        <button
+          className="ops-button ops-button--secondary"
+          type="button"
+          onClick={() => onPageChange(page - 1)}
+          disabled={page <= 1}
+        >
+          Previous
+        </button>
+        <button
+          className="ops-button ops-button--secondary"
+          type="button"
+          onClick={() => onPageChange(page + 1)}
+          disabled={page >= pageCount}
+        >
+          Next
+        </button>
+      </div>
+    </nav>
+  )
+}
+
 interface ConfirmActionDialogProps {
   open: boolean
   action: ReviewActionDefinition | null
@@ -142,7 +184,7 @@ export function ConfirmActionDialog({
       onClose={onClose}
       eyebrow="Confirm action"
       title={action ? `${action.label} ${reference}?` : 'Confirm action'}
-      lead="This is a simulated preview. Confirming updates the in-memory record only."
+      lead="This change is saved to the protected service and added to the audit trail."
       titleId="review-confirm-title"
     >
       <div className="ops-confirm">

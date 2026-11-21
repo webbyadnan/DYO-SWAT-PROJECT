@@ -9,6 +9,7 @@ import type { PublicSubmissionGateway } from './_lib/publicSubmissions.js'
 import { arePublicSubmissionsEnabled, isPublicContentEnabled } from './_lib/serverEnv.js'
 import { createPublicContentRouter } from './routes/publicContent.js'
 import type { PublicContentGateway } from './_lib/publicContent.js'
+import type { AdminDataGateway } from './_lib/adminData.js'
 
 interface HealthData {
   status: 'ok'
@@ -24,6 +25,7 @@ const requestContext: RequestHandler = (_request, response, next) => {
 
 interface ApiAppOptions {
   internalAuthorization?: RequestHandler
+  adminData?: AdminDataGateway
   publicSubmissions?: PublicSubmissionGateway
   enablePublicSubmissions?: boolean
   publicContent?: PublicContentGateway
@@ -54,7 +56,7 @@ export function createApiApp(options: ApiAppOptions = {}) {
   if (options.enablePublicSubmissions ?? arePublicSubmissionsEnabled()) {
     app.use('/api/public', createPublicRouter(options.publicSubmissions))
   }
-  app.use('/api/internal', createInternalRouter(options.internalAuthorization ?? requireActiveAdmin))
+  app.use('/api/internal', createInternalRouter(options.internalAuthorization ?? requireActiveAdmin, options.adminData))
   app.use((_request, response) => sendNotFound(response))
   app.use(errorHandler)
   return app
