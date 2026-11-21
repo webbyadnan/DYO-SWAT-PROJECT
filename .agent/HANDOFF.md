@@ -2,11 +2,24 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
-## 2026-11-19 - B0-2E hosted Supabase runtime verification started
+## 2026-11-21 - Next team assignments prepared
+
+**Owners:** Sana Abdus Salam and Asim Khan
+**Deadline:** end of day 25 November 2026 (Pakistan time)
+**Status:** available; branches must start from the latest `main`
+
+### Assignment boundaries
+
+- Sana owns A1-3: authenticated content/delivery/editorial CRUD plus server-signed ImageKit media management in dedicated admin-content modules.
+- Asim owns A2-4: Supabase admin sign-in, session restoration/refresh, recovery/logout UX and protected-route activation.
+- Sana must not modify Asim's auth components; Asim must not modify Sana's delivery/editorial components or content API modules.
+- Shared router mounting or `src/App.tsx` changes must stay minimal, be recorded here and be synchronized with `origin/main` before either PR is submitted.
+
+## 2026-11-21 - B0-2E hosted Supabase runtime verification
 
 **Owner:** Codex / Integration owner
 **Branch:** `codex/supabase-runtime-auth`
-**Status:** in review; hosted checks pass, first active-admin invitation pending, no push authorized
+**Status:** complete; hosted checks pass and integration is authorized
 
 ### Scope
 
@@ -17,7 +30,7 @@ Add new entries directly below this introduction, newest first. Keep notes factu
 ### Coordination
 
 - The direct Postgres hostname is not reachable from this IPv4-only environment. Do not guess a shared-pooler cluster hostname; use the exact Session Pooler URL from the Supabase Connect panel if migrations must be applied.
-- Keep all commits local and do not push, open a pull request or merge until the user explicitly authorizes it.
+- Integration was authorized on 21 November 2026 after the three team pull requests were merged.
 
 ### Completed
 
@@ -40,6 +53,67 @@ Add new entries directly below this introduction, newest first. Keep notes factu
 - Obtain the intended administrator email, send the invite only after explicit confirmation, create the matching active `admin_profiles` row through a controlled server-side operation and verify the live protected session endpoint.
 - Copy the exact Session Pooler URL from the Supabase Connect panel before running remote CLI lint or future migration pushes; do not infer the pooler cluster hostname from the region.
 
+## 2026-11-21 - A2-3 review and operations API integration
+
+**Owner:** Asim Khan / AI agent
+**Branch/PR:** `branch1` / PR #3
+**Status:** complete; reviewed and merged in PR #3
+
+### Completed
+
+- Added protected internal API routes for application, youth, volunteer, mentor appointment, facility request, contact message, complaint/suggestion, partnership, notification, status-history and audit-log data.
+- Added authenticated server data/audit helpers with active-admin enforcement, Zod-validated requests, paginated filtered queries, safe DTO mapping, audit/status-history writes and normalized request-ID errors.
+- Added a browser internal API client that sends the active Supabase access token and handles expired sessions, network failures, permission denials and safe error messages.
+- Replaced review and operations demo adapters with API-backed adapters while preserving the approved screens, domain interfaces, loading/empty/success/error states and confirmation flows.
+- Added server- and client-side publication consent checks, metadata-only document handling with short-lived authorized links, and masked notification recipients.
+- Corrected live-data lookups to resolve opportunity, mentor and notification-template labels from their foreign keys instead of record IDs; missing notification and document records now produce safe not-found responses.
+- Added isolated admin API tests and verified `npm run typecheck`, `npm run build`, `npm run test:api`, `npm run db:check` and `git diff --check`.
+- Integration review updated the Supabase foundation checker so self-contained migrations must prove RLS, forced RLS and revoked anonymous/authenticated defaults.
+
+### Coordination and limitations
+
+- No changes were made to Sana's Content, Media, Programs, Events or Settings pages, shared routing, `SiteHeader`, `SiteFooter`, global admin layout, public pages, `static-site/` or the Vercel rewrite.
+- No secrets, service-role keys or private ImageKit credentials were added to browser code or environment examples.
+- Hosted schema, Auth administration, private storage and anonymous RLS checks pass; the first active administrator, authenticated session smoke test and live Resend delivery remain pending.
+- The integration owner must control the first administrator invitation/profile and complete the authenticated smoke test before production activation.
+## 2026-11-21 - A1-2 editorial, media and settings review
+
+**Owners:** Sana Abdus Salam (implementation), Integration owner (review cleanup)
+**Branch/PR:** `feature/admin-media-settings` / PR #2
+**Status:** complete; reviewed and merged in PR #2
+
+### Completed
+
+- Added typed demo management routes for news, projects, officers, services, mentors, media assets, galleries and site settings.
+- Added publication readiness validation, album assignment, homepage selections, office details, urgent banner, social links and SEO settings.
+- Kept ImageKit uploads server-signing-ready without exposing a private key, and kept all changes inside the development-only admin workspace.
+- Consolidated the duplicated handoff notes and cleaned repository diff formatting during integration review.
+
+### Verification
+
+- `npm run typecheck`: pass
+- `npm run build`: pass
+- `npm run test:api`: pass (25 tests)
+- `git diff --check`: pass
+
+## 2026-11-21 - A1-1 content and delivery management review
+
+**Owners:** Sana Abdus Salam (implementation), Integration owner (review cleanup)
+**Branch/PR:** `feature/admin-content-delivery` / PR #1
+**Status:** complete; reviewed and merged in PR #1
+
+### Completed
+
+- Added typed demo management routes for opportunities, programs, batches and events with list, create, detail and edit states.
+- Added responsive search, filters, publication state, validation and session-only save feedback without changing the approved public website.
+- Cleaned shared admin routing imports and repository diff formatting during integration review.
+
+### Verification
+
+- `npm run typecheck`: pass
+- `npm run build`: pass
+- `npm run test:api`: pass (25 tests)
+- `git diff --check`: pass
 ## 2026-11-19 - Secured GitHub repository migration
 
 **Owner:** Integration owner
@@ -64,6 +138,9 @@ Add new entries directly below this introduction, newest first. Keep notes factu
 **Owners:** Asim Khan (implementation), Integration owner (review and fixes)
 **Branch/PR:** `branch1` / PR #7
 **Status:** complete and approved for merge
+
+
+
 
 ### Review result
 

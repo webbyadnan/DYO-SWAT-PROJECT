@@ -62,15 +62,16 @@ Complete foundation tasks before feature tasks that depend on them. Every branch
 | B0-2A | Public application, youth, volunteer, appointment, contact and status APIs | in review; isolated tests pass, live database verification deferred | Codex / Integration owner | `codex/public-submission-api` |
 | B0-2B | Published opportunities, programs, events, news, officers, services, mentors and youth-profile read APIs | in review; isolated tests pass, live database verification deferred | Codex / Integration owner | `codex/public-content-api` |
 | B0-2C | Connect public React content pages to typed APIs with approved demo fallback | in review; excludes all admin files | Codex / Integration owner | `codex/public-content-react` |
-| B0-2E | Verify hosted Supabase schema, Auth administration, RLS visibility and private document storage without exposing records | in review; hosted checks pass, first active-admin invitation pending, no push authorized | Codex / Integration owner | `codex/supabase-runtime-auth` |
+| B0-2E | Verify hosted Supabase schema, Auth administration, RLS visibility and private document storage without exposing records | complete; hosted checks pass, first active-admin invitation pending | Codex / Integration owner | `codex/supabase-runtime-auth` |
 | B0-3 | Integrate member branches, run security/regression checks and control production data/deployment changes | blocked by B0-2 | Integration owner | `main` |
 
 ### Sana Abdus Salam — admin content and media
 
 | ID | Task | Status | Owner | Suggested branch |
 | --- | --- | --- | --- | --- |
-| A1-1 | Content and delivery management | available | Sana Abdus Salam | `feature/admin-content-delivery` |
-| A1-2 | Editorial, media and site settings | available; live uploads blocked by B0-2 | Sana Abdus Salam | `feature/admin-media-settings` |
+| A1-1 | Content and delivery management | complete; reviewed and merged in PR #1 | Sana Abdus Salam | `feature/admin-content-delivery` |
+| A1-2 | Editorial, media and site settings | complete; reviewed and merged in PR #2, live uploads blocked by B0-2 | Sana Abdus Salam | `feature/admin-media-settings` |
+| A1-3 | Live content, programs, events, media and site-settings integration | available; deadline 25 November 2026 | Sana Abdus Salam | `feature/admin-content-api-integration` |
 
 #### A1-1 — Content and delivery management
 
@@ -88,12 +89,24 @@ Use typed demo adapters until the API is available. The media UI must prepare up
 
 **Acceptance:** all assigned managers are reachable from the approved navigation; forms and tables are responsive and keyboard accessible; media metadata and settings validation work locally; sensitive keys never enter browser code; no unrelated public-site changes; typecheck/build/diff checks pass; PR targets `main` and follows the mandatory workflow above.
 
+#### A1-3 — Live content, programs, events, media and site-settings integration
+
+Replace the session-only delivery and editorial demo adapters with authenticated, runtime-validated API adapters backed by the existing Supabase tables. Cover opportunities, programs, batches, events, news/notices, projects, officers, services, mentors, galleries, homepage selections, office details and website settings. Create dedicated TypeScript contracts and protected Express route/data modules for this scope; every mutation must require an active administrator, validate its body, return normalized request-ID errors and write a safe audit entry. Preserve the approved admin UI and its loading, empty, validation, success and failure states. Enforce unique slugs, valid publication transitions, sensible date ranges and required media metadata before publication.
+
+Add the server-side ImageKit signing and media-management flow without exposing the private key to React. The browser may receive only short-lived upload authentication fields and public delivery metadata. Save asset metadata only after a successful upload, provide progress and retry states, require alt text and credit before publication, and require confirmation before archive/removal actions. Keep all work inside `src/admin/delivery/`, `src/admin/editorial/`, a dedicated `api/routes/adminContent.ts`, `api/_lib/adminContentData.ts` and `shared/adminContentApi.ts`. If mounting the new router requires `api/index.ts`, record the small integration change in `.agent/HANDOFF.md`; do not edit Asim's auth components or public-page design.
+
+**Deadline:** end of day 25 November 2026 (Pakistan time). Start from the latest `main`, use `feature/admin-content-api-integration`, and synchronize with `origin/main` again before opening the PR.
+
+**Acceptance:** real authenticated CRUD replaces demo persistence; ImageKit signing remains server-only; published records are compatible with existing public read APIs; protected mutations are validated and audited; responsive and accessible states remain intact; focused API tests cover authorization, validation, CRUD, publication and upload-signing failures; `npm run typecheck`, `npm run build`, `npm run test:api`, `npm run db:check` and `git diff --check` pass. Update documentation, push the feature branch and open a PR to `main` with screenshots, test results, migration notes and remaining limitations. Do not merge the PR yourself.
+
 ### Asim Khan — submissions and notifications
 
 | ID | Task | Status | Owner | Suggested branch |
 | --- | --- | --- | --- | --- |
 | A2-1 | Submission review workflows | complete | Asim Khan / AI agent | `branch1` / PR #6 |
 | A2-2 | Service requests and operations log | complete; live delivery remains blocked by B0-2 | Asim Khan / Integration owner | `branch1` / PR #7 |
+| A2-3 | Submission review and operations API integration | complete; reviewed and merged in PR #3, live authenticated session/Resend verification pending | Asim Khan / Integration owner | `branch1` |
+| A2-4 | Secure admin authentication, protected-route activation and session management | available; deadline 25 November 2026 | Asim Khan | `feature/admin-auth-session` |
 
 #### A2-1 — Submission review workflows
 
@@ -112,6 +125,26 @@ Use typed demo adapters until the Express/Supabase/Resend endpoints are availabl
 **Acceptance:** all assigned queues and log views are responsive, searchable and keyboard accessible; safe confirmations exist for retry/archive actions; notification and audit details avoid secret leakage; no unrelated shared/public changes; typecheck/build/diff checks pass; PR targets `main` and follows the mandatory workflow above.
 
 **Completion note (17 November 2026):** implemented on `branch1` in `src/admin/operations/` with typed domain interfaces, synthetic demo data, a replaceable adapter, shared UI parts, five request queue/detail screens, notification queue/detail screens with confirmed simulated retries, and reusable status-history and audit-log views. Filters cover search, status, response state, type, assignee, entity, actor, outcome and date ranges. Mutations simulate loading, busy, success, empty, permission-denied, failure and retry states with request IDs. Audit entries contain only safe administrator, action, entity, timestamp, masked address and field-change values. Admin nav/routing were extended without changing `src/App.tsx`, public pages, `static-site/` or shared global styles.
+
+#### A2-3 — Submission review and operations API integration
+
+Replace the review and operations demo adapters with authenticated internal APIs backed by Supabase. Cover applications, youth profiles, volunteers, mentor appointments, facility requests, contact messages, complaints/suggestions, partnerships, notifications, status history and audit logs. Preserve the approved UI, domain interfaces, privacy rules, loading/empty/success/error states and request-ID error presentation. Every protected request must carry the active Supabase access token and be verified server-side; the hidden admin route remains only a navigation affordance.
+
+**Acceptance:** server-side active-admin authorization and request validation; safe errors with request IDs and no database details, secrets or personal data; paginated and filterable lists; detail and mutation endpoints for review, assignment, notes, archive, publish consent and notification retry; document metadata only through protected endpoints; youth publication requires recorded consent and admin approval; no changes to Sana's pages, shared routing, header, footer, global admin layout or the public website; typecheck, build, API tests and diff checks pass.
+
+**Completion note (20 November 2026):** implemented on `branch1` and submitted in PR #3. Added protected internal API routes and server data/audit helpers for all assigned data areas, plus a browser internal API client that sends the active Supabase bearer token. Review and operations adapters now use those endpoints instead of synthetic records; lists support server-side filtering and pagination, and mutations preserve confirmation, busy, success and error states. Publication consent is enforced server-side and in the admin UI; document records remain metadata-only. Verification passed with `npm run typecheck`, `npm run build`, `npm run test:api`, `npm run db:check` and `git diff --check`; live authenticated Supabase/Resend verification remains for the integration owner.
+
+#### A2-4 — Secure admin authentication, protected-route activation and session management
+
+Build the production-ready administrator sign-in and session layer around Supabase Auth and the existing active-admin API authorization. There must be no public administrator registration. Add an accessible sign-in screen, password visibility control, safe loading/error feedback, sign-out, session restoration and refresh, expired-session handling and a password-recovery request flow that does not reveal whether an email exists. The environment-configured non-obvious admin path remains useful for navigation but must never be treated as security. Before rendering any operations screen, verify the Supabase session through `/api/internal/session`; missing, invalid, expired or inactive administrator sessions must not load protected data and should receive the project's concealed not-found behavior where appropriate.
+
+Keep authentication state and route-guard code under `src/admin/auth/`, use or improve `src/lib/adminSession.ts`, and limit shared routing work to the smallest coordinated change in `src/App.tsx`. Preserve the single full-access administrator role—do not introduce additional roles or a public sign-up flow. Add keyboard-accessible focus management, safe redirect-back behavior restricted to the configured admin base path, no tokens in URLs/logs/local error text, and clear offline/retry behavior. Add focused tests for missing configuration, no session, invalid/expired token, inactive profile, active administrator, refresh failure, logout and protected-route rendering. Do not modify Sana's delivery/editorial components or her admin content API modules.
+
+The first real administrator invitation and matching active `admin_profiles` record remain an integration-owner action: do not send invitations, create real users or use production credentials without explicit approval. Implement the code so the integration owner can complete that controlled runtime checkpoint afterward.
+
+**Deadline:** end of day 25 November 2026 (Pakistan time). Start from the latest `main`, use `feature/admin-auth-session`, and synchronize with `origin/main` again before opening the PR.
+
+**Acceptance:** unauthenticated and inactive users cannot render or call the operations workspace; active sessions restore and refresh safely; sign-in, recovery and logout states are accessible and responsive; no secrets or access tokens leak; existing admin APIs continue passing their authorization tests; `npm run typecheck`, `npm run build`, `npm run test:api`, `npm run db:check` and `git diff --check` pass. Update documentation, push the feature branch and open a PR to `main` with desktop/mobile screenshots, test results, security decisions and remaining runtime limitations. Do not merge the PR yourself.
 
 ## Task completion checklist
 

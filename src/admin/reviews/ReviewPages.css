@@ -142,8 +142,7 @@
 }
 
 .ops-review-field input,
-.ops-review-field select,
-.ops-review-scenario select {
+.ops-review-field select {
   width: 100%;
   min-height: 38px;
   border: 1px solid #dbe2e4;
@@ -157,7 +156,6 @@
 
 .ops-review-field input:focus,
 .ops-review-field select:focus,
-.ops-review-scenario select:focus,
 .ops-note-form textarea:focus {
   border-color: #4fa9ac;
   outline: 3px solid #71c7ca40;
@@ -195,25 +193,6 @@
   color: #6e7d85;
   font-size: .68rem;
   font-weight: 700;
-}
-
-.ops-review-scenario {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.ops-review-scenario span {
-  color: #6e7d85;
-  font-size: .62rem;
-  font-weight: 800;
-  white-space: nowrap;
-}
-
-.ops-review-scenario select {
-  min-height: 34px;
-  min-width: 150px;
-  font-size: .65rem;
 }
 
 .ops-review-list {
@@ -984,10 +963,6 @@
     width: 100%;
   }
 
-  .ops-review-scenario {
-    margin-left: auto;
-  }
-
   .ops-detail-facts {
     grid-template-columns: 1fr;
   }
@@ -1035,13 +1010,22 @@
     width: 100%;
   }
 
-  .ops-review-scenario {
-    width: 100%;
-  }
+}
 
-  .ops-review-scenario select {
-    flex: 1;
-  }
+.ops-list-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 16px;
+  color: #5f6d74;
+  font-size: .86rem;
+}
+
+.ops-list-pagination__actions {
+  display: flex;
+  gap: 8px;
 }
 
 @media (prefers-reduced-motion: reduce) {

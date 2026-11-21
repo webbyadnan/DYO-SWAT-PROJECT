@@ -14,11 +14,8 @@ import {
 import { adminSectionPath } from '../adminPaths'
 import {
   describeAdapterError,
-  getDemoScenario,
   getNotification,
   retryNotification,
-  setDemoScenario,
-  type DemoScenario,
 } from './operationsAdapter'
 import {
   ConfirmDialog,
@@ -26,7 +23,6 @@ import {
   InlineNotice,
   OpsSkeleton,
   OpsStatePanel,
-  ScenarioControl,
 } from './OperationsParts'
 import {
   canRetryNotification,
@@ -46,7 +42,6 @@ export default function NotificationDetailPage({ recordId }: { recordId: string 
   const [loadState, setLoadState] = useState<DetailLoadState>('loading')
   const [errorMessage, setErrorMessage] = useState('')
   const [errorRequestId, setErrorRequestId] = useState<string | null>(null)
-  const [scenario, setScenario] = useState<DemoScenario>(getDemoScenario())
   const [reloadToken, setReloadToken] = useState(0)
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -96,18 +91,6 @@ export default function NotificationDetailPage({ recordId }: { recordId: string 
     setReloadToken((token) => token + 1)
   }
 
-  const clearDemoState = () => {
-    setDemoScenario('normal')
-    setScenario('normal')
-    refresh()
-  }
-
-  const changeScenario = (next: DemoScenario) => {
-    setDemoScenario(next)
-    setScenario(next)
-    refresh()
-  }
-
   const runRetry = async () => {
     if (!record) {
       return
@@ -120,11 +103,9 @@ export default function NotificationDetailPage({ recordId }: { recordId: string 
     try {
       const updated = await retryNotification(record.id)
       setRecord(updated)
-      setSaveMessage(
-        `Retry queued in demo memory. Follow-up will use tracking request ${updated.requestId}.`,
-      )
+      setSaveMessage(`Retry queued. Follow-up will use tracking request ${updated.requestId}.`)
     } catch (error: unknown) {
-      const described = describeAdapterError(error, 'The retry could not be queued. Nothing was stored.')
+      const described = describeAdapterError(error, 'The retry could not be queued. No data was changed.')
       setActionError(described.requestId ? `${described.message} Request ${described.requestId}.` : described.message)
     } finally {
       setBusy(false)
@@ -151,7 +132,6 @@ export default function NotificationDetailPage({ recordId }: { recordId: string 
           <p>{record ? `${record.reference} · ${record.channel.replaceAll('_', ' ')} · ${formatDateTime(record.createdAt)}` : 'Loading delivery record…'}</p>
         </div>
         <div className="ops-actions">
-          <ScenarioControl value={scenario} onChange={changeScenario} />
           <button className="ops-button ops-button--secondary" type="button" onClick={refresh} disabled={loadState === 'loading'}>
             <RefreshCw size={15} aria-hidden="true" />
             Refresh
@@ -162,18 +142,18 @@ export default function NotificationDetailPage({ recordId }: { recordId: string 
       {loadState === 'loading' ? <OpsSkeleton rows={4} /> : null}
 
       {loadState === 'permission-denied' ? (
-        <OpsStatePanel variant="permission" title="Permission denied" message={errorMessage} requestId={errorRequestId ?? undefined} onRetry={refresh} onReset={clearDemoState} />
+        <OpsStatePanel variant="permission" title="Permission denied" message={errorMessage} requestId={errorRequestId ?? undefined} onRetry={refresh} />
       ) : null}
 
       {loadState === 'error' ? (
-        <OpsStatePanel variant="error" title="Delivery record could not be loaded" message={errorMessage} requestId={errorRequestId ?? undefined} onRetry={refresh} onReset={clearDemoState} />
+        <OpsStatePanel variant="error" title="Delivery record could not be loaded" message={errorMessage} requestId={errorRequestId ?? undefined} onRetry={refresh} />
       ) : null}
 
       {loadState === 'not-found' ? (
         <OpsStatePanel
           variant="empty"
           title="Delivery record not found"
-          message="This notification does not exist, or the demo adapter is returning an empty log. Return to the delivery records to choose another one."
+          message="This notification does not exist or is no longer available. Return to the delivery records to choose another one."
           onReset={() => navigate(backLink)}
           resetLabel="Back to delivery records"
         />
@@ -209,7 +189,7 @@ export default function NotificationDetailPage({ recordId }: { recordId: string 
                     <dt>Related record</dt>
                     <dd>
                       {relatedSlug ? (
-                        <Link to={adminSectionPath(relatedSlug, record.relatedReference)}>
+                        <Link to={adminSectionPath(relatedSlug)}>
                           {record.relatedReference} · {record.relatedKind}
                         </Link>
                       ) : (
@@ -286,7 +266,7 @@ export default function NotificationDetailPage({ recordId }: { recordId: string 
                 </div>
                 <div className="ops-decision__lock">
                   <LockKeyhole size={14} aria-hidden="true" />
-                  <p>Retries are simulated in memory and must be confirmed before anything changes.</p>
+                  <p>Retries require confirmation and are written to the protected delivery history.</p>
                 </div>
               </section>
 
@@ -295,7 +275,7 @@ export default function NotificationDetailPage({ recordId }: { recordId: string 
                 <div>
                   <strong>Safe by design</strong>
                   <p>
-                    Tracking request IDs are for support, not credentials. Production retries call a server-side
+                    Tracking request IDs are for support, not credentials. Retries call a server-side
                     endpoint that re-checks administrator authorization.
                   </p>
                 </div>
@@ -307,8 +287,8 @@ export default function NotificationDetailPage({ recordId }: { recordId: string 
                   <strong>Related workflow</strong>
                   <p>
                     {relatedSlug
-                      ? 'Open the linked service request to review the original context before contacting the requester.'
-                      : 'This delivery belongs to an earlier demo record outside the current service queues.'}
+                      ? 'Open the linked service queue to review the original context before contacting the requester.'
+                      : 'This delivery belongs to a record outside the current service queues.'}
                   </p>
                 </div>
               </section>
@@ -328,7 +308,7 @@ export default function NotificationDetailPage({ recordId }: { recordId: string 
       <ConfirmDialog
         open={confirmOpen}
         title={`Retry ${record?.reference ?? ''}?`}
-        lead="Retries are simulated. In production this calls a server-side endpoint after an active-admin check."
+        lead="This retry is sent to the protected service after an active administrator check."
         body={
           record
             ? `The ${record.channel} message to ${record.recipientMasked} will be queued again after “${record.failureCode ?? 'unknown'}”. The previous failure stays in the attempt history.`
@@ -344,7 +324,8 @@ export default function NotificationDetailPage({ recordId }: { recordId: string 
       />
 
       <p className="ops-note">
-        Typed demo adapter — delivery records are synthetic and every retry is visibly simulated in memory.
+        Protected internal API — delivery records, attempts and tracking request IDs are loaded from the active
+        administrator session.
       </p>
     </main>
   )

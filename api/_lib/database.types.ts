@@ -179,6 +179,8 @@ type PublicYouthProfileRow = {
   portrait_media_id: string | null
   is_published: boolean
   published_at: string | null
+  updated_by: string | null
+  updated_at: string
 }
 
 type ApplicationRow = {
@@ -258,7 +260,114 @@ type ContactMessageRow = {
   subject: string
   message: string
   status: RequestStatus
+  assigned_to: string | null
+  internal_notes: string | null
   submitted_at: string
+  updated_at: string
+}
+
+type ApplicationDocumentRow = {
+  id: string
+  application_id: string
+  storage_path: string
+  document_type: string
+  original_filename: string
+  mime_type: string
+  size_bytes: number
+  created_at: string
+}
+
+type ApplicationNoteRow = {
+  id: number
+  application_id: string
+  note: string
+  author_id: string
+  created_at: string
+  updated_at: string
+}
+
+type FacilityRequestRow = {
+  id: string
+  reference_number: string
+  facility: string
+  full_name: string
+  organization: string | null
+  phone: string
+  email: string | null
+  requested_start: string | null
+  requested_end: string | null
+  participant_count: number | null
+  purpose: string
+  status: RequestStatus
+  assigned_to: string | null
+  internal_notes: string | null
+  submitted_at: string
+  updated_at: string
+}
+
+type PartnershipRequestRow = {
+  id: string
+  reference_number: string
+  organization: string
+  contact_name: string
+  phone: string
+  email: string | null
+  request_type: string
+  proposal: string
+  status: RequestStatus
+  assigned_to: string | null
+  internal_notes: string | null
+  submitted_at: string
+  updated_at: string
+}
+
+type NotificationTemplateRow = {
+  id: string
+  key: string
+  channel: 'email' | 'sms'
+  subject_template: string | null
+  body_template: string
+  is_active: boolean
+  updated_by: string | null
+  created_at: string
+  updated_at: string
+}
+
+type NotificationDeliveryRow = {
+  id: string
+  template_id: string | null
+  channel: 'email' | 'sms'
+  recipient_masked: string
+  provider_message_id: string | null
+  status: 'queued' | 'sending' | 'sent' | 'failed' | 'cancelled'
+  failure_code: string | null
+  failure_message: string | null
+  idempotency_key: string
+  attempts: number
+  queued_at: string
+  sent_at: string | null
+  updated_at: string
+}
+
+export type AdminCaseMetadataRow = {
+  entity_type: string
+  entity_id: string
+  assigned_to: string | null
+  workflow_status: string | null
+  response_status: 'not_started' | 'drafting' | 'sent' | 'no_response_needed'
+  priority: 'normal' | 'high' | 'urgent'
+  channel: 'web' | 'phone' | 'in_person' | 'email'
+  updated_at: string
+  updated_by: string | null
+}
+
+type AdminInternalNoteRow = {
+  id: number
+  entity_type: string
+  entity_id: string
+  author_id: string
+  body: string
+  created_at: string
   updated_at: string
 }
 
@@ -275,6 +384,30 @@ export type Database = {
         Row: AuditLogRow
         Insert: Omit<AuditLogRow, 'id' | 'created_at'> & { id?: number; created_at?: string }
         Update: Partial<Omit<AuditLogRow, 'id' | 'created_at'>>
+        Relationships: []
+      }
+      admin_case_metadata: {
+        Row: AdminCaseMetadataRow
+        Insert: Partial<AdminCaseMetadataRow> & Pick<AdminCaseMetadataRow, 'entity_type' | 'entity_id'>
+        Update: Partial<Omit<AdminCaseMetadataRow, 'entity_type' | 'entity_id'>>
+        Relationships: []
+      }
+      admin_internal_notes: {
+        Row: AdminInternalNoteRow
+        Insert: Partial<AdminInternalNoteRow> & Pick<AdminInternalNoteRow, 'entity_type' | 'entity_id' | 'author_id' | 'body'>
+        Update: Partial<Omit<AdminInternalNoteRow, 'id' | 'entity_type' | 'entity_id' | 'author_id'>>
+        Relationships: []
+      }
+      application_documents: {
+        Row: ApplicationDocumentRow
+        Insert: Omit<ApplicationDocumentRow, 'id' | 'created_at'> & { id?: string; created_at?: string }
+        Update: Partial<Omit<ApplicationDocumentRow, 'id' | 'application_id'>>
+        Relationships: []
+      }
+      application_notes: {
+        Row: ApplicationNoteRow
+        Insert: Omit<ApplicationNoteRow, 'id' | 'created_at' | 'updated_at'> & { id?: number; created_at?: string; updated_at?: string }
+        Update: Partial<Omit<ApplicationNoteRow, 'id' | 'application_id' | 'author_id'>>
         Relationships: []
       }
       opportunities: {
@@ -389,14 +522,28 @@ export type Database = {
           status: 'pending' | 'granted' | 'withdrawn'
           consented_at: string | null
           withdrawn_at: string | null
+          evidence_path: string | null
+          reviewed_by: string | null
+          updated_at: string
         }
         Insert: {
           id?: string
           youth_profile_id: string
           status?: 'pending' | 'granted' | 'withdrawn'
           consented_at?: string | null
+          withdrawn_at?: string | null
+          evidence_path?: string | null
+          reviewed_by?: string | null
+          updated_at?: string
         }
-        Update: never
+        Update: {
+          status?: 'pending' | 'granted' | 'withdrawn'
+          consented_at?: string | null
+          withdrawn_at?: string | null
+          evidence_path?: string | null
+          reviewed_by?: string | null
+          updated_at?: string
+        }
         Relationships: []
       }
       volunteer_registrations: {
@@ -411,10 +558,34 @@ export type Database = {
         Update: Partial<AppointmentRow>
         Relationships: []
       }
+      facility_requests: {
+        Row: FacilityRequestRow
+        Insert: Partial<FacilityRequestRow> & Pick<FacilityRequestRow, 'facility' | 'full_name' | 'phone' | 'purpose'>
+        Update: Partial<FacilityRequestRow>
+        Relationships: []
+      }
       contact_messages: {
         Row: ContactMessageRow
         Insert: Partial<ContactMessageRow> & Pick<ContactMessageRow, 'full_name' | 'subject' | 'message'>
         Update: Partial<ContactMessageRow>
+        Relationships: []
+      }
+      partnership_requests: {
+        Row: PartnershipRequestRow
+        Insert: Partial<PartnershipRequestRow> & Pick<PartnershipRequestRow, 'organization' | 'contact_name' | 'phone' | 'request_type' | 'proposal'>
+        Update: Partial<PartnershipRequestRow>
+        Relationships: []
+      }
+      notification_templates: {
+        Row: NotificationTemplateRow
+        Insert: Omit<NotificationTemplateRow, 'id' | 'created_at' | 'updated_at'> & { id?: string; created_at?: string; updated_at?: string }
+        Update: Partial<Omit<NotificationTemplateRow, 'id' | 'key'>>
+        Relationships: []
+      }
+      notification_deliveries: {
+        Row: NotificationDeliveryRow
+        Insert: Omit<NotificationDeliveryRow, 'id' | 'queued_at' | 'updated_at'> & { id?: string; queued_at?: string; updated_at?: string }
+        Update: Partial<Omit<NotificationDeliveryRow, 'id' | 'queued_at'>>
         Relationships: []
       }
     }

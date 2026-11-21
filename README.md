@@ -70,7 +70,7 @@ cp .env.example .env.local
 
 Never commit `.env`, `.env.local`, Supabase service-role keys or ImageKit private keys.
 
-The admin design preview is enabled only during local Vite development. The environment-configured route is not a security boundary; production activation requires Supabase authentication and server-side active-admin authorization.
+The admin design preview is enabled only during local Vite development. The environment-configured route is not a security boundary; production activation requires Supabase authentication and server-side active-admin authorization. Review and operations pages call protected `/api/internal/*` endpoints with the active Supabase access token; no service-role key or private storage credential is used in browser code.
 
 ## Available commands
 
@@ -98,11 +98,11 @@ npm run check     # Run the current project verification command
 ├── supabase/               # Ordered migrations, private-storage policies and safe local seed data
 ├── src/
 │   ├── admin/              # Routed admin UI foundation and local design preview
-│   │   ├── reviews/        # Submission review queues, detail views and demo adapter
-│   │   └── operations/     # Service request queues, delivery records and log views
+│   │   ├── reviews/        # Submission review queues, detail views and API adapter
+│   │   └── operations/     # Service request queues, delivery records and API adapter
 │   ├── components/         # Shared layout and UI components
 │   ├── data/               # Temporary frontend demo data
-│   ├── lib/                # Public API hooks and DTO-to-view adapters
+│   ├── lib/                # Public and internal API clients with DTO-to-view adapters
 │   ├── pages/              # Route-level React TypeScript pages
 │   ├── routes/             # Route definitions
 │   └── styles/             # Tailwind entry point and migration styles
@@ -114,7 +114,7 @@ npm run check     # Run the current project verification command
 └── vite.config.ts
 ```
 
-The `api/` directory contains TypeScript Vercel serverless backend handlers. Do not add secrets or privileged operations to browser-side React code.
+The `api/` directory contains TypeScript Vercel serverless backend handlers. Internal admin routes under `/api/internal/*` verify the Supabase bearer token and an active `admin_profiles` record before reading or mutating data. Review and operations DTOs are normalized server-side, include request IDs on errors, and expose document metadata with short-lived authorized links rather than public or permanent URLs. Do not add secrets or privileged operations to browser-side React code.
 
 ## Team workflow
 
@@ -129,6 +129,14 @@ The `api/` directory contains TypeScript Vercel serverless backend handlers. Do 
 9. The integration owner reviews and merges completed branches.
 
 Do not edit shared routing, `SiteHeader`, `SiteFooter` or global styles without coordinating with the integration owner.
+
+### Active team assignments
+
+- Sana Abdus Salam — A1-3 live admin content, programs, events, media and settings integration on `feature/admin-content-api-integration`.
+- Asim Khan — A2-4 secure admin authentication, protected-route activation and session management on `feature/admin-auth-session`.
+- Both tasks are due by end of day 25 November 2026 (Pakistan time). Each branch must start from and be synchronized with the latest `main` before its pull request is opened.
+
+The detailed boundaries, acceptance criteria and submission requirements are maintained in [the team task board](.agent/TASKS.md).
 
 ## Documentation maintenance rule
 
