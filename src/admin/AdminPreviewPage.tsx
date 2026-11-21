@@ -150,7 +150,7 @@ function AdminShell() {
         />
       </Routes>
     )
-     : active === 'content' || active === 'media' || active === 'settings' ? (
+    : active === 'content' || active === 'media' || active === 'settings' ? (
       <Routes>
         <Route
           path="content/*"
@@ -167,7 +167,6 @@ function AdminShell() {
       </Routes>
     )
     : <AdminSectionPage section={active} />}</div></Tooltip.Provider>
-
 }
 
 function PreviewError({ error, resetErrorBoundary }: FallbackProps) { const message = error instanceof Error ? error.message : 'Unknown preview error'; return <div className="ops-error"><div><ShieldCheck /><h1>Dashboard preview unavailable</h1><p>{message}</p><button className="ops-button ops-button--primary" type="button" onClick={resetErrorBoundary}>Try again</button></div></div> }

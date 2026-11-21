@@ -476,5 +476,3 @@ export default function EditorialPage({ section, base }: { section: EditorialSec
     </Routes>
   </main>
 }
-
-
