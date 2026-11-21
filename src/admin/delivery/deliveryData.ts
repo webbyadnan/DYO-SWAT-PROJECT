@@ -143,4 +143,3 @@ export const deliveryAdapters: { [K in DeliveryKind]: DeliveryAdapter<K> } = {
     }),
   ]),
 }
-

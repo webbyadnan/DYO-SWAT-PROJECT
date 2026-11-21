@@ -174,4 +174,3 @@
   .delivery-filters, .delivery-form, .delivery-details { grid-template-columns: minmax(0, 1fr); }
   .delivery-panel { overflow-wrap: anywhere; }
 }
-
