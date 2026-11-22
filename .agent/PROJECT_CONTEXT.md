@@ -46,13 +46,15 @@ Youth profiles remain private by default and may be published only after DYO rev
 - Validated public APIs now cover applications, youth registrations, volunteers, appointments, contact messages and reference-plus-phone application status lookup. Public forms are not connected to them yet.
 - RLS-backed public reads cover published opportunities, programs/batches, events, news, officers, services, mentors/availability and consent-approved youth projections.
 - Public React content pages now consume those typed read contracts and retain approved prototype data only as a recoverable fallback until the default-off API is enabled. Public submission forms remain mocked.
-- A development-only operations interface uses Radix UI primitives, ShadCN-style local components and Lucide icons. Its routed foundation includes Applications, Youth Registry, Volunteers, Programs & Events, Content, Media and Settings sections. Production routing remains disabled until authentication and authorization are complete.
+- The operations interface uses Radix UI primitives, ShadCN-style local components and Lucide icons. Its routed foundation includes Applications, Youth Registry, Volunteers, Programs & Events, Content, Media and Settings sections. The guarded route is enabled only when `VITE_ADMIN_BASE_PATH` is configured and requires a verified active administrator session.
 - Submission review queues and detail views live under `src/admin/reviews/`. They use typed demo records and a replaceable adapter, keep youth profiles private until consent and approval are recorded, represent documents only as protected metadata, and simulate every mutation in memory.
 - Service request queues and operations log views live under `src/admin/operations/`. Five typed request queues cover mentor appointments, Jawan Markaz/facility requests, contact messages, complaints/suggestions and partnership requests with search, filters, assignment, internal notes, response state and archive controls. Notification records show masked recipients, delivery state, failure reasons and confirmation-based simulated retries. Status-history and audit-log views are append-only, expose request IDs in errors, and intentionally define no fields for secrets or raw payloads.
 - Review and operations adapters now call protected internal APIs with the active Supabase access token. The server verifies active-admin status on every request, validates input, paginates and filters records, records audit/status history, and returns normalized errors with request IDs. Notification retry dispatch is server-controlled and recipient details remain masked in the browser.
 - Youth publication remains consent- and approval-gated in both the browser and API. Applicant documents are exposed to admins as metadata plus short-lived authorized links; private bucket credentials and admin secrets never enter browser responses.
 - Ordered Supabase migrations now define the core domain schema, explicit RLS/grants, consent-gated public youth projection and private applicant-document bucket. Safe seed data stays unpublished and contains no real people.
-- Hosted runtime verification confirms the core schema, Auth administration API, anonymous submission privacy and the private `application-documents` bucket. The first active administrator invitation/profile and live protected-session check remain pending.
+- Supabase Auth sign-in, recovery, sign-out, session restoration/refresh and the protected route guard live under `src/admin/auth/`. Every protected screen is verified through `/api/internal/session` before rendering; missing, expired or inactive sessions use sign-in, concealed not-found or retry states, and redirect-back is limited to the configured admin base path.
+- There is no public administrator registration and no additional role: `admin` is the single full-access role.
+- Hosted runtime verification confirms the core schema, Auth administration API, anonymous submission privacy and the private `application-documents` bucket. The first active administrator invitation/profile and live protected-session check remain pending, so the admin base path must not be configured in production until that checkpoint passes.
 
 ## Planned backend architecture
 
@@ -70,7 +72,7 @@ Proposed data modules include opportunities, programs/batches, applications, app
 
 1. Design the Supabase schema, row-level security and TypeScript domain contracts.
 2. Validate the API and submission gateways against a local/remote development Supabase project.
-3. Build Supabase-authenticated operations access with the single full-access `admin` role.
+3. Complete the live Supabase administrator checkpoint for the implemented single-role operations access.
 4. Connect the public forms and content pages to reviewed dynamic data and add production anti-abuse controls.
 5. Add ImageKit upload signing and media-management workflows.
 
@@ -80,7 +82,7 @@ The team-owned admin pages must be completed and reviewed before their backend a
 
 ## Deferred runtime checkpoint
 
-When Docker/Supabase tooling is available, run a clean `supabase db reset` and `supabase db lint`, apply the reviewed migrations to a safe development project, invite the first Supabase Auth administrator, insert the matching active `admin_profiles` row through a controlled server-side operation, and verify `GET /api/internal/session` for missing, invalid, inactive and active-admin sessions. Do not activate production admin routing before this checkpoint passes.
+When Docker/Supabase tooling is available, run a clean `supabase db reset` and `supabase db lint`, apply the reviewed migrations to a safe development project, invite the first Supabase Auth administrator, insert the matching active `admin_profiles` row through a controlled server-side operation, and verify `GET /api/internal/session` for missing, invalid, inactive and active-admin sessions. Do not configure `VITE_ADMIN_BASE_PATH` in a production deployment before this checkpoint passes.
 
 ## Non-negotiable constraints
 

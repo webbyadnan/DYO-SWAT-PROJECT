@@ -19,7 +19,7 @@ The approved frontend prototype has been migrated from static HTML into the prod
 - React SPA deep-link and not-found handling: complete
 - Supabase and ImageKit credentials: locally configured; reproducible schema/RLS/storage migrations are in progress under `supabase/`
 - Express TypeScript API: normalized errors/request IDs, active-admin protection, validated submissions and RLS-backed published-content reads
-- Operations interface: approved ShadCN-style Radix UI foundation with routed Applications, Youth Registry, Volunteers, Programs & Events, Content, Media and Settings sections; production access remains disabled until authentication is complete
+- Operations interface: approved ShadCN-style Radix UI foundation with routed Applications, Youth Registry, Volunteers, Programs & Events, Content, Media and Settings sections; protected by Supabase sign-in and server-verified sessions
 - Submission review workflows: typed demo queues and detail views for applications, youth profiles and volunteer registrations with search/filter, consent and protected-document indicators, internal notes, status history and simulated status actions; sensitive documents are never exposed as public URLs
 - Service requests and operations log: typed demo queues for mentor appointments, Jawan Markaz/facility requests, contact messages, complaints/suggestions and partnership requests with search, filters, assignment, internal notes, response status and archive controls; notification delivery records show masked recipients, delivery state, failure reasons and confirmed simulated retries; status-history and audit-log views expose only safe administrator, action, entity and timestamp fields
 - Vercel routing: configured to serve the React SPA; the approved static prototype remains in `static-site/`
@@ -70,7 +70,7 @@ cp .env.example .env.local
 
 Never commit `.env`, `.env.local`, Supabase service-role keys or ImageKit private keys.
 
-The admin design preview is enabled only during local Vite development. The environment-configured route is not a security boundary; production activation requires Supabase authentication and server-side active-admin authorization. Review and operations pages call protected `/api/internal/*` endpoints with the active Supabase access token; no service-role key or private storage credential is used in browser code.
+Set `VITE_ADMIN_BASE_PATH` to a non-obvious path to enable the guarded administrator sign-in and workspace in any build. The path is only a navigation affordance, not a security boundary. The browser uses the public Supabase keys to sign in, then verifies every protected session through `/api/internal/session`; the server checks the bearer token and an active `admin_profiles` row before any workspace screen or data is returned. There is no public administrator registration and only the single full-access `admin` role. Missing, expired or inactive sessions cannot render protected screens, and no service-role or private media credential is used in browser code. The first real administrator invitation and matching profile remain an integration-owner checkpoint.
 
 ## Available commands
 
@@ -97,7 +97,8 @@ npm run check     # Run the current project verification command
 ├── shared/                 # Runtime-validated domain contracts shared by browser and API code
 ├── supabase/               # Ordered migrations, private-storage policies and safe local seed data
 ├── src/
-│   ├── admin/              # Routed admin UI foundation and local design preview
+│   ├── admin/              # Protected admin workspace and sign-in flow
+│   │   ├── auth/           # Supabase session service, guard, sign-in, recovery and status screens
 │   │   ├── reviews/        # Submission review queues, detail views and API adapter
 │   │   └── operations/     # Service request queues, delivery records and API adapter
 │   ├── components/         # Shared layout and UI components
@@ -114,7 +115,7 @@ npm run check     # Run the current project verification command
 └── vite.config.ts
 ```
 
-The `api/` directory contains TypeScript Vercel serverless backend handlers. Internal admin routes under `/api/internal/*` verify the Supabase bearer token and an active `admin_profiles` record before reading or mutating data. Review and operations DTOs are normalized server-side, include request IDs on errors, and expose document metadata with short-lived authorized links rather than public or permanent URLs. Do not add secrets or privileged operations to browser-side React code.
+The `api/` directory contains TypeScript Vercel serverless backend handlers. Internal admin routes under `/api/internal/*` verify the Supabase bearer token and an active `admin_profiles` record before reading or mutating data; failed authorization is concealed as a not-found response. The browser auth layer under `src/admin/auth/` restores and refreshes sessions, calls `/api/internal/session` before rendering the workspace, redirects back only inside the configured admin base path and offers accessible sign-in, recovery, retry and sign-out states. Review and operations DTOs are normalized server-side, include request IDs on errors, and expose document metadata with short-lived authorized links rather than public or permanent URLs. Do not add secrets or privileged operations to browser-side React code.
 
 ## Team workflow
 

@@ -1,9 +1,10 @@
-import { ArrowLeft, Search } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Search } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import './NotFoundPage.css'
 
 export default function NotFoundPage() {
   return (
-    <section className="inner-hero inner-hero--split" aria-labelledby="not-found-title">
+    <section className="inner-hero inner-hero--split not-found-page" aria-labelledby="not-found-title">
       <div>
         <p className="eyebrow">Page not found</p>
         <h1 id="not-found-title">This page is not available.</h1>
@@ -23,7 +24,9 @@ export default function NotFoundPage() {
         <span>Need help?</span>
         <strong>Contact DYO Swat</strong>
         <p>Use the contact page for office details, directions and general questions.</p>
-        <Link className="text-link" to="/contact">Open contact page →</Link>
+        <Link className="text-link text-link--larger" to="/contact">
+          Open contact page <ArrowRight className="ui-icon" aria-hidden="true" />
+        </Link>
       </aside>
     </section>
   )
