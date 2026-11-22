@@ -28,6 +28,7 @@ export class AdminSessionError extends Error {
 
 export interface AdminSessionSnapshot {
   accessToken: string
+  /** Session expiry as Unix epoch milliseconds. */
   expiresAt: number | null
 }
 
@@ -65,7 +66,7 @@ function snapshotFromSession(session: Session | null): AdminSessionSnapshot | nu
   if (!session?.access_token) return null
   return {
     accessToken: session.access_token,
-    expiresAt: typeof session.expires_at === 'number' ? session.expires_at : null,
+    expiresAt: typeof session.expires_at === 'number' ? session.expires_at * 1000 : null,
   }
 }
 
@@ -108,7 +109,7 @@ export async function getAdminAccessToken(): Promise<string> {
       throw new AdminSessionError('no_session', 'Sign in with an active administrator account to continue.')
     }
 
-    if (snapshot.expiresAt !== null && snapshot.expiresAt * 1000 <= Date.now() + 30_000) {
+    if (snapshot.expiresAt !== null && snapshot.expiresAt <= Date.now() + 30_000) {
       const refreshed = await refreshAdminSessionSnapshot()
       if (!refreshed) {
         throw new AdminSessionError('expired', 'The administrator session has expired. Sign in again.')

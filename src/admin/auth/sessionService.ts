@@ -3,6 +3,7 @@ import { createAdminAuthNotice, toAdminAuthNotice, type AdminAuthNotice } from '
 
 export interface AdminSessionSnapshot {
   accessToken: string
+  /** Session expiry as Unix epoch milliseconds. */
   expiresAt: number | null
 }
 

@@ -652,7 +652,7 @@ button { font: inherit; }
 
 .inner-hero--split { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(270px, .8fr); gap: clamp(2rem, 7vw, 7rem); align-items: end; }
 .inner-hero h1 { max-width: 920px; margin: 1.1rem 0 1rem; font-family: "Fraunces", Georgia, serif; font-size: clamp(2.2rem, 4vw, 3.6rem); line-height: 1.05; letter-spacing: -.04em; }
-.inner-hero__lead { max-width: 780px; margin: 0; color: var(--muted); font-size: 1.05rem; line-height: 1.7; }
+.inner-hero__lead { max-width: 680px; margin: 0; color: var(--muted); font-size: 1.05rem; line-height: 1.7; }
 .inner-hero__aside { padding: 1.3rem; background: var(--paper); border: 1px solid var(--ink); box-shadow: 7px 7px 0 var(--orange); }
 .inner-hero__aside strong { display: block; margin-bottom: .55rem; font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; }
 .inner-hero__aside p { margin: 0; color: var(--muted); font-size: .82rem; }

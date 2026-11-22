@@ -6,7 +6,7 @@ Add new entries directly below this introduction, newest first. Keep notes factu
 
 **Owner:** Asim Khan / AI agent
 **Branch:** `feature/admin-auth-session` (created from the latest `main`)
-**Status:** code complete; live administrator checkpoint pending
+**Status:** reviewed and corrected; approved for merge in PR #7; live administrator checkpoint pending
 
 ### Scope and coordination
 
@@ -15,6 +15,7 @@ Add new entries directly below this introduction, newest first. Keep notes factu
 - Improved `src/lib/adminSession.ts`, added an optional verified token to `src/lib/adminApiClient.ts` and added a runtime session DTO in `shared/adminApi.ts`.
 - The only shared routing change is one guarded `src/App.tsx` route mounted when `VITE_ADMIN_BASE_PATH` is configured; `AdminPreviewPage` gained only an account-menu sign-out action. Sana's delivery/editorial components, content API modules, shared header/footer and global styles were not changed.
 - No public registration, no additional roles, no tokens in URLs/logs/local error text and no production credentials or invitations were used.
+- Review corrected the Supabase expiry timestamp from seconds to epoch milliseconds so valid sessions are not refreshed on every route check. Unrelated public 404-page and approved static-prototype styling edits were removed from the PR.
 
 ### Verification
 

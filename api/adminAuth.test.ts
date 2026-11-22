@@ -26,16 +26,20 @@ function snapshot(accessToken = 'test-access-token', expiresAt = Date.now() + 60
 
 interface GatewaySpy {
   signOutCalls: number
+  refreshCalls: number
   verifiedTokens: string[]
   recoveryEmails: string[]
 }
 
 function createGateway(overrides: Partial<AdminSessionGateway> = {}) {
-  const spy: GatewaySpy = { signOutCalls: 0, verifiedTokens: [], recoveryEmails: [] }
+  const spy: GatewaySpy = { signOutCalls: 0, refreshCalls: 0, verifiedTokens: [], recoveryEmails: [] }
   const gateway: AdminSessionGateway = {
     isConfigured: () => true,
     getSession: async () => snapshot(),
-    refreshSession: async () => null,
+    refreshSession: async () => {
+      spy.refreshCalls += 1
+      return null
+    },
     signIn: async () => undefined,
     signOut: async () => { spy.signOutCalls += 1 },
     requestPasswordRecovery: async (email) => { spy.recoveryEmails.push(email) },
@@ -97,6 +101,7 @@ test('an active administrator is verified before the workspace is allowed', asyn
     assert.equal(result.value.role, 'admin')
     assert.equal(result.value.displayName, 'Test Administrator')
   }
+  assert.equal(spy.refreshCalls, 0, 'a valid session expressed in epoch milliseconds must not refresh early')
   assert.deepEqual(spy.verifiedTokens, ['test-access-token'])
 })
 
