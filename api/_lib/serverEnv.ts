@@ -12,6 +12,8 @@ const supabasePublicEnvironmentSchema = z.object({
 
 const imageKitServerEnvironmentSchema = z.object({
   IMAGEKIT_PRIVATE_KEY: z.string().min(20),
+  IMAGEKIT_PUBLIC_KEY: z.string().min(10),
+  IMAGEKIT_URL_ENDPOINT: z.url(),
 })
 
 const migrationEnvironmentSchema = z.object({
@@ -30,15 +32,25 @@ export type ImageKitServerEnvironment = z.infer<typeof imageKitServerEnvironment
 export type MigrationEnvironment = z.infer<typeof migrationEnvironmentSchema>
 
 export function readSupabaseServerEnvironment(): SupabaseServerEnvironment {
-  return supabaseServerEnvironmentSchema.parse(process.env)
+  return supabaseServerEnvironmentSchema.parse({
+    SUPABASE_URL: process.env.SUPABASE_URL ?? process.env.VITE_SUPABASE_URL,
+    SUPABASE_SECRET_KEY: process.env.SUPABASE_SECRET_KEY,
+  })
 }
 
 export function readSupabasePublicEnvironment(): SupabasePublicEnvironment {
-  return supabasePublicEnvironmentSchema.parse(process.env)
+  return supabasePublicEnvironmentSchema.parse({
+    SUPABASE_URL: process.env.SUPABASE_URL ?? process.env.VITE_SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY: process.env.SUPABASE_PUBLISHABLE_KEY ?? process.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+  })
 }
 
 export function readImageKitServerEnvironment(): ImageKitServerEnvironment {
-  return imageKitServerEnvironmentSchema.parse(process.env)
+  return imageKitServerEnvironmentSchema.parse({
+    IMAGEKIT_PRIVATE_KEY: process.env.IMAGEKIT_PRIVATE_KEY,
+    IMAGEKIT_PUBLIC_KEY: process.env.IMAGEKIT_PUBLIC_KEY ?? process.env.VITE_IMAGEKIT_PUBLIC_KEY,
+    IMAGEKIT_URL_ENDPOINT: process.env.IMAGEKIT_URL_ENDPOINT ?? process.env.VITE_IMAGEKIT_URL_ENDPOINT,
+  })
 }
 
 export function readMigrationEnvironment(): MigrationEnvironment {

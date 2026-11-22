@@ -19,6 +19,9 @@ The Vercel serverless entry point is `api/index.ts`. It exposes:
 - `POST /api/public/application-status` — check an application using its reference number and normalized phone number.
 - `/api/internal/*` — protected operations API. Every request must include `Authorization: Bearer <Supabase access token>`.
 - `GET /api/internal/session` — returns the currently verified active administrator and is the first protected integration check.
+- `GET /api/internal/content/:kind` — list one validated admin content/settings collection.
+- `POST /api/internal/content/:kind` — create or update a validated record and write an audit event.
+- `GET /api/internal/content/media/upload-auth` — return a ten-minute ImageKit upload signature; never returns the private key.
 
 ## Authorization flow
 
@@ -38,9 +41,12 @@ SUPABASE_PUBLISHABLE_KEY
 SUPABASE_SECRET_KEY
 PUBLIC_CONTENT_ENABLED
 PUBLIC_SUBMISSIONS_ENABLED
+IMAGEKIT_PRIVATE_KEY
+IMAGEKIT_PUBLIC_KEY
+IMAGEKIT_URL_ENDPOINT
 ```
 
-They are read lazily on the server. The publishable key is constrained by RLS; the secret key bypasses RLS and must never use a `VITE_` prefix or appear in browser code, logs, responses or committed files. Both feature switches default to `false`.
+They are read lazily on the server. The publishable key is constrained by RLS; the Supabase secret and ImageKit private keys must never use a `VITE_` prefix or appear in browser code, logs, responses or committed files. The ImageKit public key and URL endpoint may fall back to the matching public `VITE_IMAGEKIT_*` settings. Both feature switches default to `false`.
 
 ## Shared utilities
 
@@ -49,6 +55,7 @@ They are read lazily on the server. The publishable key is constrained by RLS; t
 - `_lib/audit.ts` writes typed audit events and fails closed when an audit insert fails.
 - `_lib/database.types.ts` is a temporary typed subset for foundation tables. Replace it with CLI-generated database types after a clean migration reset.
 - `_lib/publicSubmissions.ts` is the server-only submission gateway; route tests replace it with a typed in-memory gateway.
+- `_lib/adminContentData.ts` maps protected delivery/editorial DTOs to the existing Supabase schema, validates publication/date/media rules and creates ImageKit upload signatures.
 
 ## Public submission safeguards
 
@@ -82,4 +89,4 @@ Run the isolated API suite with:
 npm run test:api
 ```
 
-The suite compiles API/shared TypeScript into ignored `.tmp/api-test/` output and uses Node's built-in test runner over an ephemeral HTTP server. Supabase is replaced by typed injected gateways; no live credentials or database are used. It covers authentication, request IDs, cache controls, normalized validation/errors, audit failures, public submission receipts, phone normalization, opportunity availability, duplicate handling, private youth defaults and privacy-safe application status lookup.
+The suite compiles API/shared TypeScript into ignored `.tmp/api-test/` output and uses Node's built-in test runner over an ephemeral HTTP server. Supabase is replaced by typed injected gateways; no live credentials or database are used. It covers authentication, request IDs, cache controls, normalized validation/errors, audit failures, protected content CRUD contracts, publication rules, media metadata and ImageKit signing in addition to the public submission/read flows.

@@ -10,6 +10,8 @@ import { arePublicSubmissionsEnabled, isPublicContentEnabled } from './_lib/serv
 import { createPublicContentRouter } from './routes/publicContent.js'
 import type { PublicContentGateway } from './_lib/publicContent.js'
 import type { AdminDataGateway } from './_lib/adminData.js'
+import { createAdminContentRouter } from './routes/adminContent.js'
+import type { AdminContentGateway } from './_lib/adminContentData.js'
 
 interface HealthData {
   status: 'ok'
@@ -30,6 +32,7 @@ interface ApiAppOptions {
   enablePublicSubmissions?: boolean
   publicContent?: PublicContentGateway
   enablePublicContent?: boolean
+  adminContent?: AdminContentGateway
 }
 
 export function createApiApp(options: ApiAppOptions = {}) {
@@ -56,6 +59,10 @@ export function createApiApp(options: ApiAppOptions = {}) {
   if (options.enablePublicSubmissions ?? arePublicSubmissionsEnabled()) {
     app.use('/api/public', createPublicRouter(options.publicSubmissions))
   }
+  app.use('/api/internal/content', createAdminContentRouter(
+    options.internalAuthorization ?? requireActiveAdmin,
+    options.adminContent,
+  ))
   app.use('/api/internal', createInternalRouter(options.internalAuthorization ?? requireActiveAdmin, options.adminData))
   app.use((_request, response) => sendNotFound(response))
   app.use(errorHandler)

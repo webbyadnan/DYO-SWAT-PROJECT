@@ -71,7 +71,7 @@ Complete foundation tasks before feature tasks that depend on them. Every branch
 | --- | --- | --- | --- | --- |
 | A1-1 | Content and delivery management | complete; reviewed and merged in PR #1 | Sana Abdus Salam | `feature/admin-content-delivery` |
 | A1-2 | Editorial, media and site settings | complete; reviewed and merged in PR #2, live uploads blocked by B0-2 | Sana Abdus Salam | `feature/admin-media-settings` |
-| A1-3 | Live content, programs, events, media and site-settings integration | available; deadline 25 November 2026 | Sana Abdus Salam | `feature/admin-content-api-integration` |
+| A1-3 | Live content, programs, events, media and site-settings integration | code complete locally; hosted migrations/admin smoke test pending confirmation | Integration owner / AI agent | `codex/admin-content-api-integration` |
 
 #### A1-1 — Content and delivery management
 
@@ -94,6 +94,8 @@ Use typed demo adapters until the API is available. The media UI must prepare up
 Replace the session-only delivery and editorial demo adapters with authenticated, runtime-validated API adapters backed by the existing Supabase tables. Cover opportunities, programs, batches, events, news/notices, projects, officers, services, mentors, galleries, homepage selections, office details and website settings. Create dedicated TypeScript contracts and protected Express route/data modules for this scope; every mutation must require an active administrator, validate its body, return normalized request-ID errors and write a safe audit entry. Preserve the approved admin UI and its loading, empty, validation, success and failure states. Enforce unique slugs, valid publication transitions, sensible date ranges and required media metadata before publication.
 
 Add the server-side ImageKit signing and media-management flow without exposing the private key to React. The browser may receive only short-lived upload authentication fields and public delivery metadata. Save asset metadata only after a successful upload, provide progress and retry states, require alt text and credit before publication, and require confirmation before archive/removal actions. Keep all work inside `src/admin/delivery/`, `src/admin/editorial/`, a dedicated `api/routes/adminContent.ts`, `api/_lib/adminContentData.ts` and `shared/adminContentApi.ts`. If mounting the new router requires `api/index.ts`, record the small integration change in `.agent/HANDOFF.md`; do not edit Asim's auth components or public-page design.
+
+**Completion note (22 November 2026):** the integration owner took over with no Sana branch or PR to preserve. The approved delivery/editorial screens now use authenticated API adapters; dedicated runtime contracts, protected routes and Supabase mappings cover all assigned content/settings kinds. ImageKit uploads use ten-minute server HMAC signatures, direct browser progress/retry and post-upload metadata persistence; alt/credit and archive/publication rules are enforced. Local typecheck, build, 51 API tests, repository database checks and diff checks pass. The corrected hosted checker shows `PGRST205` for application tables, so applying migrations, creating the first active administrator and completing live mutation/UI checks remain explicit runtime/deployment gates.
 
 **Deadline:** end of day 25 November 2026 (Pakistan time). Start from the latest `main`, use `feature/admin-content-api-integration`, and synchronize with `origin/main` again before opening the PR.
 

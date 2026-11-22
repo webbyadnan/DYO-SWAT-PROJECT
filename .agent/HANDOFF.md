@@ -2,6 +2,36 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 2026-11-22 - A1-3 integration-owner takeover
+
+**Owner:** Integration owner / AI agent
+**Branch:** `codex/admin-content-api-integration` from merge commit `342dabd`
+**Status:** code complete locally; hosted runtime and deployment require separate user confirmation
+
+- The user reassigned Sana's remaining A1-3 live content/media/settings integration to the integration owner. No Sana feature branch or pull request existed at takeover time.
+- Scope remains limited to the delivery/editorial React modules, dedicated protected admin-content API/contracts/data modules, the minimal API router mount and required documentation/tests.
+- Asim's authentication work is already merged in PR #7 and must not be modified. Public-site design remains out of scope.
+- After implementation, complete the final verification pass. Do not deploy or change deployment configuration until the user explicitly confirms deployment.
+
+### Implemented
+
+- Added shared runtime contracts plus protected `/api/internal/content/*` list/save and ImageKit authentication routes. The minimal router mount is in `api/index.ts` and reuses the active-admin middleware.
+- Replaced delivery/editorial in-memory adapters with authenticated API clients while preserving the approved UI. Added ImageKit file selection, progress, retry, metadata handling and archive confirmation.
+- Added typed Supabase mappings for all A1-3 collections, safe audit writes, slug/date/publication/media validation and gallery-media assignments.
+- Corrected the hosted readiness script to use real limited reads rather than unreliable HEAD-only table checks.
+
+### Verification and remaining gates
+
+- `npm run typecheck`: pass
+- `npm run build`: pass
+- `npm run test:api`: pass (51 tests)
+- `npm run db:check`: pass (6 migrations, 39 tables)
+- `git diff --check`: pass
+- ImageKit signature runtime check: pass; no private key in the response
+- Hosted Supabase normal reads: blocked with `PGRST205`; migrations are not present in the hosted schema cache
+- First active administrator and authenticated browser smoke test: pending
+- No deployment, hosted migration, administrator creation or production mutation was performed
+
 ## 2026-11-22 - A2-4 secure admin authentication completed
 
 **Owner:** Asim Khan / AI agent

@@ -2,7 +2,7 @@
 
 Official web application project for the District Youth Office (DYO), Swat. The platform will publish youth opportunities, programs, events, services, leadership information, media, youth profiles and application services.
 
-The approved frontend prototype has been migrated from static HTML into the production React application. The repository is ready for the Supabase, API and admin-panel phase.
+The approved frontend prototype has been migrated from static HTML into the production React application. The protected admin workspace, content API and media-upload integration are implemented; hosted migrations and the first administrator checkpoint remain deployment gates.
 
 ## Current project status
 
@@ -17,9 +17,11 @@ The approved frontend prototype has been migrated from static HTML into the prod
 - Shared accessible modal, reusable cards, form controls and mock form references: implemented
 - Planned public React routes: migrated, integrated and regression-tested
 - React SPA deep-link and not-found handling: complete
-- Supabase and ImageKit credentials: locally configured; reproducible schema/RLS/storage migrations are in progress under `supabase/`
+- Supabase and ImageKit credentials: locally configured; reproducible schema/RLS/storage migrations are maintained under `supabase/`
 - Express TypeScript API: normalized errors/request IDs, active-admin protection, validated submissions and RLS-backed published-content reads
 - Operations interface: approved ShadCN-style Radix UI foundation with routed Applications, Youth Registry, Volunteers, Programs & Events, Content, Media and Settings sections; protected by Supabase sign-in and server-verified sessions
+- Admin delivery/editorial data: protected, runtime-validated Supabase CRUD for opportunities, programs, batches, events, news/notices, projects, officers, services, mentors, galleries and site settings
+- Admin media: direct ImageKit upload with short-lived server signatures, progress/retry feedback, metadata validation and no private key in the browser
 - Submission review workflows: typed demo queues and detail views for applications, youth profiles and volunteer registrations with search/filter, consent and protected-document indicators, internal notes, status history and simulated status actions; sensitive documents are never exposed as public URLs
 - Service requests and operations log: typed demo queues for mentor appointments, Jawan Markaz/facility requests, contact messages, complaints/suggestions and partnership requests with search, filters, assignment, internal notes, response status and archive controls; notification delivery records show masked recipients, delivery state, failure reasons and confirmed simulated retries; status-history and audit-log views expose only safe administrator, action, entity and timestamp fields
 - Vercel routing: configured to serve the React SPA; the approved static prototype remains in `static-site/`
@@ -72,6 +74,8 @@ Never commit `.env`, `.env.local`, Supabase service-role keys or ImageKit privat
 
 Set `VITE_ADMIN_BASE_PATH` to a non-obvious path to enable the guarded administrator sign-in and workspace in any build. The path is only a navigation affordance, not a security boundary. The browser uses the public Supabase keys to sign in, then verifies every protected session through `/api/internal/session`; the server checks the bearer token and an active `admin_profiles` row before any workspace screen or data is returned. There is no public administrator registration and only the single full-access `admin` role. Missing, expired or inactive sessions cannot render protected screens, and no service-role or private media credential is used in browser code. The first real administrator invitation and matching profile remain an integration-owner checkpoint.
 
+Admin media signing additionally requires `IMAGEKIT_PRIVATE_KEY` on the server. `IMAGEKIT_PUBLIC_KEY` and `IMAGEKIT_URL_ENDPOINT` may be supplied under those server names or through the existing public `VITE_IMAGEKIT_*` values. The private key must never use a `VITE_` prefix.
+
 ## Available commands
 
 ```bash
@@ -99,6 +103,8 @@ npm run check     # Run the current project verification command
 ├── src/
 │   ├── admin/              # Protected admin workspace and sign-in flow
 │   │   ├── auth/           # Supabase session service, guard, sign-in, recovery and status screens
+│   │   ├── delivery/       # Live opportunity/program/batch/event management
+│   │   ├── editorial/      # Live content, media and settings management
 │   │   ├── reviews/        # Submission review queues, detail views and API adapter
 │   │   └── operations/     # Service request queues, delivery records and API adapter
 │   ├── components/         # Shared layout and UI components
@@ -115,7 +121,7 @@ npm run check     # Run the current project verification command
 └── vite.config.ts
 ```
 
-The `api/` directory contains TypeScript Vercel serverless backend handlers. Internal admin routes under `/api/internal/*` verify the Supabase bearer token and an active `admin_profiles` record before reading or mutating data; failed authorization is concealed as a not-found response. The browser auth layer under `src/admin/auth/` restores and refreshes sessions, calls `/api/internal/session` before rendering the workspace, redirects back only inside the configured admin base path and offers accessible sign-in, recovery, retry and sign-out states. Review and operations DTOs are normalized server-side, include request IDs on errors, and expose document metadata with short-lived authorized links rather than public or permanent URLs. Do not add secrets or privileged operations to browser-side React code.
+The `api/` directory contains TypeScript Vercel serverless backend handlers. Internal admin routes under `/api/internal/*` verify the Supabase bearer token and an active `admin_profiles` record before reading or mutating data; failed authorization is concealed as a not-found response. `/api/internal/content/*` provides validated content CRUD and short-lived ImageKit upload authentication, while the browser uploads files directly and stores metadata only after a successful upload. The browser auth layer under `src/admin/auth/` restores and refreshes sessions, calls `/api/internal/session` before rendering the workspace, redirects back only inside the configured admin base path and offers accessible sign-in, recovery, retry and sign-out states. Review and operations DTOs are normalized server-side, include request IDs on errors, and expose document metadata with short-lived authorized links rather than public or permanent URLs. Do not add secrets or privileged operations to browser-side React code.
 
 ## Team workflow
 
@@ -133,9 +139,7 @@ Do not edit shared routing, `SiteHeader`, `SiteFooter` or global styles without 
 
 ### Active team assignments
 
-- Sana Abdus Salam — A1-3 live admin content, programs, events, media and settings integration on `feature/admin-content-api-integration`.
-- Asim Khan — A2-4 secure admin authentication, protected-route activation and session management on `feature/admin-auth-session`.
-- Both tasks are due by end of day 25 November 2026 (Pakistan time). Each branch must start from and be synchronized with the latest `main` before its pull request is opened.
+The integration owner has taken over A1-3 on `codex/admin-content-api-integration`. Asim's A2-4 authentication task was reviewed and merged in PR #7. No teammate branch overlaps the current integration work.
 
 The detailed boundaries, acceptance criteria and submission requirements are maintained in [the team task board](.agent/TASKS.md).
 

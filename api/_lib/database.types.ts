@@ -48,6 +48,10 @@ type OpportunityRow = {
   application_fields: Json
   official_source_url: string | null
   published_at: string | null
+  created_by: string | null
+  updated_by: string | null
+  created_at: string
+  updated_at: string
 }
 
 type ProgramRow = {
@@ -61,6 +65,10 @@ type ProgramRow = {
   featured: boolean
   cover_media_id: string | null
   published_at: string | null
+  created_by: string | null
+  updated_by: string | null
+  created_at: string
+  updated_at: string
 }
 
 type ProgramBatchRow = {
@@ -76,6 +84,8 @@ type ProgramBatchRow = {
   capacity: number | null
   status: OpportunityStatus
   completion_report: string | null
+  created_at: string
+  updated_at: string
 }
 
 type EventRow = {
@@ -96,6 +106,10 @@ type EventRow = {
   publication_status: PublicationStatus
   cover_media_id: string | null
   published_at: string | null
+  created_by: string | null
+  updated_by: string | null
+  created_at: string
+  updated_at: string
 }
 
 type NewsPostRow = {
@@ -108,6 +122,41 @@ type NewsPostRow = {
   cover_media_id: string | null
   publication_status: PublicationStatus
   published_at: string | null
+  created_by: string | null
+  updated_by: string | null
+  created_at: string
+  updated_at: string
+}
+
+type NoticeRow = {
+  id: string
+  slug: string
+  title: string
+  body: string
+  document_url: string | null
+  is_urgent: boolean
+  publication_status: PublicationStatus
+  published_at: string | null
+  expires_at: string | null
+  created_by: string | null
+  updated_by: string | null
+  created_at: string
+  updated_at: string
+}
+
+type ProjectRow = {
+  id: string
+  slug: string
+  title: string
+  summary: string
+  description: string
+  starts_on: string | null
+  ends_on: string | null
+  cover_media_id: string | null
+  publication_status: PublicationStatus
+  published_at: string | null
+  created_at: string
+  updated_at: string
 }
 
 type MediaAssetRow = {
@@ -124,6 +173,9 @@ type MediaAssetRow = {
   width: number | null
   height: number | null
   status: 'draft' | 'ready' | 'published' | 'archived'
+  uploaded_by: string | null
+  created_at: string
+  updated_at: string
 }
 
 type OfficerRow = {
@@ -137,6 +189,8 @@ type OfficerRow = {
   is_current: boolean
   publication_status: PublicationStatus
   display_order: number
+  created_at: string
+  updated_at: string
 }
 
 type ServiceRow = {
@@ -149,6 +203,8 @@ type ServiceRow = {
   request_action: string | null
   publication_status: PublicationStatus
   display_order: number
+  created_at: string
+  updated_at: string
 }
 
 type MentorRow = {
@@ -161,6 +217,37 @@ type MentorRow = {
   portrait_media_id: string | null
   publication_status: PublicationStatus
   display_order: number
+  created_at: string
+  updated_at: string
+}
+
+type GalleryAlbumRow = {
+  id: string
+  slug: string
+  title: string
+  description: string
+  cover_media_id: string | null
+  publication_status: PublicationStatus
+  published_at: string | null
+  created_at: string
+  updated_at: string
+}
+
+type GalleryItemRow = {
+  id: string
+  album_id: string
+  media_id: string
+  display_order: number
+  created_at: string
+}
+
+type SiteSettingRow = {
+  key: string
+  value: Json
+  description: string | null
+  is_public: boolean
+  updated_by: string | null
+  updated_at: string
 }
 
 type MentorAvailabilityRow = {
@@ -440,6 +527,18 @@ export type Database = {
         Update: Partial<NewsPostRow>
         Relationships: []
       }
+      notices: {
+        Row: NoticeRow
+        Insert: Partial<NoticeRow> & Pick<NoticeRow, 'slug' | 'title'>
+        Update: Partial<NoticeRow>
+        Relationships: []
+      }
+      projects: {
+        Row: ProjectRow
+        Insert: Partial<ProjectRow> & Pick<ProjectRow, 'slug' | 'title'>
+        Update: Partial<ProjectRow>
+        Relationships: []
+      }
       media_assets: {
         Row: MediaAssetRow
         Insert: Partial<MediaAssetRow> & Pick<MediaAssetRow, 'imagekit_file_id' | 'imagekit_path' | 'url' | 'file_name' | 'mime_type'>
@@ -462,6 +561,24 @@ export type Database = {
         Row: MentorRow
         Insert: Partial<MentorRow> & Pick<MentorRow, 'slug' | 'name' | 'title'>
         Update: Partial<MentorRow>
+        Relationships: []
+      }
+      gallery_albums: {
+        Row: GalleryAlbumRow
+        Insert: Partial<GalleryAlbumRow> & Pick<GalleryAlbumRow, 'slug' | 'title'>
+        Update: Partial<GalleryAlbumRow>
+        Relationships: []
+      }
+      gallery_items: {
+        Row: GalleryItemRow
+        Insert: Partial<GalleryItemRow> & Pick<GalleryItemRow, 'album_id' | 'media_id'>
+        Update: Partial<Omit<GalleryItemRow, 'id' | 'album_id' | 'media_id' | 'created_at'>>
+        Relationships: []
+      }
+      site_settings: {
+        Row: SiteSettingRow
+        Insert: Partial<SiteSettingRow> & Pick<SiteSettingRow, 'key' | 'value'>
+        Update: Partial<Omit<SiteSettingRow, 'key'>>
         Relationships: []
       }
       mentor_availability: {

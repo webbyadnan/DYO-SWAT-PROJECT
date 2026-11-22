@@ -1,3 +1,5 @@
+import { listAdminContent, saveAdminContent } from '../contentApi'
+
 export type DeliveryKind = 'opportunities' | 'programs' | 'batches' | 'events'
 export type Publication = 'draft' | 'published' | 'archived'
 
@@ -87,59 +89,47 @@ export const deliveryConfig: {
   ] },
 }
 
-function seed<K extends DeliveryKind>(
-  id: string,
-  title: string,
-  description: string,
-  fields: DeliveryRecord<K>['fields'],
-  publication: Publication = 'published',
-): DeliveryRecord<K> {
-  return { id, title, description, fields, publication, updatedAt: '2026-11-17T11:00:00.000Z' }
-}
-
-function demoAdapter<K extends DeliveryKind>(initial: DeliveryRecord<K>[]): DeliveryAdapter<K> {
-  const records = new Map(initial.map(record => [record.id, record]))
+function apiAdapter<K extends DeliveryKind>(kind: K): DeliveryAdapter<K> {
   return {
     async list() {
-      return structuredClone([...records.values()])
+      const records = await listAdminContent(kind)
+      return records.map(record => {
+        const { description = '', ...fields } = record.values
+        return {
+          id: record.id,
+          title: record.title,
+          description,
+          publication: record.publication === 'ready' ? 'draft' : record.publication,
+          updatedAt: record.updatedAt,
+          fields: fields as DeliveryRecord<K>['fields'],
+        }
+      })
     },
     async save(record) {
-      if (record.id && !records.has(record.id)) throw new Error('Record no longer exists')
-      const saved = { ...record, id: record.id || crypto.randomUUID(), updatedAt: new Date().toISOString() }
-      records.set(saved.id, structuredClone(saved))
-      return saved
+      const saved = await saveAdminContent({
+        ...(record.id ? { id: record.id } : {}),
+        kind,
+        title: record.title,
+        publication: record.publication,
+        order: 0,
+        values: { description: record.description, ...record.fields },
+      })
+      const { description = '', ...fields } = saved.values
+      return {
+        id: saved.id,
+        title: saved.title,
+        description,
+        publication: saved.publication === 'ready' ? 'draft' : saved.publication,
+        updatedAt: saved.updatedAt,
+        fields: fields as DeliveryRecord<K>['fields'],
+      }
     },
   }
 }
 
 export const deliveryAdapters: { [K in DeliveryKind]: DeliveryAdapter<K> } = {
-  opportunities: demoAdapter([
-    seed<'opportunities'>('skills-grant', 'Digital skills grant', 'Support for youth pursuing digital skills courses.', {
-      category: 'Skills', organizer: 'DYO Swat', eligibility: 'Youth residing in Swat',
-      minAge: '18', maxAge: '29', gender: 'All genders', location: 'Swat', seats: '30',
-      deadline: '2026-12-15T17:00', applicationState: 'Open', requirements: 'Proof of residence',
-    }),
-    seed<'opportunities'>('career-clinic', 'Career clinic', 'One-to-one career guidance for local youth.', {
-      category: 'Careers', organizer: 'DYO Swat', eligibility: 'Open to local youth',
-      location: 'Mingora', seats: '20', deadline: '2026-12-19T17:00', applicationState: 'Planned',
-    }, 'draft'),
-  ]),
-  programs: demoAdapter([
-    seed<'programs'>('digital-skills', 'Digital & AI skills', 'A practical introduction to digital tools and responsible AI use.', {
-      category: 'Skills', organizer: 'DYO Swat',
-    }),
-  ]),
-  batches: demoAdapter([
-    seed<'batches'>('digital-skills-winter', 'Digital skills winter batch', 'Hands-on training in Mingora.', {
-      programId: 'digital-skills', trainer: 'Demo training team', venue: 'Jawan Markaz',
-      start: '2026-12-21T09:00', end: '2026-12-23T16:00',
-      opens: '2026-11-20T09:00', closes: '2026-12-19T17:00', capacity: '24',
-    }),
-  ]),
-  events: demoAdapter([
-    seed<'events'>('youth-dialogue', 'Youth dialogue', 'A facilitated discussion on youth services in Swat.', {
-      venue: 'Jawan Markaz', start: '2026-12-12T09:00', end: '2026-12-12T12:00',
-      capacity: '60', registration: 'Open', partners: 'Demo youth council',
-    }),
-  ]),
+  opportunities: apiAdapter('opportunities'),
+  programs: apiAdapter('programs'),
+  batches: apiAdapter('batches'),
+  events: apiAdapter('events'),
 }

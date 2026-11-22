@@ -1,0 +1,567 @@
+import { createHmac, randomUUID } from 'node:crypto'
+import type { AuthenticatedAdmin } from './auth.js'
+import type { Database, Json } from './database.types.js'
+import { HttpError } from './errors.js'
+import { readImageKitServerEnvironment } from './serverEnv.js'
+import { getSupabaseServerClient } from './supabaseServer.js'
+import { writeAuditEvent } from './audit.js'
+import type {
+  AdminContentKind,
+  AdminContentPublication,
+  AdminContentRecord,
+  AdminContentSave,
+  ImageKitUploadAuth,
+} from '../../shared/adminContentApi.js'
+
+type Tables = Database['public']['Tables']
+type Context = { admin: AuthenticatedAdmin; requestId: string }
+type ErrorLike = { code?: string } | null
+
+function dbRow<T>(result: { data: T | null; error: ErrorLike }): NonNullable<T> {
+  if (result.error?.code === '23505') {
+    throw new HttpError(409, 'conflict', 'A record with the same slug or unique value already exists.')
+  }
+  if (result.error || !result.data) throw new Error('The protected content operation failed.')
+  return result.data as NonNullable<T>
+}
+
+function dbRows<T>(result: { data: T[] | null; error: ErrorLike }): T[] {
+  if (result.error || !result.data) throw new Error('The protected content operation failed.')
+  return result.data
+}
+
+function slugify(value: string): string {
+  const slug = value.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+  return slug || `record-${randomUUID().slice(0, 8)}`
+}
+
+function text(values: Record<string, string>, key: string): string {
+  return values[key]?.trim() ?? ''
+}
+
+function optional(values: Record<string, string>, key: string): string | null {
+  return text(values, key) || null
+}
+
+function integer(values: Record<string, string>, key: string): number | null {
+  const value = text(values, key)
+  if (!value) return null
+  const parsed = Number(value)
+  if (!Number.isSafeInteger(parsed) || parsed < 0) {
+    throw new HttpError(400, 'validation_failed', `${key} must be a non-negative whole number.`)
+  }
+  return parsed
+}
+
+function publicationToDatabase(value: AdminContentPublication): 'draft' | 'scheduled' | 'published' | 'archived' {
+  return value === 'ready' ? 'scheduled' : value
+}
+
+function publicationFromDatabase(value: string): AdminContentPublication {
+  return value === 'scheduled' ? 'ready' : value as AdminContentPublication
+}
+
+function publishedAt(publication: AdminContentPublication): string | null {
+  return publication === 'published' ? new Date().toISOString() : null
+}
+
+function baseRecord(
+  kind: AdminContentKind,
+  id: string,
+  title: string,
+  publication: AdminContentPublication,
+  updatedAt: string,
+  values: Record<string, string>,
+  order = 0,
+): AdminContentRecord {
+  return { id, kind, title, publication, order, updatedAt, values }
+}
+
+function opportunityRecord(row: Tables['opportunities']['Row']): AdminContentRecord {
+  const publication: AdminContentPublication = row.status === 'draft'
+    ? 'draft'
+    : row.status === 'archived' ? 'archived' : 'published'
+  return baseRecord('opportunities', row.id, row.title, publication, row.updated_at, {
+    description: row.description,
+    category: row.category,
+    organizer: row.organizer,
+    eligibility: row.eligibility,
+    minAge: row.minimum_age?.toString() ?? '',
+    maxAge: row.maximum_age?.toString() ?? '',
+    gender: row.gender_requirement === 'female' ? 'Women' : row.gender_requirement === 'male' ? 'Men' : 'All genders',
+    location: row.location ?? '',
+    seats: row.total_seats?.toString() ?? '',
+    deadline: row.application_deadline ?? '',
+    applicationState: row.status === 'open' ? 'Open' : row.status === 'closed' || row.status === 'completed' ? 'Closed' : 'Planned',
+    requirements: Array.isArray(row.application_fields) ? row.application_fields.map(String).join('\n') : '',
+  })
+}
+
+function programRecord(row: Tables['programs']['Row']): AdminContentRecord {
+  return baseRecord('programs', row.id, row.title, publicationFromDatabase(row.publication_status), row.updated_at, {
+    description: row.description,
+    category: row.category,
+    organizer: 'DYO Swat',
+    completionReport: '',
+  })
+}
+
+function batchRecord(row: Tables['program_batches']['Row']): AdminContentRecord {
+  const publication: AdminContentPublication = row.status === 'draft'
+    ? 'draft'
+    : row.status === 'archived' ? 'archived' : 'published'
+  return baseRecord('batches', row.id, row.title, publication, row.updated_at, {
+    description: row.completion_report ?? '',
+    programId: row.program_id,
+    trainer: row.trainer_names.join(', '),
+    venue: row.venue ?? '',
+    start: row.starts_at ?? '',
+    end: row.ends_at ?? '',
+    opens: row.registration_opens_at ?? '',
+    closes: row.registration_deadline ?? '',
+    capacity: row.capacity?.toString() ?? '',
+    completionReport: row.completion_report ?? '',
+  })
+}
+
+function eventRecord(row: Tables['events']['Row']): AdminContentRecord {
+  return baseRecord('events', row.id, row.title, publicationFromDatabase(row.publication_status), row.updated_at, {
+    description: row.description,
+    venue: row.venue ?? '',
+    map: row.map_url ?? '',
+    start: row.starts_at,
+    end: row.ends_at ?? '',
+    capacity: row.capacity?.toString() ?? '',
+    registration: row.registration_enabled ? 'Open' : 'Closed',
+    partners: '',
+    attendance: row.attendance_count?.toString() ?? '',
+    report: '',
+    gallery: '',
+  })
+}
+
+function newsRecord(row: Tables['news_posts']['Row']): AdminContentRecord {
+  return baseRecord('news', row.id, row.title, publicationFromDatabase(row.publication_status), row.updated_at, {
+    type: 'News', summary: row.excerpt, body: row.body,
+  })
+}
+
+function noticeRecord(row: Tables['notices']['Row']): AdminContentRecord {
+  return baseRecord('news', row.id, row.title, publicationFromDatabase(row.publication_status), row.updated_at, {
+    type: 'Notice', summary: row.body.slice(0, 280), body: row.body,
+  })
+}
+
+function projectRecord(row: Tables['projects']['Row']): AdminContentRecord {
+  return baseRecord('projects', row.id, row.title, publicationFromDatabase(row.publication_status), row.updated_at, {
+    summary: row.summary,
+    description: row.description,
+    stage: row.publication_status === 'published' ? 'Active' : row.publication_status === 'archived' ? 'Completed' : 'Planned',
+    location: '',
+  })
+}
+
+function officerRecord(row: Tables['officers']['Row']): AdminContentRecord {
+  return baseRecord('officers', row.id, row.name, publicationFromDatabase(row.publication_status), row.updated_at, {
+    position: row.title,
+    term: row.is_current ? 'Current' : 'Former',
+    bio: row.biography,
+  }, row.display_order)
+}
+
+function serviceRecord(row: Tables['services']['Row']): AdminContentRecord {
+  return baseRecord('services', row.id, row.title, publicationFromDatabase(row.publication_status), row.updated_at, {
+    description: row.description,
+    audience: row.summary,
+    url: row.request_action ?? '',
+  }, row.display_order)
+}
+
+function mentorRecord(row: Tables['mentors']['Row']): AdminContentRecord {
+  return baseRecord('mentors', row.id, row.name, publicationFromDatabase(row.publication_status), row.updated_at, {
+    expertise: row.expertise.join(', '),
+    bio: row.biography,
+    booking: '',
+  }, row.display_order)
+}
+
+function assetRecord(row: Tables['media_assets']['Row'], album = ''): AdminContentRecord {
+  return baseRecord('assets', row.id, row.file_name, row.status, row.updated_at, {
+    url: row.url,
+    album,
+    caption: row.caption ?? '',
+    credit: row.credit ?? '',
+    alt: row.alt_text,
+    usage: row.imagekit_path,
+    fileId: row.imagekit_file_id,
+    filePath: row.imagekit_path,
+    mimeType: row.mime_type,
+    size: row.size_bytes?.toString() ?? '',
+    width: row.width?.toString() ?? '',
+    height: row.height?.toString() ?? '',
+  })
+}
+
+function galleryRecord(row: Tables['gallery_albums']['Row']): AdminContentRecord {
+  return baseRecord('galleries', row.id, row.title, publicationFromDatabase(row.publication_status), row.updated_at, {
+    description: row.description,
+    location: '',
+  })
+}
+
+function settingRecord(kind: 'homepage' | 'office' | 'website', row: Tables['site_settings']['Row']): AdminContentRecord {
+  const object = row.value && typeof row.value === 'object' && !Array.isArray(row.value)
+    ? row.value as Record<string, Json | undefined>
+    : {}
+  const values = Object.fromEntries(Object.entries(object).map(([key, value]) => [key, typeof value === 'string' ? value : String(value ?? '')]))
+  return baseRecord(kind, kind, kind, 'draft', row.updated_at, values)
+}
+
+function validateDates(values: Record<string, string>, startKey: string, endKey: string): void {
+  const start = text(values, startKey)
+  const end = text(values, endKey)
+  if (start && !Number.isFinite(new Date(start).getTime())) {
+    throw new HttpError(400, 'validation_failed', `${startKey} must be a valid date and time.`)
+  }
+  if (end && !Number.isFinite(new Date(end).getTime())) {
+    throw new HttpError(400, 'validation_failed', `${endKey} must be a valid date and time.`)
+  }
+  if (start && end && new Date(start).getTime() > new Date(end).getTime()) {
+    throw new HttpError(400, 'validation_failed', `${endKey} must be after ${startKey}.`)
+  }
+}
+
+function requireFields(input: AdminContentSave, fields: string[]): void {
+  const missing = fields.find(field => !text(input.values, field))
+  if (missing) throw new HttpError(400, 'validation_failed', `${missing} is required.`)
+}
+
+export function validateAdminContentSave(input: AdminContentSave): void {
+  const required: Partial<Record<AdminContentKind, string[]>> = {
+    opportunities: ['description', 'category', 'organizer', 'eligibility', 'location', 'seats', 'deadline', 'applicationState'],
+    programs: ['description', 'category', 'organizer'],
+    batches: ['programId', 'trainer', 'venue', 'start', 'end', 'opens', 'closes', 'capacity'],
+    events: ['description', 'venue', 'start', 'end', 'capacity', 'registration'],
+    news: ['type', 'summary', 'body'],
+    projects: ['summary', 'description'],
+    officers: ['position', 'term'],
+    services: ['description'],
+    mentors: ['expertise', 'bio'],
+    office: ['address', 'hours'],
+    website: ['siteName', 'metaTitle', 'metaDescription'],
+  }
+  requireFields(input, required[input.kind] ?? [])
+  if (input.kind === 'batches') {
+    validateDates(input.values, 'start', 'end')
+    validateDates(input.values, 'opens', 'closes')
+  }
+  if (input.kind === 'events') validateDates(input.values, 'start', 'end')
+  if (input.kind === 'opportunities') {
+    const minimum = integer(input.values, 'minAge')
+    const maximum = integer(input.values, 'maxAge')
+    if (minimum !== null && maximum !== null && minimum > maximum) {
+      throw new HttpError(400, 'validation_failed', 'Maximum age must be at least the minimum age.')
+    }
+  }
+  if (input.kind === 'assets' && (input.publication === 'ready' || input.publication === 'published')) {
+    if (!text(input.values, 'alt') || !text(input.values, 'credit')) {
+      throw new HttpError(400, 'validation_failed', 'Alt text and credit are required before media publication.')
+    }
+  }
+  if (input.kind === 'assets' && !input.id) requireFields(input, ['fileId', 'filePath', 'url', 'mimeType'])
+}
+
+export function validatePublicationTransition(
+  previous: AdminContentPublication,
+  next: AdminContentPublication,
+): void {
+  if (previous === 'archived' && next !== 'archived') {
+    throw new HttpError(409, 'conflict', 'Archived records cannot be republished. Create a new record instead.')
+  }
+}
+
+async function audit(input: AdminContentSave, saved: AdminContentRecord, context: Context): Promise<void> {
+  await writeAuditEvent(context.admin.userId, {
+    action: input.id ? 'admin_content.updated' : 'admin_content.created',
+    entityType: input.kind,
+    entityId: saved.id,
+    requestId: context.requestId,
+    afterSummary: { title: saved.title, publication: saved.publication },
+  })
+}
+
+export interface AdminContentGateway {
+  list(kind: AdminContentKind): Promise<AdminContentRecord[]>
+  save(input: AdminContentSave, context: Context): Promise<AdminContentRecord>
+  createUploadAuth(): ImageKitUploadAuth
+}
+
+export const adminContentGateway: AdminContentGateway = {
+  async list(kind) {
+    const client = getSupabaseServerClient()
+    switch (kind) {
+      case 'opportunities': return dbRows(await client.from('opportunities').select('*').order('updated_at', { ascending: false })).map(opportunityRecord)
+      case 'programs': return dbRows(await client.from('programs').select('*').order('updated_at', { ascending: false })).map(programRecord)
+      case 'batches': return dbRows(await client.from('program_batches').select('*').order('updated_at', { ascending: false })).map(batchRecord)
+      case 'events': return dbRows(await client.from('events').select('*').order('updated_at', { ascending: false })).map(eventRecord)
+      case 'news': {
+        const [news, notices] = await Promise.all([
+          client.from('news_posts').select('*').order('updated_at', { ascending: false }),
+          client.from('notices').select('*').order('updated_at', { ascending: false }),
+        ])
+        return [...dbRows(news).map(newsRecord), ...dbRows(notices).map(noticeRecord)]
+          .sort((first, second) => second.updatedAt.localeCompare(first.updatedAt))
+      }
+      case 'projects': return dbRows(await client.from('projects').select('*').order('updated_at', { ascending: false })).map(projectRecord)
+      case 'officers': return dbRows(await client.from('officers').select('*').order('display_order')).map(officerRecord)
+      case 'services': return dbRows(await client.from('services').select('*').order('display_order')).map(serviceRecord)
+      case 'mentors': return dbRows(await client.from('mentors').select('*').order('display_order')).map(mentorRecord)
+      case 'assets': {
+        const [assets, items] = await Promise.all([
+          client.from('media_assets').select('*').order('updated_at', { ascending: false }),
+          client.from('gallery_items').select('*').order('display_order'),
+        ])
+        const albumByMedia = new Map(dbRows(items).map(item => [item.media_id, item.album_id]))
+        return dbRows(assets).map(row => assetRecord(row, albumByMedia.get(row.id) ?? ''))
+      }
+      case 'galleries': return dbRows(await client.from('gallery_albums').select('*').order('updated_at', { ascending: false })).map(galleryRecord)
+      case 'homepage':
+      case 'office':
+      case 'website': {
+        const result = await client.from('site_settings').select('*').eq('key', kind).maybeSingle()
+        if (result.error) throw new Error('The protected content operation failed.')
+        return result.data ? [settingRecord(kind, result.data)] : []
+      }
+    }
+  },
+
+  async save(input, context) {
+    validateAdminContentSave(input)
+    if (input.id) {
+      const current = (await adminContentGateway.list(input.kind)).find(record => record.id === input.id)
+      if (!current) throw new HttpError(404, 'not_found', 'The record no longer exists.')
+      validatePublicationTransition(current.publication, input.publication)
+      if (input.kind === 'news' && current.values.type !== input.values.type) {
+        throw new HttpError(409, 'conflict', 'The content type cannot be changed after creation.')
+      }
+    }
+    const client = getSupabaseServerClient()
+    const values = input.values
+    let saved: AdminContentRecord
+
+    switch (input.kind) {
+      case 'opportunities': {
+        const state = text(values, 'applicationState')
+        const status: Tables['opportunities']['Row']['status'] = input.publication === 'archived'
+          ? 'archived' : input.publication === 'draft' || state === 'Planned' ? 'draft' : state === 'Closed' ? 'closed' : 'open'
+        const payload: Tables['opportunities']['Insert'] = {
+          slug: slugify(input.title), title: input.title, summary: text(values, 'description').slice(0, 500),
+          description: text(values, 'description'), category: text(values, 'category'), organizer: text(values, 'organizer'),
+          eligibility: text(values, 'eligibility'), gender_requirement: text(values, 'gender') === 'Women' ? 'female' : text(values, 'gender') === 'Men' ? 'male' : 'any',
+          minimum_age: integer(values, 'minAge'), maximum_age: integer(values, 'maxAge'), location: optional(values, 'location'),
+          total_seats: integer(values, 'seats'), application_deadline: optional(values, 'deadline'), status,
+          application_fields: text(values, 'requirements') ? text(values, 'requirements').split(/\r?\n/).filter(Boolean) : [],
+          published_at: status === 'open' || status === 'closed' ? new Date().toISOString() : null,
+          created_by: context.admin.userId, updated_by: context.admin.userId,
+        }
+        const row = input.id
+          ? dbRow(await client.from('opportunities').update(payload).eq('id', input.id).select('*').maybeSingle())
+          : dbRow(await client.from('opportunities').insert(payload).select('*').single())
+        saved = opportunityRecord(row)
+        break
+      }
+      case 'programs': {
+        const payload: Tables['programs']['Insert'] = {
+          slug: slugify(input.title), title: input.title, summary: text(values, 'description').slice(0, 500),
+          description: text(values, 'description'), category: text(values, 'category'),
+          publication_status: publicationToDatabase(input.publication), published_at: publishedAt(input.publication),
+          created_by: context.admin.userId, updated_by: context.admin.userId,
+        }
+        const row = input.id
+          ? dbRow(await client.from('programs').update(payload).eq('id', input.id).select('*').maybeSingle())
+          : dbRow(await client.from('programs').insert(payload).select('*').single())
+        saved = programRecord(row)
+        break
+      }
+      case 'batches': {
+        const state: Tables['program_batches']['Row']['status'] = input.publication === 'archived'
+          ? 'archived' : input.publication === 'draft' ? 'draft' : 'open'
+        const payload: Tables['program_batches']['Insert'] = {
+          program_id: text(values, 'programId'), title: input.title,
+          registration_opens_at: optional(values, 'opens'), registration_deadline: optional(values, 'closes'),
+          starts_at: optional(values, 'start'), ends_at: optional(values, 'end'),
+          trainer_names: text(values, 'trainer').split(',').map(value => value.trim()).filter(Boolean),
+          venue: optional(values, 'venue'), capacity: integer(values, 'capacity'), status: state,
+          completion_report: optional(values, 'completionReport'),
+        }
+        const row = input.id
+          ? dbRow(await client.from('program_batches').update(payload).eq('id', input.id).select('*').maybeSingle())
+          : dbRow(await client.from('program_batches').insert(payload).select('*').single())
+        saved = batchRecord(row)
+        break
+      }
+      case 'events': {
+        const payload: Tables['events']['Insert'] = {
+          slug: slugify(input.title), title: input.title, summary: text(values, 'description').slice(0, 500),
+          description: text(values, 'description'), starts_at: text(values, 'start'), ends_at: optional(values, 'end'),
+          venue: optional(values, 'venue'), map_url: optional(values, 'map'), capacity: integer(values, 'capacity'),
+          registration_enabled: text(values, 'registration') === 'Open', attendance_count: integer(values, 'attendance'),
+          publication_status: publicationToDatabase(input.publication), published_at: publishedAt(input.publication),
+          created_by: context.admin.userId, updated_by: context.admin.userId,
+        }
+        const row = input.id
+          ? dbRow(await client.from('events').update(payload).eq('id', input.id).select('*').maybeSingle())
+          : dbRow(await client.from('events').insert(payload).select('*').single())
+        saved = eventRecord(row)
+        break
+      }
+      case 'news': {
+        if (text(values, 'type') === 'Notice') {
+          const payload: Tables['notices']['Insert'] = {
+            slug: slugify(input.title), title: input.title, body: text(values, 'body'),
+            publication_status: publicationToDatabase(input.publication), published_at: publishedAt(input.publication),
+            created_by: context.admin.userId, updated_by: context.admin.userId,
+          }
+          const row = input.id
+            ? dbRow(await client.from('notices').update(payload).eq('id', input.id).select('*').maybeSingle())
+            : dbRow(await client.from('notices').insert(payload).select('*').single())
+          saved = noticeRecord(row)
+        } else {
+          const payload: Tables['news_posts']['Insert'] = {
+            slug: slugify(input.title), title: input.title, excerpt: text(values, 'summary'), body: text(values, 'body'),
+            publication_status: publicationToDatabase(input.publication), published_at: publishedAt(input.publication),
+            created_by: context.admin.userId, updated_by: context.admin.userId,
+          }
+          const row = input.id
+            ? dbRow(await client.from('news_posts').update(payload).eq('id', input.id).select('*').maybeSingle())
+            : dbRow(await client.from('news_posts').insert(payload).select('*').single())
+          saved = newsRecord(row)
+        }
+        break
+      }
+      case 'projects': {
+        const payload: Tables['projects']['Insert'] = {
+          slug: slugify(input.title), title: input.title, summary: text(values, 'summary'),
+          description: text(values, 'description'), publication_status: publicationToDatabase(input.publication),
+          published_at: publishedAt(input.publication),
+        }
+        const row = input.id
+          ? dbRow(await client.from('projects').update(payload).eq('id', input.id).select('*').maybeSingle())
+          : dbRow(await client.from('projects').insert(payload).select('*').single())
+        saved = projectRecord(row)
+        break
+      }
+      case 'officers': {
+        const payload: Tables['officers']['Insert'] = {
+          name: input.title, title: text(values, 'position'), biography: text(values, 'bio'),
+          is_current: text(values, 'term') === 'Current', publication_status: publicationToDatabase(input.publication),
+          display_order: input.order,
+        }
+        const row = input.id
+          ? dbRow(await client.from('officers').update(payload).eq('id', input.id).select('*').maybeSingle())
+          : dbRow(await client.from('officers').insert(payload).select('*').single())
+        saved = officerRecord(row)
+        break
+      }
+      case 'services': {
+        const payload: Tables['services']['Insert'] = {
+          slug: slugify(input.title), title: input.title, summary: text(values, 'audience'), description: text(values, 'description'),
+          service_type: 'youth_service', request_action: optional(values, 'url'),
+          publication_status: publicationToDatabase(input.publication), display_order: input.order,
+        }
+        const row = input.id
+          ? dbRow(await client.from('services').update(payload).eq('id', input.id).select('*').maybeSingle())
+          : dbRow(await client.from('services').insert(payload).select('*').single())
+        saved = serviceRecord(row)
+        break
+      }
+      case 'mentors': {
+        const payload: Tables['mentors']['Insert'] = {
+          slug: slugify(input.title), name: input.title, title: text(values, 'expertise').split(',')[0]?.trim() || 'Mentor',
+          biography: text(values, 'bio'), expertise: text(values, 'expertise').split(',').map(value => value.trim()).filter(Boolean),
+          publication_status: publicationToDatabase(input.publication), display_order: input.order,
+        }
+        const row = input.id
+          ? dbRow(await client.from('mentors').update(payload).eq('id', input.id).select('*').maybeSingle())
+          : dbRow(await client.from('mentors').insert(payload).select('*').single())
+        saved = mentorRecord(row)
+        break
+      }
+      case 'assets': {
+        const payload: Tables['media_assets']['Insert'] = {
+          imagekit_file_id: text(values, 'fileId'), imagekit_path: text(values, 'filePath') || text(values, 'usage'),
+          url: text(values, 'url'), file_name: input.title, mime_type: text(values, 'mimeType') || 'application/octet-stream',
+          size_bytes: integer(values, 'size'), width: integer(values, 'width'), height: integer(values, 'height'),
+          alt_text: text(values, 'alt'), caption: optional(values, 'caption'), credit: optional(values, 'credit'),
+          status: input.publication, uploaded_by: context.admin.userId,
+        }
+        const row: Tables['media_assets']['Row'] = input.id
+          ? dbRow<Tables['media_assets']['Row']>(await client.from('media_assets').update(payload).eq('id', input.id).select('*').maybeSingle())
+          : dbRow<Tables['media_assets']['Row']>(await client.from('media_assets').insert(payload).select('*').single())
+        const album = text(values, 'album')
+        const removed = await client.from('gallery_items').delete().eq('media_id', row.id)
+        if (removed.error) throw new Error('The protected content operation failed.')
+        if (album) {
+          const linked = await client.from('gallery_items').insert({
+            album_id: album,
+            media_id: row.id,
+            display_order: input.order,
+          })
+          if (linked.error?.code === '23505') {
+            throw new HttpError(409, 'conflict', 'This media item is already assigned to the selected album.')
+          }
+          if (linked.error) throw new Error('The protected content operation failed.')
+        }
+        saved = assetRecord(row, album)
+        break
+      }
+      case 'galleries': {
+        const payload: Tables['gallery_albums']['Insert'] = {
+          slug: slugify(input.title), title: input.title, description: text(values, 'description'),
+          publication_status: publicationToDatabase(input.publication), published_at: publishedAt(input.publication),
+        }
+        const row = input.id
+          ? dbRow(await client.from('gallery_albums').update(payload).eq('id', input.id).select('*').maybeSingle())
+          : dbRow(await client.from('gallery_albums').insert(payload).select('*').single())
+        saved = galleryRecord(row)
+        break
+      }
+      case 'homepage':
+      case 'office':
+      case 'website': {
+        const row = dbRow(await client.from('site_settings').upsert({
+          key: input.kind, value: values, description: `${input.title} settings`, is_public: true,
+          updated_by: context.admin.userId, updated_at: new Date().toISOString(),
+        }).select('*').single())
+        saved = settingRecord(input.kind, row)
+        break
+      }
+    }
+
+    await audit(input, saved, context)
+    return saved
+  },
+
+  createUploadAuth() {
+    return createImageKitUploadAuthentication(readImageKitServerEnvironment())
+  },
+}
+
+export function createImageKitUploadAuthentication(
+  environment: { IMAGEKIT_PRIVATE_KEY: string; IMAGEKIT_PUBLIC_KEY: string; IMAGEKIT_URL_ENDPOINT: string },
+  now = Date.now(),
+  token: string = randomUUID(),
+): ImageKitUploadAuth {
+  const expire = Math.floor(now / 1000) + 10 * 60
+  const signature = createHmac('sha1', environment.IMAGEKIT_PRIVATE_KEY)
+    .update(`${token}${expire}`)
+    .digest('hex')
+  return {
+    token,
+    expire,
+    signature,
+    publicKey: environment.IMAGEKIT_PUBLIC_KEY,
+    urlEndpoint: environment.IMAGEKIT_URL_ENDPOINT,
+    folder: '/dyo-swat/admin',
+  }
+}
