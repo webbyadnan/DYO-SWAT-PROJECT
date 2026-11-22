@@ -106,7 +106,7 @@ Add the server-side ImageKit signing and media-management flow without exposing 
 | A2-1 | Submission review workflows | complete | Asim Khan / AI agent | `branch1` / PR #6 |
 | A2-2 | Service requests and operations log | complete; live delivery remains blocked by B0-2 | Asim Khan / Integration owner | `branch1` / PR #7 |
 | A2-3 | Submission review and operations API integration | complete; reviewed and merged in PR #3, live authenticated session/Resend verification pending | Asim Khan / Integration owner | `branch1` |
-| A2-4 | Secure admin authentication, protected-route activation and session management | available; deadline 25 November 2026 | Asim Khan | `feature/admin-auth-session` |
+| A2-4 | Secure admin authentication, protected-route activation and session management | complete; live admin checkpoint pending | Asim Khan / AI agent | `feature/admin-auth-session` |
 
 #### A2-1 — Submission review workflows
 
@@ -145,6 +145,8 @@ The first real administrator invitation and matching active `admin_profiles` rec
 **Deadline:** end of day 25 November 2026 (Pakistan time). Start from the latest `main`, use `feature/admin-auth-session`, and synchronize with `origin/main` again before opening the PR.
 
 **Acceptance:** unauthenticated and inactive users cannot render or call the operations workspace; active sessions restore and refresh safely; sign-in, recovery and logout states are accessible and responsive; no secrets or access tokens leak; existing admin APIs continue passing their authorization tests; `npm run typecheck`, `npm run build`, `npm run test:api`, `npm run db:check` and `git diff --check` pass. Update documentation, push the feature branch and open a PR to `main` with desktop/mobile screenshots, test results, security decisions and remaining runtime limitations. Do not merge the PR yourself.
+
+**Completion note (22 November 2026):** implemented on `feature/admin-auth-session`. Added a framework-independent auth service with injected gateway, a browser Supabase/API adapter, a React session provider, a protected route guard and accessible sign-in, recovery, offline/retry, concealed-not-found and sign-out screens under `src/admin/auth/`. The workspace verifies `/api/internal/session` before rendering, refreshes near expiry and on focus/timer, and only redirects to paths inside the configured admin base path. `src/App.tsx` now mounts one guarded route whenever `VITE_ADMIN_BASE_PATH` is configured; no public registration or extra role was added. Focused tests cover missing configuration, no session, expired/invalid tokens, inactive profiles, active administrators, refresh failure, logout, recovery and protected-route decisions. Verification passed with `npm run typecheck`, `npm run build`, `npm run test:api`, `npm run db:check` and `git diff --check`. The first real administrator invitation, matching active profile and live authenticated smoke test remain integration-owner checkpoints; no production credentials were used.
 
 ## Task completion checklist
 

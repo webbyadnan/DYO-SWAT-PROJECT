@@ -26,6 +26,7 @@ interface AdminRequestOptions {
   method?: 'GET' | 'POST'
   body?: unknown
   signal?: AbortSignal
+  accessToken?: string
 }
 
 interface ErrorPayload {
@@ -109,7 +110,7 @@ export async function requestAdminApi<T>(
 ): Promise<T> {
   let accessToken: string
   try {
-    accessToken = await getAdminAccessToken()
+    accessToken = options.accessToken ?? await getAdminAccessToken()
   } catch (error) {
     if (error instanceof AdminSessionError) {
       throw new AdminApiError('permission_denied', error.message)

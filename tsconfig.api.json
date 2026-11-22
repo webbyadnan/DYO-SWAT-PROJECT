@@ -13,5 +13,11 @@
     "noUnusedParameters": true,
     "types": ["node"]
   },
-  "include": ["api", "shared"]
+  "include": [
+    "api",
+    "shared",
+    "src/admin/auth/sessionService.ts",
+    "src/admin/auth/sessionNotice.ts",
+    "src/admin/auth/routePolicy.ts"
+  ]
 }

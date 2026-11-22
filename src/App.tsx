@@ -18,6 +18,7 @@ import RegistrationPage from './pages/RegistrationPage'
 import ServicesPage from './pages/ServicesPage'
 import VolunteerPage from './pages/VolunteerPage'
 import { routeDefinitions } from './routes/routeDefinitions'
+import { getAdminBasePath } from './admin/adminPaths'
 import EmergingYouthPage from "./pages/EmergingYouthPage"
 import TalentedYouthPage from "./pages/TalentedYouthPage"
 import ActiveYouthPage from "./pages/ActiveYouthPage"
@@ -34,19 +35,7 @@ import EventDetailPage from './pages/EventDetailPage'
 import GalleryPage from './pages/GalleryPage'
 import NewsPage from './pages/NewsPage'
 
-const AdminPreviewPage = import.meta.env.DEV
-  ? lazy(() => import('./admin/AdminPreviewPage'))
-  : null
-
-function getAdminPreviewPath() {
-  const configuredPath = import.meta.env.VITE_ADMIN_BASE_PATH?.trim()
-
-  if (!configuredPath || !/^\/[a-z0-9-]+$/i.test(configuredPath)) {
-    return null
-  }
-
-  return configuredPath
-}
+const AdminAuthRoute = lazy(() => import('./admin/auth/AdminAuthRoute'))
 
 const migratedRoutes: Record<string, ReactNode> = {
   opportunities: <OpportunitiesPage />,
@@ -96,21 +85,19 @@ function ScrollToTop() {
 }
 
 export default function App() {
-  const adminPreviewPath = import.meta.env.VITE_ENABLE_ADMIN_DESIGN_PREVIEW === 'true'
-    ? getAdminPreviewPath()
-    : null
+  const adminBasePath = getAdminBasePath()
 
   return (
     <AppointmentDialogProvider>
       <FormDialogProvider>
         <ScrollToTop />
         <Routes>
-          {AdminPreviewPage && adminPreviewPath ? (
+          {adminBasePath ? (
             <Route
-              path={`${adminPreviewPath}/*`}
+              path={`${adminBasePath}/*`}
               element={(
-                <Suspense fallback={<div className="route-loading">Loading operations console…</div>}>
-                  <AdminPreviewPage />
+                <Suspense fallback={<div className="route-loading">Loading administrator console…</div>}>
+                  <AdminAuthRoute />
                 </Suspense>
               )}
             />

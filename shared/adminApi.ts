@@ -2,6 +2,15 @@ import { z } from 'zod'
 
 /** Runtime contracts for the protected admin API. All values are safe admin DTOs. */
 
+export const adminSessionSchema = z.object({
+  userId: z.string().min(1),
+  email: z.string().min(1).nullable(),
+  displayName: z.string().min(1),
+  role: z.literal('admin'),
+})
+
+export type AdminSession = z.infer<typeof adminSessionSchema>
+
 export const adminKindSchema = z.enum([
   'application',
   'youth-profile',
