@@ -1,6 +1,5 @@
 
-import { YouthHero, SectionHeader, PrototypeNote, ProfileGrid, CtaPanel } from "../components/youth/YouthPageParts";
-import { EMERGING_PROFILES, DEMO_NOTES } from "../data/youthContent";
+import { YouthHero, SectionHeader, CtaPanel } from "../components/youth/YouthPageParts";
 
 export default function EmergingYouthPage() {
   return (
@@ -18,8 +17,7 @@ export default function EmergingYouthPage() {
           title="Show progress, not just prizes."
           action={{ to: "/register", label: "Submit your profile" }}
         />
-        <PrototypeNote {...DEMO_NOTES.emerging} />
-        <ProfileGrid profiles={EMERGING_PROFILES} />
+        <p role="status">Verified emerging-youth profiles will appear here after DYO review and consent.</p>
       </section>
       <CtaPanel
         eyebrow="Your next step"

@@ -1,4 +1,4 @@
-/* Scoped readability layer for prototype forms. These selectors are more
+/* Scoped readability layer for public forms. These selectors are more
    specific than the shared stylesheet so labels and controls stay legible. */
 .form-shell.form-shell--readable .field-label {
   /* Keep the label next to its control. Without this the grid stretch inside a

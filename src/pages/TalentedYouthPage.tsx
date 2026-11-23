@@ -1,5 +1,4 @@
-import { YouthHero, SectionHeader, PrototypeNote, ProfileGrid, CtaPanel } from "../components/youth/YouthPageParts";
-import { TALENTED_PROFILES, DEMO_NOTES } from "../data/youthContent";
+import { YouthHero, SectionHeader, CtaPanel } from "../components/youth/YouthPageParts";
 
 export default function TalentedYouthPage() {
   return (
@@ -17,8 +16,7 @@ export default function TalentedYouthPage() {
           title="Different strengths. One district platform."
           action={{ to: "/register", label: "Register your talent" }}
         />
-        <PrototypeNote {...DEMO_NOTES.talented} />
-        <ProfileGrid profiles={TALENTED_PROFILES} />
+        <p role="status">Verified talented-youth profiles will appear here after DYO review and consent.</p>
       </section>
       <CtaPanel
         eyebrow="Be considered"

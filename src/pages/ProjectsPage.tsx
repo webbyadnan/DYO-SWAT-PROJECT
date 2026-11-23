@@ -8,9 +8,9 @@ export default function ProjectsPage() {
       <PageHero
         eyebrow="District initiatives"
         title="Projects"
-        lead="A first-print selection of documented DYO Swat initiatives, linked to official Directorate records."
-        asideTitle="Official-source prototype"
-        asideText="Each record shows how the final website can preserve objectives, dates, reach, outcomes and supporting reports."
+        lead="A selection of documented DYO Swat initiatives linked to official Directorate records."
+        asideTitle="Official records"
+        asideText="Each record preserves available objectives, dates, reach, outcomes and supporting reports."
       />
 
       <section className="content-shell">
@@ -26,7 +26,7 @@ export default function ProjectsPage() {
 
         <PrototypeNote
           title="Verified public records"
-          text="These examples come from Directorate of Youth Affairs KP reports and event records."
+          text="These records come from Directorate of Youth Affairs KP reports and event records."
         />
 
         <div className="project-grid">

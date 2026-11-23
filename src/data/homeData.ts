@@ -31,15 +31,7 @@ export const registrations: Registration[] = [
     caption: 'For young people across Swat', action: 'Register', to: '/register',
   },
   {
-    id: '02', tone: 'digital', status: 'Deadline 18 Nov', category: 'Official women’s training',
-    title: 'Free Professional Beautician Course', image: '/assets/images/gallery/dyo-activity-02.jpg',
-    imageAlt: 'Young people taking part in a practical DYO Swat learning session',
-    description: 'A one-month professional course for young women at Lady Care Beauty Salon & Training Center.',
-    facts: [['Gender', 'Female only'], ['Location', 'Saidu Sharif'], ['Starts', '20 Nov 2026'], ['Apply by', '18 Nov 2026']],
-    caption: 'Official DYO program', action: 'Apply', to: '/apply',
-  },
-  {
-    id: '03', tone: 'women', status: 'Ongoing service', category: 'Jawan Markaz',
+    id: '02', tone: 'women', status: 'Ongoing service', category: 'Jawan Markaz',
     title: 'Career & Enterprise Support', image: '/assets/images/gallery/dyo-activity-05.jpg',
     imageAlt: 'Presentation during an official District Youth Office Swat program',
     description: 'Career counselling, coworking, incubation, IT and vocational guidance for young people.',
@@ -49,7 +41,7 @@ export const registrations: Registration[] = [
 ]
 
 export const homeEvents: HomeEvent[] = [
-  { state: 'Upcoming', date: '20 Nov 2026', title: 'Professional Beautician Course', text: 'Lady Care Beauty Salon & Training Center · Apply by 18 November.', image: 'dyo-activity-01.jpg' },
+  { state: 'Recent', date: 'Started 20 Nov 2026', title: 'Professional Beautician Course', text: 'Lady Care Beauty Salon & Training Center · Registration closed 18 November.', image: 'dyo-activity-01.jpg' },
   { state: 'Recent', date: '07 Nov 2026', title: 'Entrepreneurship Orientation', text: 'Practical enterprise learning through District Youth Affairs Swat.', image: 'dyo-activity-03.jpg' },
   { state: 'Completed', date: 'District activity', title: 'Skills and Youth Participation', text: 'Sessions connecting learning, leadership and community participation.', image: 'dyo-activity-04.jpg' },
 ]

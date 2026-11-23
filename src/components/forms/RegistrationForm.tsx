@@ -1,3 +1,4 @@
+import { useState, type FormEvent } from 'react'
 import ButtonLink from '../ui/ButtonLink'
 import {
   CheckboxField,
@@ -5,26 +6,61 @@ import {
   FormActions,
   FormSection,
   FormSubmitButton,
-  PrototypeNote,
+  FormMessage,
   SelectField,
   SubmissionMessage,
   TextField,
   TextareaField,
 } from './FormControls'
-import { useMockSubmission, useScrollToMessage } from './useMockSubmission'
+import { useScrollToMessage } from './useScrollToMessage'
 import { genderOptions, talentCategoryOptions } from '../../data/formsData'
+import { createYouthRegistration, PublicSubmissionError } from '../../lib/publicSubmissionsApi'
 
 export default function RegistrationForm() {
-  const { reference, submitted, handleSubmit } = useMockSubmission('registration')
+  const [reference, setReference] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [submitting, setSubmitting] = useState(false)
+  const submitted = reference !== null
   const messageRef = useScrollToMessage(submitted)
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const form = event.currentTarget
+    if (!form.reportValidity()) return
+    const data = new FormData(form)
+    setSubmitting(true)
+    setError(null)
+    try {
+      const biography = String(data.get('profile') ?? '').trim()
+      const portfolio = String(data.get('portfolio') ?? '').trim()
+      const receipt = await createYouthRegistration({
+        fullName: String(data.get('fullName') ?? ''),
+        phone: String(data.get('phone') ?? ''),
+        email: String(data.get('email') ?? ''),
+        dateOfBirth: String(data.get('dob') ?? ''),
+        gender: String(data.get('gender') ?? ''),
+        address: [data.get('tehsil'), data.get('location')].filter(Boolean).join(', '),
+        district: 'Swat',
+        biography: portfolio ? `${biography}\nPortfolio: ${portfolio}` : biography,
+        talents: data.getAll('talent').map((category) => ({ category: String(category), details: biography })),
+        consentToPublish: data.get('publishConsent') === 'on',
+        acceptedPrivacy: data.get('accuracyConsent') === 'on',
+        website: '',
+      })
+      setReference(receipt.referenceNumber)
+      form.reset()
+    } catch (submissionError) {
+      const message = submissionError instanceof PublicSubmissionError
+        ? submissionError.message
+        : 'The registration could not be submitted. Please try again.'
+      setError(message)
+    } finally {
+      setSubmitting(false)
+    }
+  }
 
   return (
     <form className="form-shell form-shell--readable" onSubmit={handleSubmit}>
-      <PrototypeNote title="Prototype form">
-        Submission is demonstrated locally. A secure database and document storage will be
-        connected during the application phase.
-      </PrototypeNote>
-
       <FormSection
         title="Personal information"
         description="Used only to verify eligibility and contact you about relevant opportunities."
@@ -32,6 +68,7 @@ export default function RegistrationForm() {
         <div className="form-grid">
           <TextField label="Full name" name="fullName" autoComplete="name" required />
           <TextField label="Phone number" name="phone" type="tel" autoComplete="tel" required />
+          <TextField label="Email address (optional)" name="email" type="email" autoComplete="email" />
           <TextField label="Date of birth" name="dob" type="date" required />
           <SelectField
             label="Gender"
@@ -68,12 +105,6 @@ export default function RegistrationForm() {
             type="url"
             placeholder="https://"
           />
-          <TextField
-            label="Supporting file"
-            name="document"
-            type="file"
-            hint="Optional in this prototype."
-          />
         </div>
       </FormSection>
 
@@ -91,7 +122,7 @@ export default function RegistrationForm() {
       </FormSection>
 
       <FormActions>
-        <FormSubmitButton>Submit talent profile</FormSubmitButton>
+        <FormSubmitButton disabled={submitting}>{submitting ? 'Submitting…' : 'Submit talent profile'}</FormSubmitButton>
         <ButtonLink to="/application-status" variant="default">
           Check existing submission
         </ButtonLink>
@@ -99,11 +130,12 @@ export default function RegistrationForm() {
 
       <SubmissionMessage
         visible={submitted}
-        title="Prototype submission received."
+        title="Talent profile received."
         reference={reference}
         messageRef={messageRef}
-        note="Save this reference number. In the live system, confirmation will also be sent by email or SMS."
+        note="Save this reference number. If you supplied an email address, a confirmation will be sent there."
       />
+      <FormMessage visible={Boolean(error)}><strong>Submission not completed</strong><p>{error}</p></FormMessage>
     </form>
   )
 }

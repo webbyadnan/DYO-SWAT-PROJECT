@@ -125,6 +125,8 @@ function Editor({ kind, record, data, root, onSave }: {
       if (control instanceof HTMLElement) control.focus()
       return
     }
+    if (next.publication === 'archived' && record?.publication !== 'archived'
+      && !window.confirm('Archive this record? It will no longer be available for publication.')) return
     setSaving(true)
     try {
       onSave(await deliveryAdapters[kind].save(next))
@@ -149,7 +151,7 @@ function Editor({ kind, record, data, root, onSave }: {
   return <form className="ops-panel delivery-panel" onSubmit={submit} noValidate>
     <h2>{record ? 'Edit' : 'Create'} {config.singular}</h2>
     {Object.keys(errors).length > 0 && <p role="alert" className="delivery-error">Correct the highlighted fields before saving.</p>}
-    {failed && <p role="alert" className="delivery-error">Couldn’t update the demo record. Try again.</p>}
+    {failed && <p role="alert" className="delivery-error">The record could not be saved. No database change was confirmed; try again.</p>}
     {kind === 'batches' && data.programs.length === 0 && <p>Create a training program before adding a batch.</p>}
     <fieldset disabled={saving} className="delivery-form">
       <legend>Record details</legend>
@@ -178,7 +180,7 @@ function Editor({ kind, record, data, root, onSave }: {
     </fieldset>
     <div className="ops-actions delivery-actions">
       <button className="ops-button ops-button--primary" type="submit" disabled={saving || (kind === 'batches' && !data.programs.length)}>
-        {saving ? 'Saving…' : 'Save demo record'}
+        {saving ? 'Saving…' : 'Save record'}
       </button>
       <Link to={record ? `${root}/${record.id}` : root}>Cancel</Link>
     </div>
@@ -244,20 +246,20 @@ function Workspace({ kind, base }: { kind: DeliveryKind; base: string }) {
       if (previous.status !== 'ready') return previous
       return { status: 'ready', data: { ...previous.data, records: [...previous.data.records.filter(item => item.id !== record.id), record] } }
     })
-    setNotice(`${record.title} updated in this preview session.`)
+    setNotice(`${record.title} was saved.`)
     void navigate(`${root}/${record.id}`, { replace: true })
   }
 
   return <>
     <header className="ops-section-head delivery-heading">
-      <div><h1>{deliveryConfig[kind].label}</h1><p>Demo records. Reloading the page resets changes.</p></div>
+      <div><h1>{deliveryConfig[kind].label}</h1><p>Live records from the protected DYO database.</p></div>
       <Link className="ops-button ops-button--primary" to={`${root}/new`} onClick={() => setNotice('')}>
         Create {deliveryConfig[kind].singular}
       </Link>
     </header>
     {notice && <p className="delivery-notice"><span role="status">{notice}</span> <button type="button" onClick={() => setNotice('')}>Dismiss</button></p>}
     {load.status === 'loading' && <p role="status">Loading records…</p>}
-    {load.status === 'error' && <div role="alert">Couldn’t load demo records. <button type="button" onClick={() => {
+    {load.status === 'error' && <div role="alert">Couldn’t load records. <button type="button" onClick={() => {
       setLoad({ status: 'loading' })
       setAttempt(value => value + 1)
     }}>Retry</button></div>}

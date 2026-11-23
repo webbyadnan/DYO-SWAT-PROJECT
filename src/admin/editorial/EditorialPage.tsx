@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, Navigate, NavLink, Route, Routes, useNavigate, useParams } from 'react-router-dom'
+import { listAdminContent, saveAdminContent, uploadImageKitFile } from '../contentApi'
 import './EditorialPage.css'
 
 export type EditorialSection = 'content' | 'media' | 'settings'
@@ -63,7 +64,6 @@ const configs = {
   assets: {
     label: 'Media assets',
     fields: [
-      { name: 'url', label: 'Public image URL', type: 'url', required: true },
       { name: 'album', label: 'Gallery album', type: 'album' },
       { name: 'caption', label: 'Caption', type: 'textarea' },
       { name: 'credit', label: 'Credit' },
@@ -124,7 +124,7 @@ type Entry = {
 }
 
 interface EditorialAdapter {
-  list(): Promise<Entry[]>
+  list(kinds: Kind[]): Promise<Entry[]>
   save(entry: Entry): Promise<Entry>
 }
 
@@ -143,37 +143,35 @@ const publicationLabels: Record<Publication, string> = {
 
 const featuredKinds = ['news', 'projects', 'services', 'mentors'] as const
 
-const records = new Map<string, Entry>([
-  ['demo-notice', {
-    id: 'demo-notice', kind: 'news', title: 'Youth office updates',
-    publication: 'published', order: 1,
-    values: { type: 'Notice', summary: 'Updates from the youth office.', body: 'Check the office hours before visiting.' },
-  }],
-  ['demo-gallery', {
-    id: 'demo-gallery', kind: 'galleries', title: 'Community activities',
-    publication: 'published', order: 1,
-    values: { description: 'Photos from community activities.' },
-  }],
-  ['demo-asset', {
-    id: 'demo-asset', kind: 'assets', title: 'Community activities cover',
-    publication: 'draft', order: 1,
-    values: { album: 'demo-gallery', caption: 'Community activities', usage: 'Gallery cover' },
-  }],
-])
-
 const editorialAdapter: EditorialAdapter = {
-  async list() {
-    return structuredClone([...records.values()])
+  async list(kinds) {
+    const groups = await Promise.all(kinds.map(kind => listAdminContent(kind)))
+    return groups.flat().map(record => ({
+      id: record.id,
+      kind: record.kind as Kind,
+      title: record.title,
+      publication: record.publication,
+      order: record.order,
+      values: record.values,
+    }))
   },
   async save(entry) {
-    const existing = entry.id ? records.get(entry.id) : undefined
-    if (entry.id && existing?.kind !== entry.kind) throw new Error('Record unavailable')
-    const saved = {
-      ...entry,
-      id: entry.id || (sectionConfig(entry.kind).singleton ? entry.kind : crypto.randomUUID()),
+    const saved = await saveAdminContent({
+      ...(entry.id ? { id: entry.id } : {}),
+      kind: entry.kind,
+      title: entry.title,
+      publication: entry.publication,
+      order: entry.order,
+      values: entry.values,
+    })
+    return {
+      id: saved.id,
+      kind: saved.kind as Kind,
+      title: saved.title,
+      publication: saved.publication,
+      order: saved.order,
+      values: saved.values,
     }
-    records.set(saved.id, structuredClone(saved))
-    return saved
   },
 }
 
@@ -240,6 +238,7 @@ function EntryForm({ kind, entry, all, root, onSave }: {
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [saving, setSaving] = useState(false)
   const [failed, setFailed] = useState(false)
+  const [uploadProgress, setUploadProgress] = useState<number | null>(null)
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -251,7 +250,10 @@ function EntryForm({ kind, entry, all, root, onSave }: {
     const title = config.singleton ? config.label : read('title')
     const publication = config.singleton ? 'draft' : read('publication') as Publication
     const order = config.singleton ? 0 : Number(read('order'))
-    const values = Object.fromEntries(config.fields.map(field => [field.name, read(field.name)]))
+    const values = {
+      ...(entry?.values ?? {}),
+      ...Object.fromEntries(config.fields.map(field => [field.name, read(field.name)])),
+    }
 
     if (!title) problems.title = 'Enter a title.'
     if (!Number.isSafeInteger(order) || order < 0) problems.order = 'Enter a non-negative whole number.'
@@ -269,6 +271,10 @@ function EntryForm({ kind, entry, all, root, onSave }: {
     }
 
     if (kind === 'assets') {
+      const upload = formData.get('uploadFile')
+      if (!entry && (!(upload instanceof File) || upload.size === 0)) {
+        problems.uploadFile = 'Choose a media file to upload.'
+      }
       if (values.album && !all.some(item => item.kind === 'galleries' && item.id === values.album)) {
         problems.album = 'Choose an existing album.'
       }
@@ -297,12 +303,29 @@ function EntryForm({ kind, entry, all, root, onSave }: {
       return
     }
 
+    if (publication === 'archived' && entry?.publication !== 'archived'
+      && !window.confirm('Archive this record? It cannot be republished.')) return
+
     setSaving(true)
     try {
+      const upload = formData.get('uploadFile')
+      if (kind === 'assets' && upload instanceof File && upload.size > 0) {
+        setUploadProgress(0)
+        const result = await uploadImageKitFile(upload, setUploadProgress)
+        values.url = result.url
+        values.fileId = result.fileId
+        values.filePath = result.filePath
+        values.mimeType = upload.type || result.fileType || 'application/octet-stream'
+        values.size = String(result.size ?? upload.size)
+        values.width = result.width ? String(result.width) : ''
+        values.height = result.height ? String(result.height) : ''
+      }
       onSave(await editorialAdapter.save({ id: entry?.id ?? '', kind, title, publication, order, values }))
+      setUploadProgress(null)
       setSaving(false)
     } catch {
       setFailed(true)
+      setUploadProgress(null)
       setSaving(false)
     }
   }
@@ -323,7 +346,7 @@ function EntryForm({ kind, entry, all, root, onSave }: {
   return <form className="ops-panel editorial-panel" onSubmit={submit} noValidate>
     <h2>{config.singleton ? config.label : entry ? 'Edit record' : 'Create record'}</h2>
     {Object.keys(errors).length > 0 && <p role="alert" className="editorial-error">Correct the highlighted fields.</p>}
-    {failed && <p role="alert" className="editorial-error">Couldn’t save the demo record. Try again.</p>}
+    {failed && <p role="alert" className="editorial-error">The record could not be saved. No database change was confirmed; try again.</p>}
     <fieldset disabled={saving} className="editorial-grid editorial-fields">
       <legend>Details</legend>
       {!config.singleton && <>
@@ -333,6 +356,13 @@ function EntryForm({ kind, entry, all, root, onSave }: {
           {Object.entries(publicationLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
         </select></label>
       </>}
+      {kind === 'assets' && <div className="editorial-wide">
+        <label>{entry ? 'Replace media file (optional)' : 'Media file'}
+          <input {...props('uploadFile', !entry)} type="file" accept="image/*,video/*,.pdf" />
+        </label>
+        {issue('uploadFile')}
+        {entry?.values.url && <p><a href={entry.values.url} target="_blank" rel="noreferrer">Open current media</a></p>}
+      </div>}
       {config.fields.map(field => {
         const options = field.type === 'album'
           ? all.filter(item => item.kind === 'galleries').map(item => ({ value: item.id, label: item.title }))
@@ -364,10 +394,13 @@ function EntryForm({ kind, entry, all, root, onSave }: {
         </div>
       })}
     </fieldset>
-    {kind === 'assets' && <p>Use a public image URL for this preview. Uploads will use a server-generated ImageKit signature.</p>}
+    {kind === 'assets' && <>
+      <p>Files upload directly to ImageKit using a short-lived server signature. The private key never reaches this browser.</p>
+      {uploadProgress !== null && <p role="status">Uploading media: {uploadProgress}%</p>}
+    </>}
     <div className="editorial-actions">
       <button type="submit" disabled={saving} className="ops-button ops-button--primary">
-        {saving ? 'Saving…' : 'Save demo changes'}
+        {saving ? (uploadProgress !== null ? `Uploading ${uploadProgress}%…` : 'Saving…') : 'Save changes'}
       </button>
       {!config.singleton && <Link to={entry ? `${root}/${entry.id}` : root}>Cancel</Link>}
     </div>
@@ -425,7 +458,10 @@ function Category({ kind, base }: { kind: Kind; base: string }) {
 
   useEffect(() => {
     let active = true
-    void editorialAdapter.list().then(entries => {
+    const dependencies: Kind[] = kind === 'homepage'
+      ? ['homepage', ...featuredKinds]
+      : kind === 'assets' || kind === 'galleries' ? ['assets', 'galleries'] : [kind]
+    void editorialAdapter.list(dependencies).then(entries => {
       if (active) setLoad({ status: 'ready', entries })
     }).catch(() => {
       if (active) setLoad({ status: 'error' })
@@ -437,13 +473,13 @@ function Category({ kind, base }: { kind: Kind; base: string }) {
     setLoad(previous => previous.status === 'ready'
       ? { status: 'ready', entries: [...previous.entries.filter(item => item.id !== entry.id), entry] }
       : previous)
-    setNotice('Changes saved for this preview session.')
+    setNotice('Changes were saved.')
     if (!config.singleton) void navigate(`${root}/${entry.id}`, { replace: true })
   }
 
   return <>
     <header className="editorial-header">
-      <div><h1>{config.label}</h1><p>Demo records. Reloading resets changes.</p></div>
+      <div><h1>{config.label}</h1><p>Live records from the protected DYO database.</p></div>
       {!config.singleton && load.status === 'ready' && <Link className="ops-button ops-button--primary" to={`${root}/new`} onClick={() => setNotice('')}>Add record</Link>}
     </header>
     {notice && <p role="status" className="editorial-notice">{notice}</p>}

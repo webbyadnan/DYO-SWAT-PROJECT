@@ -20,7 +20,7 @@ export default function EventsPage() {
         eyebrow="Public activity"
         title="Events"
         lead="A concise schedule of current activities and documented public events from official DYO Swat and Directorate sources."
-        asideTitle="Source-led prototype"
+        asideTitle="Verified public records"
         asideText="Dates, venues and audience figures are shown only where an official public record confirms them."
       />
 

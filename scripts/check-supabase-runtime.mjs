@@ -49,7 +49,9 @@ function fail(check, error) {
 }
 
 async function checkTable(table) {
-  const { error } = await serverClient.from(table).select('*', { count: 'exact', head: true })
+  // A normal limited read is intentional. Some hosted PostgREST responses can make
+  // HEAD-only checks appear successful even while a table is absent from the schema cache.
+  const { error } = await serverClient.from(table).select('*').limit(1)
   if (error) fail(`schema:${table}`, error)
   else pass(`schema:${table}`, 'Table is reachable through the server client.')
 }
@@ -72,17 +74,18 @@ const { error: authError } = await serverClient.auth.admin.listUsers({ page: 1, 
 if (authError) fail('auth:admin-api', authError)
 else pass('auth:admin-api', 'Server credentials can access the Auth administration API.')
 
-const { count: activeAdminCount, error: activeAdminError } = await serverClient
+const { data: activeAdmins, error: activeAdminError } = await serverClient
   .from('admin_profiles')
-  .select('user_id', { count: 'exact', head: true })
+  .select('user_id')
   .eq('is_active', true)
+  .limit(2)
 
 if (activeAdminError) {
   fail('auth:active-admin', activeAdminError)
-} else if ((activeAdminCount ?? 0) === 0) {
+} else if ((activeAdmins?.length ?? 0) === 0) {
   pending('auth:active-admin', 'No active administrator profile exists yet.')
 } else {
-  pass('auth:active-admin', `${activeAdminCount} active administrator profile(s) found.`)
+  pass('auth:active-admin', `${activeAdmins?.length ?? 0} active administrator profile(s) found.`)
 }
 
 const { data: buckets, error: bucketError } = await serverClient.storage.listBuckets()
@@ -95,19 +98,23 @@ if (bucketError) {
   else pass('storage:application-documents', 'Private application-document bucket is available.')
 }
 
-const { count: publicOpportunityCount, error: publicOpportunityError } = await publicClient
+const { data: publicOpportunities, error: publicOpportunityError } = await publicClient
   .from('opportunities')
-  .select('id', { count: 'exact', head: true })
+  .select('id')
+  .limit(100)
 
 if (publicOpportunityError) fail('rls:published-content', publicOpportunityError)
-else pass('rls:published-content', `${publicOpportunityCount ?? 0} opportunity record(s) visible anonymously.`)
+else pass('rls:published-content', `${publicOpportunities?.length ?? 0} opportunity record(s) visible anonymously.`)
 
-const { count: publicApplicationCount, error: publicApplicationError } = await publicClient
+const { data: publicApplications, error: publicApplicationError } = await publicClient
   .from('applications')
-  .select('id', { count: 'exact', head: true })
+  .select('id')
+  .limit(1)
 
-if (publicApplicationError) fail('rls:private-submissions', publicApplicationError)
-else if ((publicApplicationCount ?? 0) > 0) fail('rls:private-submissions')
+if (publicApplicationError?.code === '42501') {
+  pass('rls:private-submissions', 'Anonymous access to private applications is denied by database privileges.')
+} else if (publicApplicationError) fail('rls:private-submissions', publicApplicationError)
+else if ((publicApplications?.length ?? 0) > 0) fail('rls:private-submissions')
 else pass('rls:private-submissions', 'No application records are visible anonymously.')
 
 for (const result of results) {

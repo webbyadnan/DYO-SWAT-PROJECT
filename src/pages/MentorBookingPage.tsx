@@ -13,8 +13,8 @@ export default function MentorBookingPage() {
           <p className="eyebrow">Mentor appointment</p>
           <h1>Book a mentor</h1>
           <p className="inner-hero__lead">
-            Choose a mentor and share what you want to discuss. This prototype request will later
-            connect to the admin appointment system.
+            Choose a published mentor and share what you want to discuss. DYO will review your
+            request and confirm availability.
           </p>
         </div>
       </section>

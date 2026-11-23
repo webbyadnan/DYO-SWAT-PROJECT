@@ -8,7 +8,7 @@ export type OpportunityCategory =
   | 'finance'
   | 'talent'
 
-export type OpportunityStatus = 'open' | 'closing' | 'sample' | 'closed'
+export type OpportunityStatus = 'open' | 'closing' | 'closed'
 export type OpportunityTone = 'default' | 'lime' | 'blue'
 export type OpportunityActionVariant = 'default' | 'dark'
 
@@ -78,11 +78,10 @@ export const opportunityStatusOptions: Array<FilterOption<OpportunityStatus | 'a
   { value: 'all', label: 'Any status' },
   { value: 'open', label: 'Open' },
   { value: 'closing', label: 'Closing soon' },
-  { value: 'sample', label: 'Sample listings' },
   { value: 'closed', label: 'Closed' },
 ]
 
-export const opportunities: Opportunity[] = [
+const opportunityRecords: Opportunity[] = [
   {
     id: 'youth-talent-registry',
     category: 'talent',
@@ -131,79 +130,11 @@ export const opportunities: Opportunity[] = [
     },
   },
   {
-    id: 'digital-ai-skills-lab',
-    category: 'training',
-    categoryLabel: 'Sample course & training',
-    status: 'sample',
-    statusLabel: 'Sample listing',
-    tone: 'default',
-    title: 'Digital & AI Skills Lab',
-    description: 'Foundational digital skills, responsible AI use and practical tools for learning and work.',
-    facts: [
-      { label: 'Eligibility', value: 'Basic literacy' },
-      { label: 'Age', value: '18 to 29' },
-      { label: 'Gender', value: 'All' },
-      { label: 'Location', value: 'Saidu Sharif' },
-      { label: 'Seats', value: '30' },
-      { label: 'Organizer', value: 'DYO Swat' },
-    ],
-    actions: [
-      { label: 'Details', to: '/opportunities/digital-ai-skills-lab', variant: 'default' },
-      { label: 'Preview form', to: '/apply', variant: 'dark' },
-    ],
-    detail: {
-      eyebrow: 'Courses & training',
-      lead: 'A structured sample opportunity showing how DYO Swat will present eligibility, seats, venue, deadlines and the complete application journey.',
-      note: {
-        strong: 'Sample record',
-        text: 'Program dates and capacity shown here are prototype content and must be confirmed before publication.',
-      },
-      about:
-        'The Digital & AI Skills Lab introduces practical digital workflows, online safety, productivity tools, responsible AI use and pathways for continued learning. Sessions combine instruction with guided exercises.',
-      learnings: [
-        'Digital productivity and online collaboration',
-        'Responsible use of AI-assisted tools',
-        'Research, communication and presentation skills',
-        'Online safety, privacy and misinformation awareness',
-        'Next steps for freelancing, study and employment',
-      ],
-      eligibility: [
-        'Resident of District Swat',
-        '18 to 29 years old on the closing date',
-        'Available for the full training schedule',
-        'Basic reading and smartphone or computer familiarity',
-        'Women and persons with disabilities are encouraged to apply',
-      ],
-      documents: [
-        'CNIC or Form-B copy',
-        'Recent photograph',
-        'Proof of Swat residence if requested',
-        'Education certificate where applicable',
-      ],
-      selectionSteps: [
-        'Submit the online application before the deadline.',
-        'Receive a reference number by email or SMS.',
-        'DYO staff review eligibility and documents.',
-        'Shortlisted applicants receive schedule confirmation.',
-        'Track progress using reference number and phone number.',
-      ],
-      sidebarFacts: [
-        { label: 'Age range', value: '18 to 29 years' },
-        { label: 'Gender', value: 'All genders' },
-        { label: 'Location', value: 'Jawan Markaz, Saidu Sharif' },
-        { label: 'Seats', value: '30 participants' },
-        { label: 'Organizer', value: 'District Youth Office Swat' },
-        { label: 'Deadline', value: 'To be confirmed by admin' },
-      ],
-      applyAction: { label: 'Apply now', to: '/apply' },
-    },
-  },
-  {
     id: 'beautician-course',
     category: 'training',
     categoryLabel: 'Official women’s training',
-    status: 'closing',
-    statusLabel: 'Deadline 18 Nov 2026',
+    status: 'closed',
+    statusLabel: 'Registration closed',
     tone: 'blue',
     title: 'One-Month Free Professional Beautician Course',
     description: 'A free professional course for young women, announced by District Youth Affairs Swat.',
@@ -213,7 +144,7 @@ export const opportunities: Opportunity[] = [
       { label: 'Gender', value: 'Female only' },
       { label: 'Venue', value: 'Lady Care Beauty Salon & Training Center' },
       { label: 'Area', value: 'College Colony, Saidu Sharif' },
-      { label: 'Apply', value: 'WhatsApp 0340-5015979' },
+      { label: 'Registration', value: 'Closed 18 Nov 2026' },
     ],
     actions: [
       {
@@ -221,7 +152,6 @@ export const opportunities: Opportunity[] = [
         href: 'https://www.facebook.com/dyoswat/posts/pfbid0Hk6JGmSrR1KFNhz65FimUkiwtjGgNUcyqGPzUuvnFYC5Pzbwg6eFDH8T7vsRPgoTl',
         variant: 'default',
       },
-      { label: 'Apply', to: '/apply', variant: 'dark' },
     ],
     detail: {
       eyebrow: 'Official women’s training',
@@ -243,10 +173,9 @@ export const opportunities: Opportunity[] = [
         'Proof of Swat residence if requested',
       ],
       selectionSteps: [
-        'Confirm the current deadline and seat availability with DYO Swat.',
-        'Submit the application with the required documents.',
-        'Receive a reference number and wait for confirmation.',
-        'Track progress using the reference number and phone number.',
+        'Registration closed on 18 November 2026.',
+        'Use the official post to review the published announcement.',
+        'Contact DYO Swat for information about future training batches.',
       ],
       sidebarFacts: [
         { label: 'Start date', value: '20 Nov 2026' },
@@ -254,68 +183,8 @@ export const opportunities: Opportunity[] = [
         { label: 'Gender', value: 'Female only' },
         { label: 'Venue', value: 'Lady Care Beauty Salon & Training Center' },
         { label: 'Area', value: 'College Colony, Saidu Sharif' },
-        { label: 'Apply', value: 'WhatsApp 0340-5015979' },
+        { label: 'Registration', value: 'Closed' },
       ],
-      applyAction: { label: 'Apply now', to: '/apply' },
-    },
-  },
-  {
-    id: 'business-idea-clinic',
-    category: 'entrepreneurship',
-    categoryLabel: 'Sample entrepreneurship',
-    status: 'sample',
-    statusLabel: 'Sample listing',
-    tone: 'default',
-    title: 'Business Idea Clinic',
-    description: 'Guidance for refining an idea, understanding customers and planning the first steps.',
-    facts: [
-      { label: 'Eligibility', value: 'Idea-stage founders' },
-      { label: 'Age', value: '18 to 29' },
-      { label: 'Gender', value: 'All' },
-      { label: 'Location', value: 'Jawan Markaz' },
-      { label: 'Seats', value: '20' },
-      { label: 'Organizer', value: 'DYO Swat' },
-    ],
-    actions: [
-      { label: 'Details', to: '/opportunities/business-idea-clinic', variant: 'default' },
-      { label: 'Preview form', to: '/apply', variant: 'dark' },
-    ],
-    detail: {
-      eyebrow: 'Entrepreneurship',
-      lead: 'Guidance for refining an idea, understanding customers and planning the first steps.',
-      note: {
-        strong: 'Sample record',
-        text: 'Session dates, trainers and capacity are prototype content and must be confirmed before publication.',
-      },
-      about:
-        'The Business Idea Clinic supports idea-stage founders with practical guidance on refining a concept, understanding customers and planning a first set of actions.',
-      eligibility: [
-        'Idea-stage founders',
-        '18 to 29 years old',
-        'Resident of District Swat',
-        'Available for the clinic schedule',
-      ],
-      documents: [
-        'CNIC or Form-B copy',
-        'Recent photograph',
-        'Proof of Swat residence if requested',
-      ],
-      selectionSteps: [
-        'Submit the online application before the deadline.',
-        'Receive a reference number by email or SMS.',
-        'DYO staff review eligibility and the submitted idea summary.',
-        'Shortlisted applicants receive schedule confirmation.',
-        'Track progress using reference number and phone number.',
-      ],
-      sidebarFacts: [
-        { label: 'Age range', value: '18 to 29 years' },
-        { label: 'Gender', value: 'All genders' },
-        { label: 'Location', value: 'Jawan Markaz' },
-        { label: 'Seats', value: '20 participants' },
-        { label: 'Organizer', value: 'District Youth Office Swat' },
-        { label: 'Deadline', value: 'To be confirmed by admin' },
-      ],
-      applyAction: { label: 'Apply now', to: '/apply' },
     },
   },
   {
@@ -367,7 +236,9 @@ export const opportunities: Opportunity[] = [
   },
 ]
 
-export const defaultApplyOpportunityId = 'digital-ai-skills-lab'
+export const opportunities: Opportunity[] = opportunityRecords
+
+export const defaultApplyOpportunityId = 'youth-talent-registry'
 
 export function getApplyOpportunity(opportunityId?: string | null): Opportunity | undefined {
   return (

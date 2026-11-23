@@ -3,7 +3,6 @@ import type { OpportunityStatus, OpportunityTone } from '../../data/opportunitie
 export const opportunityStatusClassNames: Record<OpportunityStatus, string> = {
   open: 'status-label',
   closing: 'status-label status-label--closing',
-  sample: 'status-label status-label--sample',
   closed: 'status-label status-label--closed',
 }
 

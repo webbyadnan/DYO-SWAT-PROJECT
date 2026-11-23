@@ -19,6 +19,9 @@ The Vercel serverless entry point is `api/index.ts`. It exposes:
 - `POST /api/public/application-status` — check an application using its reference number and normalized phone number.
 - `/api/internal/*` — protected operations API. Every request must include `Authorization: Bearer <Supabase access token>`.
 - `GET /api/internal/session` — returns the currently verified active administrator and is the first protected integration check.
+- `GET /api/internal/content/:kind` — list one validated admin content/settings collection.
+- `POST /api/internal/content/:kind` — create or update a validated record and write an audit event.
+- `GET /api/internal/content/media/upload-auth` — return a ten-minute ImageKit upload signature; never returns the private key.
 
 ## Authorization flow
 
@@ -38,9 +41,24 @@ SUPABASE_PUBLISHABLE_KEY
 SUPABASE_SECRET_KEY
 PUBLIC_CONTENT_ENABLED
 PUBLIC_SUBMISSIONS_ENABLED
+IMAGEKIT_PRIVATE_KEY
+IMAGEKIT_PUBLIC_KEY
+IMAGEKIT_URL_ENDPOINT
 ```
 
-They are read lazily on the server. The publishable key is constrained by RLS; the secret key bypasses RLS and must never use a `VITE_` prefix or appear in browser code, logs, responses or committed files. Both feature switches default to `false`.
+They are read lazily on the server. The publishable key is constrained by RLS; the Supabase secret and ImageKit private keys must never use a `VITE_` prefix or appear in browser code, logs, responses or committed files. The ImageKit public key and URL endpoint may fall back to the matching public `VITE_IMAGEKIT_*` settings. Both feature switches default to `false`.
+
+Transactional submission receipts additionally use these server-only settings:
+
+```text
+EMAIL_ENABLED=false
+RESEND_API_KEY
+EMAIL_FROM
+EMAIL_REPLY_TO
+APP_URL
+```
+
+`EMAIL_ENABLED` defaults to `false`. When enabled, the API renders a branded HTML and plain-text message, records a masked delivery row and calls Resend with a reference-based idempotency key. Email rejection is recorded but does not turn an already-saved public submission into an API failure. See `docs/EMAIL-SERVICE.md` for domain and production setup.
 
 ## Shared utilities
 
@@ -49,6 +67,7 @@ They are read lazily on the server. The publishable key is constrained by RLS; t
 - `_lib/audit.ts` writes typed audit events and fails closed when an audit insert fails.
 - `_lib/database.types.ts` is a temporary typed subset for foundation tables. Replace it with CLI-generated database types after a clean migration reset.
 - `_lib/publicSubmissions.ts` is the server-only submission gateway; route tests replace it with a typed in-memory gateway.
+- `_lib/adminContentData.ts` maps protected delivery/editorial DTOs to the existing Supabase schema, validates publication/date/media rules and creates ImageKit upload signatures.
 
 ## Public submission safeguards
 
@@ -60,9 +79,9 @@ They are read lazily on the server. The publishable key is constrained by RLS; t
 - Status lookup requires both the application reference and normalized phone number and returns no applicant identity or internal notes.
 - Responses are non-cacheable and unexpected database details are not returned to clients.
 
-Private document uploads, distributed rate limiting/spam controls and transactional email are intentionally separate follow-up work and must be completed before production launch.
+Application documents use short-lived signed uploads to the private Supabase bucket. The server verifies stored size/type metadata, moves accepted files under the application ID and persists only protected metadata. Public submission routes use durable Supabase-backed counters keyed by a server-secret hash of the client address; raw addresses are never stored. Resend domain and controlled delivery checks have passed.
 
-The routes are disabled by default. Set the server-only `PUBLIC_SUBMISSIONS_ENABLED=true` only after migrations, live gateway tests and production anti-abuse controls pass. When disabled, these paths receive the normal API not-found response.
+The routes are disabled by default. Set the server-only `PUBLIC_SUBMISSIONS_ENABLED=true` with a strong unique `PUBLIC_RATE_LIMIT_SECRET` after the hosted migrations are applied. When disabled, these paths receive the normal API not-found response.
 
 ## Public content reads
 
@@ -82,4 +101,4 @@ Run the isolated API suite with:
 npm run test:api
 ```
 
-The suite compiles API/shared TypeScript into ignored `.tmp/api-test/` output and uses Node's built-in test runner over an ephemeral HTTP server. Supabase is replaced by typed injected gateways; no live credentials or database are used. It covers authentication, request IDs, cache controls, normalized validation/errors, audit failures, public submission receipts, phone normalization, opportunity availability, duplicate handling, private youth defaults and privacy-safe application status lookup.
+The suite compiles API/shared TypeScript into ignored `.tmp/api-test/` output and uses Node's built-in test runner over an ephemeral HTTP server. Supabase is replaced by typed injected gateways; no live credentials or database are used. It covers authentication, request IDs, cache controls, normalized validation/errors, audit failures, protected content CRUD contracts, publication rules, media metadata and ImageKit signing in addition to the public submission/read flows.

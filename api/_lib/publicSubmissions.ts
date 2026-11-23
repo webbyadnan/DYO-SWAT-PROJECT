@@ -1,6 +1,8 @@
 import type {
   ApplicationStatusLookup,
   ApplicationSubmission,
+  ApplicationUploadAuthorization,
+  ApplicationUploadRequest,
   AppointmentSubmission,
   ContactSubmission,
   PublicApplicationStatus,
@@ -8,6 +10,7 @@ import type {
   VolunteerSubmission,
   YouthRegistrationSubmission,
 } from '../../shared/submissions.js'
+import { randomUUID } from 'node:crypto'
 import { getSupabaseServerClient } from './supabaseServer.js'
 
 export type SubmissionFailureCode = 'duplicate_submission' | 'opportunity_unavailable' | 'invalid_relation'
@@ -20,6 +23,7 @@ export class SubmissionGatewayError extends Error {
 }
 
 export interface PublicSubmissionGateway {
+  createApplicationUploads(input: ApplicationUploadRequest): Promise<ApplicationUploadAuthorization>
   createApplication(input: ApplicationSubmission): Promise<SubmissionReceipt>
   createYouthRegistration(input: YouthRegistrationSubmission): Promise<SubmissionReceipt>
   createVolunteer(input: VolunteerSubmission): Promise<SubmissionReceipt>
@@ -44,6 +48,24 @@ function receipt(row: { reference_number: string; submitted_at: string }): Submi
 }
 
 export const publicSubmissionGateway: PublicSubmissionGateway = {
+  async createApplicationUploads(input) {
+    const client = getSupabaseServerClient()
+    const sessionId = randomUUID()
+    const documents: ApplicationUploadAuthorization['documents'] = []
+
+    for (const document of input.documents) {
+      const extension = document.mimeType === 'application/pdf' ? 'pdf' : document.mimeType === 'image/png' ? 'png' : 'jpg'
+      const storagePath = `pending/${sessionId}/${randomUUID()}.${extension}`
+      const { data, error } = await client.storage.from('application-documents').createSignedUploadUrl(storagePath, { upsert: false })
+      if (error) {
+        if (documents.length > 0) await client.storage.from('application-documents').remove(documents.map((item) => item.storagePath))
+        throw new Error('Private upload authorization failed.')
+      }
+      documents.push({ ...document, storagePath, token: data.token })
+    }
+
+    return { documents }
+  },
   async createApplication(input) {
     const client = getSupabaseServerClient()
     const { data: opportunity, error: opportunityError } = await client
@@ -63,6 +85,18 @@ export const publicSubmissionGateway: PublicSubmissionGateway = {
 
     if (outsideWindow) throw new SubmissionGatewayError('opportunity_unavailable')
 
+    for (const document of input.documents) {
+      const [folder, sessionId, fileName] = document.storagePath.split('/')
+      if (folder !== 'pending' || !sessionId || !fileName) throw new SubmissionGatewayError('invalid_relation')
+      const { data: files, error: listError } = await client.storage.from('application-documents').list(`${folder}/${sessionId}`, { search: fileName, limit: 2 })
+      const stored = files?.find((file) => file.name === fileName)
+      const storedSize = Number(stored?.metadata?.size ?? 0)
+      const storedMime = String(stored?.metadata?.mimetype ?? '')
+      if (listError || !stored || storedSize !== document.sizeBytes || storedMime !== document.mimeType) {
+        throw new SubmissionGatewayError('invalid_relation')
+      }
+    }
+
     const { data, error } = await client.from('applications').insert({
       opportunity_id: opportunity.id,
       full_name: input.fullName,
@@ -78,6 +112,31 @@ export const publicSubmissionGateway: PublicSubmissionGateway = {
 
     if (error) throwDatabaseFailure(error)
 
+    const movedDocuments: Array<{ from: string; to: string }> = []
+    for (const document of input.documents) {
+      const fileName = document.storagePath.split('/').at(-1) as string
+      const finalPath = `applications/${data.id}/${fileName}`
+      const { error: moveError } = await client.storage.from('application-documents').move(document.storagePath, finalPath)
+      if (moveError) {
+        await client.from('applications').delete().eq('id', data.id)
+        throw new Error('Private document finalization failed.')
+      }
+      movedDocuments.push({ from: document.storagePath, to: finalPath })
+      const { error: documentError } = await client.from('application_documents').insert({
+        application_id: data.id,
+        storage_path: finalPath,
+        document_type: document.category,
+        original_filename: document.originalFilename,
+        mime_type: document.mimeType,
+        size_bytes: document.sizeBytes,
+      })
+      if (documentError) {
+        await client.storage.from('application-documents').remove(movedDocuments.map((item) => item.to))
+        await client.from('applications').delete().eq('id', data.id)
+        throwDatabaseFailure(documentError)
+      }
+    }
+
     const { error: historyError } = await client.from('application_status_history').insert({
       application_id: data.id,
       to_status: 'new',
@@ -85,6 +144,7 @@ export const publicSubmissionGateway: PublicSubmissionGateway = {
     })
 
     if (historyError) {
+      await client.storage.from('application-documents').remove(movedDocuments.map((item) => item.to))
       await client.from('applications').delete().eq('id', data.id)
       throwDatabaseFailure(historyError)
     }

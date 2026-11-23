@@ -236,7 +236,6 @@ export function mentorFromApi(item: PublicMentor, index: number): Mentor {
     availability: nextSlot ? formatDate(nextSlot.startsAt) : 'Schedule on request',
     session: 'By appointment',
     tone: mentorTones[index % mentorTones.length] ?? 'default',
-    isDemo: false,
   }
 }
 

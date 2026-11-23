@@ -50,7 +50,7 @@ export default function SiteFooter() {
       </div>
       <div className="site-footer__bottom">
         <span>© {new Date().getFullYear()} District Youth Office Swat</span>
-        <span>Prototype preview · Profiles publish only after review and consent.</span>
+        <span>Youth profiles publish only after review and consent.</span>
       </div>
     </footer>
   )

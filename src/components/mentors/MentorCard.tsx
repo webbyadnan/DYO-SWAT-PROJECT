@@ -15,7 +15,7 @@ export default function MentorCard({ mentor, onBook }: MentorCardProps) {
       <div className="mentor-profile-card__head">
         <span className={`mentor-avatar${toneClass}`}>{mentor.initials}</span>
         <div>
-          <span className="demo-badge">{mentor.isDemo === false ? 'Verified mentor' : 'Demo profile'}</span>
+          <span className="verified-badge">Verified mentor</span>
           <h3>{mentor.name}</h3>
           <p>{mentor.role}</p>
         </div>
