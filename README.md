@@ -67,6 +67,8 @@ npm install
 npm run dev
 ```
 
+The Vite development server also mounts the existing Express API under `/api`, using server-only values from `.env.local`. This allows administrator authentication, protected workspace data and public submission flows to run locally without a separate API process. Only variables prefixed with `VITE_` are exposed to browser code.
+
 Create a local environment file for integration work:
 
 ```bash

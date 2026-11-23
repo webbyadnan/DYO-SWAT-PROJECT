@@ -1,5 +1,14 @@
 # Handoff log
 
+## 23 November 2026 - Local full-stack Vite runtime
+
+- Added a development-only Vite middleware that loads and mounts the existing TypeScript Express application for `/api/*` requests through Vite's server-side module loader.
+- Local administrator authentication and protected workspace requests now reach the real API instead of falling through to the React HTML shell.
+- Vite loads `.env.local` into the Node configuration process; normal Vite rules still prevent non-`VITE_` server secrets from being bundled into browser code.
+- Replaced Overview links that incorrectly reused sidebar navigation styles with dedicated responsive management cards, preventing the collapsed and overlapping text visible near tablet widths.
+- Verification passed with `npm run typecheck`, all 59 API tests and a production build.
+- The production Vercel serverless entry point and routing are unchanged.
+
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
 ## 2026-11-23 - Release data cleanup, submission security and live E2E verification

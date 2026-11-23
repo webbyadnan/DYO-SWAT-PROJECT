@@ -77,7 +77,57 @@ function Dashboard() {
     { label: 'Programs and events', detail: 'Create and publish verified opportunities and activities.', path: 'programs-events', icon: CalendarDays },
     { label: 'Media library', detail: 'Review imported DYO media before publication.', path: 'media', icon: GalleryHorizontalEnd },
   ]
-  return <main className="ops-main"><section className="ops-welcome"><div><span className="ops-kicker"><Sparkles size={14} />Live operations workspace</span><h1>Welcome, Administrator</h1><p>Choose a section to manage verified DYO Swat content and submissions.</p></div></section><section className="ops-panel"><div className="ops-panel__head"><div><span className="ops-kicker">Workspace</span><h2>Management areas</h2><p>Counts and activity appear only after records are received.</p></div></div><div className="ops-readiness__list">{workspaceLinks.map(item => { const Icon = item.icon; return <button className="ops-nav__item" type="button" key={item.path} onClick={() => void navigate(`${configuredBase}/${item.path}`)}><Icon size={18} /><span><strong>{item.label}</strong><small>{item.detail}</small></span><ChevronRight size={16} /></button> })}</div></section><section className="ops-panel ops-readiness"><div className="ops-readiness__top"><span><ShieldCheck size={25} /></span><div><strong>Protected live workspace</strong><small>Supabase authentication, database privacy and audit controls are enabled.</small></div></div></section></main>
+  return (
+    <main className="ops-main">
+      <section className="ops-welcome">
+        <div>
+          <span className="ops-kicker"><Sparkles size={14} />Live operations workspace</span>
+          <h1>Welcome, Administrator</h1>
+          <p>Choose a section to manage verified DYO Swat content and submissions.</p>
+        </div>
+      </section>
+
+      <section className="ops-panel ops-overview-panel">
+        <div className="ops-panel__head">
+          <div>
+            <span className="ops-kicker">Workspace</span>
+            <h2>Management areas</h2>
+            <p>Counts and activity appear only after real records are received.</p>
+          </div>
+        </div>
+        <div className="ops-management-grid">
+          {workspaceLinks.map(item => {
+            const Icon = item.icon
+            return (
+              <button
+                className="ops-management-card"
+                type="button"
+                key={item.path}
+                onClick={() => void navigate(`${configuredBase}/${item.path}`)}
+              >
+                <span className="ops-management-card__icon"><Icon size={20} /></span>
+                <span className="ops-management-card__copy">
+                  <strong>{item.label}</strong>
+                  <small>{item.detail}</small>
+                </span>
+                <ChevronRight size={17} aria-hidden="true" />
+              </button>
+            )
+          })}
+        </div>
+      </section>
+
+      <section className="ops-panel ops-readiness ops-overview-security">
+        <div className="ops-readiness__top">
+          <span><ShieldCheck size={25} /></span>
+          <div>
+            <strong>Protected live workspace</strong>
+            <small>Supabase authentication, database privacy and audit controls are enabled.</small>
+          </div>
+        </div>
+      </section>
+    </main>
+  )
 }
 
 function AdminShell() {

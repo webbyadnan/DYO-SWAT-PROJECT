@@ -11,6 +11,7 @@ Update the status and owner before beginning work. Valid statuses: `available`, 
 | Review and integrate teammate branches | complete | Integration owner | `main` |
 | Responsive and accessibility regression pass | complete | Codex | `codex/react-regression-deploy` |
 | Switch Vercel from static prototype to React | complete | Codex | `codex/react-regression-deploy` |
+| Local full-stack admin runtime and Overview layout repair | complete | Codex | `codex/local-admin-runtime-fix` |
 
 ## Member 1 — public content and media
 
