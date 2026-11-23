@@ -53,6 +53,31 @@ const answerValueSchema = z.union([
 const applicationAnswersSchema = z.record(z.string().trim().min(1).max(80), answerValueSchema)
   .refine((answers) => Object.keys(answers).length <= 30, 'Too many application answers.')
 
+export const applicationDocumentCategorySchema = z.enum(['identity', 'photo', 'certificate'])
+export const applicationDocumentMimeTypeSchema = z.enum(['application/pdf', 'image/jpeg', 'image/png'])
+const applicationDocumentSchema = z.object({
+  category: applicationDocumentCategorySchema,
+  originalFilename: compactText(1, 180),
+  mimeType: applicationDocumentMimeTypeSchema,
+  sizeBytes: z.number().int().min(1).max(10 * 1024 * 1024),
+  storagePath: z.string().regex(/^pending\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(?:pdf|jpg|png)$/),
+}).strict()
+
+export const applicationUploadRequestSchema = z.object({
+  documents: z.array(z.object({
+    category: applicationDocumentCategorySchema,
+    originalFilename: compactText(1, 180),
+    mimeType: applicationDocumentMimeTypeSchema,
+    sizeBytes: z.number().int().min(1).max(10 * 1024 * 1024),
+  }).strict()).min(2).max(3).superRefine((documents, context) => {
+    const categories = documents.map((document) => document.category)
+    if (!categories.includes('identity')) context.addIssue({ code: 'custom', message: 'Identity document is required.' })
+    if (!categories.includes('photo')) context.addIssue({ code: 'custom', message: 'Recent photograph is required.' })
+    if (new Set(categories).size !== categories.length) context.addIssue({ code: 'custom', message: 'Only one file per document category is allowed.' })
+  }),
+  website: honeypotField,
+}).strict()
+
 export const applicationSubmissionSchema = z.object({
   opportunitySlug: slugSchema,
   ...commonPersonFields,
@@ -62,6 +87,12 @@ export const applicationSubmissionSchema = z.object({
   address: optionalText(500),
   district: compactText(2, 80).default('Swat'),
   answers: applicationAnswersSchema.default({}),
+  documents: z.array(applicationDocumentSchema).min(2).max(3).superRefine((documents, context) => {
+    const categories = documents.map((document) => document.category)
+    if (!categories.includes('identity')) context.addIssue({ code: 'custom', message: 'Identity document is required.' })
+    if (!categories.includes('photo')) context.addIssue({ code: 'custom', message: 'Recent photograph is required.' })
+    if (new Set(categories).size !== categories.length) context.addIssue({ code: 'custom', message: 'Only one file per document category is allowed.' })
+  }),
   acceptedPrivacy: z.literal(true),
   website: honeypotField,
 }).strict()
@@ -135,6 +166,7 @@ export const applicationStatusLookupSchema = z.object({
 }).strict()
 
 export type ApplicationSubmission = z.infer<typeof applicationSubmissionSchema>
+export type ApplicationUploadRequest = z.infer<typeof applicationUploadRequestSchema>
 export type YouthRegistrationSubmission = z.infer<typeof youthRegistrationSchema>
 export type VolunteerSubmission = z.infer<typeof volunteerSubmissionSchema>
 export type AppointmentSubmission = z.infer<typeof appointmentSubmissionSchema>
@@ -144,6 +176,17 @@ export type ApplicationStatusLookup = z.infer<typeof applicationStatusLookupSche
 export interface SubmissionReceipt {
   referenceNumber: string
   submittedAt: string
+}
+
+export interface ApplicationUploadAuthorization {
+  documents: Array<{
+    category: z.infer<typeof applicationDocumentCategorySchema>
+    originalFilename: string
+    mimeType: z.infer<typeof applicationDocumentMimeTypeSchema>
+    sizeBytes: number
+    storagePath: string
+    token: string
+  }>
 }
 
 export interface PublicApplicationStatus {

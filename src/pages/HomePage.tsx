@@ -62,7 +62,7 @@ export default function HomePage() {
           <div><p className="eyebrow">Open registrations</p><h2 id="open-title">Available now</h2></div>
           <ButtonLink to="/opportunities">Browse all opportunities</ButtonLink>
         </div>
-        <div className="prototype-note"><strong>Official source + prototype pathways</strong><span>Program availability and deadlines will be managed through the DYO admin panel.</span></div>
+        <div className="prototype-note"><strong>Official DYO information</strong><span>Confirm current availability and deadlines before applying.</span></div>
         <div className="registration-grid">{registrations.map((item) => <RegistrationCard key={item.id} item={item} />)}</div>
       </section>
 

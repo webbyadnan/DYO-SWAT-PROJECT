@@ -1,4 +1,4 @@
-// Local demo data. ONE record per event: the Events page cards and the Event Detail page both read from EVENTS.
+// Official-source event records used by the Events page and Event Detail page.
 // To change an event's official post/report link, edit its `officialSource` below (one place).
 
 export const GALLERY_IMAGE_BASE = "/assets/images/gallery"; // copy images to public/assets/images/gallery/
@@ -43,62 +43,13 @@ const FB_POST =
   "https://www.facebook.com/dyoswat/posts/pfbid0VG2BWHQUKgacooERT52hYRdWGMZk99dqeXeinsxksLWKK9FYWKgmSzm4dG7hKuMbl";
 const JUNE_REPORT = "https://kpyouthaffairs.gov.pk/media/2943/mpr-june-2025.pdf";
 
-export const EVENTS: EventRecord[] = [
-  // ---------- Upcoming ----------
-  {
-    id: "cv-interview-skills-clinic",
-    title: "CV & Interview Skills Clinic",
-    category: "Career development event",
-    status: "completed",
-    summary: "Jawan Markaz, Saidu Sharif · 10:00 AM–12:00 PM · Past sample event",
-    // no officialSource yet (sample event) - add one here when a real post exists
-    detail: {
-      lead: "A guided session to help young people strengthen their CVs, prepare for interviews and understand professional communication.",
-      note: { title: "Sample event", text: "Confirm date, venue, facilitator and capacity before publication." },
-      sections: [
-        {
-          heading: "What to expect",
-          paragraphs: [
-            "The clinic includes a practical CV review, common interview questions, short exercises and time for participant questions.",
-          ],
-        },
-        {
-          heading: "Who should attend",
-          items: [
-            "Students and recent graduates",
-            "Young job seekers preparing applications",
-            "Participants aged 18–29 from District Swat",
-          ],
-        },
-        {
-          heading: "Venue and directions",
-          paragraphs: [
-            "Jawan Markaz / DYO Swat facilities near Sports Complex, Grassy Ground, Saidu Sharif. The final registration confirmation will include the room and arrival instructions.",
-          ],
-          link: { label: "Open directions and contact details →", to: "/contact" },
-        },
-        {
-          heading: "Reminders",
-          paragraphs: [
-            "Registered participants can receive an email or SMS reminder before the event. Reminder preferences are selected during registration.",
-          ],
-        },
-      ],
-      facts: [
-        { label: "Date", value: "14 November 2026 · Sample" },
-        { label: "Time", value: "10:00 AM–12:00 PM" },
-        { label: "Venue", value: "Jawan Markaz, Saidu Sharif" },
-        { label: "Participant limit", value: "40" },
-        { label: "Organizer", value: "DYO Swat" },
-      ],
-    },
-  },
+const eventRecords: EventRecord[] = [
   {
     id: "professional-beautician-course",
     title: "Professional Beautician Course begins",
     category: "Training program",
-    status: "upcoming",
-    statusLabel: "Apply by 18 Nov",
+    status: "completed",
+    statusLabel: "Started 20 Nov",
     date: { day: "20", monthYear: "Nov · 2026" },
     summary:
       "Lady Care Beauty Salon & Training Center, College Colony near Girls Degree College, Saidu Sharif · Female only",
@@ -112,7 +63,7 @@ export const EVENTS: EventRecord[] = [
         title: "Official source",
         text: "Details come from the official DYO Swat Facebook post. Confirm fees, duration and eligibility before publication.",
       },
-      registration: { status: "Open", note: "Apply by 18 Nov" },
+      registration: { status: "Closed", note: "Registration closed 18 Nov" },
       sections: [
         {
           heading: "Course details",
@@ -129,7 +80,7 @@ export const EVENTS: EventRecord[] = [
         { label: "Venue", value: "Lady Care Beauty Salon & Training Center, Saidu Sharif" },
         { label: "Audience", value: "Female only" },
       ],
-      register: { to: "/opportunities", label: "View opportunities" },
+      register: { to: "/opportunities", label: "View current opportunities" },
     },
   },
 
@@ -226,5 +177,7 @@ export const EVENTS: EventRecord[] = [
     officialSource: { label: "Official progress report →", url: JUNE_REPORT },
   },
 ];
+
+export const EVENTS: EventRecord[] = eventRecords.filter((event) => Boolean(event.officialSource));
 
 export const findEvent = (id?: string) => EVENTS.find((e) => e.id === id);

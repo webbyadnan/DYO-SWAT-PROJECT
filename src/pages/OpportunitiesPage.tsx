@@ -81,15 +81,6 @@ export default function OpportunitiesPage() {
           error={opportunityRequest.error ?? programRequest.error}
           isLoading={opportunityRequest.isLoading || programRequest.isLoading}
         />
-        {!opportunityRequest.isLive ? (
-          <div className="prototype-note">
-            <strong>First-print prototype</strong>
-            <span>
-              The beautician course below is taken from the official DYO Swat Facebook announcement.
-              Other pathway cards show how future admin-managed listings will appear.
-            </span>
-          </div>
-        ) : null}
 
         <div className="directory-toolbar" aria-label="Opportunity filters">
           <label className="field-label">

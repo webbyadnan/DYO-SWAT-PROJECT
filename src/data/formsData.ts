@@ -55,31 +55,3 @@ export const applicationConfirmationOptions: FormOption[] = [
   { value: 'email', label: 'Email' },
   { value: 'both', label: 'Both SMS and email' },
 ]
-
-export interface StatusStep {
-  step: string
-  title: string
-  description: string
-  status: string
-}
-
-export const mockApplicationStatusSteps: StatusStep[] = [
-  {
-    step: '1',
-    title: 'Application received',
-    description: 'Form and documents submitted.',
-    status: 'Complete',
-  },
-  {
-    step: '2',
-    title: 'Eligibility review',
-    description: 'DYO staff check criteria and documents.',
-    status: 'In progress',
-  },
-  {
-    step: '3',
-    title: 'Final decision',
-    description: 'Confirmation or next steps sent by SMS/email.',
-    status: 'Pending',
-  },
-]

@@ -2,6 +2,20 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 2026-11-23 - Release data cleanup, submission security and live E2E verification
+
+**Owner:** Codex / Integration owner
+**Branch:** `codex/admin-content-api-integration`
+**Status:** release implementation complete; deployment target configuration pending
+
+- Created and verified the first active single-role Supabase administrator. Password sign-in and authenticated profile access passed.
+- Removed fabricated public/admin records and browser-generated references. Preserved verified DYO/Facebook content, published the official Youth Talent Registry opportunity and retained 56 ImageKit assets as unpublished editorial drafts.
+- Connected public registration, volunteer, contact, appointment, application and status flows to runtime-validated APIs.
+- Added short-lived signed uploads for required identity/photo and optional certificate files. Files stay in private Supabase Storage, are verified for stored size/type, moved under the accepted application ID and exposed to admins only through expiring authorized links.
+- Applied the seventh hosted migration with a private hashed-IP counter and security-definer rate-limit function. Every public submission/status/upload route now fails closed and returns `429` plus `Retry-After` when limited.
+- A disposable real E2E flow passed: signed upload, storage write, application receipt, status lookup, protected metadata, Resend provider acceptance and delivery logging. The application, files, delivery log and rate counters were removed afterward.
+- No commit, push or Vercel deployment was performed.
+
 ## 2026-11-22 - A1-3 integration-owner takeover
 
 **Owner:** Integration owner / AI agent

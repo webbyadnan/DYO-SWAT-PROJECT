@@ -10,6 +10,7 @@ import type {
 } from '../shared/submissions.js'
 import { SubmissionGatewayError, type PublicSubmissionGateway } from './_lib/publicSubmissions.js'
 import { createApiApp } from './index.js'
+import type { PublicRateLimiter } from './_lib/publicRateLimit.js'
 
 interface ErrorResponseBody {
   error: { code: string; message: string }
@@ -21,12 +22,18 @@ const receipt: SubmissionReceipt = {
   submittedAt: '2026-11-17T10:00:00.000Z',
 }
 
+const applicationDocuments = [
+  { category: 'identity', originalFilename: 'identity.pdf', mimeType: 'application/pdf', sizeBytes: 1200, storagePath: 'pending/123e4567-e89b-12d3-a456-426614174000/123e4567-e89b-12d3-a456-426614174001.pdf' },
+  { category: 'photo', originalFilename: 'photo.jpg', mimeType: 'image/jpeg', sizeBytes: 1400, storagePath: 'pending/123e4567-e89b-12d3-a456-426614174000/123e4567-e89b-12d3-a456-426614174002.jpg' },
+] as const
+
 function unused(name: string): never {
   throw new Error(`${name} should not be called`)
 }
 
 function createGateway(overrides: Partial<PublicSubmissionGateway> = {}): PublicSubmissionGateway {
   return {
+    async createApplicationUploads() { return unused('createApplicationUploads') },
     async createApplication() { return unused('createApplication') },
     async createYouthRegistration() { return unused('createYouthRegistration') },
     async createVolunteer() { return unused('createVolunteer') },
@@ -48,8 +55,9 @@ async function requestApi(
   path: string,
   body: unknown,
   enabled = true,
+  publicRateLimiter?: PublicRateLimiter,
 ): Promise<Response> {
-  const app = createApiApp({ publicSubmissions: gateway, enablePublicSubmissions: enabled })
+  const app = createApiApp({ publicSubmissions: gateway, enablePublicSubmissions: enabled, publicRateLimiter })
   const server = await new Promise<Server>((resolve) => {
     const listeningServer = app.listen(0, '127.0.0.1', () => resolve(listeningServer))
   })
@@ -78,6 +86,41 @@ test('public submission routes are concealed when the release switch is disabled
   assert.equal(body.error.code, 'not_found')
 })
 
+test('private application upload authorizations are validated and returned without server credentials', async () => {
+  const gateway = createGateway({
+    async createApplicationUploads(input) {
+      assert.equal(input.documents.length, 2)
+      return {
+        documents: input.documents.map((document, index) => ({
+          ...document,
+          storagePath: `pending/123e4567-e89b-12d3-a456-426614174000/123e4567-e89b-12d3-a456-42661417400${index + 1}.${document.mimeType === 'application/pdf' ? 'pdf' : 'jpg'}`,
+          token: `signed-upload-${index + 1}`,
+        })),
+      }
+    },
+  })
+  const response = await requestApi(gateway, '/api/public/application-uploads', {
+    documents: [
+      { category: 'identity', originalFilename: 'identity.pdf', mimeType: 'application/pdf', sizeBytes: 1200 },
+      { category: 'photo', originalFilename: 'photo.jpg', mimeType: 'image/jpeg', sizeBytes: 1400 },
+    ],
+    website: '',
+  })
+  const body = await response.json() as { data: { documents: Array<{ token: string }> } }
+  assert.equal(response.status, 201)
+  assert.equal(body.data.documents.length, 2)
+  assert.match(body.data.documents[0].token, /^signed-upload-/)
+})
+
+test('public submission rate limits return a retry interval before gateway access', async () => {
+  const limiter: PublicRateLimiter = { async check() { return { allowed: false, retryAfterSeconds: 120 } } }
+  const response = await requestApi(createGateway(), '/api/public/contact', {}, true, limiter)
+  const body = await readError(response)
+  assert.equal(response.status, 429)
+  assert.equal(response.headers.get('retry-after'), '120')
+  assert.equal(body.error.code, 'rate_limited')
+})
+
 test('application submission validates, normalizes the phone and returns a receipt', async () => {
   let captured: ApplicationSubmission | undefined
   const gateway = createGateway({
@@ -93,6 +136,7 @@ test('application submission validates, normalizes the phone and returns a recei
     phone: '0300 1234567',
     district: 'Swat',
     answers: { education: 'Intermediate', available: true },
+    documents: applicationDocuments,
     acceptedPrivacy: true,
   })
   const body = await response.json() as { data: SubmissionReceipt; meta: { requestId: string } }
@@ -126,6 +170,7 @@ test('closed or unpublished opportunities return a stable conflict response', as
     opportunitySlug: 'closed-course',
     fullName: 'Demo Applicant',
     phone: '+923001234567',
+    documents: applicationDocuments,
     acceptedPrivacy: true,
   })
   const body = await readError(response)

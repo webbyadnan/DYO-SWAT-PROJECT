@@ -32,11 +32,11 @@ Update the status and owner before beginning work. Valid statuses: `available`, 
 
 | Task | Status |
 | --- | --- |
-| Supabase schema and authentication | in progress |
-| ImageKit upload and delivery integration | planned |
+| Supabase schema and authentication | hosted migrations, first active administrator and authenticated profile check complete |
+| ImageKit upload and delivery integration | code complete; 56 official high-resolution Facebook assets registered as draft media for editorial review |
 | Vercel serverless Express API | in review; public submission endpoints implemented on `codex/public-submission-api` |
 | Operations dashboard and single-admin authorization | routed UI foundation complete; auth after schema/API foundation |
-| Email/SMS notifications | planned |
+| Email/SMS notifications | Resend email foundation, domain and controlled real delivery verified |
 | Production security, backups and monitoring | planned |
 
 ## Backend and admin foundation — three-member assignment
@@ -61,8 +61,10 @@ Complete foundation tasks before feature tasks that depend on them. Every branch
 | B0-2 | Vercel API router, request validation, error/reference utilities, RLS/RBAC and invite-only admin auth | in progress; branch depends on B0-1 | Codex / Integration owner | `codex/api-auth-foundation` |
 | B0-2A | Public application, youth, volunteer, appointment, contact and status APIs | in review; isolated tests pass, live database verification deferred | Codex / Integration owner | `codex/public-submission-api` |
 | B0-2B | Published opportunities, programs, events, news, officers, services, mentors and youth-profile read APIs | in review; isolated tests pass, live database verification deferred | Codex / Integration owner | `codex/public-content-api` |
-| B0-2C | Connect public React content pages to typed APIs with approved demo fallback | in review; excludes all admin files | Codex / Integration owner | `codex/public-content-react` |
-| B0-2E | Verify hosted Supabase schema, Auth administration, RLS visibility and private document storage without exposing records | complete; hosted checks pass, first active-admin invitation pending | Codex / Integration owner | `codex/supabase-runtime-auth` |
+| B0-2C | Connect public React content pages to typed APIs with verified official-source fallback | in review; excludes all admin files | Codex / Integration owner | `codex/public-content-react` |
+| B0-2E | Verify hosted Supabase schema, Auth administration, RLS visibility and private document storage without exposing records | complete; six migrations, hosted checks and first active administrator verified | Codex / Integration owner | `codex/supabase-runtime-auth` |
+| B0-2F | Resend transactional email service, global template and submission receipts | complete; domain and controlled real delivery verified | Codex / Integration owner | `codex/admin-content-api-integration` |
+| B0-2G | Remove fabricated records and connect all public forms to live APIs | complete; private signed application uploads and durable rate limits verified end to end | Codex / Integration owner | `codex/admin-content-api-integration` |
 | B0-3 | Integrate member branches, run security/regression checks and control production data/deployment changes | blocked by B0-2 | Integration owner | `main` |
 
 ### Sana Abdus Salam — admin content and media
@@ -71,7 +73,7 @@ Complete foundation tasks before feature tasks that depend on them. Every branch
 | --- | --- | --- | --- | --- |
 | A1-1 | Content and delivery management | complete; reviewed and merged in PR #1 | Sana Abdus Salam | `feature/admin-content-delivery` |
 | A1-2 | Editorial, media and site settings | complete; reviewed and merged in PR #2, live uploads blocked by B0-2 | Sana Abdus Salam | `feature/admin-media-settings` |
-| A1-3 | Live content, programs, events, media and site-settings integration | code complete locally; hosted migrations/admin smoke test pending confirmation | Integration owner / AI agent | `codex/admin-content-api-integration` |
+| A1-3 | Live content, programs, events, media and site-settings integration | hosted schema, 56 draft media records and active-admin verification complete | Integration owner / AI agent | `codex/admin-content-api-integration` |
 
 #### A1-1 — Content and delivery management
 

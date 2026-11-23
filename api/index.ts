@@ -12,6 +12,8 @@ import type { PublicContentGateway } from './_lib/publicContent.js'
 import type { AdminDataGateway } from './_lib/adminData.js'
 import { createAdminContentRouter } from './routes/adminContent.js'
 import type { AdminContentGateway } from './_lib/adminContentData.js'
+import type { TransactionalEmailService } from './_lib/emailService.js'
+import { allowAllPublicRateLimiter, supabasePublicRateLimiter, type PublicRateLimiter } from './_lib/publicRateLimit.js'
 
 interface HealthData {
   status: 'ok'
@@ -33,6 +35,8 @@ interface ApiAppOptions {
   publicContent?: PublicContentGateway
   enablePublicContent?: boolean
   adminContent?: AdminContentGateway
+  emailService?: TransactionalEmailService
+  publicRateLimiter?: PublicRateLimiter
 }
 
 export function createApiApp(options: ApiAppOptions = {}) {
@@ -57,7 +61,9 @@ export function createApiApp(options: ApiAppOptions = {}) {
     app.use('/api/public', createPublicContentRouter(options.publicContent))
   }
   if (options.enablePublicSubmissions ?? arePublicSubmissionsEnabled()) {
-    app.use('/api/public', createPublicRouter(options.publicSubmissions))
+    const rateLimiter = options.publicRateLimiter
+      ?? (options.publicSubmissions ? allowAllPublicRateLimiter : supabasePublicRateLimiter)
+    app.use('/api/public', createPublicRouter(options.publicSubmissions, options.emailService, rateLimiter))
   }
   app.use('/api/internal/content', createAdminContentRouter(
     options.internalAuthorization ?? requireActiveAdmin,

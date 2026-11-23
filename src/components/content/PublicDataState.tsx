@@ -9,8 +9,8 @@ export default function PublicDataState({ error, isLoading }: PublicDataStatePro
 
   return (
     <div className="prototype-note" role="status">
-      <strong>Showing the approved preview</strong>
-      <span>Live records are temporarily unavailable. The reviewed prototype content remains visible.</span>
+      <strong>Latest records unavailable</strong>
+      <span>Please try again shortly or contact DYO Swat for current information.</span>
     </div>
   )
 }

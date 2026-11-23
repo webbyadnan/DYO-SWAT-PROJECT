@@ -35,28 +35,28 @@ Youth profiles remain private by default and may be published only after DYO rev
 - Strict TypeScript checking is required across frontend components, shared models and future API handlers.
 - The homepage, shared header, shared footer and route foundation exist under `src/`.
 - Opportunities, opportunity detail and program detail pages are implemented under `src/pages/` with typed data and reusable cards.
-- Services, Jawan Markaz, mentors, mentor booking and contact are reviewed and complete, with reusable cards, a shared appointment dialog and mock form references.
-- Youth registration, apply, volunteer and application status are implemented with the same shared accessible modal, reusable form controls and mock `REG-`/`APP-`/`VOL-` references.
+- Services, Jawan Markaz, mentors, mentor booking and contact are reviewed and complete, with reusable cards and a shared appointment dialog.
+- Youth registration, volunteer, contact, appointment, application and application-status forms call runtime-validated public APIs and show server-issued references. Application documents use private signed Supabase uploads and are finalized server-side.
 - All planned public routes have reviewed React implementations. The migration placeholder was removed and unknown paths now show a dedicated React not-found page.
 - `static-site/` is the approved content and visual source of truth.
 - Vercel is configured to serve the React SPA with deep-link fallback to `index.html`.
 - `scripts/copy-static-prototype.mjs` retains the approved prototype in the Vite output as reference material.
 - Public Supabase and ImageKit configuration plus server-only credentials are stored locally in ignored environment configuration.
 - The Express TypeScript API foundation provides health, not-found and normalized error responses, a server-only Supabase client, verified bearer sessions and active-admin protection for internal routes.
-- Validated public APIs now cover applications, youth registrations, volunteers, appointments, contact messages and reference-plus-phone application status lookup. Public forms are not connected to them yet.
+- Validated public APIs cover applications, youth registrations, volunteers, appointments, contact messages and reference-plus-phone application status lookup. All public forms except the document-bearing application flow are connected.
 - RLS-backed public reads cover published opportunities, programs/batches, events, news, officers, services, mentors/availability and consent-approved youth projections.
-- Public React content pages now consume those typed read contracts and retain approved prototype data only as a recoverable fallback until the default-off API is enabled. Public submission forms remain mocked.
+- Public React content pages consume those typed read contracts and retain only verified official-source local records as an availability fallback. Invented public and admin records have been removed.
 - The operations interface uses Radix UI primitives, ShadCN-style local components and Lucide icons. Its routed foundation includes Applications, Youth Registry, Volunteers, Programs & Events, Content, Media and Settings sections. The guarded route is enabled only when `VITE_ADMIN_BASE_PATH` is configured and requires a verified active administrator session.
-- Submission review queues and detail views live under `src/admin/reviews/`. They use typed demo records and a replaceable adapter, keep youth profiles private until consent and approval are recorded, represent documents only as protected metadata, and simulate every mutation in memory.
+- Submission review queues and detail views live under `src/admin/reviews/`. Their authenticated API adapter keeps youth profiles private until consent and approval are recorded and represents documents only as protected metadata.
 - Service request queues and operations log views live under `src/admin/operations/`. Five typed request queues cover mentor appointments, Jawan Markaz/facility requests, contact messages, complaints/suggestions and partnership requests with search, filters, assignment, internal notes, response state and archive controls. Notification records show masked recipients, delivery state, failure reasons and confirmation-based simulated retries. Status-history and audit-log views are append-only, expose request IDs in errors, and intentionally define no fields for secrets or raw payloads.
 - Review and operations adapters now call protected internal APIs with the active Supabase access token. The server verifies active-admin status on every request, validates input, paginates and filters records, records audit/status history, and returns normalized errors with request IDs. Notification retry dispatch is server-controlled and recipient details remain masked in the browser.
 - Delivery and editorial adapters now call protected `/api/internal/content/*` routes instead of session-only demo stores. Typed mappings cover opportunities, programs/batches, events, news/notices, projects, officers, services, mentors, media/galleries and homepage/office/website settings.
 - Admin media uploads go directly to ImageKit using ten-minute HMAC-SHA1 authentication generated by the server. Upload progress and retry are shown in React; only public delivery metadata is persisted after success, and publishable assets require alt text and credit.
 - Youth publication remains consent- and approval-gated in both the browser and API. Applicant documents are exposed to admins as metadata plus short-lived authorized links; private bucket credentials and admin secrets never enter browser responses.
-- Ordered Supabase migrations now define the core domain schema, explicit RLS/grants, consent-gated public youth projection and private applicant-document bucket. Safe seed data stays unpublished and contains no real people.
+- Ordered Supabase migrations define the live hosted domain schema, explicit RLS/grants, consent-gated public youth projection and private applicant-document bucket. No fabricated seed records are shown on the public or admin website.
 - Supabase Auth sign-in, recovery, sign-out, session restoration/refresh and the protected route guard live under `src/admin/auth/`. Every protected screen is verified through `/api/internal/session` before rendering; missing, expired or inactive sessions use sign-in, concealed not-found or retry states, and redirect-back is limited to the configured admin base path.
 - There is no public administrator registration and no additional role: `admin` is the single full-access role.
-- Hosted runtime verification confirms the Auth administration API and private `application-documents` bucket, but normal PostgREST reads currently return `PGRST205` because the application migrations are not present in the hosted schema cache. The migrations, first active administrator profile and live protected-session check remain deployment gates.
+- Hosted runtime verification confirms all seven migrations, 40 tables, Auth administration, the first active administrator, private storage, public/private RLS, durable rate limiting and the verified Youth Talent Registry opportunity.
 
 ## Planned backend architecture
 
@@ -72,19 +72,17 @@ Proposed data modules include opportunities, programs/batches, applications, app
 
 ## Current priorities
 
-1. Review the completed A1-3 admin content/media integration and finish the public-form React adapter integration.
-2. Apply the reviewed migrations to the hosted Supabase project after explicit runtime/deployment confirmation.
-3. Invite the first administrator, add the matching active profile and complete the protected-session smoke test.
-4. Complete cross-browser/accessibility regression testing and production anti-abuse controls.
-5. Deploy only after the user confirms the runtime and deployment phase.
+1. Publish only reviewed official content and media with captions, alt text, credit and consent checks.
+2. Complete the final production build and cross-browser accessibility smoke checks.
+3. Configure the verified environment in Vercel and deploy after the integration owner confirms the target project.
 
 ## Admin API integration
 
-The A1-3 integration-owner branch replaces the approved delivery/editorial demo adapters without redesigning their UI. The protected API is implemented in dedicated modules and uses the already merged A2-4 authentication boundary. Hosted runtime mutation checks remain blocked until migrations and the first active administrator are explicitly approved.
+The A1-3 integration-owner branch replaces the delivery/editorial in-memory adapters without redesigning their UI. The protected API uses the A2-4 authentication boundary. Hosted migrations, administrator creation and authenticated sign-in/profile verification are complete.
 
-## Deferred runtime checkpoint
+## Runtime checkpoint
 
-When Docker/Supabase tooling is available, run a clean `supabase db reset` and `supabase db lint`, apply the reviewed migrations to a safe development project, invite the first Supabase Auth administrator, insert the matching active `admin_profiles` row through a controlled server-side operation, and verify `GET /api/internal/session` for missing, invalid, inactive and active-admin sessions. Do not configure `VITE_ADMIN_BASE_PATH` in a production deployment before this checkpoint passes.
+All seven reviewed migrations are applied to the hosted project. The private document bucket, public/private RLS, first active administrator, authenticated profile read, rate limiting and a disposable upload/application/status/email E2E flow have passed. The disposable record and files were removed after verification.
 
 ## Non-negotiable constraints
 

@@ -12,6 +12,7 @@
     "db:runtime-check": "node --env-file-if-exists=.env.local scripts/check-supabase-runtime.mjs",
     "db:ensure-storage": "node --env-file-if-exists=.env.local scripts/ensure-supabase-storage.mjs",
     "test:api": "tsc -p tsconfig.api-test.json && node --test .tmp/api-test/api/*.test.js",
+    "test:release": "npm run typecheck && npm run test:api && npm run build && npm run db:check",
     "check": "npm run build"
   },
   "dependencies": {

@@ -709,6 +709,10 @@ export type Database = {
     Views: Record<string, never>
     Functions: {
       is_active_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      consume_public_rate_limit: {
+        Args: { p_scope: string; p_key_hash: string; p_window_seconds: number; p_request_limit: number }
+        Returns: Array<{ allowed: boolean; retry_after_seconds: number }>
+      }
     }
     Enums: { admin_role: 'admin' }
     CompositeTypes: Record<string, never>

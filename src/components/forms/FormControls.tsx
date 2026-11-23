@@ -206,9 +206,9 @@ export function FormActions({ children }: { children: ReactNode }) {
   return <div className="form-actions">{children}</div>
 }
 
-export function FormSubmitButton({ children }: { children: ReactNode }) {
+export function FormSubmitButton({ children, disabled = false }: { children: ReactNode; disabled?: boolean }) {
   return (
-    <button className="button button--dark" type="submit">
+    <button className="button button--dark" type="submit" disabled={disabled}>
       {children}
       <ArrowRight className="ui-icon" aria-hidden="true" />
     </button>

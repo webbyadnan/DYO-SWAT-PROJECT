@@ -6,21 +6,35 @@ import {
   FormSubmitButton,
   TextField,
 } from './FormControls'
-import { mockApplicationStatusSteps } from '../../data/formsData'
-import { useScrollToMessage } from './useMockSubmission'
+import { useScrollToMessage } from './useScrollToMessage'
+import { findApplicationStatus, PublicSubmissionError, type ApplicationStatusResult } from '../../lib/publicSubmissionsApi'
 
 export default function ApplicationStatusForm() {
-  const [checked, setChecked] = useState(false)
-  const messageRef = useScrollToMessage(checked)
+  const [result, setResult] = useState<ApplicationStatusResult | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [submitting, setSubmitting] = useState(false)
+  const messageRef = useScrollToMessage(Boolean(result || error))
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-
-    if (!event.currentTarget.reportValidity()) {
-      return
+    const form = event.currentTarget
+    if (!form.reportValidity()) return
+    const data = new FormData(form)
+    setSubmitting(true)
+    setError(null)
+    setResult(null)
+    try {
+      setResult(await findApplicationStatus({
+        referenceNumber: String(data.get('reference') ?? ''),
+        phone: String(data.get('phone') ?? ''),
+      }))
+    } catch (submissionError) {
+      setError(submissionError instanceof PublicSubmissionError
+        ? submissionError.message
+        : 'The application status could not be checked. Please try again.')
+    } finally {
+      setSubmitting(false)
     }
-
-    setChecked(true)
   }
 
   return (
@@ -46,32 +60,18 @@ export default function ApplicationStatusForm() {
         </FormSection>
 
         <FormActions>
-          <FormSubmitButton>Check status</FormSubmitButton>
+          <FormSubmitButton disabled={submitting}>{submitting ? 'Checking…' : 'Check status'}</FormSubmitButton>
         </FormActions>
       </form>
 
-      <FormMessage visible={checked} messageRef={messageRef}>
-        <strong>Prototype status result</strong>
-        <span className="reference-number">Under review</span>
-        <p>
-          Your application has been received and is awaiting administrative review. No action is
-          required at this stage.
-        </p>
-        <div className="deadline-list">
-          {mockApplicationStatusSteps.map((step) => (
-            <div className="deadline-row" key={step.step}>
-              <div className="deadline-row__date">
-                <strong>{step.step}</strong>
-                Step
-              </div>
-              <div>
-                <h3>{step.title}</h3>
-                <p>{step.description}</p>
-              </div>
-              <span className="deadline-row__status">{step.status}</span>
-            </div>
-          ))}
-        </div>
+      <FormMessage visible={Boolean(result)} messageRef={messageRef}>
+        <strong>Application status</strong>
+        <span className="reference-number">{result?.status.replaceAll('_', ' ')}</span>
+        <p>{result?.publicMessage ?? 'Your application is recorded. Keep your reference number private.'}</p>
+        {result ? <p>Reference: {result.referenceNumber}</p> : null}
+      </FormMessage>
+      <FormMessage visible={Boolean(error)} messageRef={messageRef}>
+        <strong>Status unavailable</strong><p>{error}</p>
       </FormMessage>
     </>
   )

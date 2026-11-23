@@ -3,15 +3,39 @@ import { Link } from "react-router-dom";
 import { ArrowRight, Heart } from "lucide-react";
 import { PageHero } from "../components/organization/OrganizationParts";
 import { CONTRIBUTION_CARDS, CONTRIBUTION_TYPES } from "../data/organizationContent";
+import { createContactMessage, PublicSubmissionError } from "../lib/publicSubmissionsApi";
 
 export default function ContributionsPage() {
   const [reference, setReference] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    // Prototype only: no data is sent anywhere.
-    setReference(`DYO-${Date.now().toString(36).toUpperCase()}`);
-    event.currentTarget.reset();
+    const form = event.currentTarget;
+    if (!form.reportValidity()) return;
+    const data = new FormData(form);
+    const type = String(data.get('type') ?? 'Contribution enquiry');
+    const organisation = String(data.get('organisation') ?? '').trim();
+    setSubmitting(true);
+    setError(null);
+    try {
+      const receipt = await createContactMessage({
+        fullName: String(data.get('name') ?? ''),
+        phone: String(data.get('phone') ?? ''),
+        messageType: 'contact',
+        subject: type,
+        message: [organisation ? `Organisation: ${organisation}` : '', String(data.get('message') ?? '')].filter(Boolean).join('\n'),
+        acceptedPrivacy: data.get('privacy') === 'on',
+        website: '',
+      });
+      setReference(receipt.referenceNumber);
+      form.reset();
+    } catch (submissionError) {
+      setError(submissionError instanceof PublicSubmissionError ? submissionError.message : 'The enquiry could not be submitted.');
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -21,7 +45,7 @@ export default function ContributionsPage() {
         title="Contributions"
         lead="See DYO’s institutional role and find clear routes for volunteering, community participation, sponsorship and donation enquiries."
         asideTitle="No online payments"
-        asideText="This prototype accepts an enquiry only. Any financial contribution must follow official government approval and receipt procedures."
+        asideText="This form accepts an enquiry only. Any financial contribution must follow official government approval and receipt procedures."
       />
 
       <section className="content-shell">
@@ -81,12 +105,16 @@ export default function ContributionsPage() {
                   placeholder="Explain your proposal, available support and intended youth benefit."
                 />
               </label>
+              <label className="choice-item field-label--full">
+                <input type="checkbox" name="privacy" required />
+                <span>I agree that DYO Swat may use these details to review and respond to this enquiry.</span>
+              </label>
             </div>
           </section>
 
           <div className="form-actions">
-            <button className="button button--dark" type="submit">
-              Send enquiry
+            <button className="button button--dark" type="submit" disabled={submitting}>
+              {submitting ? 'Sending…' : 'Send enquiry'}
               <ArrowRight className="ui-icon" aria-hidden="true" strokeWidth={1.8} />
             </button>
             <span>Submission creates an enquiry, not an approval or payment.</span>
@@ -96,11 +124,12 @@ export default function ContributionsPage() {
             <div className="form-message is-visible" role="status">
               <strong>Enquiry recorded.</strong>
               <p>
-                Your prototype reference is <span className="reference-number">{reference}</span>. DYO review is
+                Your reference is <span className="reference-number">{reference}</span>. DYO review is
                 required before any next step.
               </p>
             </div>
           )}
+          {error && <div className="form-message is-visible" role="alert"><strong>Enquiry not sent.</strong><p>{error}</p></div>}
         </form>
       </section>
     </>

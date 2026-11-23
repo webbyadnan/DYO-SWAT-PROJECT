@@ -111,7 +111,9 @@ const { data: publicApplications, error: publicApplicationError } = await public
   .select('id')
   .limit(1)
 
-if (publicApplicationError) fail('rls:private-submissions', publicApplicationError)
+if (publicApplicationError?.code === '42501') {
+  pass('rls:private-submissions', 'Anonymous access to private applications is denied by database privileges.')
+} else if (publicApplicationError) fail('rls:private-submissions', publicApplicationError)
 else if ((publicApplications?.length ?? 0) > 0) fail('rls:private-submissions')
 else pass('rls:private-submissions', 'No application records are visible anonymously.')
 

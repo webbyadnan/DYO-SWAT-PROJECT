@@ -116,32 +116,7 @@ export const ARCHIVE_TYPES = [
   "Reports & documents",
 ];
 
-export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
-  {
-    year: "2026",
-    category: "Workshop",
-    type: "Workshops",
-    title: "Sample digital awareness activity",
-    text: "Record structure: summary, venue, attendance, audience figures, partners, report and approved gallery.",
-    link: { to: "/news", label: "View record →" },
-  },
-  {
-    year: "2026",
-    category: "Youth session",
-    type: "Seminars & sessions",
-    title: "Sample career guidance session",
-    text: "A completed event can remain searchable after registration closes.",
-    link: { to: "/news", label: "View record →" },
-  },
-  {
-    year: "2025",
-    category: "Project report",
-    type: "Reports & documents",
-    title: "Historical record awaiting upload",
-    text: "Administrators can backfill verified documents and photographs from earlier years.",
-    link: { to: "/projects", label: "Related projects →" },
-  },
-];
+export const ARCHIVE_ENTRIES: ArchiveEntry[] = [];
 
 export const CONTRIBUTION_CARDS = [
   {

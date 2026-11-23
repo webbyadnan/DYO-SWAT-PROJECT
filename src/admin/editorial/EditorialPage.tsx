@@ -479,7 +479,7 @@ function Category({ kind, base }: { kind: Kind; base: string }) {
 
   return <>
     <header className="editorial-header">
-      <div><h1>{config.label}</h1><p>Demo records. Reloading resets changes.</p></div>
+      <div><h1>{config.label}</h1><p>Live records from the protected DYO database.</p></div>
       {!config.singleton && load.status === 'ready' && <Link className="ops-button ops-button--primary" to={`${root}/new`} onClick={() => setNotice('')}>Add record</Link>}
     </header>
     {notice && <p role="status" className="editorial-notice">{notice}</p>}

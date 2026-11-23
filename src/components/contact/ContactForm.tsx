@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { ArrowRight } from 'lucide-react'
+import { createContactMessage, PublicSubmissionError } from '../../lib/publicSubmissionsApi'
 import '../forms/FormReadability.css'
 import './ContactForm.css'
 
@@ -15,10 +16,37 @@ const contactSubjects = [
 
 export default function ContactForm() {
   const [reference, setReference] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [submitting, setSubmitting] = useState(false)
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    setReference(`MSG-${Math.floor(100000 + Math.random() * 900000)}`)
+    const form = event.currentTarget
+    if (!form.reportValidity()) return
+    const data = new FormData(form)
+    const subject = String(data.get('subject') ?? '')
+    setSubmitting(true)
+    setError(null)
+    try {
+      const receipt = await createContactMessage({
+        fullName: String(data.get('name') ?? ''),
+        phone: String(data.get('phone') ?? ''),
+        email: String(data.get('email') ?? ''),
+        messageType: subject === 'Complaint' ? 'complaint' : subject === 'Suggestion' ? 'suggestion' : 'contact',
+        subject,
+        message: String(data.get('message') ?? ''),
+        acceptedPrivacy: data.get('privacy') === 'on',
+        website: '',
+      })
+      setReference(receipt.referenceNumber)
+      form.reset()
+    } catch (submissionError) {
+      setError(submissionError instanceof PublicSubmissionError
+        ? submissionError.message
+        : 'The message could not be submitted. Please try again.')
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -56,11 +84,15 @@ export default function ContactForm() {
             <span>Message</span>
             <textarea className="field-textarea" name="message" rows={5} required />
           </label>
+          <label className="choice-item field-label--full">
+            <input type="checkbox" name="privacy" required />
+            <span>I agree that DYO Swat may use these details to review and respond to my message.</span>
+          </label>
         </div>
 
         <div className="form-actions">
-          <button className="button button--dark" type="submit">
-            Send message
+          <button className="button button--dark" type="submit" disabled={submitting}>
+            {submitting ? 'Sending…' : 'Send message'}
             <ArrowRight className="ui-icon" aria-hidden="true" />
           </button>
         </div>
@@ -72,9 +104,12 @@ export default function ContactForm() {
         role="status"
         aria-live="polite"
       >
-        <strong>Prototype message received.</strong>
+        <strong>Message received.</strong>
         <span className="reference-number">{reference ?? ''}</span>
-        <p>In production, this reference will be sent to your phone or email.</p>
+        <p>Save this reference for any follow-up with the office.</p>
+      </div>
+      <div className="form-message" data-visible={error ? 'true' : 'false'} role="alert">
+        <strong>Message not sent</strong><p>{error}</p>
       </div>
     </form>
   )
