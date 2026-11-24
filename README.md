@@ -16,6 +16,7 @@ The approved frontend prototype has been migrated from static HTML into the prod
 - Public opportunities/programs, events, news, officers, services, Jawan Markaz, mentors and youth profiles use typed API adapters with verified local official-source records as the temporary availability fallback
 - Shared accessible modal, reusable cards and live youth, volunteer, contact, appointment and application-status form adapters: implemented
 - Planned public React routes: migrated, integrated and regression-tested
+- Public navigation now includes a responsive Explore dropdown for opportunities/training, services, Jawan Markaz, mentors, news, gallery, youth profiles, contributions, archive and contact routes that were previously footer-only.
 - React SPA deep-link and not-found handling: complete
 - Supabase and ImageKit credentials: locally configured; all six reviewed schema/RLS/storage migrations are applied to the hosted project and maintained under `supabase/`
 - Express TypeScript API: normalized errors/request IDs, active-admin protection, validated submissions and RLS-backed published-content reads
@@ -28,6 +29,8 @@ The approved frontend prototype has been migrated from static HTML into the prod
 - Submission review workflows: authenticated Supabase-backed queues and detail views for applications, youth profiles and volunteer registrations with search/filter, consent and protected-document controls; sensitive documents are never exposed as public URLs
 - Service requests and operations log: authenticated Supabase-backed queues for appointments, facility requests, contact messages, feedback, partnerships and notification history; recipients remain masked and audit views expose only safe administrator, action, entity and timestamp fields
 - Vercel routing: configured to serve the React SPA; the approved static prototype remains in `static-site/`
+
+Published opportunities, programs, events, news, officers, services, mentors and consent-approved youth profiles are connected to typed public APIs. Homepage selections, projects, gallery albums/assets, office/site settings and the remaining organization/youth editorial pages still use approved local content until the public-content parity task connects their existing admin-managed records. The site must not be described as fully dynamic until that task is complete.
 
 See [the migration plan](docs/REACT-MIGRATION-PLAN.md) and [the team task board](.agent/TASKS.md) for the detailed status.
 

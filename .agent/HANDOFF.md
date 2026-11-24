@@ -2,6 +2,15 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 24 November 2026 - Public content parity audit and route discovery
+
+- Audited every public route against the protected content managers and typed public APIs.
+- Confirmed live public reads for opportunities, programs/batches, events, news, officers, services, mentors and consent-approved youth profiles.
+- Recorded the remaining parity scope: homepage selections/images, projects, gallery albums/assets, office/site settings and the remaining organization/youth editorial pages still render approved local content.
+- Added a responsive `Explore` dropdown to the shared header so Opportunities & Training, Youth Services, Jawan Markaz, Mentors, News & Notices, Gallery, Active Youth, Youth Profiles, Contributions, Archive and Contact are no longer discoverable only through the footer.
+- Preserved the two-item Youth of Swat dropdown and existing direct Home, Leaders, Projects, Events and About navigation.
+- Shared-file coordination: `SiteHeader.tsx` and `SiteHeader.css` were intentionally updated by the integration owner in response to the client request.
+
 ## 24 November 2026 - Admin workspace UX completion
 
 - Restored the richer Overview presentation with live application, youth, volunteer and published-activity totals, a seven-day submission chart and upcoming stored dates. Empty values remain zero/empty; no fabricated demo records were added.

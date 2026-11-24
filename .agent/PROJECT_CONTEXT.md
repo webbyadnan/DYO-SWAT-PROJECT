@@ -20,7 +20,7 @@ Youth profiles remain private by default and may be published only after DYO rev
 
 - The client approved the current static prototype's structure and visual direction.
 - DYO logo colors replace the earlier black-and-blue technology look.
-- The navigation contains Home, Youth of Swat dropdown, Leaders, Projects, Events and About.
+- The navigation contains Home, Youth of Swat dropdown, Leaders, Projects, Events, About and a responsive Explore dropdown for important routes that previously appeared only in the footer.
 - Youth of Swat contains separate Emerging Youth and Talented Youth routes.
 - Programs and opportunities are presented together.
 - Apply, Register, Status and appointment actions should open accessible modal forms rather than forcing a separate page transition.

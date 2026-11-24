@@ -30,6 +30,26 @@
   }
 }
 
+@media (min-width: 761px) {
+  .nav-dropdown__menu--explore {
+    left: auto;
+    right: 0;
+    grid-template-columns: repeat(2, minmax(210px, 1fr));
+    width: min(470px, calc(100vw - 2rem));
+    transform: translate3d(0, -8px, 0);
+  }
+
+  .nav-dropdown--explore:hover .nav-dropdown__menu--explore,
+  .nav-dropdown--explore:focus-within .nav-dropdown__menu--explore,
+  .nav-dropdown--explore[open] .nav-dropdown__menu--explore {
+    transform: translate3d(0, 0, 0);
+  }
+
+  .nav-dropdown__menu--explore a:nth-last-child(-n + 2) {
+    border-bottom: 0;
+  }
+}
+
 /* Mobile nav parity: the "Youth of Swat" summary must look like the other
    nav links. Mobile browsers keep :hover applied after a tap, which made the
    summary look permanently active, so the collapsed hover style is reset here.
@@ -45,9 +65,7 @@
     transform: scaleY(0);
   }
 
-  /* The shared stylesheet staggers the first five nav links; the Contact link
-     added after About needs the next delay so the menu still cascades. */
-  .site-header[data-menu-open="true"] .primary-nav > a:nth-of-type(6) {
-    transition-delay: 250ms;
+  .nav-dropdown__menu--explore {
+    grid-template-columns: 1fr;
   }
 }
