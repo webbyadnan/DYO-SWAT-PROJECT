@@ -5,6 +5,7 @@ import type {
   OpportunityListQuery,
   ProgramListQuery,
   PublicEvent,
+  PublicFormOptions,
   PublicListQuery,
   PublicMedia,
   PublicMentor,
@@ -19,6 +20,7 @@ import type {
 import { getSupabasePublicClient } from './supabasePublic.js'
 
 export interface PublicContentGateway {
+  getFormOptions(): Promise<PublicFormOptions>
   listOpportunities(query: OpportunityListQuery): Promise<PaginatedResult<PublicOpportunity>>
   findOpportunity(slug: string): Promise<PublicOpportunity | null>
   listPrograms(query: ProgramListQuery): Promise<PaginatedResult<PublicProgram>>
@@ -203,6 +205,28 @@ function mapNews(row: {
 }
 
 export const publicContentGateway: PublicContentGateway = {
+  async getFormOptions() {
+    const client = getSupabasePublicClient()
+    const { data, error } = await client.from('site_settings').select('value')
+      .eq('key', 'website').eq('is_public', true).maybeSingle()
+    if (error) throw new Error(`Public form options lookup failed: ${error.code ?? 'unknown'}`)
+    const value = data?.value && typeof data.value === 'object' && !Array.isArray(data.value)
+      ? data.value as Record<string, unknown>
+      : {}
+    const tehsils = typeof value.tehsils === 'string'
+      ? value.tehsils.split(/\r?\n/).map((entry) => entry.trim()).filter(Boolean)
+      : []
+    const localitiesByTehsil: Record<string, string[]> = {}
+    if (typeof value.localities === 'string') {
+      for (const line of value.localities.split(/\r?\n/)) {
+        const [tehsil, locality] = line.split('|').map((entry) => entry?.trim())
+        if (!tehsil || !locality || !tehsils.includes(tehsil)) continue
+        localitiesByTehsil[tehsil] = [...(localitiesByTehsil[tehsil] ?? []), locality]
+      }
+    }
+    return { tehsils, localitiesByTehsil }
+  },
+
   async listOpportunities(query) {
     const client = getSupabasePublicClient()
     const [from, to] = range(query)

@@ -35,6 +35,11 @@ export interface PublicMedia {
   height: number | null
 }
 
+export interface PublicFormOptions {
+  tehsils: string[]
+  localitiesByTehsil: Record<string, string[]>
+}
+
 export interface PublicOpportunity {
   id: string
   slug: string

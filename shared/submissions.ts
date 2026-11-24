@@ -5,6 +5,7 @@ const compactText = (minimum: number, maximum: number) => z.string().trim().min(
 const optionalText = (maximum: number) => z.string().trim().max(maximum).optional()
 const emptyToUndefined = (value: unknown) => value === '' ? undefined : value
 const optionalEmail = z.preprocess(emptyToUndefined, z.string().trim().email().max(254).optional())
+const requiredEmail = z.string().trim().email().max(254)
 const isoDateSchema = z.string().date()
 
 function ageOn(dateOfBirth: string, today = new Date()): number {
@@ -81,10 +82,13 @@ export const applicationUploadRequestSchema = z.object({
 export const applicationSubmissionSchema = z.object({
   opportunitySlug: slugSchema,
   ...commonPersonFields,
+  email: requiredEmail,
   guardianName: optionalText(120),
-  dateOfBirth: isoDateSchema.optional(),
-  gender: optionalText(40),
-  address: optionalText(500),
+  dateOfBirth: isoDateSchema,
+  gender: compactText(2, 40),
+  tehsil: compactText(2, 80),
+  locality: compactText(2, 120),
+  address: compactText(5, 500),
   district: compactText(2, 80).default('Swat'),
   answers: applicationAnswersSchema.default({}),
   documents: z.array(applicationDocumentSchema).min(2).max(3).superRefine((documents, context) => {

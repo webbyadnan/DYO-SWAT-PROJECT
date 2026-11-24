@@ -1,11 +1,15 @@
 import { useState, type FormEvent } from 'react'
-import { ArrowRight } from 'lucide-react'
 import { mentors } from '../../data/mentorsData'
 import { appointmentRequestTypes, type AppointmentRequestType } from '../../data/servicesData'
 import { createAppointment, PublicSubmissionError } from '../../lib/publicSubmissionsApi'
 import '../forms/FormReadability.css'
+import DatePickerField from '../forms/DatePickerField'
+import FormStepper from '../forms/FormStepper'
+import { CheckboxField, FormActions, FormSubmitButton, SelectField, TextareaField, TextField } from '../forms/FormControls'
 
 const sessionSlots = ['10:00 AM – 10:30 AM', '12:00 PM – 12:30 PM', '3:00 PM – 3:30 PM']
+const sessionOptions = sessionSlots.map((label) => ({ label, value: label }))
+const requestOptions = appointmentRequestTypes.map((label) => ({ label, value: label }))
 
 export type AppointmentFormMode = 'mentor' | 'service'
 
@@ -69,122 +73,51 @@ export default function AppointmentForm({
 
   return (
     <form className="form-shell form-shell--readable" onSubmit={handleSubmit}>
-      <section className="form-section">
-        {showHeading ? (
-          <>
-            <h2>Your appointment request</h2>
-            <p>Fields marked required must be completed.</p>
-          </>
-        ) : null}
-
-        <div className="form-grid">
-          {mode === 'mentor' ? (
-            <label className="field-label">
-              <span>Mentor</span>
-              <select
-                className="field-select"
+      {showHeading ? <p className="form-intro">Complete the three short steps. Fields marked required must be completed.</p> : null}
+      <FormStepper
+        steps={[
+          {
+            shortTitle: 'Request',
+            title: mode === 'mentor' ? 'Choose your mentor' : 'Choose a service',
+            content: <div className="form-grid">
+              {mode === 'mentor' ? <SelectField
+                label="Mentor"
                 name="mentor"
                 defaultValue={defaultMentorId ?? ''}
+                options={[
+                  ...(defaultMentorId && !mentors.some((mentor) => mentor.id === defaultMentorId) ? [{ value: defaultMentorId, label: 'Selected verified mentor' }] : []),
+                  ...mentors.map((mentor) => ({ value: mentor.id, label: `${mentor.name} — ${mentor.role}` })),
+                ]}
+                placeholder="Choose a mentor"
                 required
-              >
-                <option value="">Choose a mentor</option>
-                {defaultMentorId && !mentors.some((mentor) => mentor.id === defaultMentorId) ? (
-                  <option value={defaultMentorId}>Selected verified mentor</option>
-                ) : null}
-                {mentors.map((mentor) => (
-                  <option key={mentor.id} value={mentor.id}>
-                    {mentor.name} — {mentor.role}
-                  </option>
-                ))}
-              </select>
-            </label>
-          ) : null}
-
-          <label className="field-label">
-            <span>Full name</span>
-            <input className="field-control" name="name" autoComplete="name" required />
-          </label>
-
-          <label className="field-label">
-            <span>Phone number</span>
-            <input className="field-control" name="phone" type="tel" autoComplete="tel" required />
-          </label>
-
-          {mode === 'service' ? (
-            <label className="field-label">
-              <span>Request type</span>
-              <select
-                className="field-select"
-                name="requestType"
-                defaultValue={defaultRequestType ?? ''}
-                required
-              >
-                <option value="">Select service</option>
-                {appointmentRequestTypes.map((requestType) => (
-                  <option key={requestType} value={requestType}>
-                    {requestType}
-                  </option>
-                ))}
-              </select>
-            </label>
-          ) : null}
-
-          {mode === 'mentor' ? (
-            <label className="field-label">
-              <span>Email (optional)</span>
-              <input className="field-control" name="email" type="email" autoComplete="email" />
-            </label>
-          ) : null}
-
-          <label className="field-label">
-            <span>Preferred date</span>
-            <input className="field-control" name="date" type="date" required />
-          </label>
-
-          {mode === 'mentor' ? (
-            <label className="field-label">
-              <span>Preferred session</span>
-              <select className="field-select" name="slot" defaultValue="" required>
-                <option value="">Select a time</option>
-                {sessionSlots.map((slot) => (
-                  <option key={slot} value={slot}>
-                    {slot}
-                  </option>
-                ))}
-              </select>
-            </label>
-          ) : null}
-
-          <label className="field-label field-label--full">
-            <span>
-              {mode === 'mentor' ? 'What would you like guidance about?' : 'Request details'}
-            </span>
-            <textarea
-              className="field-textarea"
-              name="message"
-              rows={5}
-              required
-              placeholder={
-                mode === 'mentor'
-                  ? 'Tell the mentor your main question or goal.'
-                  : 'Describe the support or facility you need.'
-              }
-            />
-          </label>
-        </div>
-
-        <label className="choice-item">
-          <input type="checkbox" name="consent" required />
-          <span>I agree that DYO Swat may use these details to review this request and contact me.</span>
-        </label>
-
-        <div className="form-actions">
-          <button className="button button--dark" type="submit" disabled={submitting || (mode === 'mentor' && !defaultMentorId && mentors.length === 0)}>
-            {submitting ? 'Submitting…' : mode === 'mentor' ? 'Request appointment' : 'Submit request'}
-            <ArrowRight className="ui-icon" aria-hidden="true" />
-          </button>
+              /> : <SelectField label="Request type" name="requestType" defaultValue={defaultRequestType ?? ''} options={requestOptions} placeholder="Select service" required />}
+              <TextField label="Full name" name="name" autoComplete="name" required />
+              <TextField label="Phone number" name="phone" type="tel" autoComplete="tel" required />
+              <TextField label="Email address (optional)" name="email" type="email" autoComplete="email" />
+            </div>,
+          },
+          {
+            shortTitle: 'Schedule',
+            title: 'Preferred schedule',
+            content: <div className="form-grid">
+              <DatePickerField label="Preferred date" name="date" min={new Date().toISOString().slice(0, 10)} required />
+              {mode === 'mentor' ? <SelectField label="Preferred session" name="slot" options={sessionOptions} placeholder="Select a time" required /> : null}
+            </div>,
+          },
+          {
+            shortTitle: 'Submit',
+            title: 'Request details and consent',
+            content: <>
+              <div className="form-grid"><TextareaField label={mode === 'mentor' ? 'What would you like guidance about?' : 'Request details'} name="message" fullWidth rows={4} required placeholder={mode === 'mentor' ? 'Tell the mentor your main question or goal.' : 'Describe the support or facility you need.'} /></div>
+              <div className="choice-grid"><CheckboxField name="consent" required>I agree that DYO Swat may use these details to review this request and contact me.</CheckboxField></div>
+            </>,
+          },
+        ]}
+        finalActions={<FormActions>
+          <FormSubmitButton disabled={submitting || (mode === 'mentor' && !defaultMentorId && mentors.length === 0)}>{submitting ? 'Submitting…' : mode === 'mentor' ? 'Request appointment' : 'Submit request'}</FormSubmitButton>
           <span>No account required</span>
-        </div>
+        </FormActions>}
+      />
 
         <div
           className="form-message"
@@ -196,7 +129,6 @@ export default function AppointmentForm({
           <p>Your reference is <span className="reference-number">{reference ?? ''}</span>. DYO will contact you after review.</p>
         </div>
         <div className="form-message" data-visible={error ? 'true' : 'false'} role="alert"><strong>Request not submitted</strong><p>{error}</p></div>
-      </section>
     </form>
   )
 }

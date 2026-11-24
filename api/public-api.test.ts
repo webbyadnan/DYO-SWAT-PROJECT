@@ -134,6 +134,12 @@ test('application submission validates, normalizes the phone and returns a recei
     opportunitySlug: 'digital-ai-skills-lab',
     fullName: 'Demo Applicant',
     phone: '0300 1234567',
+    email: 'applicant@example.com',
+    dateOfBirth: '2004-06-15',
+    gender: 'female',
+    tehsil: 'Babuzai',
+    locality: 'Mingora',
+    address: 'Street 1, Saidu Road',
     district: 'Swat',
     answers: { education: 'Intermediate', available: true },
     documents: applicationDocuments,
@@ -146,6 +152,19 @@ test('application submission validates, normalizes the phone and returns a recei
   assert.equal(body.data.referenceNumber, receipt.referenceNumber)
   assert.equal(captured?.phone, '+923001234567')
   assert.equal(captured?.website, undefined)
+})
+
+test('application submission requires contact, birth, gender and Swat residence fields', async () => {
+  const response = await requestApi(createGateway(), '/api/public/applications', {
+    opportunitySlug: 'digital-ai-skills-lab',
+    fullName: 'Applicant',
+    phone: '03001234567',
+    documents: applicationDocuments,
+    acceptedPrivacy: true,
+  })
+  const body = await readError(response)
+  assert.equal(response.status, 400)
+  assert.equal(body.error.code, 'validation_failed')
 })
 
 test('application submission rejects missing privacy acceptance before database access', async () => {
@@ -170,6 +189,12 @@ test('closed or unpublished opportunities return a stable conflict response', as
     opportunitySlug: 'closed-course',
     fullName: 'Demo Applicant',
     phone: '+923001234567',
+    email: 'applicant@example.com',
+    dateOfBirth: '2004-06-15',
+    gender: 'male',
+    tehsil: 'Babuzai',
+    locality: 'Mingora',
+    address: 'Street 1, Saidu Road',
     documents: applicationDocuments,
     acceptedPrivacy: true,
   })

@@ -4,7 +4,6 @@ import {
   CheckboxField,
   CheckboxGroup,
   FormActions,
-  FormSection,
   FormSubmitButton,
   FormMessage,
   SubmissionMessage,
@@ -20,6 +19,9 @@ import {
 import { getApplyOpportunity } from '../../data/opportunitiesData'
 import { createApplication, PublicSubmissionError, uploadApplicationDocuments } from '../../lib/publicSubmissionsApi'
 import { useScrollToMessage } from './useScrollToMessage'
+import DatePickerField from './DatePickerField'
+import FormStepper from './FormStepper'
+import { useSwatLocationOptions } from '../../lib/formOptions'
 
 interface ApplyFormProps {
   opportunityId?: string
@@ -30,6 +32,8 @@ export default function ApplyForm({ opportunityId }: ApplyFormProps) {
   const [reference, setReference] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
+  const [tehsil, setTehsil] = useState('')
+  const locations = useSwatLocationOptions()
   const messageRef = useScrollToMessage(reference !== null)
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -61,7 +65,9 @@ export default function ApplyForm({ opportunityId }: ApplyFormProps) {
         gender: String(data.get('gender') ?? ''),
         phone: String(data.get('phone') ?? ''),
         email: String(data.get('email') ?? ''),
-        address: [data.get('address'), data.get('city'), data.get('tehsil')].filter(Boolean).join(', '),
+        tehsil: String(data.get('tehsil') ?? ''),
+        locality: String(data.get('city') ?? ''),
+        address: String(data.get('address') ?? ''),
         district: 'Swat',
         answers: {
           identityNumber: String(data.get('identity') ?? ''),
@@ -75,6 +81,7 @@ export default function ApplyForm({ opportunityId }: ApplyFormProps) {
       })
       setReference(receipt.referenceNumber)
       form.reset()
+      setTehsil('')
     } catch (submissionError) {
       setError(submissionError instanceof PublicSubmissionError ? submissionError.message : 'The application could not be submitted. Please try again.')
     } finally {
@@ -88,89 +95,58 @@ export default function ApplyForm({ opportunityId }: ApplyFormProps) {
         <input type="hidden" name="opportunity" value={opportunity.id} />
       ) : null}
 
-      <FormSection
-        title="1. Eligibility confirmation"
-        description="Confirm the basic criteria before completing the application."
-      >
-        <CheckboxGroup
-          name="eligibility"
-          options={eligibilityConfirmationOptions}
-          ariaLabel="Eligibility confirmation"
-          required
-        />
-      </FormSection>
-
-      <FormSection title="2. Applicant information">
-        <div className="form-grid">
-          <TextField label="Full name" name="name" autoComplete="name" required />
-          <TextField label="Father / guardian name" name="guardian" required />
-          <TextField label="CNIC or Form-B number" name="identity" required />
-          <TextField label="Date of birth" name="dob" type="date" required />
-          <SelectField
-            label="Gender"
-            name="gender"
-            options={genderOptions}
-            placeholder="Select"
-            required
-          />
-          <TextField label="Highest education" name="education" required />
-        </div>
-      </FormSection>
-
-      <FormSection title="3. Contact and location">
-        <div className="form-grid">
-          <TextField label="Phone number" name="phone" type="tel" autoComplete="tel" required />
-          <TextField label="Email address" name="email" type="email" autoComplete="email" />
-          <TextField label="Tehsil" name="tehsil" required />
-          <TextField label="Village / city" name="city" required />
-          <TextareaField label="Postal address" name="address" fullWidth required />
-        </div>
-      </FormSection>
-
-      <FormSection title="4. Motivation and documents">
-        <div className="form-grid">
-          <TextareaField
-            label="Why do you want to join?"
-            name="motivation"
-            fullWidth
-            required
-          />
-          <TextField label="CNIC / Form-B copy" name="identityFile" type="file" accept="application/pdf,image/jpeg,image/png" required />
-          <TextField label="Recent photograph" name="photo" type="file" accept="image/jpeg,image/png" required />
-          <TextField
-            label="Supporting certificate"
-            name="certificate"
-            type="file"
-            accept="application/pdf,image/jpeg,image/png"
-            hint="Only when requested by the opportunity."
-          />
-          <SelectField
-            label="Confirmation method"
-            name="confirmation"
-            options={applicationConfirmationOptions}
-            required
-          />
-        </div>
-      </FormSection>
-
-      <FormSection title="5. Declaration">
-        <div className="choice-grid">
-          <CheckboxField name="declaration" required>
-            I confirm that the information and documents provided are accurate. I understand that
-            false information may result in rejection.
-          </CheckboxField>
-        </div>
-      </FormSection>
-
-      <FormActions>
-        <FormSubmitButton disabled={submitting}>{submitting ? 'Uploading securely…' : 'Submit application'}</FormSubmitButton>
-        <ButtonLink
-          to={opportunity ? `/opportunities/${opportunity.id}` : '/opportunities'}
-          variant="default"
-        >
-          Review opportunity
-        </ButtonLink>
-      </FormActions>
+      <FormStepper
+        steps={[
+          {
+            shortTitle: 'Eligibility',
+            title: 'Eligibility and identity',
+            description: 'Confirm eligibility and provide the details used to identify your application.',
+            content: <>
+              <CheckboxGroup name="eligibility" options={eligibilityConfirmationOptions} ariaLabel="Eligibility confirmation" required />
+              <div className="form-grid">
+                <TextField label="Full name" name="name" autoComplete="name" required />
+                <TextField label="Father / guardian name" name="guardian" required />
+                <TextField label="CNIC or Form-B number" name="identity" required />
+                <DatePickerField label="Date of birth" name="dob" max={new Date().toISOString().slice(0, 10)} required />
+                <SelectField label="Gender" name="gender" options={genderOptions} placeholder="Select gender" required />
+                <TextField label="Highest education" name="education" required />
+              </div>
+            </>,
+          },
+          {
+            shortTitle: 'Residence',
+            title: 'Contact and Swat residence',
+            description: 'All fields are required because this opportunity is limited to District Swat residents.',
+            content: <div className="form-grid">
+              <TextField label="Phone number" name="phone" type="tel" autoComplete="tel" required />
+              <TextField label="Email address" name="email" type="email" autoComplete="email" required />
+              <SelectField label="Tehsil" name="tehsil" options={locations.tehsils} placeholder="Select tehsil" value={tehsil} onChange={(event) => setTehsil(event.target.value)} required />
+              <SelectField label="Village / city" name="city" options={locations.localitiesByTehsil[tehsil] ?? []} placeholder={tehsil ? 'Select village or city' : 'Select tehsil first'} disabled={!tehsil} required />
+              <TextareaField label="Postal address" name="address" fullWidth required />
+            </div>,
+          },
+          {
+            shortTitle: 'Submit',
+            title: 'Motivation, documents and declaration',
+            content: <>
+              <div className="form-grid">
+                <TextareaField label="Why do you want to join?" name="motivation" fullWidth required />
+                <TextField label="CNIC / Form-B copy" name="identityFile" type="file" accept="application/pdf,image/jpeg,image/png" required />
+                <TextField label="Recent photograph" name="photo" type="file" accept="image/jpeg,image/png" required />
+                <TextField label="Supporting certificate" name="certificate" type="file" accept="application/pdf,image/jpeg,image/png" hint="Only when requested by the opportunity." />
+                <SelectField label="Confirmation method" name="confirmation" options={applicationConfirmationOptions} required />
+              </div>
+              <div className="choice-grid">
+                <CheckboxField name="declaration" required>I confirm that the information and documents provided are accurate.</CheckboxField>
+              </div>
+            </>,
+          },
+        ]}
+        finalActions={<FormActions>
+          <FormSubmitButton disabled={submitting}>{submitting ? 'Uploading securely…' : 'Submit application'}</FormSubmitButton>
+          <ButtonLink to={opportunity ? `/opportunities/${opportunity.id}` : '/opportunities'} variant="default">Review opportunity</ButtonLink>
+        </FormActions>}
+      />
 
       <SubmissionMessage visible={reference !== null} title="Application received." reference={reference} messageRef={messageRef} note="Save this reference number to check your application status." />
       <FormMessage visible={Boolean(error)}><strong>Application not completed</strong><p>{error}</p></FormMessage>

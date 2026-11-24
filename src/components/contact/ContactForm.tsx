@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react'
-import { ArrowRight } from 'lucide-react'
 import { createContactMessage, PublicSubmissionError } from '../../lib/publicSubmissionsApi'
 import '../forms/FormReadability.css'
+import FormStepper from '../forms/FormStepper'
+import { CheckboxField, FormActions, FormSubmitButton, SelectField, TextareaField, TextField } from '../forms/FormControls'
 import './ContactForm.css'
 
 const contactSubjects = [
@@ -13,6 +14,7 @@ const contactSubjects = [
   'Suggestion',
   'Other',
 ] as const
+const subjectOptions = contactSubjects.map((label) => ({ label, value: label }))
 
 export default function ContactForm() {
   const [reference, setReference] = useState<string | null>(null)
@@ -51,52 +53,33 @@ export default function ContactForm() {
 
   return (
     <form className="form-shell form-shell--readable form-shell--contact" onSubmit={handleSubmit}>
-      <div className="form-section">
-        <div className="form-grid">
-          <label className="field-label">
-            <span>Full name</span>
-            <input className="field-control" name="name" autoComplete="name" required />
-          </label>
-
-          <label className="field-label">
-            <span>Phone number</span>
-            <input className="field-control" name="phone" type="tel" autoComplete="tel" required />
-          </label>
-
-          <label className="field-label">
-            <span>Email</span>
-            <input className="field-control" name="email" type="email" autoComplete="email" />
-          </label>
-
-          <label className="field-label">
-            <span>Subject</span>
-            <select className="field-select" name="subject" defaultValue="" required>
-              <option value="">Select</option>
-              {contactSubjects.map((subject) => (
-                <option key={subject} value={subject}>
-                  {subject}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label className="field-label field-label--full">
-            <span>Message</span>
-            <textarea className="field-textarea" name="message" rows={5} required />
-          </label>
-          <label className="choice-item field-label--full">
-            <input type="checkbox" name="privacy" required />
-            <span>I agree that DYO Swat may use these details to review and respond to my message.</span>
-          </label>
-        </div>
-
-        <div className="form-actions">
-          <button className="button button--dark" type="submit" disabled={submitting}>
-            {submitting ? 'Sending…' : 'Send message'}
-            <ArrowRight className="ui-icon" aria-hidden="true" />
-          </button>
-        </div>
-      </div>
+      <FormStepper
+        steps={[
+          {
+            shortTitle: 'Contact',
+            title: 'Your contact details',
+            content: <div className="form-grid">
+              <TextField label="Full name" name="name" autoComplete="name" required />
+              <TextField label="Phone number" name="phone" type="tel" autoComplete="tel" required />
+              <TextField label="Email address (optional)" name="email" type="email" autoComplete="email" />
+            </div>,
+          },
+          {
+            shortTitle: 'Message',
+            title: 'What can DYO help with?',
+            content: <div className="form-grid">
+              <SelectField label="Subject" name="subject" options={subjectOptions} placeholder="Select a subject" required />
+              <TextareaField label="Message" name="message" rows={5} fullWidth required />
+            </div>,
+          },
+          {
+            shortTitle: 'Submit',
+            title: 'Review and consent',
+            content: <div className="choice-grid"><CheckboxField name="privacy" required>I agree that DYO Swat may use these details to review and respond to my message.</CheckboxField></div>,
+          },
+        ]}
+        finalActions={<FormActions><FormSubmitButton disabled={submitting}>{submitting ? 'Sending…' : 'Send message'}</FormSubmitButton></FormActions>}
+      />
 
       <div
         className="form-message"

@@ -109,6 +109,8 @@ const configs = {
       { name: 'instagram', label: 'Instagram URL', type: 'url' },
       { name: 'banner', label: 'Urgent banner message', type: 'textarea' },
       { name: 'bannerState', label: 'Urgent banner', options: ['Hidden', 'Visible'] },
+      { name: 'tehsils', label: 'Swat tehsils (one per line)', type: 'textarea' },
+      { name: 'localities', label: 'Villages and cities (Tehsil | Locality, one per line)', type: 'textarea' },
     ],
   },
 } satisfies Record<string, SectionConfig>

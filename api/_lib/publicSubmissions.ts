@@ -105,7 +105,7 @@ export const publicSubmissionGateway: PublicSubmissionGateway = {
       gender: input.gender,
       phone: input.phone,
       email: input.email,
-      address: input.address,
+      address: [input.address, input.locality, input.tehsil].join(', '),
       district: input.district,
       answers: input.answers,
     }).select('id,reference_number,submitted_at').single()

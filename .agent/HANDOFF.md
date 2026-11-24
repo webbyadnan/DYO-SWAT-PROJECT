@@ -2,6 +2,16 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 24 November 2026 - Three-step public forms and managed Swat locations
+
+- Added a reusable responsive three-step form flow and applied it to opportunity applications, youth registration, volunteering, mentor/Jawan Markaz appointments and contact submissions. Only the active step is displayed; native required-field validation runs before advancing.
+- Made opportunity application full name, phone, email, date of birth, gender, tehsil, village/city and address mandatory in both the shared runtime contract and server submission handler.
+- Added a branded custom calendar picker and upgraded the shared public select styling with clearer hover, focus and open-state affordances.
+- Added typed public form-option delivery from protected Website Settings. Administrators can maintain newline-separated Swat tehsils and `Tehsil | Locality` village/city entries; the public client uses a verified seven-tehsil fallback if settings are unavailable.
+- Kept the two-field application-status lookup compact instead of forcing it into three steps.
+- Shared form CSS and public/admin content contracts were intentionally updated by the integration owner for this cross-form request.
+- Verification passed with `npm run typecheck`, all 61 API tests, `npm run build` and `git diff --check`.
+
 ## 24 November 2026 - Public content parity audit and route discovery
 
 - Audited every public route against the protected content managers and typed public APIs.

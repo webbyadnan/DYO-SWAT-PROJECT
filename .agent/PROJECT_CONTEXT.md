@@ -24,6 +24,7 @@ Youth profiles remain private by default and may be published only after DYO rev
 - Youth of Swat contains separate Emerging Youth and Talented Youth routes.
 - Programs and opportunities are presented together.
 - Apply, Register, Status and appointment actions should open accessible modal forms rather than forcing a separate page transition.
+- Public submission forms use three concise steps with one active panel at a time, branded dropdowns and a custom date picker. Opportunity applications require full identity, contact and District Swat residence details; tehsil and village/city choices remain editable through protected Website Settings.
 - The website should be focused, mobile responsive and avoid unnecessary homepage length.
 - Footer content and structure must remain consistent across every page.
 

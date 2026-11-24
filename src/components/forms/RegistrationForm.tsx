@@ -4,7 +4,6 @@ import {
   CheckboxField,
   CheckboxGroup,
   FormActions,
-  FormSection,
   FormSubmitButton,
   FormMessage,
   SelectField,
@@ -15,11 +14,16 @@ import {
 import { useScrollToMessage } from './useScrollToMessage'
 import { genderOptions, talentCategoryOptions } from '../../data/formsData'
 import { createYouthRegistration, PublicSubmissionError } from '../../lib/publicSubmissionsApi'
+import DatePickerField from './DatePickerField'
+import FormStepper from './FormStepper'
+import { useSwatLocationOptions } from '../../lib/formOptions'
 
 export default function RegistrationForm() {
   const [reference, setReference] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
+  const [tehsil, setTehsil] = useState('')
+  const locations = useSwatLocationOptions()
   const submitted = reference !== null
   const messageRef = useScrollToMessage(submitted)
 
@@ -49,6 +53,7 @@ export default function RegistrationForm() {
       })
       setReference(receipt.referenceNumber)
       form.reset()
+      setTehsil('')
     } catch (submissionError) {
       const message = submissionError instanceof PublicSubmissionError
         ? submissionError.message
@@ -61,72 +66,47 @@ export default function RegistrationForm() {
 
   return (
     <form className="form-shell form-shell--readable" onSubmit={handleSubmit}>
-      <FormSection
-        title="Personal information"
-        description="Used only to verify eligibility and contact you about relevant opportunities."
-      >
-        <div className="form-grid">
-          <TextField label="Full name" name="fullName" autoComplete="name" required />
-          <TextField label="Phone number" name="phone" type="tel" autoComplete="tel" required />
-          <TextField label="Email address (optional)" name="email" type="email" autoComplete="email" />
-          <TextField label="Date of birth" name="dob" type="date" required />
-          <SelectField
-            label="Gender"
-            name="gender"
-            options={genderOptions}
-            placeholder="Select"
-            required
-          />
-          <TextField label="Tehsil" name="tehsil" required />
-          <TextField label="Village / city" name="location" required />
-        </div>
-      </FormSection>
-
-      <FormSection title="Talent categories" description="Select every category that applies.">
-        <CheckboxGroup
-          name="talent"
-          options={talentCategoryOptions}
-          ariaLabel="Talent categories"
-        />
-      </FormSection>
-
-      <FormSection title="Your work and achievements">
-        <div className="form-grid">
-          <TextareaField
-            label="Short profile"
-            name="profile"
-            fullWidth
-            required
-            placeholder="Tell us about your skills, work, achievements or goals."
-          />
-          <TextField
-            label="Portfolio or social link"
-            name="portfolio"
-            type="url"
-            placeholder="https://"
-          />
-        </div>
-      </FormSection>
-
-      <FormSection title="Privacy and consent">
-        <div className="choice-grid">
-          <CheckboxField name="accuracyConsent" required>
-            I confirm that this information is accurate and I agree that DYO Swat may review it for
-            youth-program planning.
-          </CheckboxField>
-          <CheckboxField name="publishConsent">
-            If selected, DYO may contact me separately to request permission before publishing my
-            profile.
-          </CheckboxField>
-        </div>
-      </FormSection>
-
-      <FormActions>
-        <FormSubmitButton disabled={submitting}>{submitting ? 'Submitting…' : 'Submit talent profile'}</FormSubmitButton>
-        <ButtonLink to="/application-status" variant="default">
-          Check existing submission
-        </ButtonLink>
-      </FormActions>
+      <FormStepper
+        steps={[
+          {
+            shortTitle: 'About you',
+            title: 'Personal and residence details',
+            description: 'Used only to verify eligibility and contact you about relevant opportunities.',
+            content: <div className="form-grid">
+              <TextField label="Full name" name="fullName" autoComplete="name" required />
+              <TextField label="Phone number" name="phone" type="tel" autoComplete="tel" required />
+              <TextField label="Email address (optional)" name="email" type="email" autoComplete="email" />
+              <DatePickerField label="Date of birth" name="dob" max={new Date().toISOString().slice(0, 10)} required />
+              <SelectField label="Gender" name="gender" options={genderOptions} placeholder="Select gender" required />
+              <SelectField label="Tehsil" name="tehsil" options={locations.tehsils} placeholder="Select tehsil" value={tehsil} onChange={(event) => setTehsil(event.target.value)} required />
+              <SelectField label="Village / city" name="location" options={locations.localitiesByTehsil[tehsil] ?? []} placeholder={tehsil ? 'Select village or city' : 'Select tehsil first'} disabled={!tehsil} required />
+            </div>,
+          },
+          {
+            shortTitle: 'Talent',
+            title: 'Talent, work and achievements',
+            content: <>
+              <CheckboxGroup name="talent" options={talentCategoryOptions} ariaLabel="Talent categories" />
+              <div className="form-grid">
+                <TextareaField label="Short profile" name="profile" fullWidth required placeholder="Tell us about your skills, work, achievements or goals." />
+                <TextField label="Portfolio or social link" name="portfolio" type="url" placeholder="https://" />
+              </div>
+            </>,
+          },
+          {
+            shortTitle: 'Consent',
+            title: 'Privacy and submission',
+            content: <div className="choice-grid">
+              <CheckboxField name="accuracyConsent" required>I confirm that this information is accurate and DYO Swat may review it for youth-program planning.</CheckboxField>
+              <CheckboxField name="publishConsent">DYO may contact me separately to request permission before publishing my profile.</CheckboxField>
+            </div>,
+          },
+        ]}
+        finalActions={<FormActions>
+          <FormSubmitButton disabled={submitting}>{submitting ? 'Submitting…' : 'Submit talent profile'}</FormSubmitButton>
+          <ButtonLink to="/application-status" variant="default">Check existing submission</ButtonLink>
+        </FormActions>}
+      />
 
       <SubmissionMessage
         visible={submitted}

@@ -19,6 +19,7 @@ const empty = <T>(): PaginatedResult<T> => ({ items: [], page: 1, pageSize: 20, 
 
 function createGateway(overrides: Partial<PublicContentGateway> = {}): PublicContentGateway {
   return {
+    async getFormOptions() { return { tehsils: [], localitiesByTehsil: {} } },
     async listOpportunities() { return unused('listOpportunities') },
     async findOpportunity() { return unused('findOpportunity') },
     async listPrograms() { return unused('listPrograms') },
@@ -34,6 +35,19 @@ function createGateway(overrides: Partial<PublicContentGateway> = {}): PublicCon
     ...overrides,
   }
 }
+
+test('public form options expose only administrator-managed Swat location labels', async () => {
+  const response = await requestApi(createGateway({
+    async getFormOptions() {
+      return { tehsils: ['Babuzai'], localitiesByTehsil: { Babuzai: ['Mingora', 'Saidu Sharif'] } }
+    },
+  }), '/api/public/form-options')
+  assert.equal(response.status, 200)
+  assert.deepEqual((await response.json() as { data: unknown }).data, {
+    tehsils: ['Babuzai'],
+    localitiesByTehsil: { Babuzai: ['Mingora', 'Saidu Sharif'] },
+  })
+})
 
 async function closeServer(server: Server): Promise<void> {
   await new Promise<void>((resolve, reject) => {
