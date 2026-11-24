@@ -1,5 +1,19 @@
 # Handoff log
 
+Add new entries directly below this introduction, newest first. Keep notes factual and concise.
+
+## 24 November 2026 - Admin workspace UX completion
+
+- Restored the richer Overview presentation with live application, youth, volunteer and published-activity totals, a seven-day submission chart and upcoming stored dates. Empty values remain zero/empty; no fabricated demo records were added.
+- Removed route-change session verification. Authentication still runs on initial entry and safe background refreshes, while internal workspace navigation keeps the verified shell visible.
+- Made the Help Center control open an accessible guidance panel with working links to audit and settings areas.
+- Added reusable responsive skeletons to Overview, Programs/Events, Content, Media and Settings; existing review, service, notification and log skeletons remain in place and visible loading labels were replaced with neutral protected-state copy.
+- Reworked Media Assets and Gallery Albums into thumbnail cards with saved-name, filename and album search, status filters, original filename fallback, edit/rename actions and current-image previews inside detail/edit screens.
+- Live protected checks returned 200 for all Overview sources and confirmed 56 real image assets have valid URLs and image MIME metadata.
+- Added a production-only TypeScript service worker for persistent public image caching. It serves `/assets/` and ImageKit images from Cache Storage on repeat visits, revalidates in the background with `cache: no-cache`, replaces updated responses and caps the cache at 240 entries.
+- Private API routes, Supabase signed document URLs and non-ImageKit third-party images are deliberately excluded. The service worker script itself is deployed with no-cache and root-scope headers.
+- Verification passed with `npm run typecheck`, all 59 API tests, `npm run build` and `git diff --check`.
+
 ## 23 November 2026 - Local full-stack Vite runtime
 
 - Added a development-only Vite middleware that loads and mounts the existing TypeScript Express application for `/api/*` requests through Vite's server-side module loader.
@@ -8,8 +22,6 @@
 - Replaced Overview links that incorrectly reused sidebar navigation styles with dedicated responsive management cards, preventing the collapsed and overlapping text visible near tablet widths.
 - Verification passed with `npm run typecheck`, all 59 API tests and a production build.
 - The production Vercel serverless entry point and routing are unchanged.
-
-Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
 ## 2026-11-23 - Release data cleanup, submission security and live E2E verification
 

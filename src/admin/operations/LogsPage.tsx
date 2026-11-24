@@ -250,7 +250,7 @@ export default function LogsPage({ view }: { view: LogView }) {
         </div>
         <div className="ops-review-filters__foot">
           <span className="ops-review-count">
-            {loadState === 'ready' ? `${total} matching entries` : 'Loading log entries…'}
+            {loadState === 'ready' ? `${total} matching entries` : 'Protected log entries'}
           </span>
           <button className="ops-button ops-button--secondary" type="button" onClick={resetFilters} disabled={!hasFilters}>
             <FilterX size={15} aria-hidden="true" />

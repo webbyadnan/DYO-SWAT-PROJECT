@@ -267,7 +267,7 @@ export default function ReviewQueuePage({ kind }: { kind: ReviewKind }) {
           <span className="ops-review-count">
             {loadState === 'ready'
               ? `${total} matching record${total === 1 ? '' : 's'}`
-              : 'Loading records…'}
+              : 'Protected review records'}
           </span>
           <button
             className="ops-button ops-button--secondary"

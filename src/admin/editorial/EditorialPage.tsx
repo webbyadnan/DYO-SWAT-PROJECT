@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, Navigate, NavLink, Route, Routes, useNavigate, useParams } from 'react-router-dom'
 import { listAdminContent, saveAdminContent, uploadImageKitFile } from '../contentApi'
+import AdminPageSkeleton from '../components/AdminPageSkeleton'
 import './EditorialPage.css'
 
 export type EditorialSection = 'content' | 'media' | 'settings'
@@ -183,6 +184,37 @@ function Status({ value }: { value: Publication }) {
   return <span className="editorial-status" data-status={value}>{publicationLabels[value]}</span>
 }
 
+function safeMediaUrl(entry: Entry | undefined): string | null {
+  const candidate = entry?.values.url
+  if (!candidate || !URL.canParse(candidate)) return null
+  const parsed = new URL(candidate)
+  return parsed.protocol === 'https:' || parsed.protocol === 'http:' ? parsed.href : null
+}
+
+function mediaFileName(entry: Entry): string {
+  if (entry.values.originalName) return entry.values.originalName
+  const path = entry.values.filePath || entry.values.url
+  const lastPart = path?.split('/').filter(Boolean).at(-1)
+  if (!lastPart) return entry.title
+  const filename = lastPart.split('?')[0]
+  try {
+    return decodeURIComponent(filename)
+  } catch {
+    return filename
+  }
+}
+
+function MediaPreview({ entry, label }: { entry?: Entry; label: string }) {
+  const url = safeMediaUrl(entry)
+  const isImage = (entry?.values.mimeType?.startsWith('image/') ?? false)
+    || Boolean(url && /\.(avif|gif|jpe?g|png|webp)(?:$|\?)/i.test(url))
+  return <div className="editorial-media-preview">
+    {url && isImage
+      ? <img src={url} alt={label} loading="lazy" />
+      : <span>{url ? 'Preview unavailable for this file type' : 'No image preview'}</span>}
+  </div>
+}
+
 function EntryList({ kind, all, root }: { kind: Kind; all: Entry[]; root: string }) {
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState('')
@@ -200,9 +232,11 @@ function EntryList({ kind, all, root }: { kind: Kind; all: Entry[]; root: string
     ? first.title.localeCompare(second.title)
     : first.order - second.order || first.title.localeCompare(second.title))
 
+  const mediaEntries = kind === 'assets' || kind === 'galleries'
+
   return <section className="ops-panel editorial-panel">
     <div className="editorial-grid">
-      <label>Search<input type="search" value={search} onChange={event => setSearch(event.target.value)} /></label>
+      <label>Search<input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder={mediaEntries ? 'Search saved name, filename or album' : 'Search records'} /></label>
       <label>Publication<select value={status} onChange={event => setStatus(event.target.value)}>
         <option value="">All statuses</option>
         {Object.entries(publicationLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
@@ -216,7 +250,21 @@ function EntryList({ kind, all, root }: { kind: Kind; all: Entry[]; root: string
       </select></label>
     </div>
     <p role="status">{entries.length} {entries.length === 1 ? 'record' : 'records'}</p>
-    {entries.length ? <div className="ops-table-wrap"><table className="ops-table">
+    {entries.length && mediaEntries ? <div className="editorial-media-grid">{entries.map(entry => {
+      const galleryAssets = kind === 'galleries'
+        ? all.filter(item => item.kind === 'assets' && item.values.album === entry.id)
+        : []
+      const previewEntry = kind === 'assets' ? entry : galleryAssets.find(item => safeMediaUrl(item))
+      return <article className="editorial-media-card" key={entry.id}>
+        <MediaPreview entry={previewEntry} label={kind === 'assets' ? entry.values.alt || entry.title : `${entry.title} gallery cover`} />
+        <div className="editorial-media-card__body">
+          <div><Status value={entry.publication} /><small>{kind === 'assets' ? mediaFileName(entry) : `${galleryAssets.length} ${galleryAssets.length === 1 ? 'asset' : 'assets'}`}</small></div>
+          <h3><Link to={`${root}/${entry.id}`}>{entry.title}</Link></h3>
+          <p>{kind === 'assets' ? entry.values.caption || 'No caption saved.' : entry.values.description || 'No description saved.'}</p>
+          <Link className="editorial-media-card__edit" to={`${root}/${entry.id}/edit`} aria-label={`Edit ${entry.title}`}>Edit details or rename</Link>
+        </div>
+      </article>
+    })}</div> : entries.length ? <div className="ops-table-wrap"><table className="ops-table">
       <thead><tr><th scope="col">Title</th><th scope="col">Publication</th><th scope="col">Actions</th></tr></thead>
       <tbody>{entries.map(entry => <tr key={entry.id}>
         <td data-label="Title"><Link to={`${root}/${entry.id}`}>{entry.title}</Link></td>
@@ -315,6 +363,7 @@ function EntryForm({ kind, entry, all, root, onSave }: {
         values.url = result.url
         values.fileId = result.fileId
         values.filePath = result.filePath
+        values.originalName = result.name
         values.mimeType = upload.type || result.fileType || 'application/octet-stream'
         values.size = String(result.size ?? upload.size)
         values.width = result.width ? String(result.width) : ''
@@ -350,18 +399,19 @@ function EntryForm({ kind, entry, all, root, onSave }: {
     <fieldset disabled={saving} className="editorial-grid editorial-fields">
       <legend>Details</legend>
       {!config.singleton && <>
-        <div><label>Title<input {...props('title', true)} defaultValue={entry?.title} /></label>{issue('title')}</div>
+        <div><label>{kind === 'assets' ? 'Saved display name' : 'Title'}<input {...props('title', true)} defaultValue={entry?.title} /></label>{issue('title')}</div>
         <div><label>Display order<input {...props('order')} type="number" min="0" defaultValue={entry?.order ?? 0} /></label>{issue('order')}</div>
         <label>Publication<select name="publication" defaultValue={entry?.publication ?? 'draft'}>
           {Object.entries(publicationLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
         </select></label>
       </>}
       {kind === 'assets' && <div className="editorial-wide">
+        {entry && <MediaPreview entry={entry} label={entry.values.alt || entry.title} />}
         <label>{entry ? 'Replace media file (optional)' : 'Media file'}
           <input {...props('uploadFile', !entry)} type="file" accept="image/*,video/*,.pdf" />
         </label>
         {issue('uploadFile')}
-        {entry?.values.url && <p><a href={entry.values.url} target="_blank" rel="noreferrer">Open current media</a></p>}
+        {entry?.values.url && <p><strong>Current file:</strong> {mediaFileName(entry)} · <a href={entry.values.url} target="_blank" rel="noreferrer">Open original</a></p>}
       </div>}
       {config.fields.map(field => {
         const options = field.type === 'album'
@@ -428,6 +478,7 @@ function EntryDetail({ kind, all, root, edit, onSave }: {
   return <section className="ops-panel editorial-panel">
     <h2>{entry.title}</h2>
     <Status value={entry.publication} />
+    {kind === 'assets' && <MediaPreview entry={entry} label={entry.values.alt || entry.title} />}
     <dl className="editorial-grid editorial-details">
       <div><dt>Display order</dt><dd>{entry.order}</dd></div>
       {sectionConfig(kind).fields.map(field => {
@@ -483,7 +534,7 @@ function Category({ kind, base }: { kind: Kind; base: string }) {
       {!config.singleton && load.status === 'ready' && <Link className="ops-button ops-button--primary" to={`${root}/new`} onClick={() => setNotice('')}>Add record</Link>}
     </header>
     {notice && <p role="status" className="editorial-notice">{notice}</p>}
-    {load.status === 'loading' && <p role="status">Loading records…</p>}
+    {load.status === 'loading' && <AdminPageSkeleton variant={kind === 'assets' || kind === 'galleries' ? 'media' : 'list'} />}
     {load.status === 'error' && <p role="alert">Couldn’t load records. <button type="button" onClick={() => {
       setLoad({ status: 'loading' })
       setAttempt(value => value + 1)

@@ -128,8 +128,8 @@ export default function NotificationDetailPage({ recordId }: { recordId: string 
       <header className="ops-section-head ops-detail-head">
         <div>
           <span className="ops-kicker"><Bell size={14} aria-hidden="true" />Operations log</span>
-          <h1>{record ? record.template : `Loading ${recordId}`}</h1>
-          <p>{record ? `${record.reference} · ${record.channel.replaceAll('_', ' ')} · ${formatDateTime(record.createdAt)}` : 'Loading delivery record…'}</p>
+          <h1>{record ? record.template : 'Delivery record'}</h1>
+          <p>{record ? `${record.reference} · ${record.channel.replaceAll('_', ' ')} · ${formatDateTime(record.createdAt)}` : 'Protected delivery details'}</p>
         </div>
         <div className="ops-actions">
           <button className="ops-button ops-button--secondary" type="button" onClick={refresh} disabled={loadState === 'loading'}>

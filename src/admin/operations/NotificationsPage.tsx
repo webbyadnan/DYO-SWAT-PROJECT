@@ -253,7 +253,7 @@ export default function NotificationsPage() {
           <span className="ops-review-count">
             {loadState === 'ready'
               ? `${total} matching delivery record${total === 1 ? '' : 's'}`
-              : 'Loading delivery records…'}
+              : 'Protected delivery records'}
           </span>
           <button
             className="ops-button ops-button--secondary"

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef } from 'react'
+import { lazy, Suspense } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
 import NotFoundPage from '../../pages/NotFoundPage'
 import { getAdminBasePath } from '../adminPaths'
@@ -18,13 +18,6 @@ function AdminAuthGate() {
   const { status, notice, refresh } = useAdminAuth()
   const location = useLocation()
   const base = getAdminBasePath()
-  const verifiedPath = useRef<string | null>(null)
-
-  useEffect(() => {
-    if (!base || verifiedPath.current === location.pathname) return
-    verifiedPath.current = location.pathname
-    void refresh()
-  }, [base, location.pathname, refresh])
 
   if (!base) return <NotFoundPage />
 

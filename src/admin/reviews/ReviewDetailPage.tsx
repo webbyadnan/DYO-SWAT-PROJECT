@@ -552,11 +552,11 @@ export default function ReviewDetailPage({ kind, recordId }: DetailProps) {
       <header className="ops-section-head ops-detail-head">
         <div>
           <span className="ops-kicker"><Icon size={14} aria-hidden="true" />{config.eyebrow}</span>
-          <h1>{record ? record.applicantName : `Review ${recordId}`}</h1>
+          <h1>{record ? record.applicantName : 'Review record'}</h1>
           <p>
             {record
               ? `${record.reference} · submitted ${formatDate(record.submittedAt)} · ${getRecordType(record)}`
-              : 'Loading review record…'}
+              : 'Protected submission details'}
           </p>
         </div>
         <div className="ops-actions">

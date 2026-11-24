@@ -284,7 +284,7 @@ export default function OperationQueuePage({ kind }: { kind: OperationKind }) {
           <span className="ops-review-count">
             {loadState === 'ready'
               ? `${total} matching request${total === 1 ? '' : 's'}`
-              : 'Loading requests…'}
+              : 'Protected service requests'}
           </span>
           <button
             className="ops-button ops-button--secondary"

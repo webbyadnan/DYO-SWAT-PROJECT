@@ -4,6 +4,7 @@ import {
   deliveryAdapters, deliveryConfig, deliveryKinds, publicationLabels,
   type DeliveryKind, type DeliveryRecord, type Publication,
 } from './deliveryData'
+import AdminPageSkeleton from '../components/AdminPageSkeleton'
 import './DeliveryPage.css'
 
 type RecordData = DeliveryRecord<DeliveryKind>
@@ -258,7 +259,7 @@ function Workspace({ kind, base }: { kind: DeliveryKind; base: string }) {
       </Link>
     </header>
     {notice && <p className="delivery-notice"><span role="status">{notice}</span> <button type="button" onClick={() => setNotice('')}>Dismiss</button></p>}
-    {load.status === 'loading' && <p role="status">Loading records…</p>}
+    {load.status === 'loading' && <AdminPageSkeleton />}
     {load.status === 'error' && <div role="alert">Couldn’t load records. <button type="button" onClick={() => {
       setLoad({ status: 'loading' })
       setAttempt(value => value + 1)

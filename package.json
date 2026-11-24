@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build && node scripts/copy-static-prototype.mjs",
+    "build": "tsc -b && vite build && node scripts/build-image-cache-worker.mjs && node scripts/copy-static-prototype.mjs",
     "preview": "vite preview",
     "typecheck": "tsc -b",
     "db:check": "node scripts/check-supabase-foundation.mjs",

@@ -353,11 +353,11 @@ export default function OperationDetailPage({ kind, recordId }: DetailProps) {
       <header className="ops-section-head ops-detail-head">
         <div>
           <span className="ops-kicker"><Icon size={14} aria-hidden="true" />{config.eyebrow}</span>
-          <h1>{record ? record.subject : `Loading ${recordId}`}</h1>
+          <h1>{record ? record.subject : 'Service request'}</h1>
           <p>
             {record
               ? `${record.reference} · received ${formatDate(record.submittedAt)} · ${getRecordType(record)}`
-              : 'Loading service request…'}
+              : 'Protected request details'}
           </p>
         </div>
         <div className="ops-actions">
