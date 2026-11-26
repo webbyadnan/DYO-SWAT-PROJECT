@@ -130,8 +130,27 @@ export async function uploadYouthCv(file: File): Promise<{ originalFilename: str
     file,
     { contentType: file.type },
   )
-  if (error) throw new PublicSubmissionError('A CV could not be uploaded securely. Please try again.')
+  if (error) {
+    await discardYouthCvUpload(document.storagePath).catch(() => undefined)
+    throw new PublicSubmissionError('A CV could not be uploaded securely. Please try again.')
+  }
   return document
+}
+
+export async function discardYouthCvUpload(storagePath: string): Promise<void> {
+  let response: Response
+  try {
+    response = await fetch('/api/public/youth-cv-uploads/discard', {
+      method: 'POST',
+      headers: { accept: 'application/json', 'content-type': 'application/json' },
+      body: JSON.stringify({ storagePath }),
+    })
+  } catch {
+    throw new PublicSubmissionError('The unused CV upload could not be cleaned up automatically.')
+  }
+  if (!response.ok && response.status !== 404) {
+    throw new PublicSubmissionError('The unused CV upload could not be cleaned up automatically.')
+  }
 }
 
 export async function uploadApplicationDocuments(files: Array<{ category: 'identity' | 'photo' | 'certificate'; file: File }>): Promise<ApplicationUploadDocument[]> {

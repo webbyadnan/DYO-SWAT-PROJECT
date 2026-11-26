@@ -13,7 +13,7 @@ import {
 } from './FormControls'
 import { useScrollToMessage } from './useScrollToMessage'
 import { genderOptions, talentCategoryOptions } from '../../data/formsData'
-import { createYouthRegistration, PublicSubmissionError, uploadYouthCv } from '../../lib/publicSubmissionsApi'
+import { createYouthRegistration, discardYouthCvUpload, PublicSubmissionError, uploadYouthCv } from '../../lib/publicSubmissionsApi'
 import DatePickerField from './DatePickerField'
 import FormStepper from './FormStepper'
 import { useSwatLocationOptions } from '../../lib/formOptions'
@@ -78,11 +78,13 @@ export default function RegistrationForm() {
     setError(null)
     setFieldErrors({})
     setCvError(null)
+    let pendingCvPath: string | null = null
     try {
       let cvMetadata: { originalFilename: string; mimeType: string; sizeBytes: number; storagePath: string } | undefined
       if (cvFile) {
         setCvProgress(0)
         const uploaded = await uploadYouthCv(cvFile)
+        pendingCvPath = uploaded.storagePath
         setCvProgress(100)
         cvMetadata = {
           originalFilename: uploaded.originalFilename,
@@ -99,9 +101,11 @@ export default function RegistrationForm() {
         email: String(data.get('email') ?? ''),
         dateOfBirth: String(data.get('dob') ?? ''),
         gender: String(data.get('gender') ?? ''),
-        address: [data.get('tehsil'), data.get('location')].filter(Boolean).join(', '),
+        tehsil: String(data.get('tehsil') ?? ''),
+        locality: String(data.get('location') ?? ''),
         district: 'Swat',
         biography: portfolio ? `${biography}\nPortfolio: ${portfolio}` : biography,
+        achievements: String(data.get('achievements') ?? ''),
         talents: talents.map((category) => ({ category, details: biography })),
         cv: cvMetadata,
         consentToPublish: publishConsent,
@@ -109,6 +113,7 @@ export default function RegistrationForm() {
         website: '',
       })
       setReference(receipt.referenceNumber)
+      pendingCvPath = null
       form.reset()
       setTehsil('')
       setAccuracyConsent(false)
@@ -118,6 +123,7 @@ export default function RegistrationForm() {
       setCvProgress(null)
       setStep(0)
     } catch (submissionError) {
+      if (pendingCvPath) await discardYouthCvUpload(pendingCvPath).catch(() => undefined)
       if (submissionError instanceof PublicSubmissionError) {
         setError(submissionError.message)
         const nextErrors: Record<string, string> = {}
@@ -125,7 +131,7 @@ export default function RegistrationForm() {
         setFieldErrors(nextErrors)
         const stepForField: Record<string, number> = {
           fullName: 0, phone: 0, email: 0, dateOfBirth: 0, gender: 0, address: 0, tehsil: 0,
-          biography: 1, talents: 1, cv: 1,
+          biography: 1, achievements: 1, talents: 1, cv: 1,
           acceptedPrivacy: 2, consentToPublish: 2,
         }
         const firstField = submissionError.fieldErrors[0]?.path
@@ -166,6 +172,7 @@ export default function RegistrationForm() {
               <CheckboxGroup name="talent" options={talentCategoryOptions} ariaLabel="Talent categories" />
               <div className="form-grid">
                 <TextareaField label="Short profile" name="profile" fullWidth required placeholder="Tell us about your skills, work, achievements or goals." />
+                <TextareaField label="Talent, work and achievements" name="achievements" fullWidth required placeholder="Describe your strongest work, achievements, awards or community contribution." />
                 <TextField label="Portfolio or social link (Optional)" name="portfolio" type="url" placeholder="https://" />
                 <label className="field-label field-label--full">
                   <span>CV (Optional)</span>
@@ -201,7 +208,7 @@ export default function RegistrationForm() {
         ]}
         finalActions={<FormActions>
           <FormSubmitButton disabled={submitting}>{submitting ? 'Submitting…' : 'Submit talent profile'}</FormSubmitButton>
-          <ButtonLink to="/application-status" variant="default" openInNewTab>Check existing submission</ButtonLink>
+          <ButtonLink to="/application-status" variant="default">Check existing submission</ButtonLink>
         </FormActions>}
       />
       <SubmissionMessage

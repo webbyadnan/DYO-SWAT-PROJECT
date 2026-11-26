@@ -118,16 +118,22 @@ export const youthCvUploadRequestSchema = z.object({
   website: honeypotField,
 }).strict()
 
+export const youthCvDiscardRequestSchema = z.object({
+  storagePath: z.string().regex(/^pending\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(?:pdf|doc|docx)$/),
+}).strict()
+
 export const youthRegistrationSchema = z.object({
   ...commonPersonFields,
   email: requiredEmail,
   guardianName: optionalText(120),
   dateOfBirth: isoDateSchema,
-  gender: optionalText(40),
+  gender: compactText(2, 40),
+  tehsil: compactText(2, 80),
+  locality: compactText(2, 120),
   address: optionalText(500),
   district: compactText(2, 80).default('Swat'),
-  biography: optionalText(3000),
-  achievements: optionalText(3000),
+  biography: compactText(10, 3000),
+  achievements: compactText(10, 3000),
   talents: z.array(z.object({
     category: compactText(2, 80),
     details: optionalText(1000),
@@ -192,6 +198,7 @@ export type ApplicationSubmission = z.infer<typeof applicationSubmissionSchema>
 export type ApplicationUploadRequest = z.infer<typeof applicationUploadRequestSchema>
 export type YouthRegistrationSubmission = z.infer<typeof youthRegistrationSchema>
 export type YouthCvUploadRequest = z.infer<typeof youthCvUploadRequestSchema>
+export type YouthCvDiscardRequest = z.infer<typeof youthCvDiscardRequestSchema>
 export type VolunteerSubmission = z.infer<typeof volunteerSubmissionSchema>
 export type AppointmentSubmission = z.infer<typeof appointmentSubmissionSchema>
 export type ContactSubmission = z.infer<typeof contactSubmissionSchema>
@@ -221,6 +228,14 @@ export interface YouthCvUploadAuthorization {
     storagePath: string
     token: string
   }
+}
+
+export function resolveApplicationOpportunitySlug(
+  knownOpportunityId: string | undefined,
+  requestedOpportunityId: string | undefined,
+  fallbackOpportunityId: string,
+): string {
+  return knownOpportunityId?.trim() || requestedOpportunityId?.trim() || fallbackOpportunityId
 }
 
 export interface PublicApplicationStatus {

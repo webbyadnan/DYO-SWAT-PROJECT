@@ -24,7 +24,7 @@ Youth profiles remain private by default and may be published only after DYO rev
 - Youth of Swat contains separate Emerging Youth and Talented Youth routes.
 - Programs and opportunities are presented together.
 - Apply, Register, Status and appointment actions should open accessible modal forms rather than forcing a separate page transition.
-- Public submission forms use three concise steps with one active panel at a time, branded dropdowns and a custom date picker. Opportunity applications require full identity, contact and District Swat residence details; tehsil and village/city choices remain editable through protected Website Settings.
+- Public submission forms use three concise steps with one active panel at a time, branded dropdowns and a custom date picker. Opportunity applications require full identity, contact and District Swat residence details; tehsil and village/city choices remain editable through protected Website Settings. Talent Registry additionally requires a short profile and talent/work/achievement details, while portfolio/social links and private CV upload remain optional.
 - The website should be focused, mobile responsive and avoid unnecessary homepage length.
 - Footer content and structure must remain consistent across every page.
 
@@ -37,7 +37,7 @@ Youth profiles remain private by default and may be published only after DYO rev
 - The homepage, shared header, shared footer and route foundation exist under `src/`.
 - Opportunities, opportunity detail and program detail pages are implemented under `src/pages/` with typed data and reusable cards.
 - Services, Jawan Markaz, mentors, mentor booking and contact are reviewed and complete, with reusable cards and a shared appointment dialog.
-- Youth registration, volunteer, contact, appointment, application and application-status forms call runtime-validated public APIs and show server-issued references. Application documents use private signed Supabase uploads and are finalized server-side.
+- Youth registration, volunteer, contact, appointment, application and application-status forms call runtime-validated public APIs and show server-issued references. Application documents use private signed Supabase uploads and are finalized server-side; failed Talent Registry submissions discard their pending CV upload, and a throttled server cleanup removes stale pending files.
 - All planned public routes have reviewed React implementations. The migration placeholder was removed and unknown paths now show a dedicated React not-found page.
 - `static-site/` is the approved content and visual source of truth.
 - Vercel is configured to serve the React SPA with deep-link fallback to `index.html`.

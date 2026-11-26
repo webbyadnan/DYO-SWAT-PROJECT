@@ -2,6 +2,35 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 26 November 2026 - M2-4 integration corrections after direct main push
+
+**Owners:** Asim Khan (original implementation), Integration owner (review and corrections)
+**Branch:** `codex/review-asim-main` from direct `main` commit `ee250fd`
+**Status:** complete
+
+### Preserved work
+
+- Retained Asim's navigation ordering, shared directory toolbars, form-card refinements, overflow fixes, route error boundary, modal scroll-lock work, clearable fields and the remaining extra UI improvements included in the direct push.
+- Did not change Sana's content/media ownership areas or replace the approved public design.
+
+### Integration corrections
+
+- Enforced gender, tehsil, village/city, short profile and talent/work/achievements in the shared Talent Registry contract and server handler; the UI now captures achievements separately and preserves optional portfolio/social and CV fields.
+- Preserved the selected published opportunity slug through the application flow and added regression coverage for dynamic opportunities and mandatory Talent Registry fields.
+- Added an authenticated pending-CV discard endpoint, client cleanup after failed registrations and throttled server cleanup for private pending uploads older than 24 hours.
+- Kept the branded Radix select on touch devices instead of reverting to the native unstyled control.
+- Reworked protected admin document review around the native modal dialog, Escape handling, focus restoration and an in-place authenticated download flow that does not open a new tab.
+- Restored application-status checking to the existing on-page modal flow.
+- Rechecked hosted youth-document metadata before cleanup: the single stored document has a valid linked youth profile, so it was retained and no applicant data or storage object was deleted.
+
+### Verification
+
+- `npm run typecheck` passed.
+- `npm run test:api` passed with 66 tests.
+- `npm run db:check` passed with 8 migrations and 40 tables.
+- `npm run build` passed; the existing main-bundle size advisory remains non-blocking.
+- `git diff --check` passed.
+
 ## 24 November 2026 - Public form UX, Talent Registry, CV review and submission validation
 
 **Owner:** Asim Khan / AI agent

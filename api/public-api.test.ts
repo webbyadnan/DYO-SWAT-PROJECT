@@ -8,12 +8,13 @@ import type {
   SubmissionReceipt,
   YouthRegistrationSubmission,
 } from '../shared/submissions.js'
+import { resolveApplicationOpportunitySlug } from '../shared/submissions.js'
 import { SubmissionGatewayError, type PublicSubmissionGateway } from './_lib/publicSubmissions.js'
 import { createApiApp } from './index.js'
 import type { PublicRateLimiter } from './_lib/publicRateLimit.js'
 
 interface ErrorResponseBody {
-  error: { code: string; message: string }
+  error: { code: string; message: string; details?: Array<{ path: string; message: string }> }
   meta: { requestId: string }
 }
 
@@ -35,6 +36,7 @@ function createGateway(overrides: Partial<PublicSubmissionGateway> = {}): Public
   return {
     async createApplicationUploads() { return unused('createApplicationUploads') },
     async createYouthCvUploads() { return unused('createYouthCvUploads') },
+    async discardYouthCvUpload() { return unused('discardYouthCvUpload') },
     async createApplication() { return unused('createApplication') },
     async createYouthRegistration() { return unused('createYouthRegistration') },
     async createVolunteer() { return unused('createVolunteer') },
@@ -111,6 +113,51 @@ test('private application upload authorizations are validated and returned witho
   assert.equal(response.status, 201)
   assert.equal(body.data.documents.length, 2)
   assert.match(body.data.documents[0].token, /^signed-upload-/)
+})
+
+test('private CV upload authorization accepts only validated metadata', async () => {
+  const gateway = createGateway({
+    async createYouthCvUploads(input) {
+      assert.equal(input.document.mimeType, 'application/pdf')
+      return {
+        document: {
+          ...input.document,
+          storagePath: 'pending/123e4567-e89b-12d3-a456-426614174000/123e4567-e89b-12d3-a456-426614174003.pdf',
+          token: 'signed-cv-upload',
+        },
+      }
+    },
+  })
+  const response = await requestApi(gateway, '/api/public/youth-cv-uploads', {
+    document: { originalFilename: 'cv.pdf', mimeType: 'application/pdf', sizeBytes: 2048 },
+    website: '',
+  })
+  const body = await response.json() as { data: { document: { token: string } } }
+  assert.equal(response.status, 201)
+  assert.equal(body.data.document.token, 'signed-cv-upload')
+})
+
+test('private CV upload rejects unsupported or oversized files before gateway access', async () => {
+  const response = await requestApi(createGateway(), '/api/public/youth-cv-uploads', {
+    document: { originalFilename: 'cv.exe', mimeType: 'application/octet-stream', sizeBytes: 9 * 1024 * 1024 },
+    website: '',
+  })
+  const body = await readError(response)
+  assert.equal(response.status, 400)
+  assert.equal(body.error.code, 'validation_failed')
+  assert.ok(body.error.details?.some((detail) => detail.path.includes('mimeType')))
+})
+
+test('unused private CV uploads can be discarded only by validated pending path', async () => {
+  let discarded = ''
+  const gateway = createGateway({ async discardYouthCvUpload(input) { discarded = input.storagePath } })
+  const storagePath = 'pending/123e4567-e89b-12d3-a456-426614174000/123e4567-e89b-12d3-a456-426614174003.pdf'
+  const response = await requestApi(gateway, '/api/public/youth-cv-uploads/discard', { storagePath })
+  assert.equal(response.status, 204)
+  assert.equal(discarded, storagePath)
+
+  const unsafe = await requestApi(createGateway(), '/api/public/youth-cv-uploads/discard', { storagePath: 'youth/private/cv.pdf' })
+  assert.equal(unsafe.status, 400)
 })
 
 test('public submission rate limits return a retry interval before gateway access', async () => {
@@ -234,12 +281,45 @@ test('youth registration remains private by default', async () => {
     dateOfBirth: '2004-06-15',
     phone: '03001234567',
     email: 'demo@example.com',
+    gender: 'female',
+    tehsil: 'Babuzai',
+    locality: 'Mingora',
+    biography: 'A short profile describing the applicant.',
+    achievements: 'Published poetry and community volunteer work.',
     talents: [{ category: 'Poetry' }],
     acceptedPrivacy: true,
   })
 
   assert.equal(response.status, 201)
   assert.equal(captured?.consentToPublish, false)
+  assert.equal(captured?.tehsil, 'Babuzai')
+})
+
+test('youth registration rejects missing identity, residence and achievement fields', async () => {
+  const response = await requestApi(createGateway(), '/api/public/youth-registrations', {
+    fullName: 'Demo Youth',
+    dateOfBirth: '2004-06-15',
+    phone: '03001234567',
+    email: 'demo@example.com',
+    talents: [{ category: 'Poetry' }],
+    acceptedPrivacy: true,
+  })
+  const body = await readError(response)
+  assert.equal(response.status, 400)
+  assert.equal(body.error.code, 'validation_failed')
+  const paths = new Set(body.error.details?.map((detail) => detail.path))
+  assert.equal(paths.has('gender'), true)
+  assert.equal(paths.has('tehsil'), true)
+  assert.equal(paths.has('locality'), true)
+  assert.equal(paths.has('biography'), true)
+  assert.equal(paths.has('achievements'), true)
+})
+
+test('dynamic opportunity identifiers are preserved when no static record exists', () => {
+  assert.equal(
+    resolveApplicationOpportunitySlug(undefined, 'database-managed-course', 'youth-talent-registry'),
+    'database-managed-course',
+  )
 })
 
 test('appointment validates mentor identifiers before database access', async () => {

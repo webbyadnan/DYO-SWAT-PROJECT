@@ -9,6 +9,7 @@ import type {
   SubmissionReceipt,
   VolunteerSubmission,
   YouthCvUploadAuthorization,
+  YouthCvDiscardRequest,
   YouthCvUploadRequest,
   YouthRegistrationSubmission,
 } from '../../shared/submissions.js'
@@ -27,6 +28,7 @@ export class SubmissionGatewayError extends Error {
 export interface PublicSubmissionGateway {
   createApplicationUploads(input: ApplicationUploadRequest): Promise<ApplicationUploadAuthorization>
   createYouthCvUploads(input: YouthCvUploadRequest): Promise<YouthCvUploadAuthorization>
+  discardYouthCvUpload(input: YouthCvDiscardRequest): Promise<void>
   createApplication(input: ApplicationSubmission): Promise<SubmissionReceipt>
   createYouthRegistration(input: YouthRegistrationSubmission): Promise<SubmissionReceipt>
   createVolunteer(input: VolunteerSubmission): Promise<SubmissionReceipt>
@@ -50,8 +52,36 @@ function receipt(row: { reference_number: string; submitted_at: string }): Submi
   return { referenceNumber: row.reference_number, submittedAt: row.submitted_at }
 }
 
+let lastPendingCleanupAt = 0
+
+async function cleanupExpiredPendingUploads(): Promise<void> {
+  const now = Date.now()
+  if (now - lastPendingCleanupAt < 60 * 60 * 1000) return
+  lastPendingCleanupAt = now
+  const client = getSupabaseServerClient()
+  const cutoff = now - 24 * 60 * 60 * 1000
+  const folders = await client.storage.from('application-documents').list('pending', { limit: 100 })
+  if (folders.error || !folders.data) return
+
+  await Promise.all(folders.data.slice(0, 25).map(async (folder) => {
+    if (!folder.name) return
+    const files = await client.storage.from('application-documents').list(`pending/${folder.name}`, { limit: 100 })
+    if (files.error || !files.data) return
+    const expired = files.data.filter((file) => {
+      const createdAt = file.created_at ? Date.parse(file.created_at) : Number.NaN
+      return Number.isFinite(createdAt) && createdAt < cutoff
+    })
+    if (expired.length > 0) {
+      await client.storage.from('application-documents').remove(
+        expired.map((file) => `pending/${folder.name}/${file.name}`),
+      )
+    }
+  }))
+}
+
 export const publicSubmissionGateway: PublicSubmissionGateway = {
   async createApplicationUploads(input) {
+    await cleanupExpiredPendingUploads()
     const client = getSupabaseServerClient()
     const sessionId = randomUUID()
     const documents: ApplicationUploadAuthorization['documents'] = []
@@ -70,6 +100,7 @@ export const publicSubmissionGateway: PublicSubmissionGateway = {
     return { documents }
   },
   async createYouthCvUploads(input) {
+    await cleanupExpiredPendingUploads()
     const client = getSupabaseServerClient()
     const sessionId = randomUUID()
     const extension = input.document.mimeType === 'application/pdf' ? 'pdf'
@@ -90,6 +121,11 @@ export const publicSubmissionGateway: PublicSubmissionGateway = {
         token: data.token,
       },
     }
+  },
+  async discardYouthCvUpload(input) {
+    const client = getSupabaseServerClient()
+    const { error } = await client.storage.from('application-documents').remove([input.storagePath])
+    if (error) throw new Error('Private upload cleanup failed.')
   },
   async createApplication(input) {
     const client = getSupabaseServerClient()
@@ -186,7 +222,7 @@ export const publicSubmissionGateway: PublicSubmissionGateway = {
       gender: input.gender,
       phone: input.phone,
       email: input.email,
-      address: input.address,
+      address: [input.address, input.locality, input.tehsil].filter(Boolean).join(', '),
       district: input.district,
       biography: input.biography,
       achievements: input.achievements,

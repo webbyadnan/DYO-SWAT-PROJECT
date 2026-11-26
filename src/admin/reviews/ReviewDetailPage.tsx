@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type MouseEvent as ReactMouseEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import * as Avatar from '@radix-ui/react-avatar'
 import {
@@ -176,8 +176,11 @@ function isPreviewable(fileName: string): 'pdf' | 'image' | null {
 function ProtectedDocuments({ documents }: { documents: ReviewDocument[] }) {
   const [links, setLinks] = useState<Record<string, DocumentLinkState>>({})
   const [previewId, setPreviewId] = useState<string | null>(null)
+  const previewDialogRef = useRef<HTMLDialogElement>(null)
+  const previewTriggerRef = useRef<HTMLButtonElement | null>(null)
 
-  const requestLink = async (documentId: string) => {
+  const requestLink = async (documentId: string, event: ReactMouseEvent<HTMLButtonElement>) => {
+    previewTriggerRef.current = event.currentTarget
     setLinks((current) => ({ ...current, [documentId]: { status: 'loading' } }))
 
     try {
@@ -197,10 +200,49 @@ function ProtectedDocuments({ documents }: { documents: ReviewDocument[] }) {
     }
   }
 
-  const closePreview = () => setPreviewId(null)
+  const closePreview = () => {
+    const dialog = previewDialogRef.current
+    if (dialog?.open) dialog.close()
+    else setPreviewId(null)
+  }
 
   const previewItem = documents.find((item) => item.id === previewId) ?? null
   const previewLink = previewId ? links[previewId] : null
+
+  useEffect(() => {
+    const dialog = previewDialogRef.current
+    if (previewItem && previewLink?.status === 'ready' && previewLink.data && dialog && !dialog.open) {
+      dialog.showModal()
+      dialog.querySelector<HTMLButtonElement>('[data-preview-close]')?.focus()
+    }
+  }, [previewItem, previewLink])
+
+  const handlePreviewClosed = () => {
+    setPreviewId(null)
+    previewTriggerRef.current?.focus()
+  }
+
+  const downloadDocument = async () => {
+    if (!previewItem || previewLink?.status !== 'ready' || !previewLink.data) return
+    try {
+      const response = await fetch(previewLink.data.url)
+      if (!response.ok) throw new Error('Download failed')
+      const objectUrl = URL.createObjectURL(await response.blob())
+      const anchor = document.createElement('a')
+      anchor.href = objectUrl
+      anchor.download = previewItem.fileName
+      document.body.append(anchor)
+      anchor.click()
+      anchor.remove()
+      URL.revokeObjectURL(objectUrl)
+    } catch {
+      setLinks((current) => ({
+        ...current,
+        [previewItem.id]: { status: 'error', message: 'The secure download could not be completed. Request a fresh link and try again.' },
+      }))
+      closePreview()
+    }
+  }
 
   return (
     <section className="ops-panel ops-detail-card ops-documents">
@@ -230,7 +272,7 @@ function ProtectedDocuments({ documents }: { documents: ReviewDocument[] }) {
                 <button
                   className="ops-button ops-button--secondary"
                   type="button"
-                  onClick={() => { void requestLink(item.id) }}
+                  onClick={(event) => { void requestLink(item.id, event) }}
                   disabled={link?.status === 'loading'}
                 >
                   {link?.status === 'loading' ? 'Requesting…' : 'Preview / download'}
@@ -248,21 +290,25 @@ function ProtectedDocuments({ documents }: { documents: ReviewDocument[] }) {
         </ul>
       )}
       {previewItem && previewLink?.status === 'ready' && previewLink.data ? (
-        <div
+        <dialog
+          ref={previewDialogRef}
           className="ops-document-modal"
-          role="dialog"
-          aria-modal="true"
           aria-labelledby="ops-document-modal-title"
+          aria-describedby="ops-document-modal-description"
+          onCancel={(event) => {
+            event.preventDefault()
+            closePreview()
+          }}
+          onClose={handlePreviewClosed}
         >
-          <div className="ops-document-modal__backdrop" onClick={closePreview} />
           <div className="ops-document-modal__panel">
             <div className="ops-document-modal__head">
               <h3 id="ops-document-modal-title">{previewItem.label}</h3>
-              <button type="button" className="ops-button ops-button--secondary" onClick={closePreview} aria-label="Close preview">
+              <button data-preview-close type="button" className="ops-button ops-button--secondary" onClick={closePreview} aria-label="Close preview">
                 <X size={16} aria-hidden="true" />
               </button>
             </div>
-            <p className="ops-document-modal__meta">
+            <p className="ops-document-modal__meta" id="ops-document-modal-description">
               {previewItem.fileName} · {previewItem.sizeLabel} · expires {formatDateTime(previewLink.data.expiresAt)}
             </p>
             <div className="ops-document-modal__body">
@@ -283,15 +329,15 @@ function ProtectedDocuments({ documents }: { documents: ReviewDocument[] }) {
               )}
             </div>
             <div className="ops-document-modal__actions">
-              <a className="ops-button ops-button--primary" href={previewLink.data.url} download={previewItem.fileName}>
+              <button className="ops-button ops-button--primary" type="button" onClick={() => { void downloadDocument() }}>
                 Download
-              </a>
+              </button>
               <button type="button" className="ops-button ops-button--secondary" onClick={closePreview}>
                 Close
               </button>
             </div>
           </div>
-        </div>
+        </dialog>
       ) : null}
     </section>
   )

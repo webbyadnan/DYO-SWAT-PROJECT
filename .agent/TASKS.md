@@ -31,7 +31,7 @@ Update the status and owner before beginning work. Valid statuses: `available`, 
 | M2-1 | Convert Opportunities, Opportunity Detail and Program Detail with React filters | complete | Asim Khan | `branch1` |
 | M2-2 | Convert Services, Jawan Markaz, Mentors, Mentor Booking and Contact | complete | Asim Khan | `branch1` |
 | M2-3 | Convert Youth Registration, Apply, Volunteer and Application Status with modal forms | complete | Asim Khan | `branch1` |
-| M2-4 | Complete public form UX, Talent Registry, CV review and submission validation | in progress | Asim Khan / AI agent | `feature/form-validation-documents` |
+| M2-4 | Complete public form UX, Talent Registry, CV review and submission validation | complete; integration-owner corrections applied after direct `main` push | Asim Khan / Integration owner | `feature/form-validation-documents` / `codex/review-asim-main` |
 
 #### M2-4 — Public form UX, Talent Registry, CV review and submission validation
 

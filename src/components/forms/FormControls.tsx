@@ -6,7 +6,7 @@ import type {
   SelectHTMLAttributes,
   TextareaHTMLAttributes,
 } from 'react'
-import { useEffect, useId, useRef, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import { ArrowRight, Check, ChevronDown, X } from 'lucide-react'
 import * as SelectPrimitive from '@radix-ui/react-select'
 import type { FormOption } from '../../data/formsData'
@@ -137,46 +137,6 @@ export function SelectField({
   const hintId = `${fieldId}-hint`
   const isControlled = value !== undefined
   const [open, setOpen] = useState(false)
-  const [isTouch, setIsTouch] = useState(false)
-
-  useEffect(() => {
-    const media = window.matchMedia('(pointer: coarse)')
-    const update = () => setIsTouch(media.matches)
-    update()
-    media.addEventListener('change', update)
-    return () => media.removeEventListener('change', update)
-  }, [])
-
-  if (isTouch) {
-    return (
-      <label className={fieldLabelClassName(fullWidth)}>
-        <span>{label}</span>
-        <select
-          className="field-control"
-          id={fieldId}
-          name={name}
-          value={isControlled ? value : undefined}
-          defaultValue={isControlled ? undefined : defaultValue}
-          onChange={(event) => onChange?.({ target: { value: event.target.value } })}
-          disabled={disabled}
-          required={required}
-          aria-describedby={hint ? hintId : undefined}
-        >
-          {placeholder ? <option value="">{placeholder}</option> : null}
-          {options.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
-        {hint ? (
-          <span className="field-help" id={hintId}>
-            {hint}
-          </span>
-        ) : null}
-      </label>
-    )
-  }
 
   return (
     <label className={fieldLabelClassName(fullWidth)}>
@@ -204,27 +164,29 @@ export function SelectField({
             <ChevronDown aria-hidden="true" />
           </SelectPrimitive.Icon>
         </SelectPrimitive.Trigger>
-        <SelectPrimitive.Content
-          className="branded-select__content"
-          position="popper"
-          sideOffset={6}
-        >
-          <SelectPrimitive.Viewport className="branded-select__viewport">
-            {options.map((option) => (
-              <SelectPrimitive.Item
-                key={option.value}
-                value={option.value}
-                className="branded-select__item"
+        <SelectPrimitive.Portal>
+          <SelectPrimitive.Content
+            className="branded-select__content"
+            position="popper"
+            sideOffset={6}
+          >
+            <SelectPrimitive.Viewport className="branded-select__viewport">
+              {options.map((option) => (
+                <SelectPrimitive.Item
+                  key={option.value}
+                  value={option.value}
+                  className="branded-select__item"
                   onSelect={() => setOpen(false)}
-              >
-                <SelectPrimitive.ItemText>{option.label}</SelectPrimitive.ItemText>
-                <SelectPrimitive.ItemIndicator className="branded-select__indicator">
-                  <Check aria-hidden="true" />
-                </SelectPrimitive.ItemIndicator>
-              </SelectPrimitive.Item>
-            ))}
-          </SelectPrimitive.Viewport>
-        </SelectPrimitive.Content>
+                >
+                  <SelectPrimitive.ItemText>{option.label}</SelectPrimitive.ItemText>
+                  <SelectPrimitive.ItemIndicator className="branded-select__indicator">
+                    <Check aria-hidden="true" />
+                  </SelectPrimitive.ItemIndicator>
+                </SelectPrimitive.Item>
+              ))}
+            </SelectPrimitive.Viewport>
+          </SelectPrimitive.Content>
+        </SelectPrimitive.Portal>
       </SelectPrimitive.Root>
       {hint ? (
         <span className="field-help" id={hintId}>

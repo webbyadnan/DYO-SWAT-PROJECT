@@ -5,6 +5,7 @@ import {
   applicationUploadRequestSchema,
   type ApplicationUploadAuthorization,
   youthCvUploadRequestSchema,
+  youthCvDiscardRequestSchema,
   type YouthCvUploadAuthorization,
   appointmentSubmissionSchema,
   contactSubmissionSchema,
@@ -80,6 +81,12 @@ export function createPublicRouter(
       meta: { requestId: response.locals.requestId as string },
     }
     response.status(201).json(body)
+  })
+
+  router.post('/youth-cv-uploads/discard', async (request, response) => {
+    const input = parseBody(youthCvDiscardRequestSchema, request.body)
+    await gateway.discardYouthCvUpload(input)
+    response.status(204).end()
   })
 
   router.post('/applications', async (request, response) => {

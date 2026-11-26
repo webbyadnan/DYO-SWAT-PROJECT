@@ -22,6 +22,7 @@ import { useScrollToMessage } from './useScrollToMessage'
 import DatePickerField from './DatePickerField'
 import FormStepper from './FormStepper'
 import { useSwatLocationOptions } from '../../lib/formOptions'
+import { resolveApplicationOpportunitySlug } from '../../../shared/submissions'
 
 interface ApplyFormProps {
   opportunityId?: string
@@ -42,7 +43,7 @@ export default function ApplyForm({ opportunityId }: ApplyFormProps) {
     event.preventDefault()
     const form = event.currentTarget
     if (!form.reportValidity()) return
-    const opportunitySlug = opportunity?.id ?? opportunityId ?? defaultApplyOpportunityId
+    const opportunitySlug = resolveApplicationOpportunitySlug(opportunity?.id, opportunityId, defaultApplyOpportunityId)
     const data = new FormData(form)
     const selectedFiles: Array<{ category: 'identity' | 'photo' | 'certificate'; file: File }> = []
     const fileFields = [['identity', 'identityFile'], ['photo', 'photo'], ['certificate', 'certificate']] as const

@@ -140,6 +140,8 @@ npm run check     # Run the current project verification command
 
 The `api/` directory contains TypeScript Vercel serverless backend handlers. Internal admin routes under `/api/internal/*` verify the Supabase bearer token and an active `admin_profiles` record before reading or mutating data; failed authorization is concealed as a not-found response. `/api/internal/content/*` provides validated content CRUD and short-lived ImageKit upload authentication, while the browser uploads files directly and stores metadata only after a successful upload. The browser auth layer under `src/admin/auth/` restores and refreshes sessions, calls `/api/internal/session` before rendering the workspace, redirects back only inside the configured admin base path and offers accessible sign-in, recovery, retry and sign-out states. Review and operations DTOs are normalized server-side, include request IDs on errors, and expose document metadata with short-lived authorized links rather than public or permanent URLs. Do not add secrets or privileged operations to browser-side React code.
 
+Public opportunity and Talent Registry submissions share runtime-validated browser/server contracts. Talent Registry identity, District Swat residence, short profile and achievement details are mandatory; portfolio/social and CV fields remain optional. CVs use private pending uploads, are finalized only after a successful registration, and can be discarded or removed by the stale-upload cleanup path. Administrators review protected documents in an accessible in-app dialog through short-lived authorized links.
+
 ## Team workflow
 
 1. Pull the latest `main`.

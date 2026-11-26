@@ -87,5 +87,5 @@
 .branded-select__item[data-state="checked"] { font-weight: 700; color: var(--brand-deep, #372455); }
 .branded-select__indicator { display: grid; place-items: center; color: var(--blue, #3b82f6); }
 .branded-select__indicator svg { width: 0.95rem; height: 0.95rem; }
-@media (max-width: 640px) { .branded-select__content { max-height: 15rem; } }
+@media (max-width: 640px) { .branded-select__content { width: min(var(--radix-select-trigger-width), calc(100vw - 2rem)); max-height: 15rem; } }
 .date-picker__year { border: 1px solid color-mix(in srgb, var(--brand-deep, #372455) 18%, white); border-radius: 8px; padding: .25rem .4rem; font: inherit; font-size: 1rem; background: white; color: var(--ink, #22152b); cursor: pointer; }
