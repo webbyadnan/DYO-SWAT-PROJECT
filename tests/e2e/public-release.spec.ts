@@ -1,0 +1,126 @@
+import { expect, test, type Page } from '@playwright/test'
+
+const publicRoutes = [
+  '/',
+  '/opportunities',
+  '/services',
+  '/jawan-markaz',
+  '/mentors',
+  '/events',
+  '/gallery',
+  '/news',
+  '/emerging-youth',
+  '/talented-youth',
+  '/active-youth',
+  '/youth-profiles',
+  '/officials',
+  '/projects',
+  '/about',
+  '/contributions',
+  '/archive',
+  '/contact',
+  '/register',
+  '/volunteer',
+  '/application-status',
+] as const
+
+async function expectNoHorizontalOverflow(page: Page) {
+  await page.evaluate(async () => {
+    await document.fonts.ready
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+  })
+  const dimensions = await page.evaluate(() => ({
+    clientWidth: document.documentElement.clientWidth,
+    scrollWidth: document.documentElement.scrollWidth,
+  }))
+  expect(dimensions.scrollWidth).toBeLessThanOrEqual(dimensions.clientWidth + 1)
+}
+
+test('all primary public routes render their main content without overflow', async ({ page }) => {
+  for (const route of publicRoutes) {
+    const response = await page.goto(route, { waitUntil: 'domcontentloaded' })
+    expect(response?.status(), `${route} should return a successful document`).toBeLessThan(400)
+    await expect(page.locator('main#main-content')).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible()
+    await expect(page.getByRole('alert').filter({ hasText: 'This page could not be displayed' })).toHaveCount(0)
+    await expectNoHorizontalOverflow(page)
+  }
+})
+
+test('unknown routes render the recoverable not-found page', async ({ page }) => {
+  const response = await page.goto('/release-check-route-that-does-not-exist')
+  expect(response?.status()).toBeLessThan(400)
+  await expect(page.getByRole('heading', { level: 1, name: 'This page is not available.' })).toBeVisible()
+  await expect(page.getByRole('link', { name: /Back to home/i })).toBeVisible()
+})
+
+test('youth registration opens in place, validates step one and restores focus on close', async ({ page }, testInfo) => {
+  await page.goto('/')
+  const trigger = testInfo.project.name === 'chromium-mobile'
+    ? page.getByRole('link', { name: 'Register talent' })
+    : page.getByRole('link', { name: 'Youth Register' })
+  await trigger.focus()
+  await trigger.click()
+
+  const dialog = page.getByRole('dialog', { name: 'Youth Talent Registry' })
+  await expect(dialog).toBeVisible()
+  await dialog.getByRole('button', { name: /Continue/i }).click()
+  await expect(dialog.getByLabel('Full name')).toBeFocused()
+
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+  await expect(trigger).toBeFocused()
+})
+
+test('application status opens as a modal instead of navigating away', async ({ page }) => {
+  await page.goto('/')
+  const statusLink = page.getByRole('link', { name: 'Check status' })
+  await statusLink.click()
+  await expect(page).toHaveURL('/')
+  await expect(page.getByRole('dialog', { name: 'Application status' })).toBeVisible()
+})
+
+test('mobile navigation exposes dropdown destinations and closes after navigation', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium-mobile', 'Mobile navigation is covered by the mobile project.')
+  await page.goto('/')
+
+  const menuButton = page.locator('.menu-button')
+  await expect(menuButton).toHaveAccessibleName('Menu')
+  await menuButton.click()
+  await expect(menuButton).toHaveAttribute('aria-expanded', 'true')
+  await expect(menuButton).toHaveAccessibleName('Close')
+
+  const exploreSummary = page.locator('summary').filter({ hasText: /^Explore/ })
+  await exploreSummary.click()
+  const opportunitiesLink = page.getByRole('link', { name: 'Opportunities & Training' })
+  await expect(opportunitiesLink).toBeVisible()
+  await opportunitiesLink.click()
+
+  await expect(page).toHaveURL(/\/opportunities$/)
+  await expect(page.locator('.site-header')).toHaveAttribute('data-menu-open', 'false')
+})
+
+test('desktop dropdown supports Escape and restores focus', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium-desktop', 'Desktop keyboard behavior is covered by the desktop project.')
+  await page.goto('/')
+
+  const youthSummary = page.locator('summary').filter({ hasText: /^Youth of Swat/ })
+  await youthSummary.focus()
+  await page.keyboard.press('Enter')
+  const emergingYouthLink = page.getByRole('navigation', { name: 'Primary navigation' })
+    .getByRole('link', { name: 'Emerging Youth', exact: true })
+  await expect(emergingYouthLink).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(emergingYouthLink).toBeHidden()
+  await expect(youthSummary).toBeFocused()
+})
+
+test('configured administrator route requires sign-in before workspace access', async ({ page }) => {
+  const adminBasePath = process.env.E2E_ADMIN_BASE_PATH
+  test.skip(!adminBasePath, 'No local administrator path is configured for this release check.')
+
+  await page.goto(adminBasePath as string)
+  await expect(page).toHaveURL(new RegExp(`${adminBasePath}/sign-in$`))
+  await expect(page.getByRole('heading', { level: 1, name: 'Administrator sign in' })).toBeVisible()
+  await expect(page.getByText('Welcome Administrator')).toHaveCount(0)
+})

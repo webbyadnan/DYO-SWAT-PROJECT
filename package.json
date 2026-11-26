@@ -12,7 +12,10 @@
     "db:runtime-check": "node --env-file-if-exists=.env.local scripts/check-supabase-runtime.mjs",
     "db:ensure-storage": "node --env-file-if-exists=.env.local scripts/ensure-supabase-storage.mjs",
     "test:api": "tsc -p tsconfig.api-test.json && node --test .tmp/api-test/api/*.test.js",
-    "test:release": "npm run typecheck && npm run test:api && npm run build && npm run db:check",
+    "test:e2e": "npm run build && playwright test",
+    "test:e2e:headed": "npm run build && playwright test --headed",
+    "check:release-config": "node scripts/check-release-config.mjs",
+    "test:release": "npm run typecheck && npm run test:api && npm run db:check && npm run test:e2e && npm run check:release-config",
     "check": "npm run build"
   },
   "dependencies": {
@@ -37,6 +40,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.1",
     "@tailwindcss/vite": "^4.0.0",
     "@types/express": "^5.0.6",
     "@types/node": "^22.10.2",

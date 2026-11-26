@@ -15,6 +15,7 @@ Update the status and owner before beginning work. Valid statuses: `available`, 
 | Public route-discovery audit and responsive Explore navigation dropdown | complete | Codex | `codex/local-admin-runtime-fix` |
 | Three-step public forms, branded controls and admin-managed Swat locations | complete | Codex | `codex/local-admin-runtime-fix` |
 | Connect homepage, projects, gallery, office/settings and remaining organization content to published admin data | available | Integration owner | `codex/public-content-parity` |
+| Release hardening, browser E2E suite and deployment readiness checks | complete | Codex | `codex/release-e2e-hardening` |
 
 ## Member 1 — public content and media
 

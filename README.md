@@ -30,6 +30,7 @@ The approved frontend prototype has been migrated from static HTML into the prod
 - Official media staging: the latest 56 high-resolution photos available from the DYO Swat Facebook photo feed are stored in ImageKit and registered as draft `media_assets`; nothing is published before editorial metadata and consent checks
 - Submission review workflows: authenticated Supabase-backed queues and detail views for applications, youth profiles and volunteer registrations with search/filter, consent and protected-document controls; sensitive documents are never exposed as public URLs
 - Service requests and operations log: authenticated Supabase-backed queues for appointments, facility requests, contact messages, feedback, partnerships and notification history; recipients remain masked and audit views expose only safe administrator, action, entity and timestamp fields
+- Release browser testing: Playwright checks primary public routes at desktop/mobile sizes, horizontal overflow, modal focus behavior, responsive navigation, not-found recovery and the configured administrator sign-in boundary
 - Vercel routing: configured to serve the React SPA; the approved static prototype remains in `static-site/`
 
 Published opportunities, programs, events, news, officers, services, mentors and consent-approved youth profiles are connected to typed public APIs. Homepage selections, projects, gallery albums/assets, office/site settings and the remaining organization/youth editorial pages still use approved local content until the public-content parity task connects their existing admin-managed records. The site must not be described as fully dynamic until that task is complete.
@@ -103,9 +104,14 @@ npm run db:check  # Run repository-level Supabase migration/security checks
 npm run db:runtime-check # Read-only hosted schema/Auth/Storage/RLS readiness check
 npm run db:ensure-storage # Idempotently create the approved private document bucket when missing
 npm run test:api  # Compile and run isolated API/authentication tests
-npm run test:release # Run typecheck, API tests, production build and migration/security checks
+npm run test:e2e  # Build and run Chromium release checks at desktop and mobile sizes
+npm run test:e2e:headed # Run the same browser checks with Chromium visible
+npm run check:release-config # Check Vercel routing and browser-bundle secret boundaries
+npm run test:release # Run typecheck, API/database checks, build, browser E2E and release configuration checks
 npm run check     # Run the current project verification command
 ```
+
+Install the Playwright Chromium runtime once on a new development or CI machine with `npx playwright install chromium`. Browser traces, screenshots, videos and the HTML report are retained only for failures and are ignored by Git.
 
 ## Repository structure
 

@@ -2,6 +2,44 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 26 November 2026 - Release hardening and browser E2E foundation
+
+**Owner:** Codex / Integration owner
+**Branch:** `codex/release-e2e-hardening` from `main` commit `29ec0d4`
+**Status:** complete
+
+### Scope and coordination
+
+- Add a production-like browser test harness for public routing, responsive navigation, modal forms, accessibility-critical interactions, admin authentication boundaries and horizontal-overflow regression checks.
+- Audit release configuration and document the final deployment gates without publishing, deploying or changing production environment values.
+- This branch may update `package.json`, `package-lock.json`, test configuration, release documentation and new test files. The shared-package change is coordinated here before editing.
+- Do not edit Sana's homepage/content parity, opportunity content, Jawan Markaz facilities, gallery/media assignments, office details or other public editorial files while her task is active.
+- Do not change approved public visuals, shared routing, `SiteHeader`, `SiteFooter`, global styles, database content or production deployment state.
+
+### Completed
+
+- Added Playwright Chromium projects for 1440×900 desktop and Pixel 7 mobile behavior, with failure-only screenshots, videos, traces and an ignored HTML report.
+- Added browser checks for 21 stable public routes, main headings, horizontal overflow, the recoverable not-found route, registration/status modal routing, required-field focus, Escape closure/focus restoration, responsive navigation and the configured admin sign-in boundary.
+- Added a release configuration audit that verifies API-before-SPA Vercel rewrites, no-cache service-worker headers, server-only environment naming and the absence of configured server secrets from browser output.
+- Extended `test:release` to run type checking, 66 API/auth/email tests, migration checks, the production build, Playwright and release configuration checks in one command.
+- Updated README and the release test plan with browser installation, commands, coverage and the corrected eight-migration checkpoint.
+
+### Verification
+
+- `npm run test:release`: pass.
+- Playwright: 12 pass and 2 intentional project-specific skips across desktop/mobile projects.
+- API/auth/email: 66 pass.
+- Supabase foundation: 8 migrations and 40 tables pass.
+- Production build: pass; the existing main-bundle size advisory remains non-blocking.
+- Release configuration: 6 browser scripts inspected; pass.
+- `npm audit` and `npm audit --omit=dev`: 0 vulnerabilities.
+- `git diff --check`: pass with line-ending notices only.
+
+### Remaining release work
+
+- Review and integrate Sana's content/media task, then rerun `npm run test:release` against the combined branch.
+- Run the documented production-domain cross-browser/manual checks after Vercel environment configuration and only deploy after owner confirmation.
+
 ## 26 November 2026 - M2-4 integration corrections after direct main push
 
 **Owners:** Asim Khan (original implementation), Integration owner (review and corrections)

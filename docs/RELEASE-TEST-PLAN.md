@@ -8,7 +8,7 @@ The application, private uploads, durable rate limits, first administrator, veri
 - final production-domain browser/accessibility smoke checks;
 - editorial approval before any of the 56 draft Facebook media assets are published.
 
-All seven reviewed hosted migrations are applied. The hosted runtime check passes for schema access, Auth administration, private storage, public-content visibility and private-submission denial.
+All eight reviewed hosted migrations are applied. The hosted runtime check passes for schema access, Auth administration, private storage, public-content visibility and private-submission denial.
 
 ## Automated checks
 
@@ -16,11 +16,12 @@ Run from a clean install with Node.js 20 or later:
 
 ```bash
 npm ci
+npx playwright install chromium
 npm run test:release
 git diff --check
 ```
 
-`test:release` runs strict TypeScript checking, the isolated API/auth/email suite, the production Vite build and repository migration/security checks. After hosted migrations are applied, also run:
+`test:release` runs strict TypeScript checking, the isolated API/auth/email suite, repository migration/security checks, the production Vite build, Playwright Chromium checks at desktop and mobile sizes, and the release configuration audit. The browser suite covers primary public routes, horizontal overflow, modal focus/closure, responsive navigation, not-found recovery and the configured administrator sign-in boundary. After hosted migrations are applied, also run:
 
 ```bash
 npm run db:runtime-check
