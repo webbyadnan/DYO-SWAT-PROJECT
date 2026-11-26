@@ -7,10 +7,16 @@ export interface ApiSuccess<T> {
   meta: ApiMetadata
 }
 
+export interface ApiValidationErrorDetail {
+  path: string
+  message: string
+}
+
 export interface ApiErrorBody {
   error: {
     code: string
     message: string
+    details?: ApiValidationErrorDetail[]
   }
   meta: ApiMetadata
 }

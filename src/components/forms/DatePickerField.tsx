@@ -10,7 +10,6 @@ interface DatePickerFieldProps {
   hint?: string
 }
 
-const monthLabel = new Intl.DateTimeFormat('en-PK', { month: 'long', year: 'numeric' })
 const dateLabel = new Intl.DateTimeFormat('en-PK', { day: 'numeric', month: 'short', year: 'numeric' })
 
 function toIsoDate(date: Date): string {
@@ -32,6 +31,13 @@ export default function DatePickerField({ label, name, required, min, max, hint 
   const [open, setOpen] = useState(false)
   const [value, setValue] = useState('')
   const [month, setMonth] = useState(() => initialMonth(max))
+
+  const yearOptions = useMemo(() => {
+    const currentYear = new Date().getFullYear()
+    const start = 1920
+    const end = currentYear + 5
+    return Array.from({ length: end - start + 1 }, (_, index) => start + index)
+  }, [])
 
   useEffect(() => {
     if (!open) return
@@ -99,7 +105,28 @@ export default function DatePickerField({ label, name, required, min, max, hint 
         <div className="date-picker__popover" id={`${id}-calendar`} role="dialog" aria-label={`${label} calendar`}>
           <div className="date-picker__month">
             <button type="button" aria-label="Previous month" onClick={() => setMonth((current) => new Date(current.getFullYear(), current.getMonth() - 1, 1))}><ChevronLeft /></button>
-            <strong>{monthLabel.format(month)}</strong>
+            <select
+              className="date-picker__year"
+              value={month.getFullYear()}
+              onChange={(event) => setMonth((current) => new Date(Number(event.target.value), current.getMonth(), 1))}
+              aria-label="Select year"
+            >
+              {yearOptions.map((year) => (
+                <option key={year} value={year}>{year}</option>
+              ))}
+            </select>
+            <select
+              className="date-picker__year"
+              value={month.getMonth()}
+              onChange={(event) => setMonth((current) => new Date(current.getFullYear(), Number(event.target.value), 1))}
+              aria-label="Select month"
+            >
+              {Array.from({ length: 12 }, (_, index) => (
+                <option key={index} value={index}>
+                  {new Date(2020, index, 1).toLocaleString('en-PK', { month: 'long' })}
+                </option>
+              ))}
+            </select>
             <button type="button" aria-label="Next month" onClick={() => setMonth((current) => new Date(current.getFullYear(), current.getMonth() + 1, 1))}><ChevronRight /></button>
           </div>
           <div className="date-picker__week" aria-hidden="true">{['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((day, index) => <span key={`${day}-${index}`}>{day}</span>)}</div>

@@ -2,6 +2,53 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 24 November 2026 - Public form UX, Talent Registry, CV review and submission validation
+
+**Owner:** Asim Khan / AI agent
+**Branch:** `feature/form-validation-documents` (from latest `main`)
+**Status:** in progress
+
+### Scope
+
+- Reproduce and fix opportunity application `Submission not completed — The request contains invalid or missing fields.` failures across published opportunities, with field-specific errors, retained form state, step focus and regression tests.
+- Align Talent Registry required fields, optional portfolio/social link, optional private CV upload, protected document metadata and admin CV preview/download modal.
+- Add editable consent controls with Agree-to-all while preserving private-by-default youth publication gates.
+- Upgrade shared public dropdowns and verify three-step application, Talent Registry, volunteer, contact, Jawan Markaz and mentor form behavior on desktop and mobile.
+- Required checks: `npm run typecheck`, `npm run test:api`, `npm run db:check`, `npm run build` and `git diff --check`.
+
+### Coordination
+
+- SiteHeader navigation order changed per user request: the Explore dropdown now immediately follows the Youth of Swat dropdown. Updated `.agent/HANDOFF.md` before editing shared header.
+- Do not edit Sana's opportunity content, Jawan Markaz content, gallery albums, office information or public media assignments.
+- Shared form components, public runtime contracts, public API handlers and protected document endpoints may be changed as required by this task; record any shared-file coordination here.
+- No screenshots or recordings have been produced yet; evidence and request-ID/root-cause reporting remain pending.
+
+### Progress (this session)
+
+- Root cause for application validation: published (API-driven) opportunities reached `/apply?opportunity=<slug>` but `getApplyOpportunity` fell back to the static `youth-talent-registry` slug, so submissions either silently no-oped or targeted the wrong opportunity. ApplyForm now resolves the slug directly and no longer gates submission on a static record; field-specific validation errors are surfaced with step focus.
+- API validation errors now include per-field `details` (path + message); `PublicSubmissionError` carries `fieldErrors`; all public forms render them and preserve entered values (hidden steps keep DOM state).
+- `youthRegistrationSchema` now requires email, talents (≥1), and added optional CV metadata; consent step gained an "Agree to all" control.
+- Added optional private CV upload for Talent Registry: `POST /api/public/youth-cv-uploads`, `youth_documents` table + migration, gateway move/cleanup, admin review documents, and an accessible preview/download modal.
+- Upgraded shared public dropdowns to a Radix-based branded select (`SelectField`) with keyboard navigation and escape-to-close.
+- Fixed latent empty-string `mentorId` submission in AppointmentForm.
+- Checks run: `npm run typecheck`, `npm run build`, `npm run test:api` (65 pass), `npm run db:check`, `git diff --check`.
+- Applied `202611240001_youth_cv_documents.sql` to the configured hosted Session Pooler target with `supabase db push`. The already-applied `202611230001_public_rate_limits.sql` was marked applied in remote migration history without replaying its schema. Verified `public.youth_documents` exists with RLS enabled and the three admin policies; remote history now ends at `202611240001`, and `db push --dry-run` reports up to date. No applicant data was changed.
+- Extracted the `/opportunities` search + two-select toolbar into shared `DirectoryToolbar` and applied the same labels, 1rem controls, right-aligned chevrons and responsive grid to `/opportunities`, `/news` and `/archive`. Removed the obsolete page-specific Opportunities CSS; admin styling was not changed.
+- Shared `ButtonLink` gained an `openInNewTab` option. The Youth Talent Registry step-3 "Check existing submission" link uses it so an accidental click opens status in a new tab and leaves the in-progress form/modal intact. `FormDialogProvider` already ignores `_blank` links, so no dialog-routing change was needed.
+- Removed `ModalDialog` backdrop-click dismissal per client request. The explicit close button remains the pointer dismissal method; native Escape/cancel behavior is unchanged.
+- Removed the remaining pale green action-bar backgrounds from public forms via `FormReadability.css` and strengthened the stepper override. Contributions page now imports the shared readability layer. Admin styling and intentional lime/status accents were left unchanged.
+- Moved the action row visually inside the bordered `form-section` for the two single-section public forms (`ContributionsPage` enquiry and `ApplicationStatusForm` status check). Buttons remain descendants of `<form>`; multi-step form action footers were intentionally unchanged.
+- Restyled `/contact` `ContactForm.css` so the three-step form renders as a compact bordered card matching the `/contributions` enquiry card: removed the tall rounded panel, reset the offset progress row, and kept the action row inside the same card. Step behavior and fields are unchanged.
+- Shared `TextField` now shows an accessible clear (X) button for non-empty text/email/tel/url/search inputs. It clears via a native `input` event so controlled and uncontrolled parents both receive the change, then refocuses the field. File inputs and disabled/read-only fields are excluded.
+- Rebuilt the `/contributions` enquiry form with the shared `FormSection`, `TextField`, `SelectField`, `TextareaField`, `CheckboxField`, `FormActions` and `FormSubmitButton` controls, matching the `/contact` form's bold readable labels, branded chevron dropdown, and clearable text inputs. Field names and submission payload are unchanged.
+- Mobile fixes: removed the stepper progress `margin-left: 26%` that caused horizontal overflow; set `body { min-width: 0; overflow-x: clip; }`; forced all readable form controls (including calendar year/month selects) to 16px on small screens to stop iOS focus zoom. `useSwatLocationOptions` now catches aborted fetches explicitly so unmount/StrictMode cancellations stay silent. The `runtime.lastError` console line is browser-extension noise, not application code.
+- `/opportunities` mobile overflow: the approved stylesheet's `1fr` grids use auto minimums, and the nowrap deadline status pill plus toolbar minimum widths can make the page wider than the viewport. Added high-specificity `minmax(0, 1fr)` grid tracks, `min-width: 0` on children, wrapping status labels and `html { overflow-x: clip; }` in `src/styles/index.css`. Shared global-style coordination is recorded here.
+- Blank-page investigation: public list responses were cast to typed envelopes without runtime validation, and adapter helpers dereferenced fields such as `items`, `category`, `trainerNames`, `availability` and `talents` directly. A malformed or partial API response could throw during render and unmount the app. `usePublicContent` now validates the response shape before storing it, adapters coerce malformed fields to safe display values, and `App.tsx` is wrapped by a route-scoped `RouteErrorBoundary` so a future render failure shows a recoverable notice instead of a white screen. Shared routing coordination is recorded here.
+- `FormDialogProvider` now closes any open form modal when `location.pathname` changes, including history entries that reuse the same location key, so the registration dialog cannot remain visually over another page.
+- Extracted the `/contact` three-step card styling from `ContactForm.css` into shared `src/components/forms/FormCard.css` as `form-shell--card`. `AppointmentForm` gained an `appearance="card"` option; `/jawan-markaz` now uses it so the form under "Tell us what you need" matches the contact form card exactly, while the modal and mentor-booking instances keep the default appearance. Field names and submission payload are unchanged.
+- Explore-page mobile intro clipping: `NotFoundPage.css` contained an unscoped `.inner-hero__lead { width: 730px; }`. Because component CSS is global, every Explore page hero using `PageHero`/`.inner-hero__lead` inherited the fixed 730px width and wrapped at desktop width, so mobile users saw only the first part of the sentence. Scoped the override to `.not-found-hero .inner-hero__lead` with `max-width: 730px`; all other pages now use the approved `max-width: 780px` auto-width rule. No shared stylesheet rule was changed for this fix.
+- Modal background movement: the earlier `html { overflow-x: clip }` fix meant `body.modal-open { overflow: hidden }` no longer propagated to the viewport. The first fix locked the root and reserved the scrollbar width, but shaking continued when interacting with branded dropdowns because Radix Select's `react-remove-scroll` writes `position: relative`, `margin-right` and `overflow` onto `<body>` with `!important` each time a Select opens. `ModalDialog` now stores scroll position and scrollbar width, fixes the body at `top: -scrollY`, disables root smooth scrolling while open, and restores scroll position on close. A high-specificity `html.modal-open body[data-scroll-locked]` rule keeps Radix from undoing the fixed lock. Controlled focus calls use `preventScroll`, and `useScrollToMessage` now scrolls only the nearest scrollable ancestor instead of using `scrollIntoView` on the document. Shared global-style coordination is recorded here.
+
 ## 24 November 2026 - Three-step public forms and managed Swat locations
 
 - Added a reusable responsive three-step form flow and applied it to opportunity applications, youth registration, volunteering, mentor/Jawan Markaz appointments and contact submissions. Only the active step is displayed; native required-field validation runs before advancing.

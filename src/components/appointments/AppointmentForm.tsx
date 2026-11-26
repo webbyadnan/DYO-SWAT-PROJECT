@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { mentors } from '../../data/mentorsData'
 import { appointmentRequestTypes, type AppointmentRequestType } from '../../data/servicesData'
 import { createAppointment, PublicSubmissionError } from '../../lib/publicSubmissionsApi'
+import '../forms/FormCard.css'
 import '../forms/FormReadability.css'
 import DatePickerField from '../forms/DatePickerField'
 import FormStepper from '../forms/FormStepper'
@@ -12,12 +13,14 @@ const sessionOptions = sessionSlots.map((label) => ({ label, value: label }))
 const requestOptions = appointmentRequestTypes.map((label) => ({ label, value: label }))
 
 export type AppointmentFormMode = 'mentor' | 'service'
+export type AppointmentFormAppearance = 'default' | 'card'
 
 interface AppointmentFormProps {
   mode: AppointmentFormMode
   defaultMentorId?: string
   defaultRequestType?: AppointmentRequestType
   showHeading?: boolean
+  appearance?: AppointmentFormAppearance
 }
 
 export default function AppointmentForm({
@@ -25,9 +28,11 @@ export default function AppointmentForm({
   defaultMentorId,
   defaultRequestType,
   showHeading = false,
+  appearance = 'default',
 }: AppointmentFormProps) {
   const [reference, setReference] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const [submitting, setSubmitting] = useState(false)
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -48,12 +53,13 @@ export default function AppointmentForm({
     const message = String(data.get('message') ?? '')
     setSubmitting(true)
     setError(null)
+    setFieldErrors({})
     try {
       const receipt = await createAppointment({
         fullName: String(data.get('name') ?? ''),
         phone: String(data.get('phone') ?? ''),
         email: String(data.get('email') ?? ''),
-        ...(mode === 'mentor' ? { mentorId: String(data.get('mentor') ?? '') } : {}),
+        ...(mode === 'mentor' && data.get('mentor') ? { mentorId: String(data.get('mentor')) } : {}),
         requestType,
         preferredAt: preferredDate ? `${preferredDate}T09:00:00+05:00` : undefined,
         message: [selectedRequest, selectedSlot, message].filter(Boolean).join(' · '),
@@ -63,16 +69,22 @@ export default function AppointmentForm({
       setReference(receipt.referenceNumber)
       form.reset()
     } catch (submissionError) {
-      setError(submissionError instanceof PublicSubmissionError
-        ? submissionError.message
-        : 'The request could not be submitted. Please try again.')
+      if (submissionError instanceof PublicSubmissionError) {
+        setError(submissionError.message)
+        const nextErrors: Record<string, string> = {}
+        for (const fieldError of submissionError.fieldErrors) nextErrors[fieldError.path] = fieldError.message
+        setFieldErrors(nextErrors)
+      } else {
+        setError('The request could not be submitted. Please try again.')
+        setFieldErrors({})
+      }
     } finally {
       setSubmitting(false)
     }
   }
 
   return (
-    <form className="form-shell form-shell--readable" onSubmit={handleSubmit}>
+    <form className={`form-shell form-shell--readable${appearance === 'card' ? ' form-shell--card' : ''}`} onSubmit={handleSubmit}>
       {showHeading ? <p className="form-intro">Complete the three short steps. Fields marked required must be completed.</p> : null}
       <FormStepper
         steps={[
@@ -115,20 +127,20 @@ export default function AppointmentForm({
         ]}
         finalActions={<FormActions>
           <FormSubmitButton disabled={submitting || (mode === 'mentor' && !defaultMentorId && mentors.length === 0)}>{submitting ? 'Submitting…' : mode === 'mentor' ? 'Request appointment' : 'Submit request'}</FormSubmitButton>
-          <span>No account required</span>
+          {appearance === 'default' ? <span>No account required</span> : null}
         </FormActions>}
       />
 
-        <div
-          className="form-message"
-          data-visible={reference ? 'true' : 'false'}
-          role="status"
-          aria-live="polite"
-        >
-          <strong>{mode === 'mentor' ? 'Appointment request received.' : 'Service request received.'}</strong>
-          <p>Your reference is <span className="reference-number">{reference ?? ''}</span>. DYO will contact you after review.</p>
-        </div>
-        <div className="form-message" data-visible={error ? 'true' : 'false'} role="alert"><strong>Request not submitted</strong><p>{error}</p></div>
+      <div
+        className="form-message"
+        data-visible={reference ? 'true' : 'false'}
+        role="status"
+        aria-live="polite"
+      >
+        <strong>{mode === 'mentor' ? 'Appointment request received.' : 'Service request received.'}</strong>
+        <p>Your reference is <span className="reference-number">{reference ?? ''}</span>. DYO will contact you after review.</p>
+      </div>
+      <div className="form-message" data-visible={error ? 'true' : 'false'} role="alert"><strong>Request not submitted</strong><p>{error}</p>{Object.keys(fieldErrors).length > 0 ? <ul className="form-field-errors">{Object.entries(fieldErrors).map(([path, message]) => <li key={path}><strong>{path}</strong>: {message}</li>)}</ul> : null}</div>
     </form>
   )
 }

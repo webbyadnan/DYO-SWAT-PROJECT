@@ -16,7 +16,7 @@ import {
   eligibilityConfirmationOptions,
   genderOptions,
 } from '../../data/formsData'
-import { getApplyOpportunity } from '../../data/opportunitiesData'
+import { defaultApplyOpportunityId, getApplyOpportunity } from '../../data/opportunitiesData'
 import { createApplication, PublicSubmissionError, uploadApplicationDocuments } from '../../lib/publicSubmissionsApi'
 import { useScrollToMessage } from './useScrollToMessage'
 import DatePickerField from './DatePickerField'
@@ -33,13 +33,16 @@ export default function ApplyForm({ opportunityId }: ApplyFormProps) {
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [tehsil, setTehsil] = useState('')
+  const [step, setStep] = useState(0)
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const locations = useSwatLocationOptions()
   const messageRef = useScrollToMessage(reference !== null)
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const form = event.currentTarget
-    if (!form.reportValidity() || !opportunity) return
+    if (!form.reportValidity()) return
+    const opportunitySlug = opportunity?.id ?? opportunityId ?? defaultApplyOpportunityId
     const data = new FormData(form)
     const selectedFiles: Array<{ category: 'identity' | 'photo' | 'certificate'; file: File }> = []
     const fileFields = [['identity', 'identityFile'], ['photo', 'photo'], ['certificate', 'certificate']] as const
@@ -55,10 +58,11 @@ export default function ApplyForm({ opportunityId }: ApplyFormProps) {
 
     setSubmitting(true)
     setError(null)
+    setFieldErrors({})
     try {
       const uploaded = await uploadApplicationDocuments(selectedFiles)
       const receipt = await createApplication({
-        opportunitySlug: opportunity.id,
+        opportunitySlug,
         fullName: String(data.get('name') ?? ''),
         guardianName: String(data.get('guardian') ?? ''),
         dateOfBirth: String(data.get('dob') ?? ''),
@@ -83,7 +87,22 @@ export default function ApplyForm({ opportunityId }: ApplyFormProps) {
       form.reset()
       setTehsil('')
     } catch (submissionError) {
-      setError(submissionError instanceof PublicSubmissionError ? submissionError.message : 'The application could not be submitted. Please try again.')
+      if (submissionError instanceof PublicSubmissionError) {
+        setError(submissionError.message)
+        const nextErrors: Record<string, string> = {}
+        for (const fieldError of submissionError.fieldErrors) nextErrors[fieldError.path] = fieldError.message
+        setFieldErrors(nextErrors)
+        const stepForField: Record<string, number> = {
+          fullName: 0, guardianName: 0, dateOfBirth: 0, gender: 0, 'answers.identityNumber': 0, 'answers.education': 0,
+          phone: 1, email: 1, tehsil: 1, locality: 1, address: 1,
+          'answers.motivation': 2, documents: 2, acceptedPrivacy: 2, 'answers.confirmationMethod': 2,
+        }
+        const firstField = submissionError.fieldErrors[0]?.path
+        if (firstField && stepForField[firstField] !== undefined) setStep(stepForField[firstField])
+      } else {
+        setError('The application could not be submitted. Please try again.')
+        setFieldErrors({})
+      }
     } finally {
       setSubmitting(false)
     }
@@ -96,6 +115,8 @@ export default function ApplyForm({ opportunityId }: ApplyFormProps) {
       ) : null}
 
       <FormStepper
+        step={step}
+        onStepChange={setStep}
         steps={[
           {
             shortTitle: 'Eligibility',
@@ -149,7 +170,17 @@ export default function ApplyForm({ opportunityId }: ApplyFormProps) {
       />
 
       <SubmissionMessage visible={reference !== null} title="Application received." reference={reference} messageRef={messageRef} note="Save this reference number to check your application status." />
-      <FormMessage visible={Boolean(error)}><strong>Application not completed</strong><p>{error}</p></FormMessage>
+      <FormMessage visible={Boolean(error)}>
+        <strong>Application not completed</strong>
+        <p>{error}</p>
+        {Object.keys(fieldErrors).length > 0 ? (
+          <ul className="form-field-errors">
+            {Object.entries(fieldErrors).map(([path, message]) => (
+              <li key={path}><strong>{path}</strong>: {message}</li>
+            ))}
+          </ul>
+        ) : null}
+      </FormMessage>
 
     </form>
   )

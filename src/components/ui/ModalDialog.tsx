@@ -1,4 +1,4 @@
-import { useEffect, useRef, type MouseEvent, type ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { X } from 'lucide-react'
 import './ModalDialog.css'
 
@@ -34,8 +34,18 @@ export default function ModalDialog({
     if (open && !dialog.open) {
       triggerRef.current =
         document.activeElement instanceof HTMLElement ? document.activeElement : null
-      dialog.showModal()
+      const scrollbarWidth = Math.max(
+        0,
+        window.innerWidth - document.documentElement.clientWidth,
+      )
+      document.documentElement.style.setProperty(
+        '--modal-scrollbar-width',
+        `${scrollbarWidth}px`,
+      )
+      document.documentElement.style.setProperty('--modal-scroll-y', `${window.scrollY}px`)
+      document.documentElement.classList.add('modal-open')
       document.body.classList.add('modal-open')
+      dialog.showModal()
     } else if (!open && dialog.open) {
       dialog.close()
     }
@@ -49,8 +59,17 @@ export default function ModalDialog({
     }
 
     const handleClose = () => {
-      onClose()
+      const scrollY =
+        Number.parseFloat(
+          document.documentElement.style.getPropertyValue('--modal-scroll-y'),
+        ) || 0
+
+      document.documentElement.classList.remove('modal-open')
       document.body.classList.remove('modal-open')
+      document.documentElement.style.removeProperty('--modal-scrollbar-width')
+      document.documentElement.style.removeProperty('--modal-scroll-y')
+      window.scrollTo({ top: scrollY, behavior: 'instant' })
+      onClose()
       const trigger = triggerRef.current
 
       if (trigger?.isConnected) {
@@ -60,37 +79,24 @@ export default function ModalDialog({
 
     dialog.addEventListener('close', handleClose)
 
-    return () => {
-      dialog.removeEventListener('close', handleClose)
-      document.body.classList.remove('modal-open')
-    }
+    return () => dialog.removeEventListener('close', handleClose)
   }, [onClose])
 
-  const handleBackdropClick = (event: MouseEvent<HTMLDialogElement>) => {
-    const dialog = dialogRef.current
-
-    if (!dialog || event.target !== dialog) {
-      return
-    }
-
-    const bounds = dialog.getBoundingClientRect()
-    const inside =
-      event.clientX >= bounds.left &&
-      event.clientX <= bounds.right &&
-      event.clientY >= bounds.top &&
-      event.clientY <= bounds.bottom
-
-    if (!inside) {
-      onClose()
-    }
-  }
+  useEffect(
+    () => () => {
+      document.documentElement.classList.remove('modal-open')
+      document.body.classList.remove('modal-open')
+      document.documentElement.style.removeProperty('--modal-scrollbar-width')
+      document.documentElement.style.removeProperty('--modal-scroll-y')
+    },
+    [],
+  )
 
   return (
     <dialog
       ref={dialogRef}
       className="action-modal"
       aria-labelledby={titleId}
-      onClick={handleBackdropClick}
     >
       <div className="action-modal__header">
         <div>

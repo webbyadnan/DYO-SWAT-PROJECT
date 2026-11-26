@@ -364,6 +364,17 @@ type ApplicationDocumentRow = {
   created_at: string
 }
 
+type YouthDocumentRow = {
+  id: string
+  youth_profile_id: string
+  storage_path: string
+  document_type: string
+  original_filename: string
+  mime_type: string
+  size_bytes: number
+  created_at: string
+}
+
 type ApplicationNoteRow = {
   id: number
   application_id: string
@@ -489,6 +500,12 @@ export type Database = {
         Row: ApplicationDocumentRow
         Insert: Omit<ApplicationDocumentRow, 'id' | 'created_at'> & { id?: string; created_at?: string }
         Update: Partial<Omit<ApplicationDocumentRow, 'id' | 'application_id'>>
+        Relationships: []
+      }
+      youth_documents: {
+        Row: YouthDocumentRow
+        Insert: Omit<YouthDocumentRow, 'id' | 'created_at'> & { id?: string; created_at?: string }
+        Update: Partial<Omit<YouthDocumentRow, 'id' | 'youth_profile_id'>>
         Relationships: []
       }
       application_notes: {

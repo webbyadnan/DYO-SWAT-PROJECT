@@ -20,7 +20,7 @@ The approved frontend prototype has been migrated from static HTML into the prod
 - Planned public React routes: migrated, integrated and regression-tested
 - Public navigation now includes a responsive Explore dropdown for opportunities/training, services, Jawan Markaz, mentors, news, gallery, youth profiles, contributions, archive and contact routes that were previously footer-only.
 - React SPA deep-link and not-found handling: complete
-- Supabase and ImageKit credentials: locally configured; all six reviewed schema/RLS/storage migrations are applied to the hosted project and maintained under `supabase/`
+- Supabase and ImageKit credentials: locally configured; all eight reviewed schema/RLS/storage migrations are applied to the hosted project and maintained under `supabase/`
 - Express TypeScript API: normalized errors/request IDs, active-admin protection, validated submissions and RLS-backed published-content reads
 - Operations interface: approved ShadCN-style Radix UI foundation with routed Applications, Youth Registry, Volunteers, Programs & Events, Content, Media and Settings sections; protected by Supabase sign-in and server-verified sessions
 - Admin delivery/editorial data: protected, runtime-validated Supabase CRUD for opportunities, programs, batches, events, news/notices, projects, officers, services, mentors, galleries and site settings

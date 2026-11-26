@@ -1,0 +1,50 @@
+/* Shared three-step form card, matching the /contact form. Apply
+   `form-shell--card` to any readable form that should use the compact bordered
+   card instead of the taller stepper panel. */
+.form-shell--card .form-stepper {
+  gap: 0;
+  padding: clamp(1.4rem, 3vw, 2.1rem);
+  background: linear-gradient(150deg, #fffef9 0%, #f8faf7 100%);
+  border: 1px solid #b5bfbc;
+  border-top: 5px solid var(--blue);
+  box-shadow: 0 16px 36px rgba(53, 33, 63, 0.075);
+}
+
+.form-shell--card .form-stepper__progress {
+  max-width: none;
+  margin: 0 0 1.6rem;
+}
+
+.form-shell--card .form-stepper__panel {
+  min-height: 0;
+  padding: 0;
+  border-radius: 0;
+}
+
+.form-shell--card .form-stepper__panel > header {
+  margin-bottom: 1.6rem;
+}
+
+.form-shell--card .form-stepper__panel > header h2 {
+  margin: 0 0 0.55rem;
+  font-size: clamp(1.25rem, 2vw, 1.65rem);
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+}
+
+.form-shell--card .form-stepper__actions {
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--rule);
+}
+
+@media (max-width: 600px) {
+  .form-shell--card .form-stepper {
+    padding: 1.25rem;
+  }
+
+  .form-shell--card .form-stepper__actions {
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+  }
+}

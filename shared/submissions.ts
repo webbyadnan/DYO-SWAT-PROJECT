@@ -101,8 +101,26 @@ export const applicationSubmissionSchema = z.object({
   website: honeypotField,
 }).strict()
 
+export const youthCvMimeTypeSchema = z.enum(['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'])
+export const youthCvDocumentSchema = z.object({
+  originalFilename: compactText(1, 180),
+  mimeType: youthCvMimeTypeSchema,
+  sizeBytes: z.number().int().min(1).max(5 * 1024 * 1024),
+  storagePath: z.string().regex(/^pending\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(?:pdf|doc|docx)$/),
+}).strict()
+
+export const youthCvUploadRequestSchema = z.object({
+  document: z.object({
+    originalFilename: compactText(1, 180),
+    mimeType: youthCvMimeTypeSchema,
+    sizeBytes: z.number().int().min(1).max(5 * 1024 * 1024),
+  }).strict(),
+  website: honeypotField,
+}).strict()
+
 export const youthRegistrationSchema = z.object({
   ...commonPersonFields,
+  email: requiredEmail,
   guardianName: optionalText(120),
   dateOfBirth: isoDateSchema,
   gender: optionalText(40),
@@ -114,6 +132,7 @@ export const youthRegistrationSchema = z.object({
     category: compactText(2, 80),
     details: optionalText(1000),
   }).strict()).min(1).max(8),
+  cv: youthCvDocumentSchema.optional(),
   consentToPublish: z.boolean().default(false),
   acceptedPrivacy: z.literal(true),
   website: honeypotField,
@@ -172,6 +191,7 @@ export const applicationStatusLookupSchema = z.object({
 export type ApplicationSubmission = z.infer<typeof applicationSubmissionSchema>
 export type ApplicationUploadRequest = z.infer<typeof applicationUploadRequestSchema>
 export type YouthRegistrationSubmission = z.infer<typeof youthRegistrationSchema>
+export type YouthCvUploadRequest = z.infer<typeof youthCvUploadRequestSchema>
 export type VolunteerSubmission = z.infer<typeof volunteerSubmissionSchema>
 export type AppointmentSubmission = z.infer<typeof appointmentSubmissionSchema>
 export type ContactSubmission = z.infer<typeof contactSubmissionSchema>
@@ -191,6 +211,16 @@ export interface ApplicationUploadAuthorization {
     storagePath: string
     token: string
   }>
+}
+
+export interface YouthCvUploadAuthorization {
+  document: {
+    originalFilename: string
+    mimeType: z.infer<typeof youthCvMimeTypeSchema>
+    sizeBytes: number
+    storagePath: string
+    token: string
+  }
 }
 
 export interface PublicApplicationStatus {

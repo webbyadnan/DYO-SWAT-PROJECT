@@ -3,6 +3,7 @@ import { lazy, Suspense, useEffect, type ReactNode } from 'react'
 import SiteLayout from './components/layout/SiteLayout'
 import { AppointmentDialogProvider } from './components/appointments/AppointmentDialog'
 import FormDialogProvider from './components/forms/FormDialogProvider'
+import RouteErrorBoundary from './components/ui/RouteErrorBoundary'
 import ApplicationStatusPage from './pages/ApplicationStatusPage'
 import ApplyPage from './pages/ApplyPage'
 import ContactPage from './pages/ContactPage'
@@ -91,29 +92,31 @@ export default function App() {
     <AppointmentDialogProvider>
       <FormDialogProvider>
         <ScrollToTop />
-        <Routes>
-          {adminBasePath ? (
-            <Route
-              path={`${adminBasePath}/*`}
-              element={(
-                <Suspense fallback={<div className="route-loading">Loading administrator console…</div>}>
-                  <AdminAuthRoute />
-                </Suspense>
-              )}
-            />
-          ) : null}
-          <Route element={<SiteLayout />}>
-            <Route index element={<HomePage />} />
-            {routeDefinitions.map((route) => (
+        <RouteErrorBoundary>
+          <Routes>
+            {adminBasePath ? (
               <Route
-                key={route.path}
-                path={route.path}
-                element={migratedRoutes[route.path] ?? <NotFoundPage />}
+                path={`${adminBasePath}/*`}
+                element={(
+                  <Suspense fallback={<div className="route-loading">Loading administrator console…</div>}>
+                    <AdminAuthRoute />
+                  </Suspense>
+                )}
               />
-            ))}
-            <Route path="*" element={<NotFoundPage />} />
-          </Route>
-        </Routes>
+            ) : null}
+            <Route element={<SiteLayout />}>
+              <Route index element={<HomePage />} />
+              {routeDefinitions.map((route) => (
+                <Route
+                  key={route.path}
+                  path={route.path}
+                  element={migratedRoutes[route.path] ?? <NotFoundPage />}
+                />
+              ))}
+              <Route path="*" element={<NotFoundPage />} />
+            </Route>
+          </Routes>
+        </RouteErrorBoundary>
       </FormDialogProvider>
     </AppointmentDialogProvider>
   )

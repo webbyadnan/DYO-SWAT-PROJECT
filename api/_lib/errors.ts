@@ -33,6 +33,13 @@ export const errorHandler: ErrorRequestHandler = (error: unknown, _request, resp
   const validationError = error instanceof ZodError
   const httpError = error instanceof HttpError ? error : null
 
+  const validationDetails = validationError
+    ? error.issues.map((issue) => ({
+        path: issue.path.length > 0 ? issue.path.join('.') : '(root)',
+        message: issue.message,
+      }))
+    : undefined
+
   const status = malformedJson || validationError ? 400 : (httpError?.status ?? 500)
   const body: ApiErrorBody = {
     error: {
@@ -42,6 +49,7 @@ export const errorHandler: ErrorRequestHandler = (error: unknown, _request, resp
         : validationError
           ? 'The request contains invalid or missing fields.'
           : (httpError?.message ?? 'An unexpected server error occurred.'),
+      ...(validationDetails ? { details: validationDetails } : {}),
     },
     meta: { requestId: getRequestId(response) },
   }

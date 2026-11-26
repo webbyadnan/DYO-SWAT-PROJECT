@@ -1,9 +1,15 @@
 import { z } from 'zod'
 
+const apiErrorDetailSchema = z.object({
+  path: z.string().optional(),
+  message: z.string().optional(),
+})
+
 const apiErrorSchema = z.object({
   error: z.object({
     code: z.string().optional(),
     message: z.string().optional(),
+    details: z.array(apiErrorDetailSchema).optional(),
   }).optional(),
   meta: z.object({ requestId: z.string().optional() }).optional(),
 }).passthrough()
@@ -41,13 +47,17 @@ export type SubmissionReceipt = z.infer<typeof submissionReceiptSchema>
 export type ApplicationStatusResult = z.infer<typeof applicationStatusSchema>
 export type ApplicationUploadDocument = z.infer<typeof uploadAuthorizationSchema>['documents'][number]
 
+export type SubmissionFieldError = { path: string; message: string }
+
 export class PublicSubmissionError extends Error {
   readonly requestId: string | null
+  readonly fieldErrors: SubmissionFieldError[]
 
-  constructor(message: string, requestId: string | null = null) {
+  constructor(message: string, requestId: string | null = null, fieldErrors: SubmissionFieldError[] = []) {
     super(message)
     this.name = 'PublicSubmissionError'
     this.requestId = requestId
+    this.fieldErrors = fieldErrors
   }
 }
 
@@ -71,7 +81,12 @@ async function post<T extends z.ZodType>(path: string, body: unknown, schema: T)
     const message = response.status === 404 && !serverMessage
       ? 'Online submissions are temporarily unavailable.'
       : serverMessage ?? 'The request could not be completed. Please check the form and try again.'
-    throw new PublicSubmissionError(message, requestId)
+    const fieldErrors = parsed.success
+    ? (parsed.data.error?.details ?? [])
+        .filter((detail) => Boolean(detail?.path && detail?.message))
+        .map((detail) => ({ path: String(detail.path), message: String(detail.message) }))
+    : []
+  throw new PublicSubmissionError(message, requestId, fieldErrors)
   }
 
   const parsedEnvelope = z.object({ data: z.unknown() }).safeParse(payload)
@@ -83,6 +98,40 @@ async function post<T extends z.ZodType>(path: string, body: unknown, schema: T)
 
 export function createYouthRegistration(body: unknown): Promise<SubmissionReceipt> {
   return post('youth-registrations', body, submissionReceiptSchema)
+}
+
+export async function uploadYouthCv(file: File): Promise<{ originalFilename: string; mimeType: string; sizeBytes: number; storagePath: string; token: string }> {
+  const environment = browserEnvironmentSchema.safeParse(import.meta.env)
+  if (!environment.success) throw new PublicSubmissionError('Secure upload configuration is unavailable.')
+  const authorization = await post('youth-cv-uploads', {
+    document: {
+      originalFilename: file.name,
+      mimeType: file.type,
+      sizeBytes: file.size,
+    },
+    website: '',
+  }, z.object({
+    document: z.object({
+      originalFilename: z.string().min(1),
+      mimeType: z.string().min(1),
+      sizeBytes: z.number().int().positive(),
+      storagePath: z.string().min(1),
+      token: z.string().min(1),
+    }),
+  }))
+  const client = (await import('@supabase/supabase-js')).createClient(environment.data.VITE_SUPABASE_URL, environment.data.VITE_SUPABASE_PUBLISHABLE_KEY, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    global: { headers: { 'X-Client-Info': 'dyo-swat-public-upload' } },
+  })
+  const document = authorization.document
+  const { error } = await client.storage.from('application-documents').uploadToSignedUrl(
+    document.storagePath,
+    document.token,
+    file,
+    { contentType: file.type },
+  )
+  if (error) throw new PublicSubmissionError('A CV could not be uploaded securely. Please try again.')
+  return document
 }
 
 export async function uploadApplicationDocuments(files: Array<{ category: 'identity' | 'photo' | 'certificate'; file: File }>): Promise<ApplicationUploadDocument[]> {

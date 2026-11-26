@@ -166,8 +166,16 @@ interface DocumentLinkState {
   requestId?: string | null
 }
 
+function isPreviewable(fileName: string): 'pdf' | 'image' | null {
+  const lower = fileName.toLowerCase()
+  if (lower.endsWith('.pdf')) return 'pdf'
+  if (lower.endsWith('.png') || lower.endsWith('.jpg') || lower.endsWith('.jpeg') || lower.endsWith('.gif') || lower.endsWith('.webp')) return 'image'
+  return null
+}
+
 function ProtectedDocuments({ documents }: { documents: ReviewDocument[] }) {
   const [links, setLinks] = useState<Record<string, DocumentLinkState>>({})
+  const [previewId, setPreviewId] = useState<string | null>(null)
 
   const requestLink = async (documentId: string) => {
     setLinks((current) => ({ ...current, [documentId]: { status: 'loading' } }))
@@ -175,6 +183,7 @@ function ProtectedDocuments({ documents }: { documents: ReviewDocument[] }) {
     try {
       const data = await getDocumentUrl(documentId)
       setLinks((current) => ({ ...current, [documentId]: { status: 'ready', data } }))
+      setPreviewId(documentId)
     } catch (error: unknown) {
       const described = describeReviewError(error, 'A secure document link could not be created.')
       setLinks((current) => ({
@@ -187,6 +196,11 @@ function ProtectedDocuments({ documents }: { documents: ReviewDocument[] }) {
       }))
     }
   }
+
+  const closePreview = () => setPreviewId(null)
+
+  const previewItem = documents.find((item) => item.id === previewId) ?? null
+  const previewLink = previewId ? links[previewId] : null
 
   return (
     <section className="ops-panel ops-detail-card ops-documents">
@@ -219,17 +233,8 @@ function ProtectedDocuments({ documents }: { documents: ReviewDocument[] }) {
                   onClick={() => { void requestLink(item.id) }}
                   disabled={link?.status === 'loading'}
                 >
-                  {link?.status === 'loading' ? 'Requesting…' : 'Request secure link'}
+                  {link?.status === 'loading' ? 'Requesting…' : 'Preview / download'}
                 </button>
-                {link?.status === 'ready' && link.data ? (
-                  <p className="ops-document-list__notice">
-                    <CheckCircle2 size={14} aria-hidden="true" />
-                    <a href={link.data.url} target="_blank" rel="noreferrer">
-                      Open secure link
-                    </a>
-                    {' '}· expires {formatDateTime(link.data.expiresAt)}
-                  </p>
-                ) : null}
                 {link?.status === 'error' ? (
                   <p className="ops-document-list__notice" role="alert">
                     <AlertCircle size={14} aria-hidden="true" />
@@ -242,6 +247,52 @@ function ProtectedDocuments({ documents }: { documents: ReviewDocument[] }) {
           })}
         </ul>
       )}
+      {previewItem && previewLink?.status === 'ready' && previewLink.data ? (
+        <div
+          className="ops-document-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="ops-document-modal-title"
+        >
+          <div className="ops-document-modal__backdrop" onClick={closePreview} />
+          <div className="ops-document-modal__panel">
+            <div className="ops-document-modal__head">
+              <h3 id="ops-document-modal-title">{previewItem.label}</h3>
+              <button type="button" className="ops-button ops-button--secondary" onClick={closePreview} aria-label="Close preview">
+                <X size={16} aria-hidden="true" />
+              </button>
+            </div>
+            <p className="ops-document-modal__meta">
+              {previewItem.fileName} · {previewItem.sizeLabel} · expires {formatDateTime(previewLink.data.expiresAt)}
+            </p>
+            <div className="ops-document-modal__body">
+              {isPreviewable(previewItem.fileName) === 'pdf' ? (
+                <iframe
+                  src={previewLink.data.url}
+                  title={previewItem.fileName}
+                  className="ops-document-modal__frame"
+                />
+              ) : isPreviewable(previewItem.fileName) === 'image' ? (
+                <img
+                  src={previewLink.data.url}
+                  alt={previewItem.fileName}
+                  className="ops-document-modal__image"
+                />
+              ) : (
+                <p className="ops-inline-empty">This file type cannot be previewed safely. Use Download.</p>
+              )}
+            </div>
+            <div className="ops-document-modal__actions">
+              <a className="ops-button ops-button--primary" href={previewLink.data.url} download={previewItem.fileName}>
+                Download
+              </a>
+              <button type="button" className="ops-button ops-button--secondary" onClick={closePreview}>
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </section>
   )
 }

@@ -9,13 +9,25 @@ interface ButtonLinkProps {
   children: ReactNode
   variant?: ButtonVariant
   className?: string
+  openInNewTab?: boolean
 }
 
-export default function ButtonLink({ to, children, variant = 'dark', className = '' }: ButtonLinkProps) {
+export default function ButtonLink({
+  to,
+  children,
+  variant = 'dark',
+  className = '',
+  openInNewTab = false,
+}: ButtonLinkProps) {
   const variantClass = variant === 'default' ? 'button' : `button button--${variant}`
 
   return (
-    <Link className={`${variantClass} ${className}`.trim()} to={to}>
+    <Link
+      className={`${variantClass} ${className}`.trim()}
+      to={to}
+      target={openInNewTab ? '_blank' : undefined}
+      rel={openInNewTab ? 'noopener noreferrer' : undefined}
+    >
       {children}<ArrowRight className="ui-icon" aria-hidden="true" />
     </Link>
   )

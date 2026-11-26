@@ -86,8 +86,14 @@ export default function FormDialogProvider({ children }: { children: ReactNode }
     }
 
     previousLocationKeyRef.current = location.key
-    setDialog((current) => (current ? null : current))
+    setDialog(null)
   }, [location.key])
+
+  // A route change can happen with the same history key (for example when a
+  // link is opened programmatically). Never keep a form modal over a new page.
+  useEffect(() => {
+    setDialog(null)
+  }, [location.pathname])
 
   useEffect(() => {
     const handleDocumentClick = (event: MouseEvent) => {

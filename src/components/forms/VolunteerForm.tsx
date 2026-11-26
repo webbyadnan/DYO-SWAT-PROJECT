@@ -23,6 +23,7 @@ import FormStepper from './FormStepper'
 export default function VolunteerForm() {
   const [reference, setReference] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const [submitting, setSubmitting] = useState(false)
   const submitted = reference !== null
   const messageRef = useScrollToMessage(submitted)
@@ -34,6 +35,7 @@ export default function VolunteerForm() {
     const data = new FormData(form)
     setSubmitting(true)
     setError(null)
+    setFieldErrors({})
     try {
       const receipt = await createVolunteerRegistration({
         fullName: String(data.get('fullName') ?? ''),
@@ -49,9 +51,15 @@ export default function VolunteerForm() {
       setReference(receipt.referenceNumber)
       form.reset()
     } catch (submissionError) {
-      setError(submissionError instanceof PublicSubmissionError
-        ? submissionError.message
-        : 'The volunteer registration could not be submitted. Please try again.')
+      if (submissionError instanceof PublicSubmissionError) {
+        setError(submissionError.message)
+        const nextErrors: Record<string, string> = {}
+        for (const fieldError of submissionError.fieldErrors) nextErrors[fieldError.path] = fieldError.message
+        setFieldErrors(nextErrors)
+      } else {
+        setError('The volunteer registration could not be submitted. Please try again.')
+        setFieldErrors({})
+      }
     } finally {
       setSubmitting(false)
     }
@@ -99,7 +107,17 @@ export default function VolunteerForm() {
         reference={reference}
         messageRef={messageRef}
       />
-      <FormMessage visible={Boolean(error)}><strong>Submission not completed</strong><p>{error}</p></FormMessage>
+      <FormMessage visible={Boolean(error)}>
+        <strong>Submission not completed</strong>
+        <p>{error}</p>
+        {Object.keys(fieldErrors).length > 0 ? (
+          <ul className="form-field-errors">
+            {Object.entries(fieldErrors).map(([path, message]) => (
+              <li key={path}><strong>{path}</strong>: {message}</li>
+            ))}
+          </ul>
+        ) : null}
+      </FormMessage>
     </form>
   )
 }

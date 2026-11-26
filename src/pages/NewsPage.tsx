@@ -15,6 +15,7 @@ import type { PublicPage } from "../lib/publicContentAdapters";
 import { newsFromApi } from "../lib/publicContentAdapters";
 import { usePublicContent } from "../lib/publicApi";
 import PublicDataState from "../components/content/PublicDataState";
+import DirectoryToolbar from "../components/content/DirectoryToolbar";
 
 export default function NewsPage() {
   const [query, setQuery] = useState("");
@@ -48,34 +49,27 @@ export default function NewsPage() {
 
       <section className="content-shell">
         <PublicDataState error={request.error} isLoading={request.isLoading} />
-        <div className="directory-toolbar">
-          <label className="field-label">
-            <span>Search updates</span>
-            <input
-              className="field-control"
-              type="search"
-              placeholder="Search notices, reports or activities"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
-          </label>
-          <label className="field-label">
-            <span>Category</span>
-            <select className="field-select" value={category} onChange={(e) => setCategory(e.target.value)}>
-              {NEWS_CATEGORIES.map((c) => (
-                <option key={c}>{c}</option>
-              ))}
-            </select>
-          </label>
-          <label className="field-label">
-            <span>Year</span>
-            <select className="field-select" value={year} onChange={(e) => setYear(e.target.value)}>
-              {NEWS_YEARS.map((y) => (
-                <option key={y}>{y}</option>
-              ))}
-            </select>
-          </label>
-        </div>
+        <DirectoryToolbar
+          ariaLabel="News filters"
+          searchLabel="Search updates"
+          searchPlaceholder="Search notices, reports or activities"
+          searchValue={query}
+          onSearchChange={setQuery}
+          filters={[
+            {
+              label: "Category",
+              value: category,
+              options: NEWS_CATEGORIES.map((item) => ({ value: item, label: item })),
+              onChange: setCategory,
+            },
+            {
+              label: "Year",
+              value: year,
+              options: NEWS_YEARS.map((item) => ({ value: item, label: item })),
+              onChange: setYear,
+            },
+          ]}
+        />
 
         <div className="update-list">
           {updates.map((update) => (

@@ -4,6 +4,8 @@ import {
   applicationSubmissionSchema,
   applicationUploadRequestSchema,
   type ApplicationUploadAuthorization,
+  youthCvUploadRequestSchema,
+  type YouthCvUploadAuthorization,
   appointmentSubmissionSchema,
   contactSubmissionSchema,
   volunteerSubmissionSchema,
@@ -64,6 +66,16 @@ export function createPublicRouter(
     const input = parseBody(applicationUploadRequestSchema, request.body)
     const authorization = await gateway.createApplicationUploads(input)
     const body: ApiSuccess<ApplicationUploadAuthorization> = {
+      data: authorization,
+      meta: { requestId: response.locals.requestId as string },
+    }
+    response.status(201).json(body)
+  })
+
+  router.post('/youth-cv-uploads', async (request, response) => {
+    const input = parseBody(youthCvUploadRequestSchema, request.body)
+    const authorization = await gateway.createYouthCvUploads(input)
+    const body: ApiSuccess<YouthCvUploadAuthorization> = {
       data: authorization,
       meta: { requestId: response.locals.requestId as string },
     }

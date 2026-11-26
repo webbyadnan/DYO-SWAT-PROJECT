@@ -348,6 +348,7 @@ interface ReviewContext {
   audit: Map<string, AuditRow[]>
   opportunities: Map<string, Pick<Tables['opportunities']['Row'], 'id' | 'title' | 'category'>>
   documents: Map<string, Tables['application_documents']['Row'][]>
+  youthDocuments: Map<string, Tables['youth_documents']['Row'][]>
   consents: Map<string, Tables['youth_consents']['Row']>
   talents: Map<string, Tables['youth_talents']['Row'][]>
   publications: Map<string, Tables['public_youth_profiles']['Row']>
@@ -374,6 +375,7 @@ async function reviewContext(
     audit,
     opportunities: new Map(),
     documents: new Map(),
+    youthDocuments: new Map(),
     consents: new Map(),
     talents: new Map(),
     publications: new Map(),
@@ -395,10 +397,11 @@ async function reviewContext(
   }
 
   if (kind === 'youth-profile') {
-    const [consents, talents, publications] = await Promise.all([
+    const [consents, talents, publications, youthDocuments] = await Promise.all([
       unwrapList(await client.from('youth_consents').select('*').in('youth_profile_id', ids)),
       unwrapList(await client.from('youth_talents').select('*').in('youth_profile_id', ids).order('category', { ascending: true })),
       unwrapList(await client.from('public_youth_profiles').select('*').in('youth_profile_id', ids)),
+      unwrapList(await client.from('youth_documents').select('*').in('youth_profile_id', ids).order('created_at', { ascending: true })),
     ])
     context.consents = new Map(consents.map((row) => [row.youth_profile_id, row]))
     for (const row of talents) {
@@ -407,6 +410,11 @@ async function reviewContext(
       context.talents.set(row.youth_profile_id, existing)
     }
     context.publications = new Map(publications.map((row) => [row.youth_profile_id, row]))
+    for (const row of youthDocuments) {
+      const existing = context.youthDocuments.get(row.youth_profile_id) ?? []
+      existing.push(row)
+      context.youthDocuments.set(row.youth_profile_id, existing)
+    }
   }
 
   return context
@@ -493,7 +501,14 @@ function mapYouth(row: YouthRow, context: ReviewContext): AdminReviewRecordDTO {
           }
         : {}),
     },
-    documents: [],
+    documents: (context.youthDocuments.get(row.id) ?? []).map((document) => ({
+      id: document.id,
+      label: 'CV (protected)',
+      category: 'other' as const,
+      fileName: document.original_filename,
+      sizeLabel: formatFileSize(document.size_bytes),
+      uploadedAt: document.created_at,
+    })),
     eligibility: [],
     notes: noteDTOs(context.notes.get(row.id), context.names),
     history: statusHistoryDTOs(context.audit.get(row.id), context.names, {
@@ -1023,12 +1038,42 @@ export const adminDataGateway: AdminDataGateway = {
 
   async getDocumentUrl(id) {
     const client = getSupabaseServerClient()
-    const { data: document, error: lookupError } = await client
+    const { data: applicationDocument, error: applicationLookupError } = await client
       .from('application_documents')
       .select('*')
       .eq('id', id)
       .maybeSingle()
-    if (lookupError) failData()
+    if (applicationLookupError) failData()
+
+    let document: { id: string; storage_path: string; document_type: string; original_filename: string; size_bytes: number; created_at: string } | null = applicationDocument
+      ? {
+          id: applicationDocument.id,
+          storage_path: applicationDocument.storage_path,
+          document_type: applicationDocument.document_type,
+          original_filename: applicationDocument.original_filename,
+          size_bytes: applicationDocument.size_bytes,
+          created_at: applicationDocument.created_at,
+        }
+      : null
+
+    if (!document) {
+      const { data: youthDocument, error: youthLookupError } = await client
+        .from('youth_documents')
+        .select('*')
+        .eq('id', id)
+        .maybeSingle()
+      if (youthLookupError) failData()
+      if (youthDocument) {
+        document = {
+          id: youthDocument.id,
+          storage_path: youthDocument.storage_path,
+          document_type: youthDocument.document_type,
+          original_filename: youthDocument.original_filename,
+          size_bytes: youthDocument.size_bytes,
+          created_at: youthDocument.created_at,
+        }
+      }
+    }
     if (!document) throw new HttpError(404, 'not_found', 'This document is no longer available.')
     const expiresInSeconds = 60
     const { data, error } = await client.storage.from('application-documents').createSignedUrl(document.storage_path, expiresInSeconds)

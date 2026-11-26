@@ -58,7 +58,7 @@ Youth profiles remain private by default and may be published only after DYO rev
 - Ordered Supabase migrations define the live hosted domain schema, explicit RLS/grants, consent-gated public youth projection and private applicant-document bucket. No fabricated seed records are shown on the public or admin website.
 - Supabase Auth sign-in, recovery, sign-out, session restoration/refresh and the protected route guard live under `src/admin/auth/`. Every protected screen is verified through `/api/internal/session` before rendering; missing, expired or inactive sessions use sign-in, concealed not-found or retry states, and redirect-back is limited to the configured admin base path.
 - There is no public administrator registration and no additional role: `admin` is the single full-access role.
-- Hosted runtime verification confirms all seven migrations, 40 tables, Auth administration, the first active administrator, private storage, public/private RLS, durable rate limiting and the verified Youth Talent Registry opportunity.
+- Hosted runtime verification confirms all eight migrations, Auth administration, the first active administrator, private storage, public/private RLS, durable rate limiting, the private youth-document table and the verified Youth Talent Registry opportunity.
 
 ## Planned backend architecture
 
@@ -84,7 +84,7 @@ The A1-3 integration-owner branch replaces the delivery/editorial in-memory adap
 
 ## Runtime checkpoint
 
-All seven reviewed migrations are applied to the hosted project. The private document bucket, public/private RLS, first active administrator, authenticated profile read, rate limiting and a disposable upload/application/status/email E2E flow have passed. The disposable record and files were removed after verification.
+All eight reviewed migrations are applied to the hosted project. The private document bucket, public/private RLS, first active administrator, authenticated profile read, rate limiting, private youth-document metadata, and a disposable upload/application/status/email E2E flow have passed. The disposable record and files were removed after verification.
 
 ## Non-negotiable constraints
 

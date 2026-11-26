@@ -139,11 +139,6 @@ export default function SiteHeader() {
             <NavLink to="/talented-youth"><Award className="ui-icon" aria-hidden="true" />Talented Youth</NavLink>
           </div>
         </details>
-        {navItems.slice(1).map(({ to, label, icon: Icon }) => (
-          <NavLink key={to} to={to} className={({ isActive }) => (isActive ? 'active' : undefined)}>
-            <Icon className="ui-icon" aria-hidden="true" />{label}
-          </NavLink>
-        ))}
         <details
           className="nav-dropdown nav-dropdown--explore"
           data-current={String(explorePaths.some((path) => pathname.startsWith(path)))}
@@ -183,6 +178,11 @@ export default function SiteHeader() {
             <NavLink to="/contact"><MessageSquareText className="ui-icon" aria-hidden="true" />Contact DYO</NavLink>
           </div>
         </details>
+        {navItems.slice(1).map(({ to, label, icon: Icon }) => (
+          <NavLink key={to} to={to} className={({ isActive }) => (isActive ? 'active' : undefined)}>
+            <Icon className="ui-icon" aria-hidden="true" />{label}
+          </NavLink>
+        ))}
       </nav>
 
       <Link className="header-action" to="/register">

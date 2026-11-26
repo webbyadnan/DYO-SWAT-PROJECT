@@ -17,10 +17,79 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 body {
-  min-width: 320px;
+  min-width: 0;
+  overflow-x: clip;
+}
+
+/* The native <dialog> scroll lock has to reach the viewport. Because the root
+   uses overflow-x: clip for horizontal containment, body-only overflow:hidden
+   no longer propagates. Lock the root too and reserve the removed scrollbar
+   width so the page behind the modal does not jump sideways. */
+html.modal-open {
+  overflow: hidden;
+  scroll-behavior: auto;
+}
+
+body.modal-open {
+  position: fixed;
+  top: calc(-1 * var(--modal-scroll-y, 0px));
+  left: 0;
+  right: 0;
+  width: 100%;
+  overflow: hidden;
+  padding-right: var(--modal-scrollbar-width, 0px);
+}
+
+/* Radix Select wraps each dropdown in react-remove-scroll. That library writes
+   position:relative and margin-right onto <body> with !important while the
+   dropdown is open, which re-lays out the page behind the dialog and looks like
+   shaking. Keep the fixed lock in place so neither Radix nor focus-driven
+   scrollIntoView calls can move the background. */
+html.modal-open body[data-scroll-locked] {
+  position: fixed !important;
+  top: calc(-1 * var(--modal-scroll-y, 0px)) !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: 100% !important;
+  overflow: hidden !important;
+  margin-right: 0 !important;
+  padding-right: var(--modal-scrollbar-width, 0px) !important;
+  overscroll-behavior: contain !important;
+}
+
+/* The approved stylesheet uses 1fr grids whose auto minimum lets a nowrap
+   status badge or a long title push a mobile page wider than the viewport.
+   Keep directory grids and their children within the shell. */
+@media (max-width: 820px) {
+  .content-shell .directory-toolbar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .content-shell .opportunity-grid,
+  .content-shell .program-grid,
+  .content-shell .directory-toolbar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .content-shell .opportunity-grid > *,
+  .content-shell .program-grid > *,
+  .content-shell .directory-toolbar > * {
+    min-width: 0;
+  }
+
+  .content-shell .opportunity-card__top {
+    flex-wrap: wrap;
+  }
+
+  .content-shell .status-label {
+    white-space: normal;
+  }
 }
 
 #root {

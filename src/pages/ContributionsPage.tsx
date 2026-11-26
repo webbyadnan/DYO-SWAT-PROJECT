@@ -1,9 +1,20 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Heart } from "lucide-react";
+import { Heart } from "lucide-react";
 import { PageHero } from "../components/organization/OrganizationParts";
+import {
+  CheckboxField,
+  FormActions,
+  FormSection,
+  FormSubmitButton,
+  SelectField,
+  TextareaField,
+  TextField,
+} from "../components/forms/FormControls";
 import { CONTRIBUTION_CARDS, CONTRIBUTION_TYPES } from "../data/organizationContent";
 import { createContactMessage, PublicSubmissionError } from "../lib/publicSubmissionsApi";
+
+const contributionTypeOptions = CONTRIBUTION_TYPES.map((label) => ({ label, value: label }));
 
 export default function ContributionsPage() {
   const [reference, setReference] = useState<string | null>(null);
@@ -70,55 +81,44 @@ export default function ContributionsPage() {
           </div>
         </div>
 
-        <form className="form-shell" onSubmit={handleSubmit}>
-          <section className="form-section">
-            <h2>Your enquiry</h2>
-            <p>Tell the office how you or your organisation would like to participate.</p>
+        <form className="form-shell form-shell--readable" onSubmit={handleSubmit}>
+          <FormSection
+            title="Your enquiry"
+            description="Tell the office how you or your organisation would like to participate."
+          >
             <div className="form-grid">
-              <label className="field-label">
-                Full name
-                <input className="field-control" name="name" required />
-              </label>
-              <label className="field-label">
-                Phone number
-                <input className="field-control" name="phone" type="tel" required />
-              </label>
-              <label className="field-label">
-                Contribution type
-                <select className="field-select" name="type" required defaultValue="">
-                  <option value="">Choose one</option>
-                  {CONTRIBUTION_TYPES.map((t) => (
-                    <option key={t}>{t}</option>
-                  ))}
-                </select>
-              </label>
-              <label className="field-label">
-                Organisation (optional)
-                <input className="field-control" name="organisation" />
-              </label>
-              <label className="field-label field-label--full">
-                Message
-                <textarea
-                  className="field-textarea"
-                  name="message"
-                  required
-                  placeholder="Explain your proposal, available support and intended youth benefit."
-                />
-              </label>
-              <label className="choice-item field-label--full">
-                <input type="checkbox" name="privacy" required />
-                <span>I agree that DYO Swat may use these details to review and respond to this enquiry.</span>
-              </label>
+              <TextField label="Full name" name="name" autoComplete="name" required />
+              <TextField label="Phone number" name="phone" type="tel" autoComplete="tel" required />
+              <SelectField
+                label="Contribution type"
+                name="type"
+                options={contributionTypeOptions}
+                placeholder="Choose one"
+                required
+              />
+              <TextField label="Organisation (optional)" name="organisation" autoComplete="organization" />
+              <TextareaField
+                label="Message"
+                name="message"
+                rows={5}
+                fullWidth
+                required
+                placeholder="Explain your proposal, available support and intended youth benefit."
+              />
+              <div className="choice-grid field-label--full">
+                <CheckboxField name="privacy" required>
+                  I agree that DYO Swat may use these details to review and respond to this enquiry.
+                </CheckboxField>
+              </div>
             </div>
-          </section>
 
-          <div className="form-actions">
-            <button className="button button--dark" type="submit" disabled={submitting}>
-              {submitting ? 'Sending…' : 'Send enquiry'}
-              <ArrowRight className="ui-icon" aria-hidden="true" strokeWidth={1.8} />
-            </button>
-            <span>Submission creates an enquiry, not an approval or payment.</span>
-          </div>
+            <FormActions>
+              <FormSubmitButton disabled={submitting}>
+                {submitting ? 'Sending…' : 'Send enquiry'}
+              </FormSubmitButton>
+              <span>Submission creates an enquiry, not an approval or payment.</span>
+            </FormActions>
+          </FormSection>
 
           {reference && (
             <div className="form-message is-visible" role="status">

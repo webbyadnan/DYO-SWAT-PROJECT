@@ -8,6 +8,8 @@ import type {
   PublicApplicationStatus,
   SubmissionReceipt,
   VolunteerSubmission,
+  YouthCvUploadAuthorization,
+  YouthCvUploadRequest,
   YouthRegistrationSubmission,
 } from '../../shared/submissions.js'
 import { randomUUID } from 'node:crypto'
@@ -24,6 +26,7 @@ export class SubmissionGatewayError extends Error {
 
 export interface PublicSubmissionGateway {
   createApplicationUploads(input: ApplicationUploadRequest): Promise<ApplicationUploadAuthorization>
+  createYouthCvUploads(input: YouthCvUploadRequest): Promise<YouthCvUploadAuthorization>
   createApplication(input: ApplicationSubmission): Promise<SubmissionReceipt>
   createYouthRegistration(input: YouthRegistrationSubmission): Promise<SubmissionReceipt>
   createVolunteer(input: VolunteerSubmission): Promise<SubmissionReceipt>
@@ -65,6 +68,28 @@ export const publicSubmissionGateway: PublicSubmissionGateway = {
     }
 
     return { documents }
+  },
+  async createYouthCvUploads(input) {
+    const client = getSupabaseServerClient()
+    const sessionId = randomUUID()
+    const extension = input.document.mimeType === 'application/pdf' ? 'pdf'
+      : input.document.mimeType === 'application/msword' ? 'doc'
+      : 'docx'
+    const storagePath = `pending/${sessionId}/${randomUUID()}.${extension}`
+    const { data, error } = await client.storage.from('application-documents').createSignedUploadUrl(storagePath, { upsert: false })
+    if (error || !data?.token) {
+      if (storagePath) await client.storage.from('application-documents').remove([storagePath])
+      throw new Error('Private upload authorization failed.')
+    }
+    return {
+      document: {
+        originalFilename: input.document.originalFilename,
+        mimeType: input.document.mimeType,
+        sizeBytes: input.document.sizeBytes,
+        storagePath,
+        token: data.token,
+      },
+    }
   },
   async createApplication(input) {
     const client = getSupabaseServerClient()
@@ -182,9 +207,46 @@ export const publicSubmissionGateway: PublicSubmissionGateway = {
       youth_profile_id: data.id,
       status: input.consentToPublish ? 'granted' : 'pending',
       consented_at: consentGrantedAt,
+      evidence_path: input.cv?.storagePath ?? null,
     })
 
+    let cvMoved = false
+    let cvFinalPath: string | null = null
+    if (input.cv && !talentsError && !consentError) {
+      const [folder, sessionId, fileName] = input.cv.storagePath.split('/')
+      const stored = await client.storage.from('application-documents').list(`${folder}/${sessionId}`, { search: fileName, limit: 2 })
+      const file = stored.data?.find((item) => item.name === fileName)
+      const storedSize = Number(file?.metadata?.size ?? 0)
+      const storedMime = String(file?.metadata?.mimetype ?? '')
+      if (stored.error || !file || storedSize !== input.cv.sizeBytes || storedMime !== input.cv.mimeType) {
+        await client.from('youth_profiles').delete().eq('id', data.id)
+        throw new SubmissionGatewayError('invalid_relation')
+      }
+      const finalFileName = input.cv.storagePath.split('/').at(-1) as string
+      cvFinalPath = `youth/${data.id}/${finalFileName}`
+      const { error: moveError } = await client.storage.from('application-documents').move(input.cv.storagePath, cvFinalPath)
+      if (moveError) {
+        await client.from('youth_profiles').delete().eq('id', data.id)
+        throw new Error('Private document finalization failed.')
+      }
+      cvMoved = true
+      const { error: cvError } = await client.from('youth_documents').insert({
+        youth_profile_id: data.id,
+        storage_path: cvFinalPath,
+        document_type: 'cv',
+        original_filename: input.cv.originalFilename,
+        mime_type: input.cv.mimeType,
+        size_bytes: input.cv.sizeBytes,
+      })
+      if (cvError) {
+        await client.storage.from('application-documents').remove([cvFinalPath])
+        await client.from('youth_profiles').delete().eq('id', data.id)
+        throwDatabaseFailure(cvError)
+      }
+    }
+
     if (talentsError || consentError) {
+      if (cvMoved && cvFinalPath) await client.storage.from('application-documents').remove([cvFinalPath])
       await client.from('youth_profiles').delete().eq('id', data.id)
       throwDatabaseFailure(talentsError ?? consentError ?? {})
     }

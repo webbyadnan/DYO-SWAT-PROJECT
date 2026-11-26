@@ -1,0 +1,14 @@
+/* Keep these rules local to the not-found page. The lead width previously
+   leaked to every `.inner-hero__lead`, clipping intro text on mobile pages. */
+.not-found-hero .not-found-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.8rem;
+  margin-top: 10px;
+}
+
+.not-found-hero .inner-hero__lead {
+  max-width: 730px;
+  font-size: 1rem;
+}

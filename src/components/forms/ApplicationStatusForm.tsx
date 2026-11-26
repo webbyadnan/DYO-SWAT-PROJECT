@@ -57,11 +57,11 @@ export default function ApplicationStatusForm() {
               required
             />
           </div>
-        </FormSection>
 
-        <FormActions>
-          <FormSubmitButton disabled={submitting}>{submitting ? 'Checking…' : 'Check status'}</FormSubmitButton>
-        </FormActions>
+          <FormActions>
+            <FormSubmitButton disabled={submitting}>{submitting ? 'Checking…' : 'Check status'}</FormSubmitButton>
+          </FormActions>
+        </FormSection>
       </form>
 
       <FormMessage visible={Boolean(result)} messageRef={messageRef}>

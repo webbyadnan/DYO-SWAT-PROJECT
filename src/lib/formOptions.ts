@@ -16,13 +16,22 @@ export function useSwatLocationOptions(): SwatLocationOptions {
 
   useEffect(() => {
     const controller = new AbortController()
-    fetch('/api/public/form-options', { headers: { accept: 'application/json' }, signal: controller.signal })
-      .then(async (response) => {
+
+    async function load(): Promise<void> {
+      try {
+        const response = await fetch('/api/public/form-options', {
+          headers: { accept: 'application/json' },
+          signal: controller.signal,
+        })
         if (!response.ok) return
         const payload = await response.json() as { data?: PublicFormOptions }
         if (payload.data) setOptions(mapOptions(payload.data))
-      })
-      .catch(() => undefined)
+      } catch {
+        // Aborted requests (unmount, StrictMode remount, navigation) are expected.
+      }
+    }
+
+    void load()
     return () => controller.abort()
   }, [])
 

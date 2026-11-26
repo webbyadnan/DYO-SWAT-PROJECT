@@ -1,7 +1,22 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 interface ApiEnvelope<T> {
   data: T
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function isValidPublicPayload(body: unknown, path: string): boolean {
+  if (!isRecord(body) || !('data' in body)) return false
+
+  const data = body.data
+  if (path.includes('pageSize=')) {
+    return isRecord(data) && Array.isArray(data.items) && data.items.every(isRecord)
+  }
+
+  return data === null || isRecord(data)
 }
 
 interface PublicContentState<T> {
@@ -18,6 +33,8 @@ export function usePublicContent<T>(path: string, fallback: T): PublicContentSta
     isLive: false,
     isLoading: true,
   })
+  const fallbackRef = useRef(fallback)
+  fallbackRef.current = fallback
 
   useEffect(() => {
     const controller = new AbortController()
@@ -29,12 +46,15 @@ export function usePublicContent<T>(path: string, fallback: T): PublicContentSta
           signal: controller.signal,
         })
         if (!response.ok) throw new Error(`Request failed with status ${response.status}`)
-        const body = await response.json() as ApiEnvelope<T>
-        setState({ data: body.data, error: null, isLive: true, isLoading: false })
+        const body: unknown = await response.json()
+        if (!isValidPublicPayload(body, path)) {
+          throw new Error('Public content response was incomplete.')
+        }
+        setState({ data: (body as ApiEnvelope<T>).data, error: null, isLive: true, isLoading: false })
       } catch (error) {
         if (controller.signal.aborted) return
         setState({
-          data: fallback,
+          data: fallbackRef.current,
           error: error instanceof Error ? error.message : 'Public content could not be loaded.',
           isLive: false,
           isLoading: false,
@@ -44,7 +64,7 @@ export function usePublicContent<T>(path: string, fallback: T): PublicContentSta
 
     void load()
     return () => controller.abort()
-  }, [fallback, path])
+  }, [path])
 
   return state
 }

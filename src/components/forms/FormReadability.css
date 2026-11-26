@@ -31,6 +31,13 @@
   max-width: 70ch;
 }
 
+.form-shell .form-actions {
+  margin-top: 1.2rem;
+  padding: 0;
+  background: transparent;
+  border-top: 0;
+}
+
 .form-shell.form-shell--readable .form-actions {
   gap: 0.8rem;
 }
@@ -52,4 +59,14 @@
 
 .form-shell.form-shell--readable .form-message p {
   margin: 0.35rem 0 0;
+}
+
+/* iOS Safari zooms the viewport when a focused form control is under 16px. */
+@media (max-width: 600px) {
+  .form-shell.form-shell--readable .field-control,
+  .form-shell.form-shell--readable .field-select,
+  .form-shell.form-shell--readable .field-textarea,
+  .form-shell.form-shell--readable .date-picker__year {
+    font-size: 16px;
+  }
 }

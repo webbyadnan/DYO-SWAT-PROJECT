@@ -31,6 +31,13 @@ Update the status and owner before beginning work. Valid statuses: `available`, 
 | M2-1 | Convert Opportunities, Opportunity Detail and Program Detail with React filters | complete | Asim Khan | `branch1` |
 | M2-2 | Convert Services, Jawan Markaz, Mentors, Mentor Booking and Contact | complete | Asim Khan | `branch1` |
 | M2-3 | Convert Youth Registration, Apply, Volunteer and Application Status with modal forms | complete | Asim Khan | `branch1` |
+| M2-4 | Complete public form UX, Talent Registry, CV review and submission validation | in progress | Asim Khan / AI agent | `feature/form-validation-documents` |
+
+#### M2-4 — Public form UX, Talent Registry, CV review and submission validation
+
+Fix the opportunity application `invalid or missing fields` failure against every published opportunity, align client/server/database contracts and add field-specific recovery UI plus regression coverage. Make Talent Registry name, phone, email, date of birth, gender, tehsil, village/city, short profile and talent/work/achievements required while keeping portfolio/social optional. Add optional private CV upload with progress, type/size validation and abandoned-file cleanup; expose CV metadata in the Youth Registry review detail through an accessible modal preview/download using short-lived authorized URLs. Add editable publication/submission consent controls with Agree-to-all, preserve private-by-default youth profiles, and upgrade public shared dropdowns and three-step form regression behavior across application, Talent Registry, volunteer, contact, Jawan Markaz and mentor flows.
+
+Do not edit Sana's opportunity content, Jawan Markaz content, gallery albums, office information or public media assignments. Before review, run `npm run typecheck`, `npm run test:api`, `npm run db:check`, `npm run build` and `git diff --check`, and record request IDs/root causes without applicant data.
 
 ## Later phases
 

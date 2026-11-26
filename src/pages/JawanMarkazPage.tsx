@@ -89,7 +89,7 @@ export default function JawanMarkazPage() {
           </div>
           <p>No account is required. DYO staff will respond using the contact details you provide.</p>
         </div>
-        <AppointmentForm mode="service" />
+        <AppointmentForm mode="service" appearance="card" />
       </section>
     </>
   )

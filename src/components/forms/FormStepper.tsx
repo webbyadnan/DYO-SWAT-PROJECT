@@ -12,6 +12,8 @@ export interface FormStep {
 interface FormStepperProps {
   steps: readonly FormStep[]
   finalActions: ReactNode
+  step?: number
+  onStepChange?: (step: number) => void
 }
 
 function validatePanel(panel: HTMLElement): boolean {
@@ -19,20 +21,36 @@ function validatePanel(panel: HTMLElement): boolean {
     'input:not([disabled]), select:not([disabled]), textarea:not([disabled])',
   ))
   const invalid = controls.find((control) => !control.checkValidity())
-  if (!invalid) return true
-  invalid.reportValidity()
-  return false
+  if (invalid) {
+    invalid.focus({ preventScroll: true })
+    invalid.reportValidity()
+    return false
+  }
+  const comboboxes = Array.from(panel.querySelectorAll<HTMLElement>('[role="combobox"][aria-required="true"]'))
+  const invalidCombobox = comboboxes.find((control) => control.hasAttribute('data-placeholder') || control.querySelector('[data-placeholder]'))
+  if (invalidCombobox) {
+    invalidCombobox.focus({ preventScroll: true })
+    return false
+  }
+  return true
 }
 
-export default function FormStepper({ steps, finalActions }: FormStepperProps) {
-  const [current, setCurrent] = useState(0)
+export default function FormStepper({ steps, finalActions, step, onStepChange }: FormStepperProps) {
+  const [internal, setInternal] = useState(0)
+  const controlled = step !== undefined
+  const current = controlled ? (step as number) : internal
+  const setCurrent = (value: number | ((prev: number) => number)) => {
+    const next = typeof value === 'function' ? (value as (prev: number) => number)(current) : value
+    if (controlled) onStepChange?.(next)
+    else setInternal(next)
+  }
   const id = useId()
 
   const moveNext = (event: React.MouseEvent<HTMLButtonElement>) => {
     const form = event.currentTarget.closest('form')
     const panel = form?.querySelector<HTMLElement>(`[data-form-step="${current}"]`)
     if (!panel || !validatePanel(panel)) return
-    setCurrent((value) => Math.min(value + 1, steps.length - 1))
+    setCurrent(Math.min(current + 1, steps.length - 1))
   }
 
   return (
@@ -65,7 +83,7 @@ export default function FormStepper({ steps, finalActions }: FormStepperProps) {
 
       <div className="form-stepper__actions">
         {current > 0 ? (
-          <button className="button form-stepper__back" type="button" onClick={() => setCurrent((value) => value - 1)}>
+          <button className="button form-stepper__back" type="button" onClick={() => setCurrent(Math.max(current - 1, 0))}>
             <ArrowLeft className="ui-icon" aria-hidden="true" /> Back
           </button>
         ) : <span />}

@@ -2,12 +2,15 @@ import type { PaginatedResult } from '../../shared/domain'
 import type {
   PublicEvent,
   PublicMentor,
+  PublicMentorAvailability,
   PublicNewsPost,
   PublicOfficer,
   PublicOpportunity,
   PublicProgram,
+  PublicProgramBatch,
   PublicService,
   PublicYouthProfile,
+  PublicYouthTalent,
 } from '../../shared/publicContent'
 import type { EventRecord } from '../data/eventsData'
 import type { Mentor, MentorTone } from '../data/mentorsData'
@@ -32,8 +35,28 @@ export type PublicPage<T> = PaginatedResult<T>
 const dateFormatter = new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
 const monthFormatter = new Intl.DateTimeFormat('en-GB', { month: 'short', year: 'numeric' })
 
-function formatDate(value: string | null): string {
-  return value ? dateFormatter.format(new Date(value)) : 'To be confirmed'
+function asText(value: unknown, fallback = ''): string {
+  return typeof value === 'string' ? value : fallback
+}
+
+function asArray<T>(value: unknown): T[] {
+  return Array.isArray(value) ? value as T[] : []
+}
+
+function parsedDate(value: unknown): Date | null {
+  if (typeof value !== 'string' && typeof value !== 'number') return null
+  const date = new Date(value)
+  return Number.isNaN(date.getTime()) ? null : date
+}
+
+function formatDate(value: unknown): string {
+  const date = parsedDate(value)
+  return date ? dateFormatter.format(date) : 'To be confirmed'
+}
+
+function formatMonth(value: unknown): string {
+  const date = parsedDate(value)
+  return date ? monthFormatter.format(date) : 'Date to be confirmed'
 }
 
 function categoryFrom(value: string): OpportunityCategory {
@@ -54,7 +77,8 @@ function opportunityPresentation(item: PublicOpportunity): {
   tone: OpportunityTone
 } {
   if (item.status !== 'open') return { status: 'closed', label: item.status === 'completed' ? 'Completed' : 'Closed', tone: 'default' }
-  const deadline = item.applicationDeadline ? Date.parse(item.applicationDeadline) : null
+  const deadlineValue = asText(item.applicationDeadline)
+  const deadline = deadlineValue ? Date.parse(deadlineValue) : null
   const closingSoon = deadline !== null && deadline > Date.now() && deadline - Date.now() <= 7 * 24 * 60 * 60 * 1000
   return closingSoon
     ? { status: 'closing', label: `Deadline ${formatDate(item.applicationDeadline)}`, tone: 'blue' }
@@ -66,45 +90,50 @@ export function opportunityFromApi(item: PublicOpportunity): Opportunity {
   const age = item.minimumAge || item.maximumAge
     ? `${item.minimumAge ?? 'Any'} to ${item.maximumAge ?? 'Any'}`
     : 'See eligibility'
-  const category = item.category.toLowerCase()
+  const category = asText(item.category).toLowerCase()
   const applyPath = category.includes('talent')
     ? '/register'
     : category.includes('volunteer')
       ? '/volunteer'
       : '/apply'
 
+  const categoryLabel = asText(item.category, 'Opportunity')
+  const gender = item.genderRequirement === 'female' || item.genderRequirement === 'male'
+    ? item.genderRequirement
+    : 'any'
+
   return {
-    id: item.slug,
-    category: categoryFrom(item.category),
-    categoryLabel: item.category,
+    id: asText(item.slug),
+    category: categoryFrom(categoryLabel),
+    categoryLabel,
     status: presentation.status,
     statusLabel: presentation.label,
     tone: presentation.tone,
-    title: item.title,
-    description: item.summary || item.description,
+    title: asText(item.title, 'Opportunity'),
+    description: asText(item.summary) || asText(item.description),
     facts: [
-      { label: 'Eligibility', value: item.eligibility || 'See details' },
+      { label: 'Eligibility', value: asText(item.eligibility, 'See details') },
       { label: 'Age', value: age },
-      { label: 'Gender', value: item.genderRequirement === 'any' ? 'All' : item.genderRequirement },
-      { label: 'Location', value: item.location ?? 'District Swat' },
-      { label: 'Seats', value: item.totalSeats?.toString() ?? 'To be confirmed' },
-      { label: 'Organizer', value: item.organizer },
+      { label: 'Gender', value: gender === 'any' ? 'All' : gender },
+      { label: 'Location', value: asText(item.location, 'District Swat') },
+      { label: 'Seats', value: typeof item.totalSeats === 'number' ? String(item.totalSeats) : 'To be confirmed' },
+      { label: 'Organizer', value: asText(item.organizer, 'DYO Swat') },
     ],
     actions: [
-      { label: 'Details', to: `/opportunities/${item.slug}` },
+      { label: 'Details', to: `/opportunities/${asText(item.slug)}` },
       ...(item.status === 'open' ? [{ label: 'Apply', to: applyPath, variant: 'dark' as const }] : []),
     ],
     detail: {
-      eyebrow: item.category,
-      lead: item.summary,
-      about: item.description || item.summary,
-      eligibility: item.eligibility ? [item.eligibility] : undefined,
+      eyebrow: categoryLabel,
+      lead: asText(item.summary),
+      about: asText(item.description) || asText(item.summary),
+      eligibility: asText(item.eligibility) ? [asText(item.eligibility)] : undefined,
       sidebarFacts: [
         { label: 'Age range', value: age },
-        { label: 'Gender', value: item.genderRequirement === 'any' ? 'All genders' : item.genderRequirement },
-        { label: 'Location', value: item.location ?? 'District Swat' },
-        { label: 'Seats', value: item.totalSeats?.toString() ?? 'To be confirmed' },
-        { label: 'Organizer', value: item.organizer },
+        { label: 'Gender', value: gender === 'any' ? 'All genders' : gender },
+        { label: 'Location', value: asText(item.location, 'District Swat') },
+        { label: 'Seats', value: typeof item.totalSeats === 'number' ? String(item.totalSeats) : 'To be confirmed' },
+        { label: 'Organizer', value: asText(item.organizer, 'DYO Swat') },
         { label: 'Deadline', value: formatDate(item.applicationDeadline) },
       ],
       applyAction: item.status === 'open' ? { label: 'Apply now', to: applyPath } : undefined,
@@ -113,29 +142,34 @@ export function opportunityFromApi(item: PublicOpportunity): Opportunity {
 }
 
 export function programFromApi(item: PublicProgram, index: number): Program {
+  const batches = asArray<PublicProgramBatch>(item.batches)
+  const summary = asText(item.summary)
+  const description = asText(item.description)
+  const category = asText(item.category, 'Program')
+
   return {
-    id: item.slug,
+    id: asText(item.slug),
     number: String(index + 1).padStart(2, '0'),
-    title: item.title,
-    summary: item.summary,
+    title: asText(item.title, 'Program'),
+    summary,
     detail: {
-      title: item.title,
-      eyebrow: item.category,
-      lead: item.summary,
-      objectives: item.description || item.summary,
-      components: item.description ? [item.description] : [item.summary],
-      batches: (item.batches ?? []).map((batch) => ({
-        batch: batch.title,
+      title: asText(item.title, 'Program'),
+      eyebrow: category,
+      lead: summary,
+      objectives: description || summary,
+      components: description ? [description] : [summary],
+      batches: batches.map((batch) => ({
+        batch: asText(batch.title, 'Batch'),
         period: batch.startsAt ? `${formatDate(batch.startsAt)}${batch.endsAt ? ` – ${formatDate(batch.endsAt)}` : ''}` : 'To be scheduled',
-        trainer: batch.trainerNames.join(', ') || 'Assigned by DYO',
-        venue: batch.venue ?? 'To be confirmed',
-        reportLabel: batch.completionReport ? 'Report available' : batch.status,
+        trainer: asArray<string>(batch.trainerNames).join(', ') || 'Assigned by DYO',
+        venue: asText(batch.venue, 'To be confirmed'),
+        reportLabel: batch.completionReport ? 'Report available' : asText(batch.status, 'Scheduled'),
       })),
       partnersText: 'Verified trainers and partner acknowledgements are maintained by DYO administration.',
       sidebarFacts: [
-        { label: 'Category', value: item.category },
+        { label: 'Category', value: category },
         { label: 'Published', value: formatDate(item.publishedAt) },
-        { label: 'Active records', value: String(item.batches?.length ?? 0) },
+        { label: 'Active records', value: String(batches.length) },
       ],
       action: { label: 'View active opportunities', to: '/opportunities' },
     },
@@ -143,39 +177,48 @@ export function programFromApi(item: PublicProgram, index: number): Program {
 }
 
 export function eventFromApi(item: PublicEvent): EventRecord {
-  const startsAt = new Date(item.startsAt)
-  const upcoming = startsAt.getTime() >= Date.now()
+  const startsAt = parsedDate(item.startsAt)
+  const upcoming = startsAt !== null && startsAt.getTime() >= Date.now()
+  const summary = asText(item.summary)
+  const description = asText(item.description)
+
   return {
-    id: item.slug,
-    title: item.title,
+    id: asText(item.slug),
+    title: asText(item.title, 'Event'),
     category: 'DYO event',
     status: upcoming ? 'upcoming' : 'completed',
     statusLabel: upcoming && item.registrationDeadline ? `Register by ${formatDate(item.registrationDeadline)}` : upcoming ? 'Upcoming' : 'Completed',
-    summary: item.summary,
-    date: { day: String(startsAt.getDate()).padStart(2, '0'), monthYear: monthFormatter.format(startsAt) },
+    summary,
+    date: {
+      day: startsAt ? String(startsAt.getDate()).padStart(2, '0') : '--',
+      monthYear: formatMonth(item.startsAt),
+    },
     image: item.cover?.url,
     alt: item.cover?.altText,
     detail: {
-      lead: item.description || item.summary,
+      lead: description || summary,
       facts: [
         { label: 'Date', value: formatDate(item.startsAt) },
-        { label: 'Venue', value: item.venue ?? 'To be confirmed' },
-        { label: 'Capacity', value: item.capacity?.toString() ?? 'To be confirmed' },
+        { label: 'Venue', value: asText(item.venue, 'To be confirmed') },
+        { label: 'Capacity', value: typeof item.capacity === 'number' ? String(item.capacity) : 'To be confirmed' },
       ],
       registration: item.registrationEnabled ? { status: 'Registration available', note: `Deadline: ${formatDate(item.registrationDeadline)}` } : undefined,
       register: item.registrationEnabled ? { to: '/contact', label: 'Ask about registration' } : undefined,
-      sections: [{ heading: 'About this event', paragraphs: [item.description || item.summary] }],
+      sections: [{ heading: 'About this event', paragraphs: [description || summary] }],
     },
   }
 }
 
 export function newsFromApi(item: PublicNewsPost): NewsUpdate {
+  const category = asText(item.category, 'Notice')
+  const published = parsedDate(item.publishedAt)
+
   return {
-    type: item.category,
-    category: item.category,
-    year: new Date(item.publishedAt).getFullYear().toString(),
-    title: item.title,
-    text: item.excerpt || item.body,
+    type: category,
+    category,
+    year: published ? String(published.getFullYear()) : 'Recent',
+    title: asText(item.title, 'News update'),
+    text: asText(item.excerpt) || asText(item.body) || 'Read the published notice for details.',
     pendingLabel: 'Published',
   }
 }
@@ -184,9 +227,9 @@ export function officersFromApi(items: PublicOfficer[]): { current: Officer | nu
   const currentRecord = items.find((item) => item.isCurrent) ?? null
   return {
     current: currentRecord ? {
-      name: currentRecord.name,
-      summary: currentRecord.biography,
-      office: currentRecord.title,
+      name: asText(currentRecord.name, 'District Youth Officer'),
+      summary: asText(currentRecord.biography),
+      office: asText(currentRecord.title, 'District Youth Officer'),
       focus: 'Youth empowerment, skills and participation',
       sourceLabel: 'Contact District Youth Office Swat →',
       sourceUrl: '/contact',
@@ -198,8 +241,8 @@ export function officersFromApi(items: PublicOfficer[]): { current: Officer | nu
       eyebrow: item.termStartedOn
         ? `${formatDate(item.termStartedOn)}${item.termEndedOn ? ` – ${formatDate(item.termEndedOn)}` : ''}`
         : 'Former office holder',
-      name: item.name,
-      text: item.biography,
+      name: asText(item.name, 'Former office holder'),
+      text: asText(item.biography),
     })),
   }
 }
@@ -209,15 +252,16 @@ function appointmentType(value: string | null): AppointmentRequestType | null {
 }
 
 export function serviceFromApi(item: PublicService, index: number): Service {
-  const requestType = appointmentType(item.requestAction)
+  const requestAction = asText(item.requestAction)
+  const requestType = appointmentType(requestAction || null)
   const action = requestType
     ? { kind: 'appointment' as const, label: 'Request this service', requestType }
-    : { kind: 'link' as const, label: 'Ask for guidance', to: item.requestAction?.startsWith('/') ? item.requestAction : '/contact' }
+    : { kind: 'link' as const, label: 'Ask for guidance', to: requestAction.startsWith('/') ? requestAction : '/contact' }
   return {
-    id: item.slug,
+    id: asText(item.slug),
     number: String(index + 1).padStart(2, '0'),
-    title: item.title,
-    description: item.description || item.summary,
+    title: asText(item.title, 'Youth service'),
+    description: asText(item.description) || asText(item.summary),
     action,
   }
 }
@@ -225,13 +269,16 @@ export function serviceFromApi(item: PublicService, index: number): Service {
 const mentorTones: MentorTone[] = ['default', 'blue', 'orange']
 
 export function mentorFromApi(item: PublicMentor, index: number): Mentor {
-  const nextSlot = item.availability[0]
+  const availability = asArray<PublicMentorAvailability>(item.availability)
+  const nextSlot = availability[0]
+  const name = asText(item.name, 'DYO Mentor')
+
   return {
-    id: item.id,
-    initials: item.name.split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase(),
-    name: item.name,
-    role: item.title,
-    summary: item.biography,
+    id: asText(item.id),
+    initials: name.split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase(),
+    name,
+    role: asText(item.title, 'Mentor'),
+    summary: asText(item.biography),
     format: 'Jawan Markaz / Online',
     availability: nextSlot ? formatDate(nextSlot.startsAt) : 'Schedule on request',
     session: 'By appointment',
@@ -240,11 +287,13 @@ export function mentorFromApi(item: PublicMentor, index: number): Mentor {
 }
 
 export function youthProfileFromApi(item: PublicYouthProfile, index: number): YouthProfile {
+  const talents = asArray<PublicYouthTalent>(item.talents)
+
   return {
-    id: item.id,
+    id: asText(item.id),
     number: String(index + 1).padStart(2, '0'),
-    category: item.talents.map((talent) => talent.category).join(' · ') || 'Youth profile',
-    title: item.publicName,
-    text: item.biography || item.achievements,
+    category: talents.map((talent) => asText(talent.category)).filter(Boolean).join(' · ') || 'Youth profile',
+    title: asText(item.publicName, 'Youth profile'),
+    text: asText(item.biography) || asText(item.achievements),
   }
 }

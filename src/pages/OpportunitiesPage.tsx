@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import OpportunityCard from '../components/opportunities/OpportunityCard'
 import ProgramCard from '../components/opportunities/ProgramCard'
+import DirectoryToolbar from '../components/content/DirectoryToolbar'
 import PublicDataState from '../components/content/PublicDataState'
 import {
   opportunities,
@@ -82,51 +83,27 @@ export default function OpportunitiesPage() {
           isLoading={opportunityRequest.isLoading || programRequest.isLoading}
         />
 
-        <div className="directory-toolbar" aria-label="Opportunity filters">
-          <label className="field-label">
-            <span>Search opportunities</span>
-            <input
-              className="field-control"
-              type="search"
-              placeholder="Search by title, organizer or location"
-              style={{ fontSize: '1rem' }}
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-            />
-          </label>
-          <label className="field-label">
-            <span>Category</span>
-            <select
-              className="field-select"
-              style={{ fontSize: '1rem' }}
-              value={category}
-              onChange={(event) =>
-                setCategory(event.target.value as OpportunityCategory | 'all')
-              }
-            >
-              {opportunityCategoryOptions.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="field-label">
-            <span>Status</span>
-            <select
-              className="field-select"
-              style={{ fontSize: '1rem' }}
-              value={status}
-              onChange={(event) => setStatus(event.target.value as OpportunityStatus | 'all')}
-            >
-              {opportunityStatusOptions.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
+        <DirectoryToolbar
+          ariaLabel="Opportunity filters"
+          searchLabel="Search opportunities"
+          searchPlaceholder="Search by title, organizer or location"
+          searchValue={query}
+          onSearchChange={setQuery}
+          filters={[
+            {
+              label: 'Category',
+              value: category,
+              options: opportunityCategoryOptions.map(({ value, label }) => ({ value, label })),
+              onChange: (next) => setCategory(next as OpportunityCategory | 'all'),
+            },
+            {
+              label: 'Status',
+              value: status,
+              options: opportunityStatusOptions.map(({ value, label }) => ({ value, label })),
+              onChange: (next) => setStatus(next as OpportunityStatus | 'all'),
+            },
+          ]}
+        />
 
         <p className="result-summary" aria-live="polite">
           {filteredOpportunities.length} opportunities shown

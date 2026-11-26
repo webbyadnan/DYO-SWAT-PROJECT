@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Archive } from "lucide-react";
 import { PageHero } from "../components/organization/OrganizationParts";
+import DirectoryToolbar from "../components/content/DirectoryToolbar";
 import { ARCHIVE_ENTRIES, ARCHIVE_TYPES } from "../data/organizationContent";
 
 export default function ArchivePage() {
@@ -37,26 +38,21 @@ export default function ArchivePage() {
           <span className="record-status">Admin managed</span>
         </div>
 
-        <div className="archive-tools">
-          <label className="field-label">
-            Search archive
-            <input
-              className="field-control"
-              type="search"
-              placeholder="Search title, year or activity type"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
-          </label>
-          <label className="field-label">
-            Record type
-            <select className="field-select" value={type} onChange={(e) => setType(e.target.value)}>
-              {ARCHIVE_TYPES.map((t) => (
-                <option key={t}>{t}</option>
-              ))}
-            </select>
-          </label>
-        </div>
+        <DirectoryToolbar
+          ariaLabel="Archive filters"
+          searchLabel="Search archive"
+          searchPlaceholder="Search title, year or activity type"
+          searchValue={query}
+          onSearchChange={setQuery}
+          filters={[
+            {
+              label: "Record type",
+              value: type,
+              options: ARCHIVE_TYPES.map((item) => ({ value: item, label: item })),
+              onChange: setType,
+            },
+          ]}
+        />
 
         <div className="archive-list">
           {entries.map((entry) => (

@@ -34,6 +34,7 @@ function unused(name: string): never {
 function createGateway(overrides: Partial<PublicSubmissionGateway> = {}): PublicSubmissionGateway {
   return {
     async createApplicationUploads() { return unused('createApplicationUploads') },
+    async createYouthCvUploads() { return unused('createYouthCvUploads') },
     async createApplication() { return unused('createApplication') },
     async createYouthRegistration() { return unused('createYouthRegistration') },
     async createVolunteer() { return unused('createVolunteer') },
@@ -232,6 +233,7 @@ test('youth registration remains private by default', async () => {
     fullName: 'Demo Youth',
     dateOfBirth: '2004-06-15',
     phone: '03001234567',
+    email: 'demo@example.com',
     talents: [{ category: 'Poetry' }],
     acceptedPrivacy: true,
   })

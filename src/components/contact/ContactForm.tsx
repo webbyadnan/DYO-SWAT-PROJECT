@@ -3,7 +3,7 @@ import { createContactMessage, PublicSubmissionError } from '../../lib/publicSub
 import '../forms/FormReadability.css'
 import FormStepper from '../forms/FormStepper'
 import { CheckboxField, FormActions, FormSubmitButton, SelectField, TextareaField, TextField } from '../forms/FormControls'
-import './ContactForm.css'
+import '../forms/FormCard.css'
 
 const contactSubjects = [
   'Opportunity support',
@@ -19,6 +19,7 @@ const subjectOptions = contactSubjects.map((label) => ({ label, value: label }))
 export default function ContactForm() {
   const [reference, setReference] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const [submitting, setSubmitting] = useState(false)
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -29,6 +30,7 @@ export default function ContactForm() {
     const subject = String(data.get('subject') ?? '')
     setSubmitting(true)
     setError(null)
+    setFieldErrors({})
     try {
       const receipt = await createContactMessage({
         fullName: String(data.get('name') ?? ''),
@@ -43,16 +45,22 @@ export default function ContactForm() {
       setReference(receipt.referenceNumber)
       form.reset()
     } catch (submissionError) {
-      setError(submissionError instanceof PublicSubmissionError
-        ? submissionError.message
-        : 'The message could not be submitted. Please try again.')
+      if (submissionError instanceof PublicSubmissionError) {
+        setError(submissionError.message)
+        const nextErrors: Record<string, string> = {}
+        for (const fieldError of submissionError.fieldErrors) nextErrors[fieldError.path] = fieldError.message
+        setFieldErrors(nextErrors)
+      } else {
+        setError('The message could not be submitted. Please try again.')
+        setFieldErrors({})
+      }
     } finally {
       setSubmitting(false)
     }
   }
 
   return (
-    <form className="form-shell form-shell--readable form-shell--contact" onSubmit={handleSubmit}>
+    <form className="form-shell form-shell--readable form-shell--card" onSubmit={handleSubmit}>
       <FormStepper
         steps={[
           {
@@ -93,6 +101,13 @@ export default function ContactForm() {
       </div>
       <div className="form-message" data-visible={error ? 'true' : 'false'} role="alert">
         <strong>Message not sent</strong><p>{error}</p>
+        {Object.keys(fieldErrors).length > 0 ? (
+          <ul className="form-field-errors">
+            {Object.entries(fieldErrors).map(([path, message]) => (
+              <li key={path}><strong>{path}</strong>: {message}</li>
+            ))}
+          </ul>
+        ) : null}
       </div>
     </form>
   )

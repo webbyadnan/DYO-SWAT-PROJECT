@@ -4,8 +4,8 @@ import {
   CheckboxField,
   CheckboxGroup,
   FormActions,
-  FormSubmitButton,
   FormMessage,
+  FormSubmitButton,
   SelectField,
   SubmissionMessage,
   TextField,
@@ -13,28 +13,84 @@ import {
 } from './FormControls'
 import { useScrollToMessage } from './useScrollToMessage'
 import { genderOptions, talentCategoryOptions } from '../../data/formsData'
-import { createYouthRegistration, PublicSubmissionError } from '../../lib/publicSubmissionsApi'
+import { createYouthRegistration, PublicSubmissionError, uploadYouthCv } from '../../lib/publicSubmissionsApi'
 import DatePickerField from './DatePickerField'
 import FormStepper from './FormStepper'
 import { useSwatLocationOptions } from '../../lib/formOptions'
+
+const cvAllowedTypes = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document']
+const cvMaxBytes = 5 * 1024 * 1024
 
 export default function RegistrationForm() {
   const [reference, setReference] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [tehsil, setTehsil] = useState('')
+  const [step, setStep] = useState(0)
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
+  const [accuracyConsent, setAccuracyConsent] = useState(false)
+  const [publishConsent, setPublishConsent] = useState(false)
+  const [agreeAll, setAgreeAll] = useState(false)
+  const [cvFile, setCvFile] = useState<File | null>(null)
+  const [cvProgress, setCvProgress] = useState<number | null>(null)
+  const [cvError, setCvError] = useState<string | null>(null)
   const locations = useSwatLocationOptions()
   const submitted = reference !== null
   const messageRef = useScrollToMessage(submitted)
+
+  const handleAgreeAll = (checked: boolean) => {
+    setAgreeAll(checked)
+    setAccuracyConsent(checked)
+    setPublishConsent(checked)
+  }
+
+  const handleAccuracy = (checked: boolean) => {
+    setAccuracyConsent(checked)
+    setAgreeAll(checked && publishConsent)
+  }
+
+  const handlePublish = (checked: boolean) => {
+    setPublishConsent(checked)
+    setAgreeAll(checked && accuracyConsent)
+  }
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const form = event.currentTarget
     if (!form.reportValidity()) return
     const data = new FormData(form)
+    const talents = data.getAll('talent').map((category) => String(category))
+    if (talents.length === 0) {
+      setError('Select at least one talent, work or achievement category.')
+      setStep(1)
+      return
+    }
+    if (cvFile && !cvAllowedTypes.includes(cvFile.type)) {
+      setCvError('CV must be a PDF or Word document.')
+      return
+    }
+    if (cvFile && cvFile.size > cvMaxBytes) {
+      setCvError('CV must be 5 MB or smaller.')
+      return
+    }
+
     setSubmitting(true)
     setError(null)
+    setFieldErrors({})
+    setCvError(null)
     try {
+      let cvMetadata: { originalFilename: string; mimeType: string; sizeBytes: number; storagePath: string } | undefined
+      if (cvFile) {
+        setCvProgress(0)
+        const uploaded = await uploadYouthCv(cvFile)
+        setCvProgress(100)
+        cvMetadata = {
+          originalFilename: uploaded.originalFilename,
+          mimeType: uploaded.mimeType,
+          sizeBytes: uploaded.sizeBytes,
+          storagePath: uploaded.storagePath,
+        }
+      }
       const biography = String(data.get('profile') ?? '').trim()
       const portfolio = String(data.get('portfolio') ?? '').trim()
       const receipt = await createYouthRegistration({
@@ -46,19 +102,38 @@ export default function RegistrationForm() {
         address: [data.get('tehsil'), data.get('location')].filter(Boolean).join(', '),
         district: 'Swat',
         biography: portfolio ? `${biography}\nPortfolio: ${portfolio}` : biography,
-        talents: data.getAll('talent').map((category) => ({ category: String(category), details: biography })),
-        consentToPublish: data.get('publishConsent') === 'on',
-        acceptedPrivacy: data.get('accuracyConsent') === 'on',
+        talents: talents.map((category) => ({ category, details: biography })),
+        cv: cvMetadata,
+        consentToPublish: publishConsent,
+        acceptedPrivacy: accuracyConsent,
         website: '',
       })
       setReference(receipt.referenceNumber)
       form.reset()
       setTehsil('')
+      setAccuracyConsent(false)
+      setPublishConsent(false)
+      setAgreeAll(false)
+      setCvFile(null)
+      setCvProgress(null)
+      setStep(0)
     } catch (submissionError) {
-      const message = submissionError instanceof PublicSubmissionError
-        ? submissionError.message
-        : 'The registration could not be submitted. Please try again.'
-      setError(message)
+      if (submissionError instanceof PublicSubmissionError) {
+        setError(submissionError.message)
+        const nextErrors: Record<string, string> = {}
+        for (const fieldError of submissionError.fieldErrors) nextErrors[fieldError.path] = fieldError.message
+        setFieldErrors(nextErrors)
+        const stepForField: Record<string, number> = {
+          fullName: 0, phone: 0, email: 0, dateOfBirth: 0, gender: 0, address: 0, tehsil: 0,
+          biography: 1, talents: 1, cv: 1,
+          acceptedPrivacy: 2, consentToPublish: 2,
+        }
+        const firstField = submissionError.fieldErrors[0]?.path
+        if (firstField && stepForField[firstField] !== undefined) setStep(stepForField[firstField])
+      } else {
+        setError('The registration could not be submitted. Please try again.')
+        setFieldErrors({})
+      }
     } finally {
       setSubmitting(false)
     }
@@ -67,6 +142,8 @@ export default function RegistrationForm() {
   return (
     <form className="form-shell form-shell--readable" onSubmit={handleSubmit}>
       <FormStepper
+        step={step}
+        onStepChange={setStep}
         steps={[
           {
             shortTitle: 'About you',
@@ -75,7 +152,7 @@ export default function RegistrationForm() {
             content: <div className="form-grid">
               <TextField label="Full name" name="fullName" autoComplete="name" required />
               <TextField label="Phone number" name="phone" type="tel" autoComplete="tel" required />
-              <TextField label="Email address (optional)" name="email" type="email" autoComplete="email" />
+              <TextField label="Email address" name="email" type="email" autoComplete="email" required />
               <DatePickerField label="Date of birth" name="dob" max={new Date().toISOString().slice(0, 10)} required />
               <SelectField label="Gender" name="gender" options={genderOptions} placeholder="Select gender" required />
               <SelectField label="Tehsil" name="tehsil" options={locations.tehsils} placeholder="Select tehsil" value={tehsil} onChange={(event) => setTehsil(event.target.value)} required />
@@ -89,7 +166,26 @@ export default function RegistrationForm() {
               <CheckboxGroup name="talent" options={talentCategoryOptions} ariaLabel="Talent categories" />
               <div className="form-grid">
                 <TextareaField label="Short profile" name="profile" fullWidth required placeholder="Tell us about your skills, work, achievements or goals." />
-                <TextField label="Portfolio or social link" name="portfolio" type="url" placeholder="https://" />
+                <TextField label="Portfolio or social link (Optional)" name="portfolio" type="url" placeholder="https://" />
+                <label className="field-label field-label--full">
+                  <span>CV (Optional)</span>
+                  <input
+                    type="file"
+                    name="cvFile"
+                    accept="application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                    onChange={(event) => {
+                      const file = event.target.files?.[0] ?? null
+                      setCvFile(file)
+                      setCvError(null)
+                      if (file && !cvAllowedTypes.includes(file.type)) setCvError('CV must be a PDF or Word document.')
+                      else if (file && file.size > cvMaxBytes) setCvError('CV must be 5 MB or smaller.')
+                    }}
+                    className="field-control"
+                  />
+                  {cvFile ? <span className="field-help">{cvFile.name} ({Math.round(cvFile.size / 1024)} KB)</span> : <span className="field-help">PDF or Word, up to 5 MB.</span>}
+                  {cvProgress !== null ? <span className="field-help">Upload progress: {cvProgress}%</span> : null}
+                  {cvError ? <span className="field-help" role="alert">{cvError}</span> : null}
+                </label>
               </div>
             </>,
           },
@@ -97,17 +193,17 @@ export default function RegistrationForm() {
             shortTitle: 'Consent',
             title: 'Privacy and submission',
             content: <div className="choice-grid">
-              <CheckboxField name="accuracyConsent" required>I confirm that this information is accurate and DYO Swat may review it for youth-program planning.</CheckboxField>
-              <CheckboxField name="publishConsent">DYO may contact me separately to request permission before publishing my profile.</CheckboxField>
+              <CheckboxField name="agreeAll" checked={agreeAll} onChange={(event) => handleAgreeAll(event.target.checked)}>Agree to all</CheckboxField>
+              <CheckboxField name="accuracyConsent" checked={accuracyConsent} onChange={(event) => handleAccuracy(event.target.checked)} required>I confirm that this information is accurate and DYO Swat may review it for youth program planning.</CheckboxField>
+              <CheckboxField name="publishConsent" checked={publishConsent} onChange={(event) => handlePublish(event.target.checked)}>DYO may contact me separately to request permission before publishing my profile.</CheckboxField>
             </div>,
           },
         ]}
         finalActions={<FormActions>
           <FormSubmitButton disabled={submitting}>{submitting ? 'Submitting…' : 'Submit talent profile'}</FormSubmitButton>
-          <ButtonLink to="/application-status" variant="default">Check existing submission</ButtonLink>
+          <ButtonLink to="/application-status" variant="default" openInNewTab>Check existing submission</ButtonLink>
         </FormActions>}
       />
-
       <SubmissionMessage
         visible={submitted}
         title="Talent profile received."
@@ -115,7 +211,17 @@ export default function RegistrationForm() {
         messageRef={messageRef}
         note="Save this reference number. If you supplied an email address, a confirmation will be sent there."
       />
-      <FormMessage visible={Boolean(error)}><strong>Submission not completed</strong><p>{error}</p></FormMessage>
+      <FormMessage visible={Boolean(error)}>
+        <strong>Submission not completed</strong>
+        <p>{error}</p>
+        {Object.keys(fieldErrors).length > 0 ? (
+          <ul className="form-field-errors">
+            {Object.entries(fieldErrors).map(([path, message]) => (
+              <li key={path}><strong>{path}</strong>: {message}</li>
+            ))}
+          </ul>
+        ) : null}
+      </FormMessage>
     </form>
   )
 }
