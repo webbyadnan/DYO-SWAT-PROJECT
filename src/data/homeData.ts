@@ -24,16 +24,16 @@ export interface HomeEvent {
 export const registrations: Registration[] = [
   {
     id: '01', tone: 'talent', status: 'Open', category: 'Talent program',
-    title: 'Youth Talent Registry', image: '/assets/images/gallery/dyo-activity-06.jpg',
-    imageAlt: 'Young people participating in a DYO Swat district activity',
+    title: 'Youth Talent Registry', image: '/assets/images/programs/youth-talent-registry.jpg',
+    imageAlt: 'Young men from Swat presenting talents in art, music, sport, writing and content creation',
     description: 'Register creative, athletic, social and entrepreneurial talent from across District Swat.',
     facts: [['Age', '15 to 29'], ['Location', 'District Swat'], ['Gender', 'All'], ['Deadline', 'Admin managed']],
     caption: 'For young people across Swat', action: 'Register', to: '/register',
   },
   {
     id: '02', tone: 'women', status: 'Ongoing service', category: 'Jawan Markaz',
-    title: 'Career & Enterprise Support', image: '/assets/images/gallery/dyo-activity-05.jpg',
-    imageAlt: 'Presentation during an official District Youth Office Swat program',
+    title: 'Career & Enterprise Support', image: '/assets/images/programs/career-enterprise-support.jpg',
+    imageAlt: 'Career counsellor guiding two young men through a business and career plan',
     description: 'Career counselling, coworking, incubation, IT and vocational guidance for young people.',
     facts: [['Officer', 'Haider Ali'], ['Location', 'Saidu Sharif'], ['Phone', '0946-728395'], ['Access', 'Contact office']],
     caption: 'Official facility service', action: 'Explore', to: '/jawan-markaz',

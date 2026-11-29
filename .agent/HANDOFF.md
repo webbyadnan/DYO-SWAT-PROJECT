@@ -2,6 +2,16 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 29 November 2026 - Homepage programme image alignment
+
+**Owner:** Codex / Integration owner
+**Branch:** `codex/final-content-release`
+
+- Replaced generic homepage imagery for Digital skills in practice, Youth Next Gen Digital Skill Hub, Youth Talent Registry and Career & Enterprise Support with optimized project-local editorial assets.
+- Per owner direction, every new scene is male-only, including background participants. Mixed-gender generated drafts were rejected and never added to the repository.
+- Generated assets contain no embedded text, logos or watermarks and are saved under `public/assets/images/programs/` at approximately 289–443 KB each.
+- Verified desktop hero, registration-card cropping and the 412px mobile hero visually. `npm run typecheck`, `npm run build` and `git diff --check` pass.
+
 ## 29 November 2026 - Final live-content parity and release URL audit
 
 **Owner:** Codex / Integration owner

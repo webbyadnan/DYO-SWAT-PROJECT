@@ -32,11 +32,21 @@ function registrationFromApi(item: PublicOpportunity, index: number): Registrati
     ? new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date(item.applicationDeadline))
     : 'Contact DYO'
   const category = item.category.toLowerCase()
+  const title = item.title.toLowerCase()
+  const image = title.includes('talent registry')
+    ? '/assets/images/programs/youth-talent-registry.jpg'
+    : title.includes('digital') || category.includes('digital')
+      ? '/assets/images/programs/youth-next-gen-digital-hub.jpg'
+      : registrations[index % registrations.length]?.image ?? '/assets/images/gallery/dyo-activity-02.jpg'
+  const imageAlt = title.includes('talent registry')
+    ? 'Young men from Swat presenting talents in art, music, sport, writing and content creation'
+    : title.includes('digital') || category.includes('digital')
+      ? 'Young men learning practical digital skills with a trainer in Swat'
+      : `DYO Swat activity for ${item.title}`
   return {
     id: String(index + 1).padStart(2, '0'), tone: category.includes('talent') ? 'talent' : 'digital',
     status: item.status === 'open' ? 'Open' : item.status, category: item.category, title: item.title,
-    image: registrations[index % registrations.length]?.image ?? '/assets/images/gallery/dyo-activity-02.jpg',
-    imageAlt: `DYO Swat activity for ${item.title}`, description: item.summary || item.description,
+    image, imageAlt, description: item.summary || item.description,
     facts: [['Age', item.minimumAge || item.maximumAge ? `${item.minimumAge ?? 'Any'} to ${item.maximumAge ?? 'Any'}` : 'See eligibility'], ['Location', item.location || 'District Swat'], ['Gender', item.genderRequirement === 'any' ? 'All' : item.genderRequirement], ['Deadline', deadline]],
     caption: item.organizer || 'District Youth Office Swat', action: category.includes('talent') ? 'Register' : 'Apply',
     to: category.includes('talent') ? '/register' : `/opportunities/${item.slug}`,
@@ -76,7 +86,7 @@ export default function HomePage() {
             <p className="eyebrow">From the field</p>
             <h2 id="featured-title">Digital skills, in practice.</h2>
             <figure className="featured-opportunity__media">
-              <img src="/assets/images/gallery/dyo-activity-02.jpg" alt="Young people taking part in a DYO Swat learning session" />
+              <img src="/assets/images/programs/digital-skills-in-practice.jpg" alt="Young men learning practical computer and AI skills with a trainer in Swat" />
               <figcaption>Skills session · DYO Swat</figcaption>
             </figure>
             <p className="featured-opportunity__summary">A real session from the district, alongside the training and digital skill pathways currently open to young people.</p>
