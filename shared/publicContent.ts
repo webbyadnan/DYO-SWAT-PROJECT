@@ -140,6 +140,39 @@ export interface PublicService {
   requestAction: string | null
 }
 
+export interface PublicProject {
+  id: string
+  slug: string
+  title: string
+  summary: string
+  description: string
+  startsOn: string | null
+  endsOn: string | null
+  cover: PublicMedia | null
+  publishedAt: string
+}
+
+export interface PublicGalleryAlbum {
+  id: string
+  slug: string
+  title: string
+  description: string
+  cover: PublicMedia | null
+  publishedAt: string
+  items: PublicMedia[]
+}
+
+export interface PublicOfficeSettings {
+  officeName: string
+  address: string
+  phone: string
+  email: string
+  facebookUrl: string
+  officeHours: string
+  directions: string
+  mapUrl: string
+}
+
 export interface PublicMentor {
   id: string
   slug: string

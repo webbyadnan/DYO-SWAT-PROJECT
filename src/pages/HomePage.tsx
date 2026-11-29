@@ -2,6 +2,9 @@ import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import ButtonLink from '../components/ui/ButtonLink'
 import { homeEvents, registrations, type Registration } from '../data/homeData'
+import type { PublicEvent, PublicGalleryAlbum, PublicOpportunity } from '../../shared/publicContent'
+import type { PublicPage } from '../lib/publicContentAdapters'
+import { usePublicContent } from '../lib/publicApi'
 import './HomePage.css'
 
 interface RegistrationCardProps {
@@ -24,7 +27,32 @@ function RegistrationCard({ item }: RegistrationCardProps) {
   )
 }
 
+function registrationFromApi(item: PublicOpportunity, index: number): Registration {
+  const deadline = item.applicationDeadline
+    ? new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date(item.applicationDeadline))
+    : 'Contact DYO'
+  const category = item.category.toLowerCase()
+  return {
+    id: String(index + 1).padStart(2, '0'), tone: category.includes('talent') ? 'talent' : 'digital',
+    status: item.status === 'open' ? 'Open' : item.status, category: item.category, title: item.title,
+    image: registrations[index % registrations.length]?.image ?? '/assets/images/gallery/dyo-activity-02.jpg',
+    imageAlt: `DYO Swat activity for ${item.title}`, description: item.summary || item.description,
+    facts: [['Age', item.minimumAge || item.maximumAge ? `${item.minimumAge ?? 'Any'} to ${item.maximumAge ?? 'Any'}` : 'See eligibility'], ['Location', item.location || 'District Swat'], ['Gender', item.genderRequirement === 'any' ? 'All' : item.genderRequirement], ['Deadline', deadline]],
+    caption: item.organizer || 'District Youth Office Swat', action: category.includes('talent') ? 'Register' : 'Apply',
+    to: category.includes('talent') ? '/register' : `/opportunities/${item.slug}`,
+  }
+}
+
 export default function HomePage() {
+  const opportunityRequest = usePublicContent<PublicPage<PublicOpportunity> | null>('/api/public/opportunities?pageSize=3&status=open', null)
+  const eventRequest = usePublicContent<PublicPage<PublicEvent> | null>('/api/public/events?pageSize=3&timing=all', null)
+  const galleryRequest = usePublicContent<PublicPage<PublicGalleryAlbum> | null>('/api/public/galleries?pageSize=4', null)
+  const registrationItems = opportunityRequest.data?.items.length
+    ? opportunityRequest.data.items.map(registrationFromApi)
+    : registrations
+  const eventItems = eventRequest.data?.items.length ? eventRequest.data.items : null
+  const galleryItems = galleryRequest.data?.items.flatMap((album) => album.items).slice(0, 4) ?? []
+
   return (
     <>
       <section className="hero">
@@ -63,7 +91,7 @@ export default function HomePage() {
           <ButtonLink to="/opportunities">Browse all opportunities</ButtonLink>
         </div>
         <div className="prototype-note"><strong>Official DYO information</strong><span>Confirm current availability and deadlines before applying.</span></div>
-        <div className="registration-grid">{registrations.map((item) => <RegistrationCard key={item.id} item={item} />)}</div>
+        <div className="registration-grid">{registrationItems.map((item) => <RegistrationCard key={item.id} item={item} />)}</div>
       </section>
 
       <section className="updates-section page-section" id="events" aria-labelledby="updates-title">
@@ -72,10 +100,10 @@ export default function HomePage() {
           <p>Official DYO announcements and recently documented public activity.</p>
         </div>
         <div className="home-event-grid">
-          {homeEvents.map((event) => (
+          {(eventItems ?? homeEvents).map((event) => (
             <article className="home-event-card" key={event.title}>
-              <Link className="home-event-card__media" to="/events"><img src={`/assets/images/gallery/${event.image}`} alt="DYO Swat youth activity" /><span className="event-state">{event.state}</span></Link>
-              <div className="home-event-card__body"><p className="home-event-card__date">{event.date}</p><h3>{event.title}</h3><p>{event.text}</p><Link to="/events">Activity details <span aria-hidden="true">→</span></Link></div>
+              <Link className="home-event-card__media" to="/events"><img src={'cover' in event && event.cover?.url ? event.cover.url : `/assets/images/gallery/${'image' in event ? event.image : 'dyo-activity-04.jpg'}`} alt={'cover' in event ? event.cover?.altText || event.title : 'DYO Swat youth activity'} /><span className="event-state">{'state' in event ? event.state : new Date(event.startsAt).getTime() >= Date.now() ? 'Upcoming' : 'Completed'}</span></Link>
+              <div className="home-event-card__body"><p className="home-event-card__date">{'date' in event ? event.date : new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date(event.startsAt))}</p><h3>{event.title}</h3><p>{'text' in event ? event.text : event.summary}</p><Link to="/events">Activity details <span aria-hidden="true">→</span></Link></div>
             </article>
           ))}
         </div>
@@ -89,7 +117,9 @@ export default function HomePage() {
         </div>
         <div className="home-gallery-preview">
           <div className="content-shell__header"><div><p className="eyebrow">From the field</p><h2>Recent moments.</h2></div><Link className="text-link text-link--with-icon text-link--gallery" to="/gallery">Open gallery <ArrowRight className="ui-icon" aria-hidden="true" /></Link></div>
-          <div className="home-gallery-grid">{['01', '02', '04', '05'].map((number) => <Link to="/gallery" key={number}><img src={`/assets/images/gallery/dyo-activity-${number}.jpg`} alt="DYO Swat field activity" /></Link>)}</div>
+          <div className="home-gallery-grid">{galleryItems.length > 0
+            ? galleryItems.map((asset) => <Link to="/gallery" key={asset.id}><img src={asset.url} alt={asset.altText} /></Link>)
+            : ['01', '02', '04', '05'].map((number) => <Link to="/gallery" key={number}><img src={`/assets/images/gallery/dyo-activity-${number}.jpg`} alt="DYO Swat field activity" /></Link>)}</div>
         </div>
       </section>
     </>

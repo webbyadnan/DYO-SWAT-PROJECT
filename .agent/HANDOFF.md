@@ -2,6 +2,38 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 29 November 2026 - Final live-content parity and release URL audit
+
+**Owner:** Codex / Integration owner
+**Branch:** `codex/final-content-release` from local release-hardening commit `3e7718a`
+**Status:** in progress
+
+### Scope and coordination
+
+- Audit the content Sana entered manually through the protected admin workspace and preserve all verified records.
+- Complete missing Jawan Markaz services and correct public office/officer data only from official Directorate sources; do not invent facilities, dates or people.
+- Connect published gallery, project, office/settings and homepage selections to typed public APIs so admin changes reach the website.
+- Correct incomplete published media metadata and relationships without deleting source assets or applicant data.
+- Run the complete release suite and final local/production URL checks. Do not deploy or publish code until the owner confirms the release target.
+
+### Implemented and verified
+
+- Added typed public projects, gallery albums/assets and office-settings endpoints, then connected Projects, Gallery, Contact, Jawan Markaz and homepage feeds without changing the approved visual structure.
+- Added an explicit Youth service/Jawan Markaz selector to protected service management so future edits retain the correct public directory.
+- Preserved Sana's opportunity, program, batch and event records. Corrected two published media records and their event/album covers; returned the empty research-workshop album to draft without deleting it.
+- Synced eight official Jawan Markaz facilities, current officer Haider, documented former officer Farhad Ali Khan, three official-report projects and verified office contact details. Source: `https://kpyouthaffairs.gov.pk/facilities/jawan-marakiz/13` and the official Directorate contact/report records.
+- Live gateway verification returns 8 services, 2 officers, 3 projects, 2 non-empty published galleries, 2 opportunities and 3 events.
+
+### Release verification
+
+- `npm run typecheck`: pass.
+- `npm run test:api`: pass, 67 tests.
+- `npm run build`: pass.
+- Playwright desktop/mobile: 12 pass, 2 expected viewport-specific skips after installing the matching Chromium runtime.
+- `npm run check:release-config`: pass; `npm run db:runtime-check`: pass, including active admin, private storage and RLS isolation.
+- `git diff --check`: pass.
+- Public URL audit: `youthaffairsswat.com` and its `www` host resolve to Hostinger `2.57.91.91` and currently serve the Hostinger parked-domain page. `/api/health` also returns that same HTML instead of the API health response. DNS/deployment cutover remains required after owner approval.
+
 ## 26 November 2026 - Release hardening and browser E2E foundation
 
 **Owner:** Codex / Integration owner

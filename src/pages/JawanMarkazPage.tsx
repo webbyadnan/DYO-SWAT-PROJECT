@@ -9,10 +9,21 @@ import type { PublicPage } from '../lib/publicContentAdapters'
 import { serviceFromApi } from '../lib/publicContentAdapters'
 import { usePublicContent } from '../lib/publicApi'
 import PublicDataState from '../components/content/PublicDataState'
+import type { PublicOfficeSettings } from '../../shared/publicContent'
+import type { InfoCardData } from '../data/contactData'
+
+function visitCards(office: PublicOfficeSettings): InfoCardData[] {
+  return [
+    { id: 'location', label: 'Location', title: office.officeName, lines: office.address ? [office.address] : [] },
+    { id: 'office-timings', label: 'Office timings', title: office.officeHours || 'Contact the office', lines: [] },
+    { id: 'directions', label: 'Directions', title: 'Map and landmarks', lines: office.directions ? [office.directions] : [], link: office.mapUrl ? { label: 'Open directions', href: office.mapUrl, external: true } : undefined },
+  ]
+}
 
 export default function JawanMarkazPage() {
   const { openAppointment } = useAppointmentDialog()
   const request = usePublicContent<PublicPage<PublicService> | null>('/api/public/services?pageSize=100', null)
+  const officeRequest = usePublicContent<PublicOfficeSettings | null>('/api/public/office', null)
   const services = request.data
     ? request.data.items
       .filter((service) => /jawan|facility/i.test(service.serviceType))
@@ -75,7 +86,7 @@ export default function JawanMarkazPage() {
           </div>
         </div>
         <div className="contact-grid">
-          {jawanMarkazVisitCards.map((card) => (
+          {(officeRequest.data ? visitCards(officeRequest.data) : jawanMarkazVisitCards).map((card) => (
             <InfoCard key={card.id} card={card} headingLevel="h3" />
           ))}
         </div>

@@ -49,9 +49,10 @@ const configs = {
   services: {
     label: 'Services',
     fields: [
+      { name: 'serviceType', label: 'Service directory', required: true, options: ['Youth service', 'Jawan Markaz'] },
       { name: 'description', label: 'Description', type: 'textarea', required: true },
       { name: 'audience', label: 'Who can apply' },
-      { name: 'url', label: 'Service URL', type: 'url' },
+      { name: 'url', label: 'Request action, appointment type or website path' },
     ],
   },
   mentors: {
@@ -90,10 +91,12 @@ const configs = {
     label: 'Office details and opening hours',
     singleton: true,
     fields: [
+      { name: 'officeName', label: 'Office name' },
       { name: 'address', label: 'Office address', type: 'textarea', required: true },
       { name: 'phone', label: 'Phone' },
       { name: 'email', label: 'Email', type: 'email' },
       { name: 'hours', label: 'Opening hours', type: 'textarea', required: true },
+      { name: 'directions', label: 'Directions and nearby landmark', type: 'textarea' },
       { name: 'map', label: 'Office map URL', type: 'url' },
     ],
   },

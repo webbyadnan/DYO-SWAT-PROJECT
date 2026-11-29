@@ -1,8 +1,21 @@
 import { Folder } from "lucide-react";
 import { ArrowLink, ExternalLink, PageHero, PrototypeNote } from "../components/organization/OrganizationParts";
 import { PROJECTS } from "../data/organizationContent";
+import type { PublicProject } from "../../shared/publicContent";
+import type { PublicPage } from "../lib/publicContentAdapters";
+import { usePublicContent } from "../lib/publicApi";
+import PublicDataState from "../components/content/PublicDataState";
+
+function projectPeriod(project: PublicProject): string {
+  const format = (value: string | null): string => value
+    ? new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date(value))
+    : 'To be confirmed'
+  return project.endsOn ? `${format(project.startsOn)} – ${format(project.endsOn)}` : format(project.startsOn)
+}
 
 export default function ProjectsPage() {
+  const request = usePublicContent<PublicPage<PublicProject> | null>('/api/public/projects?pageSize=100', null)
+  const projects = request.isLive && request.data ? request.data.items : null
   return (
     <>
       <PageHero
@@ -14,6 +27,7 @@ export default function ProjectsPage() {
       />
 
       <section className="content-shell">
+        <PublicDataState error={request.error} isLoading={request.isLoading} />
         <div className="content-shell__header">
           <div>
             <p className="eyebrow">Documented portfolio</p>
@@ -30,27 +44,31 @@ export default function ProjectsPage() {
         />
 
         <div className="project-grid">
-          {PROJECTS.map((project) => (
+          {(projects ?? PROJECTS).map((project) => (
             <article className="project-card" key={project.title}>
               <Folder className="ui-icon" aria-hidden="true" strokeWidth={1.8} />
               <div>
-                <span className="status-label">{project.status}</span>
-                <span className="project-code">{project.code}</span>
+                <span className="status-label">{'status' in project ? project.status : 'Published'}</span>
+                <span className="project-code">{'code' in project ? project.code : projectPeriod(project)}</span>
               </div>
               <h3>{project.title}</h3>
-              <p>{project.text}</p>
+              <p>{'text' in project ? project.text : project.summary || project.description}</p>
               <dl>
-                {project.facts.map((fact) => (
+                {('facts' in project ? project.facts : [
+                  { label: 'Period', value: projectPeriod(project) },
+                  { label: 'Record', value: 'Published by DYO Swat' },
+                ]).map((fact) => (
                   <div key={fact.label}>
                     <dt>{fact.label}</dt>
                     <dd>{fact.value}</dd>
                   </div>
                 ))}
               </dl>
-              <ExternalLink href={project.reportUrl}>Official report →</ExternalLink>
+              {'reportUrl' in project ? <ExternalLink href={project.reportUrl}>Official report →</ExternalLink> : null}
             </article>
           ))}
         </div>
+        {!request.isLoading && projects?.length === 0 && <p role="status">No projects are currently published.</p>}
       </section>
     </>
   );

@@ -171,6 +171,7 @@ function officerRecord(row: Tables['officers']['Row']): AdminContentRecord {
 
 function serviceRecord(row: Tables['services']['Row']): AdminContentRecord {
   return baseRecord('services', row.id, row.title, publicationFromDatabase(row.publication_status), row.updated_at, {
+    serviceType: row.service_type === 'jawan_markaz' ? 'Jawan Markaz' : 'Youth service',
     description: row.description,
     audience: row.summary,
     url: row.request_action ?? '',
@@ -245,7 +246,7 @@ export function validateAdminContentSave(input: AdminContentSave): void {
     news: ['type', 'summary', 'body'],
     projects: ['summary', 'description'],
     officers: ['position', 'term'],
-    services: ['description'],
+    services: ['serviceType', 'description'],
     mentors: ['expertise', 'bio'],
     office: ['address', 'hours'],
     website: ['siteName', 'metaTitle', 'metaDescription'],
@@ -464,9 +465,10 @@ export const adminContentGateway: AdminContentGateway = {
         break
       }
       case 'services': {
+        const serviceType = text(values, 'serviceType')
         const payload: Tables['services']['Insert'] = {
           slug: slugify(input.title), title: input.title, summary: text(values, 'audience'), description: text(values, 'description'),
-          service_type: 'youth_service', request_action: optional(values, 'url'),
+          service_type: serviceType === 'Jawan Markaz' ? 'jawan_markaz' : 'youth_service', request_action: optional(values, 'url'),
           publication_status: publicationToDatabase(input.publication), display_order: input.order,
         }
         const row = input.id

@@ -33,7 +33,7 @@ The approved frontend prototype has been migrated from static HTML into the prod
 - Release browser testing: Playwright checks primary public routes at desktop/mobile sizes, horizontal overflow, modal focus behavior, responsive navigation, not-found recovery and the configured administrator sign-in boundary
 - Vercel routing: configured to serve the React SPA; the approved static prototype remains in `static-site/`
 
-Published opportunities, programs, events, news, officers, services, mentors and consent-approved youth profiles are connected to typed public APIs. Homepage selections, projects, gallery albums/assets, office/site settings and the remaining organization/youth editorial pages still use approved local content until the public-content parity task connects their existing admin-managed records. The site must not be described as fully dynamic until that task is complete.
+Published opportunities, programs, events, news, officers, services, projects, gallery albums/assets, office details, mentors and consent-approved youth profiles are connected to typed public APIs. The homepage consumes published opportunities, events and gallery media while retaining the reviewed local official-source records only as an availability fallback when the API cannot be reached. Admin changes to those published records now flow to the public website.
 
 See [the migration plan](docs/REACT-MIGRATION-PLAN.md) and [the team task board](.agent/TASKS.md) for the detailed status.
 

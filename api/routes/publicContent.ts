@@ -73,6 +73,15 @@ export function createPublicContentRouter(gateway: PublicContentGateway = public
   router.get('/services', async (request, response) => {
     sendList(response, await gateway.listServices(parseBody(publicListQuerySchema, request.query)))
   })
+  router.get('/projects', async (request, response) => {
+    sendList(response, await gateway.listProjects(parseBody(publicListQuerySchema, request.query)))
+  })
+  router.get('/galleries', async (request, response) => {
+    sendList(response, await gateway.listGalleries(parseBody(publicListQuerySchema, request.query)))
+  })
+  router.get('/office', async (_request, response) => {
+    sendData(response, await gateway.getOffice())
+  })
   router.get('/mentors', async (request, response) => {
     sendList(response, await gateway.listMentors(parseBody(publicListQuerySchema, request.query)))
   })

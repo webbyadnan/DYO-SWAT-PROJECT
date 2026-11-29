@@ -30,6 +30,9 @@ function createGateway(overrides: Partial<PublicContentGateway> = {}): PublicCon
     async findNewsPost() { return unused('findNewsPost') },
     async listOfficers() { return unused('listOfficers') },
     async listServices() { return unused('listServices') },
+    async listProjects() { return unused('listProjects') },
+    async listGalleries() { return unused('listGalleries') },
+    async getOffice() { return unused('getOffice') },
     async listMentors() { return unused('listMentors') },
     async listYouthProfiles() { return unused('listYouthProfiles') },
     ...overrides,
@@ -172,14 +175,27 @@ test('remaining public list routes are wired through typed gateways', async () =
     async listNews() { called.push('news'); return empty() },
     async listOfficers() { called.push('officers'); return empty() },
     async listServices() { called.push('services'); return empty() },
+    async listProjects() { called.push('projects'); return empty() },
+    async listGalleries() { called.push('galleries'); return empty() },
     async listMentors() { called.push('mentors'); return empty() },
     async listYouthProfiles() { called.push('youth-profiles'); return empty() },
   })
 
-  for (const route of ['programs', 'events', 'news', 'officers', 'services', 'mentors', 'youth-profiles']) {
+  for (const route of ['programs', 'events', 'news', 'officers', 'services', 'projects', 'galleries', 'mentors', 'youth-profiles']) {
     const response = await requestApi(gateway, `/api/public/${route}`)
     assert.equal(response.status, 200)
   }
 
-  assert.deepEqual(called, ['programs', 'events', 'news', 'officers', 'services', 'mentors', 'youth-profiles'])
+  assert.deepEqual(called, ['programs', 'events', 'news', 'officers', 'services', 'projects', 'galleries', 'mentors', 'youth-profiles'])
+})
+
+test('public office settings are wired through the typed gateway', async () => {
+  const office = {
+    officeName: 'District Youth Office Swat', address: 'Saidu Sharif', phone: '0946-728395',
+    email: 'youthofficeswat@gmail.com', facebookUrl: 'https://www.facebook.com/dyoswat',
+    officeHours: 'Monday to Friday, 9:00 AM to 5:00 PM', directions: 'Near Grassy Ground', mapUrl: '',
+  }
+  const response = await requestApi(createGateway({ async getOffice() { return office } }), '/api/public/office')
+  assert.equal(response.status, 200)
+  assert.deepEqual((await response.json() as { data: unknown }).data, office)
 })

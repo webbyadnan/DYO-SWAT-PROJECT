@@ -11,7 +11,10 @@ import type {
   PublicMentor,
   PublicNewsPost,
   PublicOfficer,
+  PublicOfficeSettings,
   PublicOpportunity,
+  PublicProject,
+  PublicGalleryAlbum,
   PublicProgram,
   PublicProgramBatch,
   PublicService,
@@ -31,6 +34,9 @@ export interface PublicContentGateway {
   findNewsPost(slug: string): Promise<PublicNewsPost | null>
   listOfficers(query: PublicListQuery): Promise<PaginatedResult<PublicOfficer>>
   listServices(query: PublicListQuery): Promise<PaginatedResult<PublicService>>
+  listProjects(query: PublicListQuery): Promise<PaginatedResult<PublicProject>>
+  listGalleries(query: PublicListQuery): Promise<PaginatedResult<PublicGalleryAlbum>>
+  getOffice(): Promise<PublicOfficeSettings>
   listMentors(query: PublicListQuery): Promise<PaginatedResult<PublicMentor>>
   listYouthProfiles(query: PublicListQuery): Promise<PaginatedResult<PublicYouthProfile>>
 }
@@ -371,6 +377,85 @@ export const publicContentGateway: PublicContentGateway = {
       id: row.id, slug: row.slug, title: row.title, summary: row.summary, description: row.description,
       serviceType: row.service_type, requestAction: row.request_action,
     })), count, query)
+  },
+
+  async listProjects(query) {
+    const client = getSupabasePublicClient()
+    const [from, to] = range(query)
+    let request = client.from('projects')
+      .select('id,slug,title,summary,description,starts_on,ends_on,cover_media_id,published_at', { count: 'exact' })
+      .eq('publication_status', 'published').not('published_at', 'is', null)
+      .order('starts_on', { ascending: false, nullsFirst: false }).range(from, to)
+    if (query.search) request = request.ilike('title', `%${escapeLike(query.search)}%`)
+    const { data, error, count } = await request
+    if (error) throw new Error(`Public project list failed: ${error.code ?? 'unknown'}`)
+    const rows = data ?? []
+    const media = await loadMedia(rows.map((row) => row.cover_media_id))
+    return result(rows.map((row) => ({
+      id: row.id, slug: row.slug, title: row.title, summary: row.summary, description: row.description,
+      startsOn: row.starts_on, endsOn: row.ends_on,
+      cover: row.cover_media_id ? media.get(row.cover_media_id) ?? null : null,
+      publishedAt: row.published_at as string,
+    })), count, query)
+  },
+
+  async listGalleries(query) {
+    const client = getSupabasePublicClient()
+    const [from, to] = range(query)
+    let request = client.from('gallery_albums')
+      .select('id,slug,title,description,cover_media_id,published_at', { count: 'exact' })
+      .eq('publication_status', 'published').not('published_at', 'is', null)
+      .order('published_at', { ascending: false }).range(from, to)
+    if (query.search) request = request.ilike('title', `%${escapeLike(query.search)}%`)
+    const { data, error, count } = await request
+    if (error) throw new Error(`Public gallery list failed: ${error.code ?? 'unknown'}`)
+    const rows = data ?? []
+    const albumIds = rows.map((row) => row.id)
+    const itemsByAlbum = new Map<string, PublicMedia[]>()
+    const itemMediaIds: string[] = []
+    let galleryItems: Array<{ album_id: string; media_id: string }> = []
+    if (albumIds.length > 0) {
+      const itemResult = await client.from('gallery_items')
+        .select('album_id,media_id').in('album_id', albumIds).order('display_order')
+      if (itemResult.error) throw new Error(`Public gallery item lookup failed: ${itemResult.error.code ?? 'unknown'}`)
+      galleryItems = itemResult.data ?? []
+      itemMediaIds.push(...galleryItems.map((item) => item.media_id))
+    }
+    const media = await loadMedia([...rows.map((row) => row.cover_media_id), ...itemMediaIds])
+    for (const item of galleryItems) {
+      const asset = media.get(item.media_id)
+      if (!asset) continue
+      itemsByAlbum.set(item.album_id, [...(itemsByAlbum.get(item.album_id) ?? []), asset])
+    }
+    return result(rows.map((row) => ({
+      id: row.id, slug: row.slug, title: row.title, description: row.description,
+      cover: row.cover_media_id ? media.get(row.cover_media_id) ?? null : null,
+      publishedAt: row.published_at as string,
+      items: itemsByAlbum.get(row.id) ?? [],
+    })), count, query)
+  },
+
+  async getOffice() {
+    const client = getSupabasePublicClient()
+    const { data, error } = await client.from('site_settings').select('key,value')
+      .in('key', ['office', 'website']).eq('is_public', true)
+    if (error) throw new Error(`Public office settings lookup failed: ${error.code ?? 'unknown'}`)
+    const officeRow = (data ?? []).find((row) => row.key === 'office')
+    const websiteRow = (data ?? []).find((row) => row.key === 'website')
+    const value = officeRow?.value && typeof officeRow.value === 'object' && !Array.isArray(officeRow.value)
+      ? officeRow.value as Record<string, unknown>
+      : {}
+    const website = websiteRow?.value && typeof websiteRow.value === 'object' && !Array.isArray(websiteRow.value)
+      ? websiteRow.value as Record<string, unknown>
+      : {}
+    const text = (key: string): string => typeof value[key] === 'string' ? value[key] : ''
+    const websiteText = (key: string): string => typeof website[key] === 'string' ? website[key] : ''
+    return {
+      officeName: text('officeName') || 'District Youth Office Swat',
+      address: text('address'), phone: text('phone'), email: text('email'),
+      facebookUrl: websiteText('facebook') || 'https://www.facebook.com/dyoswat',
+      officeHours: text('hours'), directions: text('directions'), mapUrl: text('map'),
+    }
   },
 
   async listMentors(query) {
