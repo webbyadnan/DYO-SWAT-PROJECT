@@ -34,10 +34,13 @@ test('global email layout escapes applicant content and includes HTML and plain-
   }, {
     appUrl: 'https://dyo.example/',
     replyTo: 'help@dyo.example',
+    logoUrl: 'https://images.dyo.example/dyo-logo.png',
   })
 
   assert.equal(rendered.subject, 'We received your application · APP-26-001234')
   assert.match(rendered.html, /District Youth Office · Swat/)
+  assert.match(rendered.html, /src="https:\/\/images\.dyo\.example\/dyo-logo\.png"/)
+  assert.match(rendered.html, /alt="DYO Swat"/)
   assert.match(rendered.html, /&lt;script&gt;alert\(1\)&lt;\/script&gt;/)
   assert.doesNotMatch(rendered.html, /<script>alert/)
   assert.match(rendered.html, /https:\/\/dyo\.example\/application-status/)

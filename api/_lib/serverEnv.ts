@@ -37,6 +37,7 @@ const emailEnvironmentSchema = z.object({
   RESEND_API_KEY: z.string().min(20),
   EMAIL_FROM: emailSenderSchema,
   EMAIL_REPLY_TO: emailAddressSchema.optional(),
+  EMAIL_LOGO_URL: z.url().optional(),
   APP_URL: z.url(),
 })
 
@@ -94,6 +95,7 @@ export function readEmailEnvironment(): EmailEnvironment {
     RESEND_API_KEY: process.env.RESEND_API_KEY,
     EMAIL_FROM: process.env.EMAIL_FROM,
     EMAIL_REPLY_TO: process.env.EMAIL_REPLY_TO || undefined,
+    EMAIL_LOGO_URL: process.env.EMAIL_LOGO_URL || undefined,
     APP_URL: process.env.APP_URL,
   })
 }

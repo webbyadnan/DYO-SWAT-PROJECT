@@ -106,6 +106,7 @@ interface EmailServiceOptions {
   from: string
   replyTo?: string
   appUrl: string
+  logoUrl?: string
   transport: EmailTransport
   store: EmailDeliveryStore
 }
@@ -131,6 +132,7 @@ export function createTransactionalEmailService(options: EmailServiceOptions): T
       const rendered = renderTransactionalEmail(input.template, {
         appUrl: options.appUrl,
         replyTo: options.replyTo,
+        logoUrl: options.logoUrl,
       })
       let providerMessageId: string
       try {
@@ -189,6 +191,7 @@ export function getTransactionalEmailService(): TransactionalEmailService {
     from: environment.EMAIL_FROM,
     replyTo: environment.EMAIL_REPLY_TO,
     appUrl: environment.APP_URL,
+    logoUrl: environment.EMAIL_LOGO_URL,
     transport: createResendTransport(environment.RESEND_API_KEY),
     store: createSupabaseEmailDeliveryStore(),
   })

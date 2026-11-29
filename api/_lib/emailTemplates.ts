@@ -18,6 +18,7 @@ export interface EmailTemplateRequest {
 export interface EmailBrandOptions {
   appUrl: string
   replyTo?: string
+  logoUrl?: string
 }
 
 export interface RenderedEmail {
@@ -128,6 +129,7 @@ export function renderTransactionalEmail(
     : undefined
   const submittedAt = formatDate(request.submittedAt)
   const actionUrl = `${normalizeBaseUrl(brand.appUrl)}${copy.actionPath}`
+  const logoUrl = brand.logoUrl?.trim() || `${normalizeBaseUrl(brand.appUrl)}/assets/images/dyo-swat-logo.png`
   const details = [
     ['Reference number', referenceNumber],
     ...(statusDetail ? [['Status', request.statusLabel ?? '']] : []),
@@ -154,6 +156,7 @@ export function renderTransactionalEmail(
       <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:620px;background:#ffffff;border:1px solid #eadde8;border-radius:18px;overflow:hidden;box-shadow:0 12px 36px rgba(66,26,73,.08);">
         <tr><td style="height:7px;background:linear-gradient(90deg,#f59e0b 0 32%,#8b2f78 32% 68%,#0f9ea8 68% 100%);"></td></tr>
         <tr><td style="padding:26px 32px 18px;">
+          <img src="${escapeHtml(logoUrl)}" width="62" height="62" alt="DYO Swat" style="display:block;width:62px;height:62px;object-fit:contain;margin:0 0 14px;border:0;outline:none;text-decoration:none;" />
           <p style="margin:0 0 6px;color:#8b2f78;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;">District Youth Office · Swat</p>
           <h1 style="margin:0;color:#35163f;font-size:28px;line-height:1.2;">${escapeHtml(copy.title)}</h1>
         </td></tr>

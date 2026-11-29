@@ -2,6 +2,18 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 29 November 2026 - Live acceptance test and branded email logo
+
+**Owner:** Codex / Integration owner
+**Branch:** `codex/final-content-release`
+
+- Confirmed Resend reports `youthaffairsswat.com` as verified. Uploaded the approved DYO logo to ImageKit at `/email/dyo-swat-logo.png` and added optional server-only `EMAIL_LOGO_URL` support to the shared HTML email template.
+- Created and re-read a fully populated draft program, course batch, opportunity and event through the protected admin API, then removed those temporary content records after verification. The active admin session exposes the configured display name, email and single `admin` role.
+- Completed real submissions to the authorized masked Gmail inbox for application `APP-26-001003`, youth profile `YTH-26-001004`, volunteer `VOL-26-001005`, appointment `APT-26-001006`, suggestion `MSG-26-001007` and logo verification `MSG-26-001008`. A phone-only contribution enquiry `MSG-26-001009` also passed and appears in Contact messages as expected.
+- Verified the application status lookup and protected admin queues. The suggestion correctly routes to Complaints & suggestions/Feedback; the volunteer and administrator profile were also confirmed through a real browser session.
+- Supabase records all six emails as sent and Resend reports all six as delivered. The final logo email contains the stable ImageKit logo URL. Acceptance submission records remain temporarily available for owner review and should be removed after sign-off.
+- `npm run typecheck`, all 67 API tests, `npm run build` and `git diff --check` pass.
+
 ## 29 November 2026 - Homepage programme image alignment
 
 **Owner:** Codex / Integration owner

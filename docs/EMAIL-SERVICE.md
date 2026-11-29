@@ -5,7 +5,7 @@ The application has one server-only email service and one reusable DYO Swat layo
 ## What is implemented
 
 - HTML and plain-text messages from the same typed template request.
-- A shared DYO Swat header, content area, reference panel, action button and support footer.
+- A shared DYO Swat logo/header, content area, reference panel, action button and support footer.
 - Escaping for all applicant-controlled values before they enter HTML.
 - A unique Resend idempotency key for each submission reference.
 - Masked recipient addresses, safe failure codes and Resend message IDs in `notification_deliveries`.
@@ -47,6 +47,7 @@ EMAIL_ENABLED=false
 RESEND_API_KEY=re_...
 EMAIL_FROM=DYO Swat <notifications@youthaffairsswat.com>
 EMAIL_REPLY_TO=your-monitored-office-inbox@example.org
+EMAIL_LOGO_URL=https://ik.imagekit.io/your-account/email/dyo-swat-logo.png
 ```
 
 Rules:
@@ -55,6 +56,7 @@ Rules:
 - `APP_URL` must be the canonical HTTPS website origin.
 - `EMAIL_FROM` must use the domain or subdomain verified in Resend.
 - `EMAIL_REPLY_TO` is optional, but recommended so a real DYO mailbox receives replies.
+- `EMAIL_LOGO_URL` is optional and should point to a stable public HTTPS logo asset; otherwise the canonical website logo URL is used.
 - Keep `EMAIL_ENABLED=false` until the database migrations exist because deliveries are recorded before sending.
 
 ## Controlled activation checklist
