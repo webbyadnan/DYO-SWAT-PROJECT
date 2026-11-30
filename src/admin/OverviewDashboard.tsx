@@ -1,14 +1,12 @@
-import { useEffect, useState, type CSSProperties } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
+  AlertTriangle,
+  ArrowRight,
   CalendarClock,
   CalendarDays,
-  ChevronRight,
   FileCheck2,
-  GalleryHorizontalEnd,
   HeartHandshake,
   RefreshCw,
-  ShieldCheck,
-  Sparkles,
   Users,
   type LucideIcon,
 } from 'lucide-react'
@@ -17,30 +15,38 @@ import type { AdminContentRecord } from '../../shared/adminContentApi'
 import { listAdminContent } from './contentApi'
 import AdminPageSkeleton from './components/AdminPageSkeleton'
 import { listReviews } from './reviews/reviewAdapter'
-import type { ReviewRecord } from './reviews/reviewTypes'
+import {
+  getStatusMeta,
+  type ReviewKind,
+  type ReviewRecord,
+  type ReviewStatusTone,
+} from './reviews/reviewTypes'
 import type { AdminSectionSlug } from './AdminSectionPage'
+
+interface DashboardQueueItem {
+  id: string
+  path: AdminSectionSlug
+  reference: string
+  applicantName: string
+  subject: string
+  submittedAt: Date
+  statusLabel: string
+  statusTone: ReviewStatusTone
+}
 
 interface DashboardData {
   applications: number
   youthProfiles: number
-  volunteers: number
-  publishedActivities: number
-  activity: Array<{ label: string; value: number }>
+  activePrograms: number
+  upcomingEvents: number
+  pendingApplications: number
+  pendingYouthProfiles: number
+  pendingVolunteers: number
+  queue: DashboardQueueItem[]
   deadlines: Array<{ title: string; label: string; date: Date; path: AdminSectionSlug }>
 }
 
 type DashboardState = { status: 'loading' } | { status: 'error' } | { status: 'ready'; data: DashboardData }
-
-const workspaceLinks: Array<{ label: string; detail: string; path: AdminSectionSlug; icon: LucideIcon }> = [
-  { label: 'Applications', detail: 'Review submitted opportunity applications.', path: 'applications', icon: FileCheck2 },
-  { label: 'Youth registry', detail: 'Review private youth profiles and consent.', path: 'youth', icon: Users },
-  { label: 'Programs and events', detail: 'Create and publish verified opportunities and activities.', path: 'programs-events', icon: CalendarDays },
-  { label: 'Media library', detail: 'Review imported DYO media before publication.', path: 'media', icon: GalleryHorizontalEnd },
-]
-
-function dateKey(value: Date): string {
-  return value.toISOString().slice(0, 10)
-}
 
 function readDate(record: AdminContentRecord, fields: string[]): Date | null {
   for (const field of fields) {
@@ -52,23 +58,30 @@ function readDate(record: AdminContentRecord, fields: string[]): Date | null {
   return null
 }
 
-function buildActivity(records: ReviewRecord[]): DashboardData['activity'] {
-  const days = Array.from({ length: 7 }, (_, index) => {
-    const date = new Date()
-    date.setHours(0, 0, 0, 0)
-    date.setDate(date.getDate() - (6 - index))
-    return date
-  })
-  const counts = new Map(days.map(day => [dateKey(day), 0]))
-  for (const record of records) {
-    const submitted = new Date(record.submittedAt)
-    const key = Number.isNaN(submitted.getTime()) ? '' : dateKey(submitted)
-    if (counts.has(key)) counts.set(key, (counts.get(key) ?? 0) + 1)
+function reviewPath(kind: ReviewKind): AdminSectionSlug {
+  if (kind === 'application') return 'applications'
+  if (kind === 'youth-profile') return 'youth'
+  return 'volunteers'
+}
+
+function reviewSubject(record: ReviewRecord): string {
+  if (record.kind === 'application') return record.opportunityTitle
+  if (record.kind === 'youth-profile') return record.talentCategory
+  return record.interestArea
+}
+
+function toQueueItem(record: ReviewRecord): DashboardQueueItem {
+  const status = getStatusMeta(record.kind, record.status)
+  return {
+    id: record.id,
+    path: reviewPath(record.kind),
+    reference: record.reference,
+    applicantName: record.applicantName,
+    subject: reviewSubject(record),
+    submittedAt: new Date(record.submittedAt),
+    statusLabel: status.label,
+    statusTone: status.tone,
   }
-  return days.map(day => ({
-    label: day.toLocaleDateString('en-PK', { weekday: 'short' }),
-    value: counts.get(dateKey(day)) ?? 0,
-  }))
 }
 
 async function loadDashboard(): Promise<DashboardData> {
@@ -91,35 +104,55 @@ async function loadDashboard(): Promise<DashboardData> {
     .slice(0, 4)
     .map(item => ({ title: item.record.title, label: item.label, date: item.date, path: 'programs-events' as const }))
   const reviewRecords = [...applications.items, ...youthProfiles.items, ...volunteers.items]
+  const queue = reviewRecords
+    .map(toQueueItem)
+    .filter(item => !Number.isNaN(item.submittedAt.getTime()))
+    .sort((first, second) => second.submittedAt.getTime() - first.submittedAt.getTime())
+    .slice(0, 5)
 
   return {
     applications: applications.summary.total,
     youthProfiles: youthProfiles.summary.total,
-    volunteers: volunteers.summary.total,
-    publishedActivities: [...programs, ...events].filter(record => record.publication === 'published').length,
-    activity: buildActivity(reviewRecords),
+    activePrograms: programs.filter(record => record.publication === 'published').length,
+    upcomingEvents: events.filter(record => {
+      const start = readDate(record, ['start', 'startsAt'])
+      return record.publication === 'published' && Boolean(start && start >= now)
+    }).length,
+    pendingApplications: applications.items.filter(record => record.status === 'received' || record.status === 'under_review').length,
+    pendingYouthProfiles: youthProfiles.items.filter(record => record.status === 'private_submitted' || record.status === 'under_review' || record.status === 'consent_pending').length,
+    pendingVolunteers: volunteers.items.filter(record => record.status === 'received' || record.status === 'under_review').length,
+    queue,
     deadlines,
   }
 }
 
-function Metric({ label, value, detail, icon: Icon, accent }: {
+function Metric({ label, value, detail, icon: Icon, tone, onOpen }: {
   label: string
   value: number
   detail: string
   icon: LucideIcon
-  accent: string
+  tone: 'teal' | 'orange' | 'purple' | 'pink'
+  onOpen: () => void
 }) {
-  return <article className="ops-metric" style={{ '--accent': accent } as CSSProperties}>
-    <div className="ops-metric__top"><span className="ops-metric__icon"><Icon size={18} /></span><span className="ops-metric__change">Live</span></div>
-    <div className="ops-metric__middle"><div><span>{label}</span><strong>{value}</strong></div></div>
-    <div className="ops-metric__bottom"><span>{detail}</span><ChevronRight size={14} /></div>
-  </article>
+  return <button className="service-metric" data-tone={tone} type="button" onClick={onOpen}>
+    <span className="service-metric__icon"><Icon size={24} /></span>
+    <span className="service-metric__copy"><strong>{value.toLocaleString('en-PK')}</strong><b>{label}</b><small>{detail}</small></span>
+    <ArrowRight size={17} />
+  </button>
+}
+
+function greeting(): string {
+  const hour = new Date().getHours()
+  if (hour < 12) return 'Good morning'
+  if (hour < 17) return 'Good afternoon'
+  return 'Good evening'
 }
 
 export default function OverviewDashboard({ base }: { base: string }) {
   const navigate = useNavigate()
   const [state, setState] = useState<DashboardState>({ status: 'loading' })
   const [attempt, setAttempt] = useState(0)
+  const salutation = useMemo(greeting, [])
 
   useEffect(() => {
     let active = true
@@ -131,42 +164,50 @@ export default function OverviewDashboard({ base }: { base: string }) {
   }, [attempt])
 
   const goTo = (path: AdminSectionSlug) => void navigate(`${base}/${path}`)
-  const activityMax = state.status === 'ready' ? Math.max(1, ...state.data.activity.map(item => item.value)) : 1
+  const openRecord = (item: DashboardQueueItem) => void navigate(`${base}/${item.path}/${encodeURIComponent(item.id)}`)
 
-  return <main className="ops-main">
-    <section className="ops-welcome">
-      <div><span className="ops-kicker"><Sparkles size={14} />Live operations workspace</span><h1>Welcome, Administrator</h1><p>Live summaries from protected DYO Swat records.</p></div>
-      <button className="ops-button ops-button--secondary" type="button" onClick={() => setAttempt(value => value + 1)} disabled={state.status === 'loading'}><RefreshCw size={15} />Refresh data</button>
-    </section>
+  return <main className="ops-main service-dashboard">
+    <header className="service-dashboard__masthead">
+      <div className="service-dashboard__welcome">
+        <span className="ops-kicker">DYO Swat Service Desk</span>
+        <h1>{salutation}, Administrator</h1>
+        <span className="service-dashboard__rule" />
+        <p>Oversee applications, youth services, programs and events across District Swat.</p>
+      </div>
+      <button className="ops-button ops-button--secondary" type="button" onClick={() => setAttempt(value => value + 1)} disabled={state.status === 'loading'}><RefreshCw size={17} />Refresh workspace</button>
+    </header>
 
     {state.status === 'loading' ? <section className="ops-dashboard-loading"><AdminPageSkeleton variant="dashboard" /></section> : null}
-    {state.status === 'error' ? <section className="ops-panel ops-dashboard-error" role="alert"><h2>Overview data is unavailable</h2><p>The workspace remains protected. Retry without leaving this page.</p><button className="ops-button ops-button--primary" type="button" onClick={() => setAttempt(value => value + 1)}>Try again</button></section> : null}
+    {state.status === 'error' ? <section className="ops-panel ops-dashboard-error" role="alert"><h2>Overview data is unavailable</h2><p>The protected workspace remains available. Retry without leaving this page.</p><button className="ops-button ops-button--primary" type="button" onClick={() => setAttempt(value => value + 1)}>Try again</button></section> : null}
+
     {state.status === 'ready' ? <>
-      <section className="ops-metrics" aria-label="Live workspace totals">
-        <Metric label="Applications" value={state.data.applications} detail="Submitted applications" icon={FileCheck2} accent="#0f858a" />
-        <Metric label="Youth profiles" value={state.data.youthProfiles} detail="Private and reviewed profiles" icon={Users} accent="#bd4a80" />
-        <Metric label="Volunteers" value={state.data.volunteers} detail="Volunteer registrations" icon={HeartHandshake} accent="#e78a24" />
-        <Metric label="Published activities" value={state.data.publishedActivities} detail="Programs and events" icon={CalendarDays} accent="#5b7bb7" />
+      <section className="service-dashboard__top-grid">
+        <div className="service-dashboard__metrics" aria-label="Live workspace totals">
+          <Metric label="Applications" value={state.data.applications} detail="Submitted records" icon={FileCheck2} tone="teal" onOpen={() => goTo('applications')} />
+          <Metric label="Youth profiles" value={state.data.youthProfiles} detail="Private and reviewed" icon={Users} tone="orange" onOpen={() => goTo('youth')} />
+          <Metric label="Active programs" value={state.data.activePrograms} detail="Published programs" icon={HeartHandshake} tone="purple" onOpen={() => goTo('programs-events')} />
+          <Metric label="Upcoming events" value={state.data.upcomingEvents} detail="Published schedule" icon={CalendarDays} tone="pink" onOpen={() => goTo('programs-events')} />
+        </div>
+
+        <aside className="service-attention" aria-labelledby="service-attention-title">
+          <div className="service-attention__head"><AlertTriangle size={24} /><h2 id="service-attention-title">Needs attention</h2></div>
+          <button type="button" onClick={() => goTo('applications')}><FileCheck2 size={20} /><span><strong>{state.data.pendingApplications}</strong> applications pending review</span><ArrowRight size={17} /></button>
+          <button type="button" onClick={() => goTo('youth')}><Users size={20} /><span><strong>{state.data.pendingYouthProfiles}</strong> youth profiles need verification</span><ArrowRight size={17} /></button>
+          <button type="button" onClick={() => goTo('volunteers')}><HeartHandshake size={20} /><span><strong>{state.data.pendingVolunteers}</strong> volunteer records pending</span><ArrowRight size={17} /></button>
+        </aside>
       </section>
 
-      <section className="ops-grid">
-        <article className="ops-panel ops-dashboard-activity">
-          <div className="ops-panel__head"><div><span className="ops-kicker">Last seven days</span><h2>Submission activity</h2><p>Applications, youth profiles and volunteer registrations.</p></div></div>
-          <div className="ops-activity-bars" aria-label="Submission activity chart">
-            {state.data.activity.map(item => <div key={item.label}><span><i style={{ height: `${Math.max(7, (item.value / activityMax) * 100)}%` }} /><b>{item.value}</b></span><small>{item.label}</small></div>)}
-          </div>
+      <section className="service-dashboard__work-grid">
+        <article className="service-queue">
+          <div className="service-section-head"><div><span className="ops-kicker">Latest submissions</span><h2>Review queue</h2></div><button className="ops-link" type="button" onClick={() => goTo('applications')}>View applications <ArrowRight size={16} /></button></div>
+          {state.data.queue.length ? <div className="service-queue__table-wrap"><table className="service-queue__table"><thead><tr><th>Reference</th><th>Applicant</th><th>Program / service</th><th>Submitted</th><th>Status</th><th><span className="ops-visually-hidden">Action</span></th></tr></thead><tbody>{state.data.queue.map(item => <tr key={`${item.path}-${item.id}`}><td><code>{item.reference}</code></td><td><strong>{item.applicantName}</strong></td><td>{item.subject}</td><td>{item.submittedAt.toLocaleDateString('en-PK', { day: '2-digit', month: 'short', year: 'numeric' })}</td><td><span className="service-status" data-tone={item.statusTone}>{item.statusLabel}</span></td><td><button type="button" aria-label={`Open ${item.reference}`} onClick={() => openRecord(item)}><ArrowRight size={17} /></button></td></tr>)}</tbody></table></div> : <div className="service-empty"><FileCheck2 size={24} /><p>No submissions are currently waiting in the review queue.</p></div>}
         </article>
-        <article className="ops-panel ops-dashboard-deadlines">
-          <div className="ops-panel__head"><div><span className="ops-kicker">Schedule</span><h2>Upcoming dates</h2><p>Only dates stored in live records appear here.</p></div></div>
-          {state.data.deadlines.length ? <div className="ops-deadlines">{state.data.deadlines.map(item => <button key={`${item.title}-${item.date.toISOString()}`} type="button" className="ops-dashboard-deadline" onClick={() => goTo(item.path)}><span className="ops-date ops-aqua"><strong>{item.date.getDate()}</strong><small>{item.date.toLocaleDateString('en-PK', { month: 'short' })}</small></span><span><strong>{item.title}</strong><small>{item.label}</small></span><ChevronRight size={15} /></button>)}</div> : <div className="ops-dashboard-empty"><CalendarClock size={22} /><p>No upcoming dated records yet.</p></div>}
+
+        <article className="service-schedule">
+          <div className="service-section-head"><div><span className="ops-kicker">Calendar</span><h2>Upcoming dates</h2></div><CalendarClock size={22} /></div>
+          {state.data.deadlines.length ? <div className="service-schedule__list">{state.data.deadlines.map(item => <button key={`${item.title}-${item.date.toISOString()}`} type="button" onClick={() => goTo(item.path)}><span className="service-schedule__date"><small>{item.date.toLocaleDateString('en-PK', { month: 'short' })}</small><strong>{item.date.getDate()}</strong></span><span><strong>{item.title}</strong><small>{item.label}</small></span><ArrowRight size={16} /></button>)}</div> : <div className="service-empty"><CalendarClock size={24} /><p>No upcoming dated records yet.</p></div>}
         </article>
       </section>
     </> : null}
-
-    <section className="ops-panel ops-overview-panel">
-      <div className="ops-panel__head"><div><span className="ops-kicker">Workspace</span><h2>Management areas</h2><p>Open a protected area without re-verifying the session on navigation.</p></div></div>
-      <div className="ops-management-grid">{workspaceLinks.map(item => { const Icon = item.icon; return <button className="ops-management-card" type="button" key={item.path} onClick={() => goTo(item.path)}><span className="ops-management-card__icon"><Icon size={20} /></span><span className="ops-management-card__copy"><strong>{item.label}</strong><small>{item.detail}</small></span><ChevronRight size={17} /></button> })}</div>
-    </section>
-    <section className="ops-panel ops-readiness ops-overview-security"><div className="ops-readiness__top"><span><ShieldCheck size={25} /></span><div><strong>Protected live workspace</strong><small>Supabase authentication, database privacy and audit controls are enabled.</small></div></div></section>
   </main>
 }

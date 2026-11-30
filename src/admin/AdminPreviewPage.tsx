@@ -20,12 +20,13 @@ import { useAdminAuth } from './auth/AdminAuthProvider'
 import DeliveryPage from './delivery/DeliveryPage'
 import EditorialPage from './editorial/EditorialPage'
 import OverviewDashboard from './OverviewDashboard'
+import './AdminServiceDesk.css'
 
 interface NavItem { label: string; icon: LucideIcon; path: AdminSectionSlug }
 
 const nav: NavItem[] = [
-  { label: 'Overview', icon: House, path: 'overview' }, { label: 'Applications', icon: FileCheck2, path: 'applications' },
-  { label: 'Youth registry', icon: Users, path: 'youth' }, { label: 'Volunteers', icon: HeartHandshake, path: 'volunteers' },
+  { label: 'Dashboard', icon: House, path: 'overview' }, { label: 'Applications', icon: FileCheck2, path: 'applications' },
+  { label: 'Youth profiles', icon: Users, path: 'youth' }, { label: 'Volunteers', icon: HeartHandshake, path: 'volunteers' },
   { label: 'Programs & events', icon: CalendarDays, path: 'programs-events' },
   { label: 'News & content', icon: Newspaper, path: 'content' }, { label: 'Media library', icon: GalleryHorizontalEnd, path: 'media' },
 ]
@@ -53,7 +54,8 @@ function MoreMenu({ label = 'More options' }: { label?: string }) {
 
 function Navigation({ active, onNavigate }: { active: AdminSectionSlug; onNavigate: (path: AdminSectionSlug) => void }) {
   return <>
-    <div className="ops-brand"><span className="ops-brand__mark"><img src="/assets/images/dyo-swat-logo.png" alt="" /></span><span><strong>DYO Swat</strong><small>Operations workspace</small></span></div>
+    <div className="ops-brand"><span className="ops-brand__mark"><img src="/assets/images/dyo-swat-logo.png" alt="" /></span><span><strong>DYO Swat</strong><small>District Youth Office Swat</small></span></div>
+    <div className="ops-service-title"><span>Service Desk</span></div>
     <nav className="ops-nav" aria-label="Operations sections">
       <span className="ops-eyebrow">Workspace</span>
       {nav.map((item) => { const Icon = item.icon; return <button className="ops-nav__item" data-active={active === item.path || undefined} key={item.label} type="button" onClick={() => onNavigate(item.path)}><Icon size={18} /><span>{item.label}</span></button> })}

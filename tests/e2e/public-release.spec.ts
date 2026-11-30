@@ -121,6 +121,6 @@ test('configured administrator route requires sign-in before workspace access', 
 
   await page.goto(adminBasePath as string)
   await expect(page).toHaveURL(new RegExp(`${adminBasePath}/sign-in$`))
-  await expect(page.getByRole('heading', { level: 1, name: 'Administrator sign in' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Welcome to the Service Desk' })).toBeVisible()
   await expect(page.getByText('Welcome Administrator')).toHaveCount(0)
 })

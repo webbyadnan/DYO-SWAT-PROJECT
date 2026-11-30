@@ -16,6 +16,7 @@ Update the status and owner before beginning work. Valid statuses: `available`, 
 | Three-step public forms, branded controls and admin-managed Swat locations | complete | Codex | `codex/local-admin-runtime-fix` |
 | Connect homepage, projects, gallery, office/settings and remaining organization content to published admin data | in review | Codex / Integration owner | `codex/final-content-release` |
 | Release hardening, browser E2E suite and deployment readiness checks | complete | Codex | `codex/release-e2e-hardening` |
+| Full admin Service Desk UI/UX and information-architecture migration | complete | Codex / Integration owner | `codex/admin-service-desk-redesign` |
 
 ## Member 1 — public content and media
 

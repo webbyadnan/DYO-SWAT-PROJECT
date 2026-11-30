@@ -67,12 +67,12 @@ export default function AdminSignInPage() {
       <section className="admin-auth__card" aria-labelledby="admin-auth-title">
         <div className="admin-auth__brand">
           <span className="admin-auth__mark"><img src="/assets/images/dyo-swat-logo.png" alt="" /></span>
-          <span><strong>DYO Swat</strong><small>Operations workspace</small></span>
+          <span><strong>DYO Swat</strong><small>District Youth Office Swat</small></span>
         </div>
 
         <div className="admin-auth__heading">
           <span className="admin-auth__badge"><ShieldCheck size={15} aria-hidden="true" /> Protected administrator access</span>
-          <h1 id="admin-auth-title" tabIndex={-1}>{mode === 'sign-in' ? 'Administrator sign in' : 'Request password recovery'}</h1>
+          <h1 id="admin-auth-title" tabIndex={-1}>{mode === 'sign-in' ? 'Welcome to the Service Desk' : 'Request password recovery'}</h1>
           <p>{mode === 'sign-in'
             ? 'Sign in with the administrator account issued by DYO Swat. Registration is not available.'
             : 'Enter the administrator email address. Recovery instructions are sent only to eligible accounts.'}</p>

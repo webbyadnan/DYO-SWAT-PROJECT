@@ -2,6 +2,30 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 2026-11-30 - Admin Service Desk redesign completed
+
+**Owner:** Codex / Integration owner
+**Branch:** `codex/admin-service-desk-redesign`
+**Status:** complete locally; awaiting owner approval before push
+
+### Approved direction
+
+- Replace the existing small-type ShadCN-style admin presentation with the client-approved Service Desk concept: dark institutional sidebar, prominent DYO identity, larger readable typography, warm light workspace, teal primary actions and restrained orange/magenta/purple status accents.
+- Rework the shared admin shell and page hierarchy across Overview, review queues/details, operations, programs/events, editorial, media, settings, logs and authentication while preserving every live API, privacy rule and mutation workflow.
+- Keep the public website, API contracts, database behavior, routing security and deployment configuration unchanged.
+
+### Shared-file coordination
+
+- This integration-owner task intentionally owns the shared admin shell and all admin-scoped styles under `src/admin/`.
+- No teammate branch overlaps the current work. Nothing has been pushed or deployed.
+
+### Delivered and verified
+
+- Added one last-loaded admin design layer that unifies the protected shell, review queues/details, service requests, programs/events, editorial, media, settings, logs, help panel, filters, forms and responsive states without changing their APIs or workflows.
+- Rebuilt Overview around live protected totals, a restrained attention panel, review queue and upcoming-date surface; removed the former small dashboard presentation while retaining skeleton, empty, error and refresh behavior.
+- Restyled sign-in, recovery and session states to the same DYO Service Desk identity and improved the shell labels to Dashboard and Youth profiles.
+- Verified the live authenticated Overview, Applications, Programs & events and 390px mobile navigation in the browser. `npm run typecheck`, `npm run build`, the 12-test desktop/mobile release suite and `git diff --check` pass (two device-specific tests are intentionally skipped).
+
 ## 29 November 2026 - Live acceptance test and branded email logo
 
 **Owner:** Codex / Integration owner

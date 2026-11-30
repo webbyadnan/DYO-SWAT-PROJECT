@@ -324,3 +324,81 @@
     transition: none;
   }
 }
+
+/* Service Desk authentication */
+.admin-auth {
+  position: relative;
+  isolation: isolate;
+  place-items: center end;
+  padding: 3rem clamp(3rem, 8vw, 9rem);
+  overflow: hidden;
+  background: linear-gradient(90deg, #202423 0 44%, #f4f0e7 44% 100%);
+  color: #202322;
+  font-family: Inter, "DM Sans", "Segoe UI", sans-serif;
+}
+
+.admin-auth::before {
+  position: fixed;
+  top: 50%;
+  left: clamp(2.5rem, 7vw, 8rem);
+  width: min(29vw, 390px);
+  color: #fff;
+  content: "DYO SWAT\A SERVICE DESK";
+  font-size: clamp(2.2rem, 4.2vw, 4.6rem);
+  font-weight: 820;
+  letter-spacing: -.055em;
+  line-height: .98;
+  white-space: pre;
+  transform: translateY(-54%);
+}
+
+.admin-auth::after {
+  position: fixed;
+  top: calc(50% + 98px);
+  left: clamp(2.5rem, 7vw, 8rem);
+  width: 82px;
+  height: 5px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #45c1bc 0 70%, #d88a2e 70%);
+  content: "";
+}
+
+.admin-auth__card,
+.admin-auth__status-card {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 510px);
+  border: 1px solid #d9d4c9;
+  border-radius: 12px;
+  background: #fffef9;
+  box-shadow: 0 28px 70px rgba(39, 36, 29, .14);
+  padding: clamp(2rem, 4vw, 3rem);
+}
+
+.admin-auth__brand { gap: 13px; border-color: #e2ddd2; padding-bottom: 1.5rem; }
+.admin-auth__mark { width: 52px; height: 52px; border: 1px solid #ded9cf; border-radius: 10px; background: #fff; }
+.admin-auth__mark img { width: 42px; height: 42px; }
+.admin-auth__brand strong { color: #151817; font-size: 1.12rem; }
+.admin-auth__brand small { color: #727a76; font-size: .75rem; }
+.admin-auth__heading { margin: 1.8rem 0 1.45rem; }
+.admin-auth__badge { border-radius: 6px; background: #dceeed; color: #0d6866; font-size: .72rem; letter-spacing: .03em; }
+.admin-auth__heading h1,
+.admin-auth__status-card h1 { margin-top: 1rem; color: #111413; font-size: clamp(1.8rem, 3vw, 2.35rem); letter-spacing: -.04em; }
+.admin-auth__heading p,
+.admin-auth__status-card p { color: #68716d; font-size: .88rem; }
+.admin-auth__field { gap: .5rem; color: #3e4743; font-size: .8rem; }
+.admin-auth__input-wrap { min-height: 48px; border-color: #d3cec3; border-radius: 7px; background: #fffefa; color: #59645f; }
+.admin-auth__input-wrap:focus-within { border-color: #168d89; box-shadow: 0 0 0 3px rgba(22,141,137,.13); }
+.admin-auth__submit { min-height: 48px; border-radius: 7px; background: #0d6866; }
+.admin-auth__submit:hover:not(:disabled) { background: #095754; }
+.admin-auth__link { color: #0d6866; }
+.admin-auth__footer p { color: #747c78; font-size: .72rem; }
+.admin-auth__spinner { border-color: #d6e8e5; border-top-color: #168d89; }
+
+@media (max-width: 850px) {
+  .admin-auth { place-items: center; padding: 2rem 1rem; background: linear-gradient(180deg, #202423 0 25%, #f4f0e7 25% 100%); }
+  .admin-auth::before,
+  .admin-auth::after { display: none; }
+  .admin-auth__card,
+  .admin-auth__status-card { margin-top: 3rem; }
+}
