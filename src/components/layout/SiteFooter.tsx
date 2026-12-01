@@ -30,7 +30,7 @@ export default function SiteFooter() {
             </span>
             <span className="site-footer__item">
               <Phone className="ui-icon" aria-hidden="true" />
-              <a href="tel:0946728395">0946-728395</a>
+              <a href="tel:03365842012">0336-5842012</a>
             </span>
             <span className="site-footer__item">
               <Facebook className="ui-icon" aria-hidden="true" />
