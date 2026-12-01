@@ -2,6 +2,89 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 2026-12-01 - Tighten GFix footer logo and text spacing
+
+**Owner:** Integration owner / AI agent
+**Branch:** local working tree
+**Status:** implemented locally; no commit or push
+**Shared-file coordination:** `SiteFooter.css` is intentionally updated to keep the GFix descriptor close to the logo, with the logo on its left.
+
+- Left-aligned the GFix text beside its logo and reduced the internal gap.
+- `npx vite build` and `git diff --check` pass. The build retains its existing non-blocking dependency-comment and large-chunk warnings.
+
+## 2026-12-01 - Align GFix Digital branding beside DYO logo
+
+**Owner:** Integration owner / AI agent
+**Branch:** local working tree
+**Status:** implemented locally; no commit or push
+**Shared-file coordination:** `SiteFooter.tsx` and `SiteFooter.css` are intentionally updated to place GFix Digital branding on the right of the DYO brand on wide screens.
+
+- Grouped both footer brand blocks in a responsive row, with the GFix Digital link right-aligned.
+- Preserved the external link's new-tab behavior.
+- Targeted TypeScript checks, `npx vite build`, and `git diff --check` pass. The Vite build retains its existing non-blocking dependency-comment and large-chunk warnings.
+
+## 2026-12-01 - Open GFix Digital link in a new tab
+
+**Owner:** Integration owner / AI agent
+**Branch:** local working tree
+**Status:** implemented locally; no commit or push
+**Shared-file coordination:** `SiteFooter.tsx` is intentionally updated to set the GFix Digital external link to open in a new tab.
+
+- Added `target="_blank"` and `rel="noopener noreferrer"` to the GFix Digital footer link.
+- Existing footer logo and content changes in the working tree are preserved.
+- Targeted TypeScript checks, `npx vite build`, and `git diff --check` pass. `npm run typecheck` and `npm run build` stop before compiling because `@playwright/test` is missing from `node_modules`.
+
+## 2026-12-01 - About page SVG arrow labels
+
+**Owner:** Integration owner / AI agent
+**Branch:** local working tree
+**Status:** implemented locally; no commit or push
+
+- Replaced the two static Unicode arrows on the About page text links with Lucide `ArrowRight` SVG icons using the existing `text-link--with-icon` and `ui-icon` classes.
+- Preserved the existing external Jawan Markaz and internal Contributions link destinations and sidebar arrow buttons.
+- Verification pending: `npm run typecheck`, `npm run build`, and `git diff --check`.
+
+## 2026-12-01 - Header and footer logo replacement
+
+**Owner:** Integration owner / AI agent
+**Shared-file coordination:** `SiteHeader.tsx` and `SiteFooter.tsx` are intentionally affected through their shared logo asset; their markup is unchanged.
+
+- Replaced `/assets/images/dyo-swat-logo.png` in `public/` with the supplied transparent District Youth Affairs Swat PNG so both the shared header and footer use the new mark and the old image bytes are removed.
+- The new source is 349×350 PNG and fits the existing square logo boxes. The shared `.brand__logo` rule forced a white background, border and square hover shadow, so scoped overrides in `SiteHeader.css` and `SiteFooter.css` make the React header/footer logos transparent and borderless; component markup is unchanged.
+- The approved `static-site/` reference copy was left untouched.
+
+## 2026-12-01 - Available now card description toggle
+
+**Owner:** Integration owner / AI agent
+**Branch:** `feature/form-validation-documents` (uncommitted working tree)
+
+- Added a `More`/`Less` disclosure to Available now registration cards so long API summaries are clamped to two lines by default. The button is measured against actual overflow and is hidden for short descriptions such as Youth Talent Registry.
+- Used an accessible `aria-expanded`/`aria-controls` button in `HomePage.tsx` and scoped the clamp/button styling to `HomePage.css`; no shared stylesheet was changed.
+
+## 2026-12-01 - Home hero leadership carousel
+
+**Owner:** Integration owner / AI agent
+**Branch:** `feature/form-validation-documents` (uncommitted working tree)
+**Status:** implemented locally; no commit or push
+
+### Scope and coordination
+
+- Added a three-card leadership carousel below the approved hero copy/card row using the three supplied PNGs. The card order is name/title, photo, then temporary message; the active card starts on Dr. Noman.
+- Uploaded the images server-side through ImageKit to `/dyo-swat/home/hero-leaders/` with stable filenames. The private key was never exposed to React.
+- Kept `A public platform for young Swat` in its original position at the top of the hero copy after owner correction; the temporary band below the hero was removed. The carousel design and placement are unchanged.
+- Scoped the new hero grid areas to `HomePage.css`; no shared stylesheet, routing, header or footer was changed.
+- Auto-rotation pauses on hover/focus, arrows and dots provide manual control, and `prefers-reduced-motion` disables the timer/transitions.
+- Mobile layout was simplified after owner feedback: only the active card renders, cards return to normal flow instead of the desktop side-card transform, and the arrows sit below the card with the dots.
+- Mobile-only override removes the lime hover/focus background from the arrows; the outline and scale motion remain.
+
+### Verification
+
+- Targeted `npx tsc -b tsconfig.app.json tsconfig.node.json tsconfig.api.json tsconfig.worker.json`: pass.
+- `npx vite build`: pass; the existing bundle-size advisory remains non-blocking.
+- `git diff --check`: pass.
+- `npm run typecheck` and `npm run build` are currently blocked before compiling application code because `@playwright/test` is listed in `tsconfig.e2e.json` but is absent from `node_modules`. No packages were installed.
+- No browser, dev server, screenshots, screen recording, commit or push were performed.
+
 ## 2026-11-30 - Admin Service Desk redesign completed
 
 **Owner:** Codex / Integration owner

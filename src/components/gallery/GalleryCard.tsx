@@ -1,4 +1,6 @@
+import { ExternalLink } from "lucide-react";
 import type { GalleryPhoto } from "../../data/galleryData";
+import "./GalleryCard.css";
 
 /** Photo card for the Gallery page. */
 export default function GalleryCard({ photo }: { photo: GalleryPhoto }) {
@@ -11,8 +13,9 @@ export default function GalleryCard({ photo }: { photo: GalleryPhoto }) {
       <figcaption>
         <span>{photo.category}</span>
         <strong>{photo.title}</strong>
-        <a href={photo.sourceUrl} target="_blank" rel="noreferrer">
-          View source post →
+        <a className="gallery-card__source" href={photo.sourceUrl} target="_blank" rel="noreferrer">
+          View source post
+          <ExternalLink className="ui-icon" aria-hidden="true" />
         </a>
       </figcaption>
     </figure>

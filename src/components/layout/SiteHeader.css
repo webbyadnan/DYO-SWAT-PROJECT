@@ -69,3 +69,16 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* The replacement logo is a transparent PNG. The shared brand rule forces a
+   white tile and square hover shadow, so remove those only in the React header. */
+.site-header .brand .brand__logo {
+  background: transparent;
+  border: 0;
+  width: 65px;
+  height: 70px;
+}
+
+.site-header .brand:hover .brand__logo {
+  box-shadow: none;
+}

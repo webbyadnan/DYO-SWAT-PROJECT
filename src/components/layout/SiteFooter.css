@@ -31,3 +31,55 @@
   color: rgba(255, 255, 255, 0.62);
   stroke: currentColor;
 }
+
+.site-footer__branding {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding-bottom: 2.5rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.site-footer__branding > .site-footer__brand,
+.site-footer__branding .site-footer__brand-link .site-footer__brand {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.site-footer__brand-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.site-footer__brand-link:focus-visible {
+  border-radius: 0.25rem;
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+.site-footer__brand--gfix {
+  justify-content: flex-start;
+  gap: 0.5rem;
+  text-align: left;
+}
+
+/* The replacement logo is transparent; the shared rule would otherwise draw
+   a white tile and border around it in the dark footer. */
+.site-footer .site-footer__brand .brand__logo {
+  background: transparent;
+  border: 0;
+  width: 65px;
+  height: 65px;
+}
+
+@media (max-width: 600px) {
+  .site-footer__branding {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .site-footer__branding .site-footer__brand-link {
+    align-self: flex-end;
+  }
+}

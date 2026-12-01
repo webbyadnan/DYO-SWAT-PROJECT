@@ -34,3 +34,82 @@
   padding: 0.9rem 1rem;
   font-size: 0.8rem;
 }
+
+/* Home hero carousel: keep the approved two-column layout on the copy/card
+   row, then give the leadership cards their own full-width row. The body
+   qualifier outranks the shared responsive grid regardless of CSS chunk order. */
+body .hero {
+  grid-template-areas:
+    "copy card"
+    "carousel carousel"
+    "ticker ticker";
+}
+
+@media (max-width: 980px) {
+  body .hero {
+    grid-template-areas:
+      "copy"
+      "carousel"
+      "ticker"
+      "card";
+  }
+}
+
+/* Available now cards: keep long API summaries compact until the visitor
+   asks for the rest, without changing the approved shared card rule. */
+.registration-card > p.registration-card__description {
+  display: -webkit-box;
+  margin: 0 0 0.5rem;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.registration-card > p.registration-card__description.is-expanded {
+  display: block;
+  overflow: visible;
+}
+
+.registration-card__more {
+  align-self: flex-start;
+  margin: 0 0 1rem;
+  padding: 0;
+  color: var(--blue);
+  background: none;
+  border: 0;
+  font: inherit;
+  font-size: 0.74rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.registration-card__more:hover,
+.registration-card__more:focus-visible {
+  color: var(--orange);
+  text-decoration: underline;
+  text-underline-offset: 0.2rem;
+}
+
+.registration-card__more:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}
+
+/* Available now facts: use the same equal block separators as the opportunity
+   cards, while keeping the card's paper surface and existing typography. */
+.registration-card .registration-card__facts {
+  gap: 1px;
+  overflow: hidden;
+  background: #9aa6a2;
+  border: 1px solid #9aa6a2;
+  border-radius: var(--radius-md);
+}
+
+.registration-card .registration-card__facts > div,
+.registration-card .registration-card__facts > div:nth-child(odd) {
+  min-height: 63px;
+  margin-right: 0;
+  padding: 0.72rem 0.85rem 0.65rem;
+  background: var(--paper);
+  border: 0;
+}

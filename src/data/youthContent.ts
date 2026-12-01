@@ -22,21 +22,21 @@ export const ACTIVE_PATHS: YouthProfile[] = [
     category: "Emerging youth",
     title: "Potential in progress",
     text: "Young people beginning to build skills, community experience and a public contribution.",
-    link: { to: "/emerging-youth", label: "Explore emerging youth →" },
+    link: { to: "/emerging-youth", label: "Explore emerging youth" },
   },
   {
     number: "02",
     category: "Talented youth",
     title: "Achievement worth recognising",
     text: "Reviewed profiles in arts, sport, enterprise, media, writing and social impact.",
-    link: { to: "/talented-youth", label: "Explore talented youth →" },
+    link: { to: "/talented-youth", label: "Explore talented youth" },
   },
   {
     number: "03",
     category: "Training programs",
     title: "Skills for the next step",
     text: "Longer learning areas and their currently open registration batches.",
-    link: { to: "/opportunities#programs", label: "Explore training programs →" },
+    link: { to: "/opportunities#programs", label: "Explore training programs" },
   },
 ];
 

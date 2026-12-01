@@ -1,0 +1,15 @@
+/* Youth profile links use the same Lucide arrow as the other card links. */
+.youth-profile a.youth-profile__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.youth-profile__link .ui-icon {
+  transition: transform 240ms var(--ease-silk);
+}
+
+.youth-profile__link:hover .ui-icon,
+.youth-profile__link:focus-visible .ui-icon {
+  transform: translateX(3px);
+}
