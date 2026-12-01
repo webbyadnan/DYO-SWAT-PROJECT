@@ -45,3 +45,60 @@
   font-size: 1rem;
   font-weight: 700;
 }
+
+/* Match the Available now cards without changing the opportunity card shell:
+   keep long summaries behind a two-line clamp until the visitor asks for more. */
+.opportunity-card.opportunity-card--readable > p.opportunity-card__description {
+  display: -webkit-box;
+  margin-bottom: 0.5rem;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.opportunity-card.opportunity-card--readable > p.opportunity-card__description.is-expanded {
+  display: block;
+  overflow: visible;
+}
+
+.opportunity-card__more {
+  align-self: flex-start;
+  margin: 0 0 1rem;
+  padding: 0;
+  color: var(--blue);
+  background: none;
+  border: 0;
+  font: inherit;
+  font-size: 0.74rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.opportunity-card__more:hover,
+.opportunity-card__more:focus-visible {
+  color: var(--orange);
+  text-decoration: underline;
+  text-underline-offset: 0.2rem;
+}
+
+.opportunity-card__more:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}
+
+/* Give every fact its own equal block. The container background shows through
+   the 1px grid gaps as separators, so no cell is left without a visible line. */
+.opportunity-card--readable .opportunity-facts {
+  gap: 1px;
+  overflow: hidden;
+  background: #9aa6a2;
+  border: 1px solid #9aa6a2;
+  border-radius: var(--radius-md);
+}
+
+.opportunity-card--readable .opportunity-facts div,
+.opportunity-card--readable .opportunity-facts div:nth-child(odd),
+.opportunity-card--readable .opportunity-facts div:nth-child(n+3) {
+  background: #f3f5f1;
+  border: 0;
+}

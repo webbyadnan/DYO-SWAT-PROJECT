@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
-import { Heart } from "lucide-react";
+import { ArrowRight, Heart } from "lucide-react";
 import { PageHero } from "../components/organization/OrganizationParts";
 import {
   CheckboxField,
@@ -13,6 +13,7 @@ import {
 } from "../components/forms/FormControls";
 import { CONTRIBUTION_CARDS, CONTRIBUTION_TYPES } from "../data/organizationContent";
 import { createContactMessage, PublicSubmissionError } from "../lib/publicSubmissionsApi";
+import "./ContributionsPage.css";
 
 const contributionTypeOptions = CONTRIBUTION_TYPES.map((label) => ({ label, value: label }));
 
@@ -67,7 +68,12 @@ export default function ContributionsPage() {
               <span>{card.number}</span>
               <h2>{card.title}</h2>
               <p>{card.text}</p>
-              {card.link && <Link to={card.link.to}>{card.link.label}</Link>}
+              {card.link && (
+                <Link className="contribution-card__link" to={card.link.to}>
+                  {card.link.label}
+                  <ArrowRight className="ui-icon" aria-hidden="true" strokeWidth={1.8} />
+                </Link>
+              )}
             </article>
           ))}
         </div>

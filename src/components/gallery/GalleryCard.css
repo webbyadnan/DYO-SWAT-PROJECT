@@ -1,0 +1,20 @@
+/* Gallery source link: larger label and an inline SVG icon without changing
+   the approved shared gallery-card rules. */
+.gallery-card figcaption a.gallery-card__source {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.gallery-card__source .ui-icon {
+  width: 1rem;
+  height: 1rem;
+  transition: transform 220ms var(--ease-silk);
+}
+
+.gallery-card__source:hover .ui-icon,
+.gallery-card__source:focus-visible .ui-icon {
+  transform: translate(2px, -2px);
+}

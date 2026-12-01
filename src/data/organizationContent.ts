@@ -128,7 +128,7 @@ export const CONTRIBUTION_CARDS = [
     number: "02",
     title: "Volunteer time",
     text: "Support approved events, campaigns, learning activities and community initiatives.",
-    link: { to: "/volunteer", label: "Volunteer with DYO →" },
+    link: { to: "/volunteer", label: "Volunteer with DYO" },
   },
   {
     number: "03",

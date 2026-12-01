@@ -5,9 +5,17 @@ import './SiteFooter.css'
 export default function SiteFooter() {
   return (
     <footer className="site-footer" id="contact">
-      <div className="site-footer__brand">
-        <img className="brand__logo brand__logo--footer" src="/assets/images/dyo-swat-logo.png" alt="" />
-        <div><strong>District Youth Office Swat</strong><p>Youth opportunity, participation and public service.</p></div>
+      <div className="site-footer__branding">
+        <div className="site-footer__brand">
+          <img className="brand__logo brand__logo--footer" src="/assets/images/District Youth Affairs Swat Logo2.png" alt="DYO-SWAT-LOGO" />
+          <div><strong>District Youth Office Swat</strong><p>Youth opportunity, participation and public service.</p></div>
+        </div>
+        <a className="site-footer__brand-link" href="https://www.gfixdigital.com/" target="_blank" rel="noopener noreferrer">
+          <div className="site-footer__brand site-footer__brand--gfix">
+            <img className="brand__logo brand__logo--footer" src="/assets/images/GFix Digital Logo.png" alt="GFix Digital Logo" />
+            <div><strong>Power By GFix Digital</strong><p>Complete Digital Solutions For Businesses & Future Creators.</p></div>
+          </div>
+        </a>
       </div>
       <div className="site-footer__columns">
         <div><span>Explore</span><p><Link to="/">Home</Link><br /><Link to="/officials">Leaders</Link><br /><Link to="/projects">Projects</Link><br /><Link to="/events">Events</Link><br /><Link to="/gallery">Gallery</Link><br /><Link to="/services">Services</Link><br /><Link to="/about">About DYO</Link></p></div>

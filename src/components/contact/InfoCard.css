@@ -7,6 +7,18 @@
   letter-spacing: 0.02em;
 }
 
+.info-card__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.info-card__label .ui-icon {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+}
+
 .contact-grid .contact-card.info-card h2,
 .contact-grid .contact-card.info-card h3 {
   margin: 1.5rem 0 0.6rem;
