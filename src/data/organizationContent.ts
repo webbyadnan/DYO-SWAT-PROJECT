@@ -18,11 +18,13 @@ export const CURRENT_OFFICER: Officer = {
   summary:
     "The official KP Youth Affairs directory lists Haider as District Youth Officer for Swat. The office leads youth skills, participation, guidance, entrepreneurship support and district activities.",
   office: "District Youth Officer, Swat",
-  phone: "0946-728395",
-  phoneHref: "tel:0946728395",
+  phone: "0336-5842012",
+  phoneHref: "tel:03365842012",
   focus: "Youth empowerment, skills and participation",
   sourceLabel: "View official KP directory source →",
   sourceUrl: "https://kpyouthaffairs.gov.pk/contact-us",
+   portraitUrl: "/assets/images/Dyo-profile/haider.jpeg",
+  portraitAlt: "Haider Ali, District Youth Officer Swat",
 };
 
 export interface FormerOfficerEntry {
@@ -128,7 +130,7 @@ export const CONTRIBUTION_CARDS = [
     number: "02",
     title: "Volunteer time",
     text: "Support approved events, campaigns, learning activities and community initiatives.",
-    link: { to: "/volunteer", label: "Volunteer with DYO →" },
+    link: { to: "/volunteer", label: "Volunteer with DYO" },
   },
   {
     number: "03",

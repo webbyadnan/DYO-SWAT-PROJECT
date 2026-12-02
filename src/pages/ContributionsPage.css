@@ -1,0 +1,18 @@
+/* Contribution card CTA: inline Lucide arrow with the same hover motion as the
+   other public card links. */
+.contribution-grid article a.contribution-card__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.8rem;
+  font-weight: 800;
+}
+
+.contribution-card__link .ui-icon {
+  transition: transform 240ms var(--ease-silk);
+}
+
+.contribution-card__link:hover .ui-icon,
+.contribution-card__link:focus-visible .ui-icon {
+  transform: translateX(3px);
+}

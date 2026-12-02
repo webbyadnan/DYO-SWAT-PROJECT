@@ -1,6 +1,8 @@
 import { Link } from "react-router-dom";
+import { ArrowRight } from "lucide-react";
 import { ArrowLink, ExternalLink } from "../components/organization/OrganizationParts";
 import { ABOUT_SCOPE } from "../data/organizationContent";
+import "./AboutPage.css";
 
 export default function AboutPage() {
   return (
@@ -41,8 +43,9 @@ export default function AboutPage() {
                 <li key={item}>{item}</li>
               ))}
             </ul>
-            <ExternalLink className="text-link" href="https://kpyouthaffairs.gov.pk/facilities/jawan-marakiz/13">
-              View official Jawan Markaz Swat record →
+            <ExternalLink className="text-link text-link--with-icon" href="https://kpyouthaffairs.gov.pk/facilities/jawan-marakiz/13">
+              View official Jawan Markaz Swat record
+              <ArrowRight className="ui-icon" aria-hidden="true" strokeWidth={1.8} />
             </ExternalLink>
           </section>
 
@@ -53,8 +56,9 @@ export default function AboutPage() {
               DYO contributes through district outreach, government program coordination, youth-friendly facilities,
               verified information, referrals, training, public events and documentation of outcomes.
             </p>
-            <Link className="text-link" to="/contributions">
-              See contribution and participation routes →
+            <Link className="text-link text-link--with-icon" to="/contributions">
+              See contribution and participation routes
+              <ArrowRight className="ui-icon" aria-hidden="true" strokeWidth={1.8} />
             </Link>
           </section>
 
@@ -81,7 +85,7 @@ export default function AboutPage() {
           <div className="detail-sidebar__section">
             <span>Phone</span>
             <strong>
-              <a href="tel:0946728395">0946-728395</a>
+              <a href="tel:03365842012">0336-5842012</a>
             </strong>
           </div>
           <div className="detail-sidebar__section">

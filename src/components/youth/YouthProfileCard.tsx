@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
-import { BadgeCheck } from "lucide-react";
+import { ArrowRight, BadgeCheck } from "lucide-react";
 import type { YouthProfile } from "../../data/youthContent";
+import "./YouthProfileCard.css";
 
 /** Shared youth profile card used by all four Youth of Swat pages. */
 export default function YouthProfileCard({ number, category, title, text, link, id }: YouthProfile) {
@@ -11,7 +12,12 @@ export default function YouthProfileCard({ number, category, title, text, link, 
       <span className="profile-category">{category}</span>
       <h3>{title}</h3>
       <p>{text}</p>
-      {link && <Link to={link.to}>{link.label}</Link>}
+      {link && (
+        <Link className="youth-profile__link" to={link.to}>
+          {link.label}
+          <ArrowRight className="ui-icon" aria-hidden="true" strokeWidth={1.8} />
+        </Link>
+      )}
     </article>
   );
 }

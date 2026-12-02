@@ -1,6 +1,8 @@
+import { useLayoutEffect, useRef, useState } from 'react'
 import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import ButtonLink from '../components/ui/ButtonLink'
+import HeroLeadersCarousel from '../components/home/HeroLeadersCarousel'
 import { homeEvents, registrations, type Registration } from '../data/homeData'
 import type { PublicEvent, PublicGalleryAlbum, PublicOpportunity } from '../../shared/publicContent'
 import type { PublicPage } from '../lib/publicContentAdapters'
@@ -12,13 +14,50 @@ interface RegistrationCardProps {
 }
 
 function RegistrationCard({ item }: RegistrationCardProps) {
+  const [expanded, setExpanded] = useState(false)
+  const [canExpand, setCanExpand] = useState(false)
+  const descriptionRef = useRef<HTMLParagraphElement>(null)
+  const descriptionId = `registration-description-${item.id}`
+
+  useLayoutEffect(() => {
+    if (expanded) return
+
+    const element = descriptionRef.current
+    if (!element) return
+
+    const measure = () => setCanExpand(element.scrollHeight > element.clientHeight + 1)
+    measure()
+
+    const observer = new ResizeObserver(measure)
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [expanded, item.description])
+
   return (
     <article className={`registration-card registration-card--${item.tone}`}>
       <div className="registration-card__top"><span className="registration-card__number">{item.id}</span><span className="status-label">{item.status}</span></div>
       <figure className="registration-card__media"><img src={item.image} alt={item.imageAlt} /><figcaption>{item.category} · DYO Swat</figcaption></figure>
       <span className="registration-card__category">{item.category}</span>
       <h3>{item.title}</h3>
-      <p>{item.description}</p>
+      <p
+        ref={descriptionRef}
+        id={descriptionId}
+        className={`registration-card__description${expanded ? ' is-expanded' : ''}`}
+      >
+        {item.description}
+      </p>
+      {canExpand && (
+        <button
+          className="registration-card__more"
+          type="button"
+          aria-expanded={expanded}
+          aria-controls={descriptionId}
+          aria-label={`${expanded ? 'Hide' : 'Show'} full description for ${item.title}`}
+          onClick={() => setExpanded((current) => !current)}
+        >
+          {expanded ? 'Less' : 'More'}
+        </button>
+      )}
       <dl className="registration-card__facts">
         {item.facts.map(([term, detail]) => <div key={term}><dt>{term}</dt><dd>{detail}</dd></div>)}
       </dl>
@@ -93,6 +132,8 @@ export default function HomePage() {
           </div>
           <Link className="text-link text-link--with-icon" to="/opportunities">Check current registrations <ArrowRight className="ui-icon" aria-hidden="true" /></Link>
         </aside>
+
+        <HeroLeadersCarousel />
       </section>
 
       <section className="content-shell" aria-labelledby="open-title">

@@ -16,7 +16,7 @@ export default function YouthProfilesPage() {
         split={false}
         eyebrow="Emerging & talented youth"
         title="Youth profiles"
-        lead="Selected profiles celebrate achievement, creativity, enterprise, service and talent—only after review and explicit permission to publish."
+        lead="Selected profiles celebrate achievement, creativity, enterprise, service and talent only after review and explicit permission to publish."
         asideTitle="Private by default"
         asideText="Registration does not make a profile public. DYO staff review every entry and publish only approved information with consent."
       />

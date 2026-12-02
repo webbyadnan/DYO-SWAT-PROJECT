@@ -1,0 +1,5 @@
+/* About page content text-links: slightly larger label for readability. */
+.text-link.text-link--with-icon {
+  font-size: 1rem;
+  font-weight: 800;
+}
