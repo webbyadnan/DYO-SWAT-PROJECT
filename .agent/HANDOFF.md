@@ -2,6 +2,17 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 2026-12-02 - Youth and volunteer public status lookup correction
+
+**Owner:** Codex / Integration owner
+**Branch:** `codex/admin-inner-ui-polish`
+**Status:** complete locally; not pushed
+
+- Live acceptance testing created youth reference `YTH-26-001010` successfully, then reproduced a public status-check validation failure because the shared lookup contract accepted only `APP-` references.
+- Extended the public status contract and Supabase gateway to resolve `APP-`, `YTH-` and `VOL-` references against their private source tables using the submitted phone number. Youth and volunteer results expose only the same safe public status fields and no private profile data.
+- Added regression coverage for youth and volunteer references. The live youth lookup now returns `new`, and the protected Youth profiles queue/modal shows the record with masked list contact data and verified single-record contact actions.
+- `npm run typecheck`, all 68 API tests, `npm run build` and `git diff --check` pass.
+
 ## 2026-12-01 - Persistent zero-flash admin navigation completed
 
 **Owner:** Codex / Integration owner

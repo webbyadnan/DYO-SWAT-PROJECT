@@ -378,6 +378,35 @@ test('status lookup returns only public status fields', async () => {
   ])
 })
 
+test('status lookup accepts youth profile and volunteer references', async () => {
+  const receivedReferences: string[] = []
+  const gateway = createGateway({
+    async findApplicationStatus(input) {
+      receivedReferences.push(input.referenceNumber)
+      return {
+        referenceNumber: input.referenceNumber,
+        status: 'new',
+        submittedAt: '2026-12-02T05:00:00.000Z',
+        updatedAt: '2026-12-02T05:00:00.000Z',
+        publicMessage: null,
+      }
+    },
+  })
+
+  const youthResponse = await requestApi(gateway, '/api/public/application-status', {
+    referenceNumber: 'YTH-26-001010',
+    phone: '03000000000',
+  })
+  const volunteerResponse = await requestApi(gateway, '/api/public/application-status', {
+    referenceNumber: 'VOL-26-001011',
+    phone: '03000000000',
+  })
+
+  assert.equal(youthResponse.status, 200)
+  assert.equal(volunteerResponse.status, 200)
+  assert.deepEqual(receivedReferences, ['YTH-26-001010', 'VOL-26-001011'])
+})
+
 test('status lookup conceals a reference and phone mismatch', async () => {
   const gateway = createGateway({ async findApplicationStatus() { return null } })
   const response = await requestApi(gateway, '/api/public/application-status', {

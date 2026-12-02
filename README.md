@@ -14,7 +14,7 @@ The approved frontend prototype has been migrated from static HTML into the prod
 - React youth, organization, events and media pages: reviewed and complete
 - React youth registration, apply, volunteer and application status: reviewed and complete
 - Public opportunities/programs, events, news, officers, services, Jawan Markaz, mentors and youth profiles use typed API adapters with verified local official-source records as the temporary availability fallback
-- Shared accessible modal, reusable cards and live youth, volunteer, contact, appointment and application-status form adapters: implemented
+- Shared accessible modal, reusable cards and live youth, volunteer, contact, appointment and multi-reference application-status form adapters: implemented
 - Public application, youth registration, volunteer, appointment and contact forms use responsive three-step flows with one active step at a time, branded select controls and a custom accessible calendar. Opportunity applications enforce identity, contact, gender, date-of-birth and Swat residence fields on both client and server.
 - Swat tehsil and village/city choices are published from Website Settings in the protected workspace, with a verified local fallback when settings are unavailable.
 - Planned public React routes: migrated, integrated and regression-tested

@@ -37,7 +37,7 @@ Youth profiles remain private by default and may be published only after DYO rev
 - The homepage, shared header, shared footer and route foundation exist under `src/`.
 - Opportunities, opportunity detail and program detail pages are implemented under `src/pages/` with typed data and reusable cards.
 - Services, Jawan Markaz, mentors, mentor booking and contact are reviewed and complete, with reusable cards and a shared appointment dialog.
-- Youth registration, volunteer, contact, appointment, application and application-status forms call runtime-validated public APIs and show server-issued references. Application documents use private signed Supabase uploads and are finalized server-side; failed Talent Registry submissions discard their pending CV upload, and a throttled server cleanup removes stale pending files.
+- Youth registration, volunteer, contact, appointment, application and application-status forms call runtime-validated public APIs and show server-issued references. The public status checker accepts application, youth-profile and volunteer references with the submitted phone number while returning only safe public status fields. Application documents use private signed Supabase uploads and are finalized server-side; failed Talent Registry submissions discard their pending CV upload, and a throttled server cleanup removes stale pending files.
 - All planned public routes have reviewed React implementations. The migration placeholder was removed and unknown paths now show a dedicated React not-found page.
 - `static-site/` is the approved content and visual source of truth.
 - Vercel is configured to serve the React SPA with deep-link fallback to `index.html`.

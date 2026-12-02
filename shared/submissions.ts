@@ -190,7 +190,10 @@ export const contactSubmissionSchema = z.object({
 })
 
 export const applicationStatusLookupSchema = z.object({
-  referenceNumber: referenceNumberSchema.refine((value) => value.startsWith('APP-')),
+  referenceNumber: referenceNumberSchema.refine(
+    (value) => ['APP-', 'YTH-', 'VOL-'].some((prefix) => value.startsWith(prefix)),
+    { message: 'Use an application, youth profile or volunteer reference number.' },
+  ),
   phone: phoneNumberSchema,
 }).strict()
 

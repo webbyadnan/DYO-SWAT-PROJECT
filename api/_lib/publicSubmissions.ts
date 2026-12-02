@@ -339,6 +339,46 @@ export const publicSubmissionGateway: PublicSubmissionGateway = {
 
   async findApplicationStatus(input) {
     const client = getSupabaseServerClient()
+    const referencePrefix = input.referenceNumber.slice(0, 3)
+
+    if (referencePrefix === 'YTH') {
+      const { data, error } = await client.from('youth_profiles')
+        .select('reference_number,review_status,submitted_at,updated_at')
+        .eq('reference_number', input.referenceNumber)
+        .eq('phone', input.phone)
+        .maybeSingle()
+
+      if (error) throwDatabaseFailure(error)
+      if (!data) return null
+
+      return {
+        referenceNumber: data.reference_number,
+        status: data.review_status,
+        submittedAt: data.submitted_at,
+        updatedAt: data.updated_at,
+        publicMessage: null,
+      }
+    }
+
+    if (referencePrefix === 'VOL') {
+      const { data, error } = await client.from('volunteer_registrations')
+        .select('reference_number,status,submitted_at,updated_at')
+        .eq('reference_number', input.referenceNumber)
+        .eq('phone', input.phone)
+        .maybeSingle()
+
+      if (error) throwDatabaseFailure(error)
+      if (!data) return null
+
+      return {
+        referenceNumber: data.reference_number,
+        status: data.status,
+        submittedAt: data.submitted_at,
+        updatedAt: data.updated_at,
+        publicMessage: null,
+      }
+    }
+
     const { data, error } = await client.from('applications')
       .select('id,reference_number,status,submitted_at,updated_at')
       .eq('reference_number', input.referenceNumber)
