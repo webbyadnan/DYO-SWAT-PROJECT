@@ -5,7 +5,6 @@ import {
   ArrowUpRight,
   CheckCircle2,
   Clock3,
-  Database,
   FilterX,
   RefreshCw,
   Search,
@@ -176,7 +175,7 @@ export default function OperationQueuePage({ kind, onOpenRecord }: { kind: Opera
         <article>
           <span>Active requests</span>
           <strong>{summary.total}</strong>
-          <small><Database size={13} aria-hidden="true" /> Protected API</small>
+          <small>Current requests</small>
         </article>
         <article>
           <span>Awaiting action</span>
@@ -282,7 +281,7 @@ export default function OperationQueuePage({ kind, onOpenRecord }: { kind: Opera
           <span className="ops-review-count">
             {loadState === 'ready'
               ? `${total} matching request${total === 1 ? '' : 's'}`
-              : 'Protected service requests'}
+              : 'Service requests'}
           </span>
           <button
             className="ops-button ops-button--secondary"
@@ -406,10 +405,6 @@ export default function OperationQueuePage({ kind, onOpenRecord }: { kind: Opera
         ) : null}
       </section>
 
-      <p className="ops-note">
-        Protected internal API — requests, summaries and assignment options are loaded from the active
-        administrator session. Contact details are masked.
-      </p>
     </main>
   )
 }

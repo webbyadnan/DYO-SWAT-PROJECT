@@ -129,7 +129,7 @@ export default function NotificationDetailPage({ recordId }: { recordId: string 
         <div>
           <span className="ops-kicker"><Bell size={14} aria-hidden="true" />Operations log</span>
           <h1>{record ? record.template : 'Delivery record'}</h1>
-          <p>{record ? `${record.reference} · ${record.channel.replaceAll('_', ' ')} · ${formatDateTime(record.createdAt)}` : 'Protected delivery details'}</p>
+          <p>{record ? `${record.reference} · ${record.channel.replaceAll('_', ' ')} · ${formatDateTime(record.createdAt)}` : 'Delivery details'}</p>
         </div>
         <div className="ops-actions">
           <button className="ops-button ops-button--secondary" type="button" onClick={refresh} disabled={loadState === 'loading'}>
@@ -266,7 +266,7 @@ export default function NotificationDetailPage({ recordId }: { recordId: string 
                 </div>
                 <div className="ops-decision__lock">
                   <LockKeyhole size={14} aria-hidden="true" />
-                  <p>Retries require confirmation and are written to the protected delivery history.</p>
+                  <p>Retries require confirmation and remain visible in delivery history.</p>
                 </div>
               </section>
 
@@ -308,7 +308,7 @@ export default function NotificationDetailPage({ recordId }: { recordId: string 
       <ConfirmDialog
         open={confirmOpen}
         title={`Retry ${record?.reference ?? ''}?`}
-        lead="This retry is sent to the protected service after an active administrator check."
+        lead="Confirm that this message should be queued again."
         body={
           record
             ? `The ${record.channel} message to ${record.recipientMasked} will be queued again after “${record.failureCode ?? 'unknown'}”. The previous failure stays in the attempt history.`
@@ -323,10 +323,6 @@ export default function NotificationDetailPage({ recordId }: { recordId: string 
         onConfirm={() => { void runRetry() }}
       />
 
-      <p className="ops-note">
-        Protected internal API — delivery records, attempts and tracking request IDs are loaded from the active
-        administrator session.
-      </p>
     </main>
   )
 }

@@ -178,7 +178,7 @@ export default function OverviewDashboard({ base }: { base: string }) {
     </header>
 
     {state.status === 'loading' ? <section className="ops-dashboard-loading"><AdminPageSkeleton variant="dashboard" /></section> : null}
-    {state.status === 'error' ? <section className="ops-panel ops-dashboard-error" role="alert"><h2>Overview data is unavailable</h2><p>The protected workspace remains available. Retry without leaving this page.</p><button className="ops-button ops-button--primary" type="button" onClick={() => setAttempt(value => value + 1)}>Try again</button></section> : null}
+    {state.status === 'error' ? <section className="ops-panel ops-dashboard-error" role="alert"><h2>Overview data is unavailable</h2><p>Retry without leaving this page.</p><button className="ops-button ops-button--primary" type="button" onClick={() => setAttempt(value => value + 1)}>Try again</button></section> : null}
 
     {state.status === 'ready' ? <>
       <section className="service-dashboard__top-grid">

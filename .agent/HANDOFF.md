@@ -2,6 +2,17 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 2026-12-02 - Admin staff-facing copy cleanup
+
+**Owner:** Codex / Integration owner
+**Branch:** `codex/admin-inner-ui-polish`
+**Status:** complete locally; not pushed
+
+- Removed visible developer-oriented labels and explanations such as `Protected API`, `Protected internal API`, `Protected workspace`, private-storage implementation notes and similar technical copy from review queues/details, service requests, notifications, logs, delivery and editorial pages.
+- Replaced them with concise staff-facing labels such as Current records, Applicant documents, Delivery records and Manage current DYO records. Authentication, contact masking, document authorization and audit behavior are unchanged.
+- Verified the Applications queue and `APP-26-001003` modal in the authenticated browser; no demo, simulated or protected-internal wording remains visible.
+- `npm run typecheck`, `npm run build` and `git diff --check` pass.
+
 ## 2026-12-02 - Youth and volunteer public status lookup correction
 
 **Owner:** Codex / Integration owner

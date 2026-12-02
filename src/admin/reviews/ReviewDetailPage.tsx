@@ -260,12 +260,9 @@ function ProtectedDocuments({ documents }: { documents: ReviewDocument[] }) {
   return (
     <section className="ops-panel ops-detail-card ops-documents">
       <div className="ops-detail-card__head">
-        <span className="ops-kicker">Access controlled</span>
-        <h2>Protected documents</h2>
-        <p>
-          Files stay in private storage. Metadata is shown here; a short-lived signed link is created
-          only when an administrator requests one.
-        </p>
+        <span className="ops-kicker">Submitted files</span>
+        <h2>Applicant documents</h2>
+        <p>Preview or download the files supplied with this record.</p>
       </div>
       {documents.length === 0 ? (
         <p className="ops-inline-empty">No documents were submitted with this record.</p>
@@ -666,7 +663,7 @@ export default function ReviewDetailPage({ kind, recordId }: DetailProps) {
           <p>
             {record
               ? `${record.reference} · submitted ${formatDate(record.submittedAt)} · ${getRecordType(record)}`
-              : 'Protected submission details'}
+              : 'Submission details'}
           </p>
         </div>
         <div className="ops-actions">
@@ -820,7 +817,7 @@ export default function ReviewDetailPage({ kind, recordId }: DetailProps) {
                     rows={3}
                   />
                   <div className="ops-note-form__foot">
-                    <small>Saved to the protected internal notes store.</small>
+                    <small>Saved with this record.</small>
                     <button
                       className="ops-button ops-button--primary"
                       type="submit"
@@ -880,16 +877,6 @@ export default function ReviewDetailPage({ kind, recordId }: DetailProps) {
 
               <HistoryPanel entries={record.history} kind={kind} />
 
-              <section className="ops-panel ops-detail-card ops-detail-security">
-                <div className="ops-detail-security__icon"><LockKeyhole size={18} aria-hidden="true" /></div>
-                <div>
-                  <strong>Protected workspace</strong>
-                  <p>
-                    Access requires an active Supabase administrator session. The server re-checks
-                    administrator status on every request; the hidden route is not a security boundary.
-                  </p>
-                </div>
-              </section>
             </aside>
           </div>
         </>
@@ -904,10 +891,6 @@ export default function ReviewDetailPage({ kind, recordId }: DetailProps) {
         onConfirm={() => { if (confirmAction) void runAction(confirmAction) }}
       />
 
-      <p className="ops-note">
-        Protected internal API — records, notes and status changes use the active administrator session.
-        Contact data is masked and document files require a short-lived signed link.
-      </p>
     </main>
   )
 }

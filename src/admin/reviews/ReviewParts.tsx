@@ -26,9 +26,9 @@ export function ConsentIndicator({ given }: { given: boolean }) {
 
 export function DocumentIndicator({ count }: { count: number }) {
   return (
-    <span className="ops-doc-indicator" title="Protected documents stored in private storage">
+    <span className="ops-doc-indicator" title="Applicant documents">
       <LockKeyhole size={12} aria-hidden="true" />
-      {count} protected
+      {count} {count === 1 ? 'file' : 'files'}
     </span>
   )
 }
@@ -184,7 +184,7 @@ export function ConfirmActionDialog({
       onClose={onClose}
       eyebrow="Confirm action"
       title={action ? `${action.label} ${reference}?` : 'Confirm action'}
-      lead="This change is saved to the protected service and added to the audit trail."
+      lead="Review the action before applying it to this record."
       titleId="review-confirm-title"
     >
       <div className="ops-confirm">

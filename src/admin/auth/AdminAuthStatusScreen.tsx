@@ -34,7 +34,7 @@ export default function AdminAuthStatusScreen({ decision, notice, onRetry }: Adm
       <div className="admin-auth__status-card" role="alert">
         <span className="admin-auth__status-icon"><WifiOff size={24} aria-hidden="true" /></span>
         <h1 ref={headingRef} tabIndex={-1}>Workspace temporarily unavailable</h1>
-        <p>{notice?.message ?? 'The protected service could not be reached. Check your connection and try again.'}</p>
+        <p>{notice?.message ?? 'The workspace could not be reached. Check your connection and try again.'}</p>
         {notice?.requestId ? <small>Reference: {notice.requestId}</small> : null}
         <button type="button" className="admin-auth__submit admin-auth__submit--compact" onClick={onRetry}>
           <RefreshCw size={16} aria-hidden="true" /> Try again

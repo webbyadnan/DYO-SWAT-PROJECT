@@ -26,8 +26,8 @@ const noticeMessages: Record<AdminAuthNoticeCode, string> = {
   expired: 'Your administrator session has expired. Sign in again.',
   refresh_failed: 'Your administrator session could not be refreshed. Sign in again.',
   denied: 'The requested page is not available.',
-  offline: 'The protected service could not be reached. Check your connection and try again.',
-  service_error: 'The protected service is temporarily unavailable. Try again.',
+  offline: 'The workspace could not be reached. Check your connection and try again.',
+  service_error: 'The workspace is temporarily unavailable. Try again.',
   unknown: 'Something went wrong. Try again.',
 }
 

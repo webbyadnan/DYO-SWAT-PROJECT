@@ -4,7 +4,6 @@ import {
   ArrowUpRight,
   CheckCircle2,
   Clock3,
-  Database,
   FilterX,
   LockKeyhole,
   RefreshCw,
@@ -159,10 +158,7 @@ export default function ReviewQueuePage({ kind, onOpenRecord }: { kind: ReviewKi
         <article>
           <span>Total records</span>
           <strong>{summary.total}</strong>
-          <small>
-            <Database size={13} aria-hidden="true" />
-            Protected API
-          </small>
+          <small>Current records</small>
         </article>
         <article>
           <span>Awaiting decision</span>
@@ -265,7 +261,7 @@ export default function ReviewQueuePage({ kind, onOpenRecord }: { kind: ReviewKi
           <span className="ops-review-count">
             {loadState === 'ready'
               ? `${total} matching record${total === 1 ? '' : 's'}`
-              : 'Protected review records'}
+              : 'Review records'}
           </span>
           <button
             className="ops-button ops-button--secondary"
@@ -400,10 +396,6 @@ export default function ReviewQueuePage({ kind, onOpenRecord }: { kind: ReviewKi
         ) : null}
       </section>
 
-      <p className="ops-note">
-        Protected internal API — records and summaries are loaded from the active administrator session.
-        Contact data is masked and document files require a short-lived signed link.
-      </p>
     </main>
   )
 }

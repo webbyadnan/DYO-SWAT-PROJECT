@@ -253,7 +253,7 @@ function Workspace({ kind, base }: { kind: DeliveryKind; base: string }) {
 
   return <>
     <header className="ops-section-head delivery-heading">
-      <div><h1>{deliveryConfig[kind].label}</h1><p>Live records from the protected DYO database.</p></div>
+      <div><h1>{deliveryConfig[kind].label}</h1><p>Manage current DYO records.</p></div>
       <Link className="ops-button ops-button--primary" to={`${root}/new`} onClick={() => setNotice('')}>
         Create {deliveryConfig[kind].singular}
       </Link>

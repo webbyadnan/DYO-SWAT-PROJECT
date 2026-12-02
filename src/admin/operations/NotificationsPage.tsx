@@ -5,7 +5,6 @@ import {
   Bell,
   CheckCircle2,
   Clock3,
-  Database,
   FilterX,
   LockKeyhole,
   RefreshCw,
@@ -179,7 +178,7 @@ export default function NotificationsPage({ onOpenRecord }: { onOpenRecord?: (re
         <article>
           <span>Total messages</span>
           <strong>{summary.total}</strong>
-          <small><Database size={13} aria-hidden="true" /> Protected API</small>
+          <small>Delivery records</small>
         </article>
         <article>
           <span>Delivered</span>
@@ -391,7 +390,7 @@ export default function NotificationsPage({ onOpenRecord }: { onOpenRecord?: (re
       <ConfirmDialog
         open={confirmRecord !== null}
         title={`Retry ${confirmRecord?.reference ?? ''}?`}
-        lead="This retry is sent to the protected service after an active administrator check."
+        lead="Confirm that this message should be queued again."
         body={
           confirmRecord
             ? `The ${confirmRecord.channel} message to ${confirmRecord.recipientMasked} will be queued again after failure “${confirmRecord.failureCode ?? 'unknown'}”. The previous failure is kept in this record's history.`
@@ -406,10 +405,7 @@ export default function NotificationsPage({ onOpenRecord }: { onOpenRecord?: (re
         onConfirm={() => { void runRetry() }}
       />
 
-      <p className="ops-note">
-        Protected internal API — delivery history and tracking request IDs are loaded from the active
-        administrator session. Suppressed messages cannot be retried.
-      </p>
+      <p className="ops-note">Suppressed messages cannot be retried.</p>
     </main>
   )
 }

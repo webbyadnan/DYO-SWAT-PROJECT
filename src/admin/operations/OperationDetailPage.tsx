@@ -8,7 +8,6 @@ import {
   Clock3,
   History,
   Info,
-  LockKeyhole,
   Mail,
   MapPin,
   Phone,
@@ -157,7 +156,7 @@ function confirmationBody(action: OperationActionDefinition | null): string {
     case 'resolve':
       return 'The request is marked resolved and the response is recorded as sent.'
     default:
-      return 'This change is saved to the protected service and appended to the status history and audit log.'
+      return 'This change is added to the record and its activity history.'
   }
 }
 
@@ -357,7 +356,7 @@ export default function OperationDetailPage({ kind, recordId }: DetailProps) {
           <p>
             {record
               ? `${record.reference} · received ${formatDate(record.submittedAt)} · ${getRecordType(record)}`
-              : 'Protected request details'}
+              : 'Request details'}
           </p>
         </div>
         <div className="ops-actions">
@@ -462,7 +461,7 @@ export default function OperationDetailPage({ kind, recordId }: DetailProps) {
                     rows={3}
                   />
                   <div className="ops-note-form__foot">
-                    <small>Saved to the protected internal notes store.</small>
+                    <small>Saved with this request.</small>
                     <button
                       className="ops-button ops-button--primary"
                       type="submit"
@@ -581,16 +580,6 @@ export default function OperationDetailPage({ kind, recordId }: DetailProps) {
                 </div>
               </section>
 
-              <section className="ops-panel ops-detail-card ops-detail-security">
-                <div className="ops-detail-security__icon"><LockKeyhole size={18} aria-hidden="true" /></div>
-                <div>
-                  <strong>Protected workspace</strong>
-                  <p>
-                    Access requires an active Supabase administrator session. The server re-checks
-                    administrator status on every request; the hidden admin route is not a security boundary.
-                  </p>
-                </div>
-              </section>
             </aside>
           </div>
         </>
@@ -599,7 +588,7 @@ export default function OperationDetailPage({ kind, recordId }: DetailProps) {
       <ConfirmDialog
         open={confirmAction !== null}
         title={confirmAction ? `${confirmAction.label} ${record?.reference ?? ''}?` : 'Confirm action'}
-        lead="This change is saved to the protected service and added to the audit trail."
+        lead="Review the action before applying it to this request."
         body={confirmationBody(confirmAction)}
         confirmLabel={confirmAction?.label ?? 'Confirm'}
         tone={confirmAction?.tone === 'danger' ? 'danger' : 'primary'}
@@ -610,11 +599,7 @@ export default function OperationDetailPage({ kind, recordId }: DetailProps) {
         onConfirm={() => { if (confirmAction) void runAction(confirmAction) }}
       />
 
-      <p className="ops-note">
-        {record ? <><Info size={13} aria-hidden="true" /> Priority: {record.priority}. </> : null}
-        Protected internal API — assignments, notes, response states and status changes use the active
-        administrator session. Request IDs identify support traces.
-      </p>
+      {record ? <p className="ops-note"><Info size={13} aria-hidden="true" /> Priority: {record.priority}.</p> : null}
     </main>
   )
 }

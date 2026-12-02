@@ -5,7 +5,6 @@ import {
   ChevronDown,
   ChevronRight,
   Clock3,
-  Database,
   FilterX,
   History,
   LockKeyhole,
@@ -250,7 +249,7 @@ export default function LogsPage({ view }: { view: LogView }) {
         </div>
         <div className="ops-review-filters__foot">
           <span className="ops-review-count">
-            {loadState === 'ready' ? `${total} matching entries` : 'Protected log entries'}
+            {loadState === 'ready' ? `${total} matching entries` : 'Log entries'}
           </span>
           <button className="ops-button ops-button--secondary" type="button" onClick={resetFilters} disabled={!hasFilters}>
             <FilterX size={15} aria-hidden="true" />
@@ -365,9 +364,8 @@ export default function LogsPage({ view }: { view: LogView }) {
 
       <p className="ops-note">
         {view === 'audit-log'
-          ? 'Audit entries are append-only and are written for protected administrator actions.'
-          : 'Status history is generated from service-request workflows and confirmed notification retries.'}
-        {' '}<Database size={13} aria-hidden="true" /> Protected internal API.
+          ? 'Audit entries are append-only.'
+          : 'Status history is generated from request workflows and confirmed notification retries.'}
       </p>
     </main>
   )
