@@ -29,6 +29,15 @@ interface AdminRequestOptions {
   accessToken?: string
 }
 
+const responseCache = new Map<string, unknown>()
+const pendingRequests = new Map<string, Promise<unknown>>()
+
+/** Clears validated protected GET data after an explicit refresh, mutation or sign-out. */
+export function clearAdminApiCache(): void {
+  responseCache.clear()
+  pendingRequests.clear()
+}
+
 interface ErrorPayload {
   error?: { code?: unknown; message?: unknown }
   meta?: { requestId?: unknown }
@@ -108,6 +117,21 @@ export async function requestAdminApi<T>(
   schema: ZodType<T>,
   options: AdminRequestOptions = {},
 ): Promise<T> {
+  const method = options.method ?? 'GET'
+  const cacheable = method === 'GET'
+    && options.body === undefined
+    && !options.signal
+    && !path.includes('/documents/')
+    && !path.includes('/upload-auth')
+
+  if (cacheable && responseCache.has(path)) {
+    return responseCache.get(path) as T
+  }
+  if (cacheable && pendingRequests.has(path)) {
+    return pendingRequests.get(path) as Promise<T>
+  }
+
+  const execute = async (): Promise<T> => {
   let accessToken: string
   try {
     accessToken = options.accessToken ?? await getAdminAccessToken()
@@ -127,7 +151,7 @@ export async function requestAdminApi<T>(
   let response: Response
   try {
     response = await fetch(`${apiBasePath()}${path}`, {
-      method: options.method ?? 'GET',
+      method,
       headers,
       ...(options.body !== undefined ? { body: JSON.stringify(options.body) } : {}),
       ...(options.signal ? { signal: options.signal } : {}),
@@ -148,7 +172,10 @@ export async function requestAdminApi<T>(
     )
   }
 
-  if (!response.ok) throw errorFromPayload(payload, response)
+  if (!response.ok) {
+    if (response.status === 401 || response.status === 403 || response.status === 404) clearAdminApiCache()
+    throw errorFromPayload(payload, response)
+  }
 
   const envelope = z.object({
     data: schema,
@@ -163,5 +190,13 @@ export async function requestAdminApi<T>(
     )
   }
 
+  if (method !== 'GET') clearAdminApiCache()
+  if (cacheable) responseCache.set(path, envelope.data.data)
   return envelope.data.data
+  }
+
+  if (!cacheable) return execute()
+  const request = execute().finally(() => pendingRequests.delete(path))
+  pendingRequests.set(path, request)
+  return request
 }

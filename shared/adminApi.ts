@@ -69,6 +69,8 @@ export const adminReviewRecordSchema = z.object({
   applicantInitials: z.string(),
   phoneMasked: z.string(),
   emailMasked: z.string(),
+  phone: z.string().optional(),
+  email: z.string().email().optional(),
   city: z.string(),
   age: z.number(),
   submittedAt: z.string(),

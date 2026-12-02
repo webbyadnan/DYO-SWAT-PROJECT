@@ -13,6 +13,7 @@ import type { AdminRouteStatus } from './routePolicy'
 import { createBrowserAdminAuthService } from './sessionGateway'
 import type { AdminAuthNotice } from './sessionNotice'
 import type { AdminSessionResult } from './sessionService'
+import { clearAdminApiCache } from '../../lib/adminApiClient'
 
 interface AdminAuthContextValue {
   status: AdminRouteStatus
@@ -103,6 +104,7 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
 
   const signOut = useCallback(async () => {
     setStatus('checking')
+    clearAdminApiCache()
     const result = await service.signOut()
     setAdmin(null)
     setStatus('unauthenticated')

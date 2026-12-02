@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
 import * as Avatar from '@radix-ui/react-avatar'
 import {
   ArrowUpRight,
@@ -11,7 +10,6 @@ import {
   RefreshCw,
   Search,
 } from 'lucide-react'
-import { adminSectionPath } from '../adminPaths'
 import {
   describeReviewError,
   listReviews,
@@ -37,7 +35,7 @@ import './ReviewPages.css'
 
 type QueueLoadState = 'loading' | 'ready' | 'error' | 'permission-denied'
 
-export default function ReviewQueuePage({ kind }: { kind: ReviewKind }) {
+export default function ReviewQueuePage({ kind, onOpenRecord }: { kind: ReviewKind; onOpenRecord?: (recordId: string) => void }) {
   const config = reviewKindConfig[kind]
   const Icon = config.icon
   const [records, setRecords] = useState<ReviewRecord[]>([])
@@ -378,13 +376,14 @@ export default function ReviewQueuePage({ kind }: { kind: ReviewKind }) {
                         <StatusBadge kind={record.kind} status={record.status} />
                       </td>
                       <td>
-                        <Link
+                        <button
                           className="ops-icon ops-icon--quiet"
-                          to={adminSectionPath(config.slug, record.id)}
+                          type="button"
+                          onClick={() => onOpenRecord?.(record.id)}
                           aria-label={`Open ${record.reference}`}
                         >
                           <ArrowUpRight size={16} aria-hidden="true" />
-                        </Link>
+                        </button>
                       </td>
                     </tr>
                   ))}

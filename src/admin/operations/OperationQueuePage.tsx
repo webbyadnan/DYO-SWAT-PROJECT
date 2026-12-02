@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
 import * as Avatar from '@radix-ui/react-avatar'
 import {
   Archive,
@@ -11,7 +10,6 @@ import {
   RefreshCw,
   Search,
 } from 'lucide-react'
-import { adminSectionPath } from '../adminPaths'
 import { ListPagination } from '../reviews/ReviewParts'
 import {
   describeAdapterError,
@@ -35,7 +33,7 @@ import './OperationsPages.css'
 
 type QueueLoadState = 'loading' | 'ready' | 'error' | 'permission-denied'
 
-export default function OperationQueuePage({ kind }: { kind: OperationKind }) {
+export default function OperationQueuePage({ kind, onOpenRecord }: { kind: OperationKind; onOpenRecord?: (recordId: string) => void }) {
   const config = operationKindConfig[kind]
   const Icon = config.icon
   const [records, setRecords] = useState<OperationRecord[]>([])
@@ -383,13 +381,14 @@ export default function OperationQueuePage({ kind }: { kind: OperationKind }) {
                       <td data-label="Status"><OpsStatusBadge status={record.status} /></td>
                       <td data-label="Response"><ResponseBadge value={record.responseStatus} /></td>
                       <td>
-                        <Link
+                        <button
                           className="ops-icon ops-icon--quiet"
-                          to={adminSectionPath(config.slug, record.id)}
+                          type="button"
+                          onClick={() => onOpenRecord?.(record.id)}
                           aria-label={`Open ${record.reference}`}
                         >
                           <ArrowUpRight size={16} aria-hidden="true" />
-                        </Link>
+                        </button>
                       </td>
                     </tr>
                   ))}

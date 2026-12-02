@@ -420,7 +420,7 @@ async function reviewContext(
   return context
 }
 
-function mapApplication(row: ApplicationRow, context: ReviewContext): AdminReviewRecordDTO {
+function mapApplication(row: ApplicationRow, context: ReviewContext, includeContact = false): AdminReviewRecordDTO {
   const metadata = context.metadata.get(row.id)
   const status = deriveReviewStatus('application', row.status, metadata, true, null)
   const opportunity = context.opportunities.get(row.opportunity_id)
@@ -443,6 +443,7 @@ function mapApplication(row: ApplicationRow, context: ReviewContext): AdminRevie
     applicantInitials: initialsFor(row.full_name),
     phoneMasked: maskPhone(row.phone),
     emailMasked: maskEmail(row.email),
+    ...(includeContact ? { phone: row.phone, email: row.email } : {}),
     city: row.district,
     age: ageFromDateOfBirth(row.date_of_birth),
     submittedAt: row.submitted_at,
@@ -469,7 +470,7 @@ function mapApplication(row: ApplicationRow, context: ReviewContext): AdminRevie
   })
 }
 
-function mapYouth(row: YouthRow, context: ReviewContext): AdminReviewRecordDTO {
+function mapYouth(row: YouthRow, context: ReviewContext, includeContact = false): AdminReviewRecordDTO {
   const metadata = context.metadata.get(row.id)
   const consent = context.consents.get(row.id)
   const granted = consent?.status === 'granted'
@@ -485,6 +486,7 @@ function mapYouth(row: YouthRow, context: ReviewContext): AdminReviewRecordDTO {
     applicantInitials: initialsFor(row.full_name),
     phoneMasked: maskPhone(row.phone),
     emailMasked: maskEmail(row.email),
+    ...(includeContact ? { phone: row.phone, email: row.email } : {}),
     city: row.district,
     age: ageFromDateOfBirth(row.date_of_birth),
     submittedAt: row.submitted_at,
@@ -526,7 +528,7 @@ function mapYouth(row: YouthRow, context: ReviewContext): AdminReviewRecordDTO {
   })
 }
 
-function mapVolunteer(row: VolunteerRow, context: ReviewContext): AdminReviewRecordDTO {
+function mapVolunteer(row: VolunteerRow, context: ReviewContext, includeContact = false): AdminReviewRecordDTO {
   const metadata = context.metadata.get(row.id)
   const status = deriveReviewStatus('volunteer', row.status, metadata, true, null)
   return adminReviewRecordSchema.parse({
@@ -537,6 +539,7 @@ function mapVolunteer(row: VolunteerRow, context: ReviewContext): AdminReviewRec
     applicantInitials: initialsFor(row.full_name),
     phoneMasked: maskPhone(row.phone),
     emailMasked: maskEmail(row.email),
+    ...(includeContact ? { phone: row.phone, email: row.email } : {}),
     city: 'Swat',
     age: ageFromDateOfBirth(row.date_of_birth),
     submittedAt: row.submitted_at,
@@ -940,9 +943,9 @@ export const adminDataGateway: AdminDataGateway = {
       [id],
       kind === 'application' ? foreignIds([(row as ApplicationRow).opportunity_id]) : [],
     )
-    if (kind === 'application') return mapApplication(row as ApplicationRow, context)
-    if (kind === 'youth-profile') return mapYouth(row as YouthRow, context)
-    return mapVolunteer(row as VolunteerRow, context)
+    if (kind === 'application') return mapApplication(row as ApplicationRow, context, true)
+    if (kind === 'youth-profile') return mapYouth(row as YouthRow, context, true)
+    return mapVolunteer(row as VolunteerRow, context, true)
   },
 
   async updateReviewStatus(kind, id, action, context) {

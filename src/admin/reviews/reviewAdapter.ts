@@ -143,6 +143,8 @@ function mapReviewRecord(record: AdminReviewRecordDTO): ReviewRecord {
     applicantInitials: record.applicantInitials,
     phoneMasked: record.phoneMasked,
     emailMasked: record.emailMasked,
+    ...(record.phone ? { phone: record.phone } : {}),
+    ...(record.email ? { email: record.email } : {}),
     city: record.city,
     age: record.age,
     submittedAt: record.submittedAt,

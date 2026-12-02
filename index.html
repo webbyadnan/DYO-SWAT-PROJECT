@@ -8,10 +8,28 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=Sora:wght@600;700;800&amp;display=swap" rel="stylesheet" />
+    <style>
+      html,body,#root{min-height:100%;margin:0;background:#f4f0e7}
+      .admin-preboot{min-height:100vh;background:#f4f0e7;color:#fff;font-family:Arial,sans-serif}
+      .admin-preboot__side{position:fixed;inset:0 auto 0 0;width:282px;background:#202423;box-shadow:8px 0 28px rgba(18,21,20,.12)}
+      .admin-preboot__brand{display:flex;min-height:64px;align-items:center;gap:14px;border-bottom:1px solid rgba(255,255,255,.09);padding:20px 24px}
+      .admin-preboot__brand span{display:grid;width:52px;height:52px;place-items:center;border-radius:11px;background:#fff}
+      .admin-preboot__brand img{width:44px;height:44px;object-fit:contain}
+      .admin-preboot__brand strong{font-size:19px}
+      .admin-preboot__service{display:flex;min-height:52px;align-items:center;background:#168d89;padding:0 25px;font-size:17px;font-weight:800}
+      .admin-preboot__top{position:fixed;inset:0 0 auto 282px;height:72px;border-bottom:1px solid #ded9ce;background:#fffef9}
+      .admin-preboot__canvas{min-height:100vh;margin-left:282px;background:linear-gradient(90deg,rgba(32,36,35,.025) 1px,transparent 1px),#f4f0e7;background-size:42px 42px}
+      @media(max-width:860px){.admin-preboot__side{display:none}.admin-preboot__top{left:0}.admin-preboot__canvas{margin-left:0}}
+    </style>
     <title>District Youth Office Swat</title>
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      if (/^\/dyo-control-[^/]+\/?/.test(location.pathname) && !/\/sign-in\/?$/.test(location.pathname)) {
+        document.getElementById('root').innerHTML = '<div class="admin-preboot"><aside class="admin-preboot__side"><div class="admin-preboot__brand"><span><img src="/assets/images/dyo-swat-logo.png" alt=""></span><strong>DYO Swat</strong></div><div class="admin-preboot__service">Service Desk</div></aside><header class="admin-preboot__top"></header><section class="admin-preboot__canvas"></section></div>'
+      }
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

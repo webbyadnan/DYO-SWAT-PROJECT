@@ -20,6 +20,7 @@ import ServicesPage from './pages/ServicesPage'
 import VolunteerPage from './pages/VolunteerPage'
 import { routeDefinitions } from './routes/routeDefinitions'
 import { getAdminBasePath } from './admin/adminPaths'
+import AdminBootShell from './admin/components/AdminBootShell'
 import EmergingYouthPage from "./pages/EmergingYouthPage"
 import TalentedYouthPage from "./pages/TalentedYouthPage"
 import ActiveYouthPage from "./pages/ActiveYouthPage"
@@ -98,7 +99,7 @@ export default function App() {
               <Route
                 path={`${adminBasePath}/*`}
                 element={(
-                  <Suspense fallback={<div className="route-loading">Loading administrator console…</div>}>
+                  <Suspense fallback={<AdminBootShell />}>
                     <AdminAuthRoute />
                   </Suspense>
                 )}

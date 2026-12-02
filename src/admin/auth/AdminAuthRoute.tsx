@@ -5,6 +5,7 @@ import { getAdminBasePath } from '../adminPaths'
 import { AdminAuthProvider, useAdminAuth } from './AdminAuthProvider'
 import AdminAuthStatusScreen from './AdminAuthStatusScreen'
 import AdminSignInPage from './AdminSignInPage'
+import AdminBootShell from '../components/AdminBootShell'
 import {
   decideAdminRoute,
   isAdminSignInPath,
@@ -36,7 +37,7 @@ function AdminAuthGate() {
 
   if (decision === 'render-workspace') {
     return (
-      <Suspense fallback={<AdminAuthStatusScreen decision="checking" notice={null} onRetry={() => undefined} />}>
+      <Suspense fallback={<AdminBootShell />}>
         <AdminPreviewPage />
       </Suspense>
     )

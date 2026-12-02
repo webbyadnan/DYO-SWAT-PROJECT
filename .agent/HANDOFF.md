@@ -2,6 +2,38 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 2026-12-01 - Persistent zero-flash admin navigation completed
+
+**Owner:** Codex / Integration owner
+**Branch:** `codex/admin-inner-ui-polish`
+**Status:** complete locally; not pushed
+
+- Removed the pathname key from the shared route error boundary and replaced it with a state-only reset, so sidebar navigation no longer unmounts the complete authenticated shell.
+- Added protected GET request deduplication/cache, idle and intent-based section prefetching, direct nested-route targets and React transitions. The current right-side content stays visible until the prefetched destination is ready instead of exposing a loader or blank frame.
+- Added an eager/static Service Desk boot silhouette and warm document canvas for hard refreshes. Mandatory session restoration remains active, but no `Verifying administrator session` screen is displayed.
+- Removed the sidebar security notice, added a persistent desktop collapse control and kept the mobile drawer behavior intact.
+- Simplified the top navigation account control to an avatar-only menu; administrator title and access-level text remain available in the account/sidebar context instead of crowding the header.
+- Changed review, service-request and notification row actions to centered native dialogs that keep the originating queue visible behind them and close through the X or Escape. Protected applicant detail responses now include verified phone/email only for the single-record view, with direct call/email actions; queues remain masked. Opportunity details display a stable readable `OPP-...` reference instead of exposing the UUID.
+- Frame-by-frame browser checks confirm zero empty frames and zero sidebar/topbar remounts when moving between Applications, Youth profiles, Programs & events and Media. `npm run typecheck`, `npm run build` and `git diff --check` pass.
+
+## 2026-11-30 - Admin inner-page redesign and notification center started
+
+**Owner:** Codex / Integration owner
+**Branch:** `codex/admin-inner-ui-polish`
+**Status:** complete locally; awaiting owner review
+
+- Expand the approved Service Desk design beyond the shell into page headers, summary cards, filters, tables, forms, detail drawers/cards, dialogs and all supporting states.
+- Keep the fixed DYO identity and administrator profile areas stable while the long navigation list scrolls independently with a clear scrollbar and active-item visibility.
+- Remove oversized cross-page skeleton presentations and replace the bell redirect with an accessible, data-backed notification popover plus a clear path to the full log.
+
+### Delivered and verified
+
+- Reworked the complete inner-page system: larger page headers, four-tone summary cards, full filter surfaces, readable tables, spacious forms, fact cards, decision side panels, notes, document lists, timelines, empty/error states, media cards and administration dialogs.
+- Replaced full page-shaped skeletons with a quiet progress rail and removed the visible administrator-session verification interstitial while keeping the protected session check and server authorization active.
+- Added a live notification center that opens on hover/focus, pins on click, reports totals/in-progress/attention counts, lists recent masked delivery records and links to record details or the full notification log.
+- Made only the long navigation list scroll, with persistent DYO identity and administrator profile areas plus a visible themed scrollbar.
+- Verified Applications, Programs & events, Media library, application detail/decision panels, notification center and a 390px detail layout in the authenticated browser. Typecheck/build and the 12-test desktop/mobile release suite pass; two device-specific skips remain intentional.
+
 ## 2026-11-30 - Admin Service Desk redesign completed
 
 **Owner:** Codex / Integration owner

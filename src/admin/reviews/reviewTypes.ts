@@ -126,6 +126,8 @@ export interface ReviewRecordBase {
   applicantInitials: string
   phoneMasked: string
   emailMasked: string
+  phone?: string
+  email?: string
   city: string
   age: number
   submittedAt: string

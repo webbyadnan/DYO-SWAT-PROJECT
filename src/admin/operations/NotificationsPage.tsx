@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
 import {
   AlertTriangle,
   ArrowUpRight,
@@ -13,7 +12,6 @@ import {
   RotateCcw,
   Search,
 } from 'lucide-react'
-import { adminSectionPath } from '../adminPaths'
 import { ListPagination } from '../reviews/ReviewParts'
 import {
   describeAdapterError,
@@ -40,7 +38,7 @@ import './OperationsPages.css'
 
 type LoadState = 'loading' | 'ready' | 'error' | 'permission-denied'
 
-export default function NotificationsPage() {
+export default function NotificationsPage({ onOpenRecord }: { onOpenRecord?: (recordId: string) => void }) {
   const [records, setRecords] = useState<NotificationRecord[]>([])
   const [loadState, setLoadState] = useState<LoadState>('loading')
   const [errorMessage, setErrorMessage] = useState('')
@@ -364,13 +362,14 @@ export default function NotificationsPage() {
                               <RotateCcw size={15} aria-hidden="true" />
                             </button>
                           ) : null}
-                          <Link
+                          <button
                             className="ops-icon ops-icon--quiet"
-                            to={adminSectionPath('notifications', record.id)}
+                            type="button"
+                            onClick={() => onOpenRecord?.(record.id)}
                             aria-label={`Open ${record.reference}`}
                           >
                             <ArrowUpRight size={16} aria-hidden="true" />
-                          </Link>
+                          </button>
                         </span>
                       </td>
                     </tr>

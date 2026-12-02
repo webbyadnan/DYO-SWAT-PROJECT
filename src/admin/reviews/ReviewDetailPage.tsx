@@ -60,6 +60,19 @@ function outcomeMeta(outcome: EligibilityAnswer['outcome']) {
   }
 }
 
+function meaningfulOpportunityReference(title: string, internalId: string): string {
+  const words = title
+    .normalize('NFKD')
+    .replace(/[^a-zA-Z0-9\s-]/g, '')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 3)
+    .map(word => word.slice(0, 6).toUpperCase())
+  const suffix = internalId.replaceAll('-', '').slice(-4).toUpperCase()
+  return ['OPP', ...words, suffix].filter(Boolean).join('-')
+}
+
 function KindDetails({ record }: { record: ReviewRecord }) {
   if (record.kind === 'application') {
     return (
@@ -78,8 +91,8 @@ function KindDetails({ record }: { record: ReviewRecord }) {
             <dd>{record.opportunityCategory}</dd>
           </div>
           <div>
-            <dt>Opportunity ID</dt>
-            <dd><code>{record.opportunityId}</code></dd>
+            <dt>Opportunity reference</dt>
+            <dd><code>{meaningfulOpportunityReference(record.opportunityTitle, record.opportunityId)}</code></dd>
           </div>
         </dl>
       </section>
@@ -727,18 +740,26 @@ export default function ReviewDetailPage({ kind, recordId }: DetailProps) {
                   <div>
                     <span className="ops-kicker">Applicant information</span>
                     <h2>{record.applicantName}</h2>
-                    <p>Contact details are masked in this workspace.</p>
+                    <p>Use the verified contact actions below to follow up with this applicant.</p>
                   </div>
                   <StatusBadge kind={kind} status={record.status} />
                 </div>
                 <dl className="ops-detail-facts">
                   <div>
                     <dt><Phone size={13} aria-hidden="true" />Phone</dt>
-                    <dd>{record.phoneMasked}</dd>
+                    <dd>{record.phone ?? record.phoneMasked}</dd>
                   </div>
                   <div>
                     <dt><Mail size={13} aria-hidden="true" />Email</dt>
-                    <dd>{record.emailMasked}</dd>
+                    <dd>{record.email ?? record.emailMasked}</dd>
+                  </div>
+                  <div className="ops-detail-facts__wide ops-contact-actions">
+                    <dt>Contact applicant</dt>
+                    <dd>
+                      {record.phone ? <a className="ops-button ops-button--secondary" href={`tel:${record.phone.replace(/\s+/g, '')}`}><Phone size={15} aria-hidden="true" />Call applicant</a> : null}
+                      {record.email ? <a className="ops-button ops-button--primary" href={`mailto:${record.email}?subject=${encodeURIComponent(`DYO Swat application ${record.reference}`)}`}><Mail size={15} aria-hidden="true" />Send email</a> : null}
+                      {!record.phone && !record.email ? <span>Contact details are unavailable for this record.</span> : null}
+                    </dd>
                   </div>
                   <div>
                     <dt><MapPin size={13} aria-hidden="true" />City</dt>

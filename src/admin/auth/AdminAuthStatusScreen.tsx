@@ -3,6 +3,7 @@ import { RefreshCw, WifiOff } from 'lucide-react'
 import NotFoundPage from '../../pages/NotFoundPage'
 import type { AdminAuthNotice } from './sessionNotice'
 import type { AdminRouteDecision } from './routePolicy'
+import AdminBootShell from '../components/AdminBootShell'
 import './AdminAuth.css'
 
 type StatusDecision = Extract<AdminRouteDecision, 'checking' | 'concealed' | 'retry' | 'unavailable'>
@@ -25,15 +26,7 @@ export default function AdminAuthStatusScreen({ decision, notice, onRetry }: Adm
   }
 
   if (decision === 'checking') {
-    return (
-      <main className="admin-auth admin-auth--status">
-        <div className="admin-auth__status-card" role="status" aria-live="polite">
-          <span className="admin-auth__spinner" aria-hidden="true" />
-          <h1 ref={headingRef} tabIndex={-1}>Verifying administrator session</h1>
-          <p>Checking your access before opening the operations workspace.</p>
-        </div>
-      </main>
-    )
+    return <AdminBootShell />
   }
 
   return (
