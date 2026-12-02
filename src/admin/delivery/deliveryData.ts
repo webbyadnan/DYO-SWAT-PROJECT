@@ -6,11 +6,11 @@ export type Publication = 'draft' | 'published' | 'archived'
 type FieldsByKind = {
   opportunities: 'category' | 'organizer' | 'eligibility' | 'minAge' | 'maxAge'
     | 'gender' | 'location' | 'seats' | 'deadline' | 'applicationState' | 'requirements'
-  programs: 'category' | 'organizer' | 'completionReport'
+  programs: 'category' | 'organizer' | 'completionReport' | 'coverMediaId'
   batches: 'programId' | 'trainer' | 'venue' | 'start' | 'end' | 'opens'
     | 'closes' | 'capacity' | 'completionReport'
   events: 'venue' | 'map' | 'start' | 'end' | 'capacity' | 'registration'
-    | 'partners' | 'attendance' | 'report' | 'gallery'
+    | 'partners' | 'attendance' | 'report' | 'gallery' | 'coverMediaId'
 }
 
 export type DeliveryRecord<K extends DeliveryKind> = {
@@ -30,7 +30,7 @@ export interface DeliveryAdapter<K extends DeliveryKind> {
 type Field<K extends DeliveryKind> = {
   name: FieldsByKind[K]
   label: string
-  type?: 'number' | 'datetime-local' | 'textarea' | 'url'
+  type?: 'number' | 'datetime-local' | 'textarea' | 'url' | 'asset'
   required?: boolean
   options?: readonly string[]
 }
@@ -63,6 +63,7 @@ export const deliveryConfig: {
     { name: 'category', label: 'Category', required: true },
     { name: 'organizer', label: 'Organizer', required: true },
     { name: 'completionReport', label: 'Program completion report', type: 'textarea' },
+    { name: 'coverMediaId', label: 'Cover image', type: 'asset' },
   ] },
   batches: { label: 'Program batches', singular: 'program batch', fields: [
     { name: 'programId', label: 'Training program', required: true },
@@ -86,6 +87,7 @@ export const deliveryConfig: {
     { name: 'attendance', label: 'Attendance', type: 'number' },
     { name: 'report', label: 'Post-event report', type: 'textarea' },
     { name: 'gallery', label: 'Gallery album', options: ['Youth dialogue', 'Training activities', 'Community events'] },
+    { name: 'coverMediaId', label: 'Cover image', type: 'asset' },
   ] },
 }
 

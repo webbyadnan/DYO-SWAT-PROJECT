@@ -5,6 +5,7 @@ import {
   type DeliveryKind, type DeliveryRecord, type Publication,
 } from './deliveryData'
 import AdminPageSkeleton from '../components/AdminPageSkeleton'
+import { listAdminContent } from '../contentApi'
 import './DeliveryPage.css'
 
 type RecordData = DeliveryRecord<DeliveryKind>
@@ -12,6 +13,7 @@ type WorkspaceData = {
   records: RecordData[]
   programs: DeliveryRecord<'programs'>[]
   batches: DeliveryRecord<'batches'>[]
+  assets: { id: string; title: string; url: string }[]
 }
 type LoadState = { status: 'loading' | 'error' } | { status: 'ready'; data: WorkspaceData }
 
@@ -152,7 +154,7 @@ function Editor({ kind, record, data, root, onSave }: {
   return <form className="ops-panel delivery-panel" onSubmit={submit} noValidate>
     <h2>{record ? 'Edit' : 'Create'} {config.singular}</h2>
     {Object.keys(errors).length > 0 && <p role="alert" className="delivery-error">Correct the highlighted fields before saving.</p>}
-    {failed && <p role="alert" className="delivery-error">The record could not be saved. No database change was confirmed; try again.</p>}
+    {failed && <p role="alert" className="delivery-error">The record could not be saved. Try again.</p>}
     {kind === 'batches' && data.programs.length === 0 && <p>Create a training program before adding a batch.</p>}
     <fieldset disabled={saving} className="delivery-form">
       <legend>Record details</legend>
@@ -166,6 +168,8 @@ function Editor({ kind, record, data, root, onSave }: {
         const props = inputProps(field.name, defaultValue, field.required)
         const options = field.name === 'programId'
           ? data.programs.map(program => ({ value: program.id, label: program.title }))
+          : field.type === 'asset'
+            ? data.assets.map(asset => ({ value: asset.id, label: asset.title }))
           : field.options?.map(value => ({ value, label: value }))
         return <div key={field.name} className={field.type === 'textarea' ? 'delivery-wide' : undefined}>
           <label>{field.label}
@@ -209,9 +213,10 @@ function RecordRoute({ kind, data, root, canEdit, onSave }: {
     <dl className="delivery-details">
       {deliveryConfig[kind].fields.map(field => {
         const value = record.fields[field.name]
+        const assetName = field.type === 'asset' && value ? data.assets.find(asset => asset.id === value)?.title : undefined
         return <div key={field.name}><dt>{field.label}</dt><dd>{field.name === 'programId' && value
           ? <Link to={`${deliveryRoot}/programs/${value}`}>{data.programs.find(program => program.id === value)?.title ?? value}</Link>
-          : value?.replace(/^(\d{4}-\d{2}-\d{2})T/, '$1 ') || '—'}</dd></div>
+          : assetName || value?.replace(/^(\d{4}-\d{2}-\d{2})T/, '$1 ') || '—'}</dd></div>
       })}
     </dl>
     {kind === 'programs' && <section>
@@ -234,9 +239,12 @@ function Workspace({ kind, base }: { kind: DeliveryKind; base: string }) {
 
   useEffect(() => {
     let active = true
-    void Promise.all([deliveryAdapters[kind].list(), deliveryAdapters.programs.list(), deliveryAdapters.batches.list()])
-      .then(([records, programs, batches]) => {
-        if (active) setLoad({ status: 'ready', data: { records, programs, batches } })
+    void Promise.all([deliveryAdapters[kind].list(), deliveryAdapters.programs.list(), deliveryAdapters.batches.list(), listAdminContent('assets')])
+      .then(([records, programs, batches, media]) => {
+        const assets = media
+          .filter(asset => asset.publication === 'published' && asset.values.mimeType.startsWith('image/'))
+          .map(asset => ({ id: asset.id, title: asset.title, url: asset.values.url }))
+        if (active) setLoad({ status: 'ready', data: { records, programs, batches, assets } })
       })
       .catch(() => { if (active) setLoad({ status: 'error' }) })
     return () => { active = false }

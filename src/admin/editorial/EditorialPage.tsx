@@ -10,7 +10,7 @@ type Publication = 'draft' | 'ready' | 'published' | 'archived'
 type Field = {
   name: string
   label: string
-  type?: 'text' | 'textarea' | 'url' | 'email' | 'number' | 'album'
+  type?: 'text' | 'textarea' | 'url' | 'email' | 'number' | 'album' | 'asset'
   required?: boolean
   options?: string[]
 }
@@ -28,6 +28,7 @@ const configs = {
       { name: 'type', label: 'Content type', required: true, options: ['News', 'Notice'] },
       { name: 'summary', label: 'Summary', type: 'textarea', required: true },
       { name: 'body', label: 'Article or notice', type: 'textarea', required: true },
+      { name: 'coverMediaId', label: 'Cover image (news posts only)', type: 'asset' },
     ],
   },
   projects: {
@@ -36,6 +37,7 @@ const configs = {
       { name: 'summary', label: 'Description', type: 'textarea', required: true },
       { name: 'stage', label: 'Project status', options: ['Planned', 'Active', 'Completed'] },
       { name: 'location', label: 'Location' },
+      { name: 'coverMediaId', label: 'Cover image', type: 'asset' },
     ],
   },
   officers: {
@@ -44,6 +46,7 @@ const configs = {
       { name: 'position', label: 'Position', required: true },
       { name: 'term', label: 'Officer status', required: true, options: ['Current', 'Former'] },
       { name: 'bio', label: 'Biography', type: 'textarea' },
+      { name: 'portraitMediaId', label: 'Portrait image', type: 'asset' },
     ],
   },
   services: {
@@ -61,6 +64,7 @@ const configs = {
       { name: 'expertise', label: 'Areas of expertise', required: true },
       { name: 'bio', label: 'Biography', type: 'textarea', required: true },
       { name: 'booking', label: 'Booking URL', type: 'url' },
+      { name: 'portraitMediaId', label: 'Portrait image', type: 'asset' },
     ],
   },
   assets: {
@@ -78,6 +82,7 @@ const configs = {
     fields: [
       { name: 'description', label: 'Description', type: 'textarea' },
       { name: 'location', label: 'Website placement' },
+      { name: 'coverMediaId', label: 'Album cover image', type: 'asset' },
     ],
   },
   homepage: {
@@ -400,7 +405,7 @@ function EntryForm({ kind, entry, all, root, onSave }: {
   return <form className="ops-panel editorial-panel" onSubmit={submit} noValidate>
     <h2>{config.singleton ? config.label : entry ? 'Edit record' : 'Create record'}</h2>
     {Object.keys(errors).length > 0 && <p role="alert" className="editorial-error">Correct the highlighted fields.</p>}
-    {failed && <p role="alert" className="editorial-error">The record could not be saved. No database change was confirmed; try again.</p>}
+    {failed && <p role="alert" className="editorial-error">The record could not be saved. Try again.</p>}
     <fieldset disabled={saving} className="editorial-grid editorial-fields">
       <legend>Details</legend>
       {!config.singleton && <>
@@ -421,7 +426,10 @@ function EntryForm({ kind, entry, all, root, onSave }: {
       {config.fields.map(field => {
         const options = field.type === 'album'
           ? all.filter(item => item.kind === 'galleries').map(item => ({ value: item.id, label: item.title }))
-          : field.options?.map(option => ({ value: option, label: option }))
+          : field.type === 'asset'
+            ? all.filter(item => item.kind === 'assets' && item.publication === 'published' && item.values.mimeType.startsWith('image/'))
+              .map(item => ({ value: item.id, label: item.title }))
+            : field.options?.map(option => ({ value: option, label: option }))
         const inputProps = { ...props(field.name, field.required), defaultValue: entry?.values[field.name] ?? '' }
         return <div key={field.name} className={field.type === 'textarea' ? 'editorial-wide' : undefined}>
           <label>{field.label}
@@ -450,7 +458,7 @@ function EntryForm({ kind, entry, all, root, onSave }: {
       })}
     </fieldset>
     {kind === 'assets' && <>
-      <p>Files upload directly to ImageKit using a short-lived server signature. The private key never reaches this browser.</p>
+      <p>Select an image and complete its display details before saving.</p>
       {uploadProgress !== null && <p role="status">Uploading media: {uploadProgress}%</p>}
     </>}
     <div className="editorial-actions">
@@ -490,7 +498,9 @@ function EntryDetail({ kind, all, root, edit, onSave }: {
         const value = entry.values[field.name]
         const display = field.type === 'album'
           ? all.find(item => item.kind === 'galleries' && item.id === value)?.title
-          : value
+          : field.type === 'asset'
+            ? all.find(item => item.kind === 'assets' && item.id === value)?.title
+            : value
         return <div key={field.name}><dt>{field.label}</dt><dd>{display || '—'}</dd></div>
       })}
     </dl>
@@ -514,9 +524,11 @@ function Category({ kind, base }: { kind: Kind; base: string }) {
 
   useEffect(() => {
     let active = true
+    const mediaLinkedKinds: Kind[] = ['news', 'projects', 'officers', 'mentors']
     const dependencies: Kind[] = kind === 'homepage'
       ? ['homepage', ...featuredKinds]
       : kind === 'assets' || kind === 'galleries' ? ['assets', 'galleries'] : [kind]
+    if (mediaLinkedKinds.includes(kind)) dependencies.push('assets')
     void editorialAdapter.list(dependencies).then(entries => {
       if (active) setLoad({ status: 'ready', entries })
     }).catch(() => {

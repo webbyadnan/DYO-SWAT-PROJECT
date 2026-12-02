@@ -71,7 +71,7 @@ export default function AdminSignInPage() {
         </div>
 
         <div className="admin-auth__heading">
-          <span className="admin-auth__badge"><ShieldCheck size={15} aria-hidden="true" /> Protected administrator access</span>
+          <span className="admin-auth__badge"><ShieldCheck size={15} aria-hidden="true" /> Administrator sign in</span>
           <h1 id="admin-auth-title" tabIndex={-1}>{mode === 'sign-in' ? 'Welcome to the Service Desk' : 'Request password recovery'}</h1>
           <p>{mode === 'sign-in'
             ? 'Sign in with the administrator account issued by DYO Swat. Registration is not available.'

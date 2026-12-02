@@ -251,7 +251,7 @@ function ProtectedDocuments({ documents }: { documents: ReviewDocument[] }) {
     } catch {
       setLinks((current) => ({
         ...current,
-        [previewItem.id]: { status: 'error', message: 'The secure download could not be completed. Request a fresh link and try again.' },
+        [previewItem.id]: { status: 'error', message: 'The download could not be completed. Try again.' },
       }))
       closePreview()
     }
@@ -790,10 +790,10 @@ export default function ReviewDetailPage({ kind, recordId }: DetailProps) {
                 <div className="ops-detail-card__head">
                   <span className="ops-kicker">Internal only</span>
                   <h2>Admin notes</h2>
-                  <p>Notes are visible to administrators only and are attributed to the active administrator.</p>
+                  <p>Add context for the next reviewer.</p>
                 </div>
                 {record.notes.length === 0 ? (
-                  <p className="ops-inline-empty">No internal notes have been added yet.</p>
+                  <p className="ops-inline-empty">No notes have been added yet.</p>
                 ) : (
                   <ul className="ops-note-list">
                     {record.notes.map((item) => (

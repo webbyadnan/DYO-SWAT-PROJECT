@@ -19,12 +19,12 @@ export const adminSectionBySlug: Record<AdminSectionSlug, SectionConfig> = {
   'audit-log': { label: 'Audit log', eyebrow: 'Operations log', title: 'Audit log', description: 'Review safe administrator actions and timestamps.', icon: ScrollText },
   'programs-events': { label: 'Programs & events', eyebrow: 'Delivery', title: 'Programs & events', description: 'Manage programs, batches, venues, capacity and reports.', icon: CircleDashed },
   content: { label: 'News & content', eyebrow: 'Publishing', title: 'News & content', description: 'Maintain official notices, news, projects, officers and services.', icon: FilePlus2 },
-  media: { label: 'Media library', eyebrow: 'ImageKit media', title: 'Media library', description: 'Prepare approved public media, metadata and gallery assignments.', icon: Image },
+  media: { label: 'Media library', eyebrow: 'Media', title: 'Media library', description: 'Prepare approved public media, details and gallery assignments.', icon: Image },
   settings: { label: 'Site settings', eyebrow: 'Configuration', title: 'Site settings', description: 'Manage contact information, urgent banner, homepage selections and SEO.', icon: SlidersHorizontal },
 }
 
 export default function AdminSectionPage({ section }: { section: Exclude<AdminSectionSlug, 'overview'> }) {
   const config = adminSectionBySlug[section]
   const Icon = config.icon
-  return <main className="ops-main ops-section-page"><header className="ops-section-head"><div><span className="ops-kicker"><Icon size={14} />{config.eyebrow}</span><h1>{config.title}</h1><p>{config.description}</p></div></header><section className="ops-panel ops-records"><div className="ops-panel__head"><div><span className="ops-kicker">Live database</span><h2>{config.label} records</h2><p>No records are currently available in this section.</p></div></div></section></main>
+  return <main className="ops-main ops-section-page"><header className="ops-section-head"><div><span className="ops-kicker"><Icon size={14} />{config.eyebrow}</span><h1>{config.title}</h1><p>{config.description}</p></div></header><section className="ops-panel ops-records"><div className="ops-panel__head"><div><span className="ops-kicker">Records</span><h2>{config.label}</h2><p>No records are currently available in this section.</p></div></div></section></main>
 }

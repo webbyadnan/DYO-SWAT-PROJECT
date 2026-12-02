@@ -6,7 +6,6 @@ import {
   Bell,
   CheckCircle2,
   Clock3,
-  Info,
   LockKeyhole,
   RefreshCw,
   RotateCcw,
@@ -211,9 +210,7 @@ export default function NotificationDetailPage({ recordId }: { recordId: string 
                     <div>
                       <strong>{record.failureCode ?? 'Delivery failed'}</strong>
                       <p>{record.failureReason}</p>
-                      <small>
-                        No provider key, token, password or full contact address is stored in this record.
-                      </small>
+                      <small>Review the failure before retrying this message.</small>
                     </div>
                   </div>
                 </section>
@@ -267,17 +264,6 @@ export default function NotificationDetailPage({ recordId }: { recordId: string 
                 <div className="ops-decision__lock">
                   <LockKeyhole size={14} aria-hidden="true" />
                   <p>Retries require confirmation and remain visible in delivery history.</p>
-                </div>
-              </section>
-
-              <section className="ops-panel ops-detail-card ops-detail-security">
-                <div className="ops-detail-security__icon"><Info size={18} aria-hidden="true" /></div>
-                <div>
-                  <strong>Safe by design</strong>
-                  <p>
-                    Tracking request IDs are for support, not credentials. Retries call a server-side
-                    endpoint that re-checks administrator authorization.
-                  </p>
                 </div>
               </section>
 

@@ -7,7 +7,6 @@ import {
   Clock3,
   FilterX,
   History,
-  LockKeyhole,
   RefreshCw,
   Search,
   ShieldCheck,
@@ -172,15 +171,6 @@ export default function LogsPage({ view }: { view: LogView }) {
           </button>
         </div>
       </header>
-
-      <div className="ops-log-safety">
-        <LockKeyhole size={17} aria-hidden="true" />
-        <p>
-          <strong>Safe log fields only.</strong> This view stores the administrator, action, entity, timestamp,
-          masked network address and field-level changes. Tokens, API keys, passwords, raw request bodies and
-          full contact details are never written to it.
-        </p>
-      </div>
 
       <section className="ops-panel ops-review-filters" aria-label={`${config.title} filters`}>
         <div className="ops-review-filters__grid">

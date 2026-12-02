@@ -426,7 +426,7 @@ function mapApplication(row: ApplicationRow, context: ReviewContext, includeCont
   const opportunity = context.opportunities.get(row.opportunity_id)
   const documents = (context.documents.get(row.id) ?? []).map((document) => ({
     id: document.id,
-    label: `${document.document_type.replaceAll('_', ' ')} (protected)`,
+    label: document.document_type.replaceAll('_', ' '),
     category: (['identity', 'certificate', 'portfolio', 'consent', 'other'].includes(document.document_type.toLowerCase())
       ? document.document_type.toLowerCase()
       : 'other') as AdminReviewRecordDTO['documents'][number]['category'],
@@ -505,7 +505,7 @@ function mapYouth(row: YouthRow, context: ReviewContext, includeContact = false)
     },
     documents: (context.youthDocuments.get(row.id) ?? []).map((document) => ({
       id: document.id,
-      label: 'CV (protected)',
+      label: 'CV',
       category: 'other' as const,
       fileName: document.original_filename,
       sizeLabel: formatFileSize(document.size_bytes),
@@ -1083,7 +1083,7 @@ export const adminDataGateway: AdminDataGateway = {
     if (error || !data?.signedUrl) failData()
     return {
       id: document.id,
-      label: `${document.document_type.replaceAll('_', ' ')} (protected)`,
+      label: document.document_type.replaceAll('_', ' '),
       fileName: document.original_filename,
       sizeLabel: formatFileSize(document.size_bytes),
       uploadedAt: document.created_at,

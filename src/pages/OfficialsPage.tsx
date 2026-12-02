@@ -14,7 +14,16 @@ import PublicDataState from "../components/content/PublicDataState";
 export default function OfficialsPage() {
   const request = usePublicContent<PublicPage<PublicOfficer> | null>("/api/public/officers?pageSize=100", null);
   const mapped = officersFromApi(request.data?.items ?? []);
-  const currentOfficer = request.data ? mapped.current : CURRENT_OFFICER;
+  const currentOfficer = request.data
+    ? mapped.current
+      ? {
+          ...CURRENT_OFFICER,
+          ...mapped.current,
+          portraitUrl: mapped.current.portraitUrl ?? CURRENT_OFFICER.portraitUrl,
+          portraitAlt: mapped.current.portraitAlt ?? CURRENT_OFFICER.portraitAlt,
+        }
+      : null
+    : CURRENT_OFFICER;
   const formerOfficers = request.data ? mapped.former : FORMER_OFFICERS;
 
   return (

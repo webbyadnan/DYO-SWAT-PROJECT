@@ -250,7 +250,7 @@ export default function NotificationsPage({ onOpenRecord }: { onOpenRecord?: (re
           <span className="ops-review-count">
             {loadState === 'ready'
               ? `${total} matching delivery record${total === 1 ? '' : 's'}`
-              : 'Protected delivery records'}
+              : 'Delivery records'}
           </span>
           <button
             className="ops-button ops-button--secondary"
@@ -269,7 +269,7 @@ export default function NotificationsPage({ onOpenRecord }: { onOpenRecord?: (re
           <div>
             <span className="ops-kicker">Delivery log</span>
             <h2>Notification records</h2>
-            <p>Recipients are masked. Provider credentials and tokens are never stored in these records.</p>
+            <p>Review delivery status, attempts and failures.</p>
           </div>
         </div>
 

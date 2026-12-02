@@ -103,6 +103,7 @@ function programRecord(row: Tables['programs']['Row']): AdminContentRecord {
     category: row.category,
     organizer: 'DYO Swat',
     completionReport: '',
+    coverMediaId: row.cover_media_id ?? '',
   })
 }
 
@@ -137,12 +138,13 @@ function eventRecord(row: Tables['events']['Row']): AdminContentRecord {
     attendance: row.attendance_count?.toString() ?? '',
     report: '',
     gallery: '',
+    coverMediaId: row.cover_media_id ?? '',
   })
 }
 
 function newsRecord(row: Tables['news_posts']['Row']): AdminContentRecord {
   return baseRecord('news', row.id, row.title, publicationFromDatabase(row.publication_status), row.updated_at, {
-    type: 'News', summary: row.excerpt, body: row.body,
+    type: 'News', summary: row.excerpt, body: row.body, coverMediaId: row.cover_media_id ?? '',
   })
 }
 
@@ -158,6 +160,7 @@ function projectRecord(row: Tables['projects']['Row']): AdminContentRecord {
     description: row.description,
     stage: row.publication_status === 'published' ? 'Active' : row.publication_status === 'archived' ? 'Completed' : 'Planned',
     location: '',
+    coverMediaId: row.cover_media_id ?? '',
   })
 }
 
@@ -166,6 +169,7 @@ function officerRecord(row: Tables['officers']['Row']): AdminContentRecord {
     position: row.title,
     term: row.is_current ? 'Current' : 'Former',
     bio: row.biography,
+    portraitMediaId: row.portrait_media_id ?? '',
   }, row.display_order)
 }
 
@@ -183,6 +187,7 @@ function mentorRecord(row: Tables['mentors']['Row']): AdminContentRecord {
     expertise: row.expertise.join(', '),
     bio: row.biography,
     booking: '',
+    portraitMediaId: row.portrait_media_id ?? '',
   }, row.display_order)
 }
 
@@ -207,6 +212,7 @@ function galleryRecord(row: Tables['gallery_albums']['Row']): AdminContentRecord
   return baseRecord('galleries', row.id, row.title, publicationFromDatabase(row.publication_status), row.updated_at, {
     description: row.description,
     location: '',
+    coverMediaId: row.cover_media_id ?? '',
   })
 }
 
@@ -375,6 +381,7 @@ export const adminContentGateway: AdminContentGateway = {
         const payload: Tables['programs']['Insert'] = {
           slug: slugify(input.title), title: input.title, summary: text(values, 'description').slice(0, 500),
           description: text(values, 'description'), category: text(values, 'category'),
+          cover_media_id: optional(values, 'coverMediaId'),
           publication_status: publicationToDatabase(input.publication), published_at: publishedAt(input.publication),
           created_by: context.admin.userId, updated_by: context.admin.userId,
         }
@@ -407,6 +414,7 @@ export const adminContentGateway: AdminContentGateway = {
           description: text(values, 'description'), starts_at: text(values, 'start'), ends_at: optional(values, 'end'),
           venue: optional(values, 'venue'), map_url: optional(values, 'map'), capacity: integer(values, 'capacity'),
           registration_enabled: text(values, 'registration') === 'Open', attendance_count: integer(values, 'attendance'),
+          cover_media_id: optional(values, 'coverMediaId'),
           publication_status: publicationToDatabase(input.publication), published_at: publishedAt(input.publication),
           created_by: context.admin.userId, updated_by: context.admin.userId,
         }
@@ -430,6 +438,7 @@ export const adminContentGateway: AdminContentGateway = {
         } else {
           const payload: Tables['news_posts']['Insert'] = {
             slug: slugify(input.title), title: input.title, excerpt: text(values, 'summary'), body: text(values, 'body'),
+            cover_media_id: optional(values, 'coverMediaId'),
             publication_status: publicationToDatabase(input.publication), published_at: publishedAt(input.publication),
             created_by: context.admin.userId, updated_by: context.admin.userId,
           }
@@ -444,6 +453,7 @@ export const adminContentGateway: AdminContentGateway = {
         const payload: Tables['projects']['Insert'] = {
           slug: slugify(input.title), title: input.title, summary: text(values, 'summary'),
           description: text(values, 'description'), publication_status: publicationToDatabase(input.publication),
+          cover_media_id: optional(values, 'coverMediaId'),
           published_at: publishedAt(input.publication),
         }
         const row = input.id
@@ -456,6 +466,7 @@ export const adminContentGateway: AdminContentGateway = {
         const payload: Tables['officers']['Insert'] = {
           name: input.title, title: text(values, 'position'), biography: text(values, 'bio'),
           is_current: text(values, 'term') === 'Current', publication_status: publicationToDatabase(input.publication),
+          portrait_media_id: optional(values, 'portraitMediaId'),
           display_order: input.order,
         }
         const row = input.id
@@ -481,6 +492,7 @@ export const adminContentGateway: AdminContentGateway = {
         const payload: Tables['mentors']['Insert'] = {
           slug: slugify(input.title), name: input.title, title: text(values, 'expertise').split(',')[0]?.trim() || 'Mentor',
           biography: text(values, 'bio'), expertise: text(values, 'expertise').split(',').map(value => value.trim()).filter(Boolean),
+          portrait_media_id: optional(values, 'portraitMediaId'),
           publication_status: publicationToDatabase(input.publication), display_order: input.order,
         }
         const row = input.id
@@ -520,6 +532,7 @@ export const adminContentGateway: AdminContentGateway = {
       case 'galleries': {
         const payload: Tables['gallery_albums']['Insert'] = {
           slug: slugify(input.title), title: input.title, description: text(values, 'description'),
+          cover_media_id: optional(values, 'coverMediaId'),
           publication_status: publicationToDatabase(input.publication), published_at: publishedAt(input.publication),
         }
         const row = input.id
