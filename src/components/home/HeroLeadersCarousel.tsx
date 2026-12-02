@@ -9,6 +9,7 @@ interface HeroLeader {
   message: string
   image: string
   imageAlt: string
+  imagePosition?: string
 }
 
 // Temporary hero copy; replace with approved messages when available.
@@ -32,6 +33,7 @@ const leaders: HeroLeader[] = [
     image:
       'https://ik.imagekit.io/DYOSWAT/dyo-swat/home/hero-leaders/dyo-director-dr-noman.png',
     imageAlt: 'Dr. Noman, Director of the District Youth Affairs Khyber Pakhtunkhwa',
+    imagePosition: 'center 68%',
   },
   {
     id: 'haider-ali',
@@ -113,7 +115,12 @@ export default function HeroLeadersCarousel() {
                 <p className="hero-carousel__title">{leader.title}</p>
               </div>
               <figure className="hero-carousel__media">
-                <img src={leader.image} alt={leader.imageAlt} loading="lazy" />
+                <img
+                  src={leader.image}
+                  alt={leader.imageAlt}
+                  loading="lazy"
+                  style={leader.imagePosition ? { objectPosition: leader.imagePosition } : undefined}
+                />
               </figure>
               <p className="hero-carousel__message">{leader.message}</p>
             </article>

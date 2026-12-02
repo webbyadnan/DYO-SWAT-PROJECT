@@ -2,6 +2,18 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 2026-12-02 - Admin identity and homepage portrait corrections
+
+**Owner:** Codex / Integration owner
+**Branch:** `codex/admin-inner-ui-polish`
+**Status:** complete locally; not pushed
+
+- Replaced the missing admin logo URL in the sign-in page, persistent sidebar and hard-refresh shell with the approved logo asset already used by the public site.
+- Removed the complete bottom sidebar administrator card, including its avatar, `DYO Administrator`, `Full access` and three-dot menu. The authenticated top-bar account menu remains available for sign-out.
+- Added a per-image crop position for Dr. Noman Mujahid's homepage leadership portrait so the active card shows his complete seated portrait without changing the other slides.
+- Browser checks confirm both admin logo instances load at their native 112 x 107 size, the sidebar profile card is absent and the Dr. Noman image uses its corrected focal point.
+- `npm run typecheck`, `npm run build` and `git diff --check` pass.
+
 ## 2026-12-02 - Public content media relationships completed
 
 **Owner:** Codex / Integration owner

@@ -2,7 +2,7 @@ import { startTransition, useEffect, useState, type ReactNode } from 'react'
 import * as Avatar from '@radix-ui/react-avatar'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 import * as Tooltip from '@radix-ui/react-tooltip'
-import { Bell, BookOpen, CalendarDays, ChevronRight, CircleHelp, FileCheck2, GalleryHorizontalEnd, HeartHandshake, History, House, LifeBuoy, LogOut, Menu, MoreHorizontal, Newspaper, PanelLeftClose, PanelLeftOpen, ScrollText, Settings, ShieldCheck, Users, X, type LucideIcon } from 'lucide-react'
+import { Bell, BookOpen, CalendarDays, ChevronRight, CircleHelp, FileCheck2, GalleryHorizontalEnd, HeartHandshake, History, House, LifeBuoy, LogOut, Menu, Newspaper, PanelLeftClose, PanelLeftOpen, ScrollText, Settings, ShieldCheck, Users, X, type LucideIcon } from 'lucide-react'
 import { ErrorBoundary, type FallbackProps } from 'react-error-boundary'
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import AdminSectionPage, { adminSectionBySlug, type AdminSectionSlug } from './AdminSectionPage'
@@ -51,13 +51,9 @@ const logNav: NavItem[] = [
   { label: 'Audit log', icon: ScrollText, path: 'audit-log' },
 ]
 
-function MoreMenu({ label = 'More options' }: { label?: string }) {
-  return <DropdownMenu.Root><DropdownMenu.Trigger asChild><button className="ops-icon ops-icon--quiet" type="button" aria-label={label}><MoreHorizontal size={18} /></button></DropdownMenu.Trigger><DropdownMenu.Portal><DropdownMenu.Content className="ops-menu" sideOffset={6} align="end"><DropdownMenu.Item className="ops-menu__item">Open details</DropdownMenu.Item><DropdownMenu.Item className="ops-menu__item">Assign for review</DropdownMenu.Item><DropdownMenu.Separator className="ops-menu__separator" /><DropdownMenu.Item className="ops-menu__item">View activity log</DropdownMenu.Item></DropdownMenu.Content></DropdownMenu.Portal></DropdownMenu.Root>
-}
-
 function Navigation({ active, collapsed, onCollapse, onNavigate }: { active: AdminSectionSlug; collapsed: boolean; onCollapse: () => void; onNavigate: (path: AdminSectionSlug) => void }) {
   return <>
-    <div className="ops-brand"><span className="ops-brand__mark"><img src="/assets/images/dyo-swat-logo.png" alt="" /></span><span><strong>DYO Swat</strong></span></div>
+    <div className="ops-brand"><span className="ops-brand__mark"><img src="/assets/images/District Youth Affairs Swat Logo.png" alt="" /></span><span><strong>DYO Swat</strong></span></div>
     <div className="ops-service-title"><span>Service Desk</span><button type="button" aria-label={collapsed ? 'Expand navigation' : 'Collapse navigation'} onClick={onCollapse}>{collapsed ? <PanelLeftOpen size={19} /> : <PanelLeftClose size={19} />}</button></div>
     <nav className="ops-nav" aria-label="Operations sections">
       <span className="ops-eyebrow">Workspace</span>
@@ -69,7 +65,6 @@ function Navigation({ active, collapsed, onCollapse, onNavigate }: { active: Adm
       <span className="ops-eyebrow ops-eyebrow--second">Administration</span>
       <button className="ops-nav__item" title={collapsed ? 'Site settings' : undefined} data-active={active === 'settings' || undefined} type="button" onPointerEnter={() => void prefetchAdminSection('settings')} onFocus={() => void prefetchAdminSection('settings')} onClick={() => onNavigate('settings')}><Settings size={19} /><span>Site settings</span></button>
     </nav>
-    <div className="ops-side-profile"><Avatar.Root className="ops-avatar ops-avatar--admin"><Avatar.Fallback>AD</Avatar.Fallback></Avatar.Root><span><strong>DYO Administrator</strong><small>Full access</small></span><MoreMenu label="Account options" /></div>
   </>
 }
 

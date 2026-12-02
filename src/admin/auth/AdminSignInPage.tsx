@@ -66,7 +66,7 @@ export default function AdminSignInPage() {
     <main className="admin-auth">
       <section className="admin-auth__card" aria-labelledby="admin-auth-title">
         <div className="admin-auth__brand">
-          <span className="admin-auth__mark"><img src="/assets/images/dyo-swat-logo.png" alt="" /></span>
+          <span className="admin-auth__mark"><img src="/assets/images/District Youth Affairs Swat Logo.png" alt="" /></span>
           <span><strong>DYO Swat</strong><small>District Youth Office Swat</small></span>
         </div>
 

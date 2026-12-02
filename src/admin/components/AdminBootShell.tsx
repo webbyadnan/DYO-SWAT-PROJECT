@@ -6,7 +6,7 @@ export default function AdminBootShell() {
     <main className="admin-shell-boot" aria-label="Opening administrator workspace">
       <aside className="admin-shell-boot__sidebar">
         <div className="admin-shell-boot__brand">
-          <span><img src="/assets/images/dyo-swat-logo.png" alt="" /></span>
+          <span><img src="/assets/images/District Youth Affairs Swat Logo.png" alt="" /></span>
           <strong>DYO Swat</strong>
         </div>
         <div className="admin-shell-boot__service">Service Desk</div>
