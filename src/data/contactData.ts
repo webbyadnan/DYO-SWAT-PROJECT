@@ -40,7 +40,7 @@ export const contactCards: InfoCardData[] = [
   {
     id: 'phone',
     label: 'Phone',
-    title: '0946-728395',
+    title: '0336-5842012',
     lines: ['Contact on this number.'],
   },
   {

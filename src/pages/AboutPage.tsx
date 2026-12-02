@@ -85,7 +85,7 @@ export default function AboutPage() {
           <div className="detail-sidebar__section">
             <span>Phone</span>
             <strong>
-              <a href="tel:0946728395">0946-728395</a>
+              <a href="tel:03365842012">0336-5842012</a>
             </strong>
           </div>
           <div className="detail-sidebar__section">
