@@ -1,9 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, Navigate, NavLink, Route, Routes, useNavigate, useParams } from 'react-router-dom'
-import { listAdminContent, saveAdminContent, uploadImageKitFile } from '../contentApi'
+import { listAdminContent, saveAdminContent, uploadImageKitFile ,deleteAdminMedia, } from '../contentApi'
 import AdminPageSkeleton from '../components/AdminPageSkeleton'
 import './EditorialPage.css'
-
 export type EditorialSection = 'content' | 'media' | 'settings'
 type Publication = 'draft' | 'ready' | 'published' | 'archived'
 
@@ -132,6 +131,8 @@ type Entry = {
 interface EditorialAdapter {
   list(kinds: Kind[]): Promise<Entry[]>
   save(entry: Entry): Promise<Entry>
+  
+  deleteMedia(id: string): Promise<void>
 }
 
 const tabs: Record<EditorialSection, Kind[]> = {
@@ -179,6 +180,15 @@ const editorialAdapter: EditorialAdapter = {
       values: saved.values,
     }
   },
+    
+async deleteMedia(id) {
+  const result = await deleteAdminMedia(id)
+
+  if (result.id !== id) {
+    throw new Error('The media deletion could not be verified.')
+  }
+},
+
 }
 
 function sectionConfig(kind: Kind): SectionConfig {
@@ -220,11 +230,27 @@ function MediaPreview({ entry, label }: { entry?: Entry; label: string }) {
   </div>
 }
 
-function EntryList({ kind, all, root }: { kind: Kind; all: Entry[]; root: string }) {
+function EntryList({
+  kind,
+  all,
+  root,
+  onDelete,
+   onBulkDelete,
+}: {
+  kind: Kind
+  all: Entry[]
+  root: string
+  // onDelete: (entry: Entry) => Promise<void>
+  onDelete: (entry: Entry) => Promise<void>
+onBulkDelete: (entries: Entry[]) => Promise<string[]>
+}) {
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState('')
   const [album, setAlbum] = useState('')
   const [sort, setSort] = useState('order')
+  const [selectedIds, setSelectedIds] = useState<string[]>([])
+const [bulkDeleting, setBulkDeleting] = useState(false)
+const [selectionMode, setSelectionMode] = useState(false)
   const albums = all.filter(entry => entry.kind === 'galleries')
   const query = search.trim().toLowerCase()
   const entries = all.filter(entry => {
@@ -236,11 +262,33 @@ function EntryList({ kind, all, root }: { kind: Kind; all: Entry[]; root: string
   }).sort((first, second) => sort === 'title'
     ? first.title.localeCompare(second.title)
     : first.order - second.order || first.title.localeCompare(second.title))
+const selectedEntries = entries.filter(entry =>
+  selectedIds.includes(entry.id)
+)
 
+const allVisibleSelected =
+  entries.length > 0 &&
+  entries.every(entry => selectedIds.includes(entry.id))
+
+async function handleBulkDelete() {
+  if (!selectedEntries.length || bulkDeleting) return
+
+  setBulkDeleting(true)
+
+  try {
+    const deletedIds = await onBulkDelete(selectedEntries)
+
+    setSelectedIds(current =>
+      current.filter(id => !deletedIds.includes(id))
+    )
+  } finally {
+    setBulkDeleting(false)
+  }
+}
   const mediaEntries = kind === 'assets' || kind === 'galleries'
 
   return <section className="ops-panel editorial-panel">
-    <div className="editorial-grid">
+    {/* <div className="editorial-grid">
       <label>Search<input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder={mediaEntries ? 'Search saved name, filename or album' : 'Search records'} /></label>
       <label>Publication<select value={status} onChange={event => setStatus(event.target.value)}>
         <option value="">All statuses</option>
@@ -253,20 +301,200 @@ function EntryList({ kind, all, root }: { kind: Kind; all: Entry[]; root: string
       <label>Sort<select value={sort} onChange={event => setSort(event.target.value)}>
         <option value="order">Display order</option><option value="title">Title (A–Z)</option>
       </select></label>
-    </div>
+    </div> */}
+
+    <div className="editorial-grid">
+  <label>Search
+    <input
+      type="search"
+      value={search}
+      onChange={event => {
+        setSearch(event.target.value)
+        setSelectedIds([])
+      }}
+      placeholder={mediaEntries ? 'Search saved name, filename or album' : 'Search records'}
+    />
+  </label>
+
+  <label>Publication
+    <select
+      value={status}
+      onChange={event => {
+        setStatus(event.target.value)
+        setSelectedIds([])
+      }}
+    >
+      <option value="">All statuses</option>
+      {Object.entries(publicationLabels).map(([value, label]) => (
+        <option key={value} value={value}>{label}</option>
+      ))}
+    </select>
+  </label>
+
+  {kind === 'assets' && (
+    <label>Album
+      <select
+        value={album}
+        onChange={event => {
+          setAlbum(event.target.value)
+          setSelectedIds([])
+        }}
+      >
+        <option value="">All albums</option>
+        {albums.map(item => (
+          <option key={item.id} value={item.id}>{item.title}</option>
+        ))}
+      </select>
+    </label>
+  )}
+
+  <label>Sort
+    <select
+      value={sort}
+      onChange={event => {
+        setSort(event.target.value)
+        setSelectedIds([])
+      }}
+    >
+      <option value="order">Display order</option>
+      <option value="title">Title (A–Z)</option>
+    </select>
+  </label>
+</div>
     <p role="status">{entries.length} {entries.length === 1 ? 'record' : 'records'}</p>
+   {kind === 'assets' && (
+  <div className="editorial-bulk-toolbar">
+    <button
+      type="button"
+      className="editorial-select-button"
+      disabled={bulkDeleting}
+      onClick={() => {
+        setSelectionMode(current => {
+          if (current) setSelectedIds([])
+          return !current
+        })
+      }}
+    >
+      {selectionMode ? 'Cancel selection' : 'Select images'}
+    </button>
+
+    {selectionMode && (
+      <>
+        <label className="editorial-select-all">
+          <input
+            type="checkbox"
+            checked={allVisibleSelected}
+            disabled={bulkDeleting || entries.length === 0}
+            onChange={event => {
+              setSelectedIds(
+                event.target.checked
+                  ? entries.map(entry => entry.id)
+                  : []
+              )
+            }}
+          />
+          Select all
+        </label>
+
+        {/* <span>{selectedEntries.length} selected</span> */}
+
+        <button
+          type="button"
+          className="editorial-media-card__delete"
+          disabled={!selectedEntries.length || bulkDeleting}
+          onClick={() => void handleBulkDelete()}
+        >
+          {bulkDeleting
+            ? 'Deleting...'
+            : `Delete selected (${selectedEntries.length})`}
+        </button>
+      </>
+    )}
+  </div>
+  // <div className="editorial-bulk-toolbar">
+  //   <label>
+  //     <input
+  //       type="checkbox"
+  //       checked={allVisibleSelected}
+  //       disabled={bulkDeleting || entries.length === 0}
+  //       onChange={event => {
+  //         if (event.target.checked) {
+  //           setSelectedIds(entries.map(entry => entry.id))
+  //         } else {
+  //           setSelectedIds([])
+  //         }
+  //       }}
+  //     />
+  //     Select all images
+  //   </label>
+
+  //   <span>
+  //     {selectedEntries.length} selected
+  //   </span>
+
+  //   <button
+  //     type="button"
+  //     className="editorial-media-card__delete"
+  //     disabled={!selectedEntries.length || bulkDeleting}
+  //     onClick={() => void handleBulkDelete()}
+  //   >
+  //     {bulkDeleting
+  //       ? 'Deleting...'
+  //       : `Delete selected (${selectedEntries.length})`}
+  //   </button>
+  // </div>
+  
+)}
     {entries.length && mediaEntries ? <div className="editorial-media-grid">{entries.map(entry => {
       const galleryAssets = kind === 'galleries'
         ? all.filter(item => item.kind === 'assets' && item.values.album === entry.id)
         : []
       const previewEntry = kind === 'assets' ? entry : galleryAssets.find(item => safeMediaUrl(item))
       return <article className="editorial-media-card" key={entry.id}>
+       {kind === 'assets' && selectionMode && (
+  <label className="editorial-media-card__select">
+    <input
+      type="checkbox"
+      checked={selectedIds.includes(entry.id)}
+      disabled={bulkDeleting}
+      onChange={event => {
+        setSelectedIds(current =>
+          event.target.checked
+            ? [...current, entry.id]
+            : current.filter(id => id !== entry.id)
+        )
+      }}
+    />
+    <span>Select</span>
+  </label>
+)}
+
         <MediaPreview entry={previewEntry} label={kind === 'assets' ? entry.values.alt || entry.title : `${entry.title} gallery cover`} />
         <div className="editorial-media-card__body">
           <div><Status value={entry.publication} /><small>{kind === 'assets' ? mediaFileName(entry) : `${galleryAssets.length} ${galleryAssets.length === 1 ? 'asset' : 'assets'}`}</small></div>
           <h3><Link to={`${root}/${entry.id}`}>{entry.title}</Link></h3>
           <p>{kind === 'assets' ? entry.values.caption || 'No caption saved.' : entry.values.description || 'No description saved.'}</p>
-          <Link className="editorial-media-card__edit" to={`${root}/${entry.id}/edit`} aria-label={`Edit ${entry.title}`}>Edit details or rename</Link>
+          {/* <Link className="editorial-media-card__edit" to={`${root}/${entry.id}/edit`} aria-label={`Edit ${entry.title}`}>Edit details or rename</Link> */}
+         <div className="editorial-media-card__actions">
+  <Link
+    className="editorial-media-card__edit"
+    to={`${root}/${entry.id}/edit`}
+    aria-label={`Edit ${entry.title}`}
+  >
+    Edit details
+  </Link>
+
+  {kind === 'assets' && (
+    <button
+      type="button"
+      className="editorial-media-card__delete"
+      disabled={bulkDeleting}
+      onClick={() => void onDelete(entry)}
+    >
+      Delete media
+    </button>
+  )}
+</div>
         </div>
       </article>
     })}</div> : entries.length ? <div className="ops-table-wrap"><table className="ops-table">
@@ -532,7 +760,87 @@ function Category({ kind, base }: { kind: Kind; base: string }) {
     setNotice('Changes were saved.')
     if (!config.singleton) void navigate(`${root}/${entry.id}`, { replace: true })
   }
+  async function onDeleteMedia(entry: Entry) {
+    const confirmed = window.confirm(
+      `Permanently delete "${entry.title}"?\n\nThis will delete the media file from ImageKit and remove its media record. This action cannot be undone.`,
+    )
 
+    if (!confirmed) return
+
+    setNotice('')
+
+    try {
+      await editorialAdapter.deleteMedia(entry.id)
+
+      setLoad(previous =>
+        previous.status === 'ready'
+          ? {
+              status: 'ready',
+              entries: previous.entries.filter(item => item.id !== entry.id),
+            }
+          : previous,
+      )
+
+      setNotice(`"${entry.title}" was deleted successfully.`)
+    } catch (error) {
+      setNotice(
+        error instanceof Error
+          ? error.message
+          : 'Could not delete this media. Please try again.',
+      )
+    }
+  }
+async function onBulkDeleteMedia(entries: Entry[]): Promise<string[]> {
+  if (entries.length === 0) return []
+
+  const confirmed = window.confirm(
+    `Permanently delete ${entries.length} selected image(s)?\n\n` +
+    'This will remove their gallery and website references, delete their files from ImageKit, and remove their media records. This action cannot be undone.',
+  )
+
+  if (!confirmed) return []
+
+  setNotice('Deleting selected images...')
+
+  const deletedIds: string[] = []
+  const failedTitles: string[] = []
+
+  // Process images individually using the existing deletion logic.
+  for (const entry of entries) {
+    try {
+      await editorialAdapter.deleteMedia(entry.id)
+      deletedIds.push(entry.id)
+    } catch {
+      failedTitles.push(entry.title)
+    }
+  }
+
+  // Remove successfully deleted images from the frontend.
+  setLoad(previous =>
+    previous.status === 'ready'
+      ? {
+          status: 'ready',
+          entries: previous.entries.filter(
+            item => !deletedIds.includes(item.id)
+          ),
+        }
+      : previous,
+  )
+
+  if (failedTitles.length === 0) {
+    setNotice(
+      `${deletedIds.length} image(s) deleted successfully.`,
+    )
+  } else {
+    setNotice(
+      `${deletedIds.length} image(s) deleted successfully. ` +
+      `${failedTitles.length} image(s) could not be deleted. ` +
+      `Please retry the remaining images.`,
+    )
+  }
+
+  return deletedIds
+}
   return <>
     <header className="editorial-header">
       <div><h1>{config.label}</h1><p>Live records from the protected DYO database.</p></div>
@@ -547,7 +855,10 @@ function Category({ kind, base }: { kind: Kind; base: string }) {
     {load.status === 'ready' && (config.singleton
       ? <EntryForm kind={kind} entry={load.entries.find(entry => entry.kind === kind)} all={load.entries} root={root} onSave={onSave} />
       : <Routes>
-        <Route index element={<EntryList kind={kind} all={load.entries} root={root} />} />
+        {/* <Route index element={<EntryList kind={kind} all={load.entries} root={root} />} /> */}
+        <Route index element={ 
+          <EntryList kind={kind} all={load.entries} root={root} onDelete={onDeleteMedia}   onBulkDelete={onBulkDeleteMedia} />}
+           />
         <Route path="new" element={<EntryForm kind={kind} all={load.entries} root={root} onSave={onSave} />} />
         <Route path=":id" element={<EntryDetail kind={kind} all={load.entries} root={root} onSave={onSave} />} />
         <Route path=":id/edit" element={<EntryDetail edit kind={kind} all={load.entries} root={root} onSave={onSave} />} />

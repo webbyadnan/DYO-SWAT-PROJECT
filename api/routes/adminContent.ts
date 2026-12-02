@@ -42,6 +42,22 @@ export function createAdminContentRouter(
     sendData(response, imageKitUploadAuthSchema.parse(gateway.createUploadAuth()))
   })
 
+  router.delete('/media/:id', asyncRoute(async (request, response) => {
+  const id = parameter(request, 'id')
+  const requestId = response.locals.requestId
+
+  if (typeof requestId !== 'string') {
+    throw new Error('Request context is missing.')
+  }
+
+  await gateway.remove(id, {
+    admin: readAuthenticatedAdmin(response.locals),
+    requestId,
+  })
+
+  sendData(response, { id })
+}))
+
   router.get('/:kind', asyncRoute(async (request, response) => {
     const kind = adminContentKindSchema.parse(parameter(request, 'kind'))
     sendData(response, adminContentListSchema.parse({ items: await gateway.list(kind) }))

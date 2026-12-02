@@ -21,7 +21,9 @@ export type AdminContentKind = z.infer<typeof adminContentKindSchema>
 
 export const adminContentPublicationSchema = z.enum(['draft', 'ready', 'published', 'archived'])
 export type AdminContentPublication = z.infer<typeof adminContentPublicationSchema>
-
+export const adminContentDeleteResultSchema = z.object({
+  id: z.string().min(1),
+})
 export const adminContentRecordSchema = z.object({
   id: z.string().min(1).max(200),
   kind: adminContentKindSchema,

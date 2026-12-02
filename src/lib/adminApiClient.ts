@@ -23,7 +23,7 @@ export class AdminApiError extends Error {
 }
 
 interface AdminRequestOptions {
-  method?: 'GET' | 'POST'
+  method?: 'GET' | 'POST' | 'DELETE' | 'PATCH' | 'PUT'
   body?: unknown
   signal?: AbortSignal
   accessToken?: string
@@ -67,17 +67,28 @@ function errorFromPayload(payload: unknown, response: Response): AdminApiError {
     : undefined
 
   let code: AdminApiErrorCode
-  if (response.status === 401 || response.status === 403 || response.status === 404 || serverCode === 'not_found') {
-    code = 'permission_denied'
-  } else if (response.status === 400 || serverCode === 'validation_failed' || serverCode === 'invalid_json') {
-    code = 'validation_failed'
-  } else if (response.status === 409 || serverCode === 'conflict' || serverCode === 'consent_required') {
-    code = 'conflict'
-  } else if (response.status >= 500 || serverCode === 'internal_error') {
-    code = 'internal_error'
-  } else {
-    code = 'network_error'
-  }
+
+if (response.status === 401 || response.status === 403) {
+  code = 'permission_denied'
+} else if (response.status === 404 || serverCode === 'not_found') {
+  code = 'invalid_response'
+} else if (
+  response.status === 400 ||
+  serverCode === 'validation_failed' ||
+  serverCode === 'invalid_json'
+) {
+  code = 'validation_failed'
+} else if (
+  response.status === 409 ||
+  serverCode === 'conflict' ||
+  serverCode === 'consent_required'
+) {
+  code = 'conflict'
+} else if (response.status >= 500 || serverCode === 'internal_error') {
+  code = 'internal_error'
+} else {
+  code = 'network_error'
+}
 
   const safeServerMessage = serverCode && safeServerCodes.has(serverCode) && serverMessage
     ? serverMessage.slice(0, 300)

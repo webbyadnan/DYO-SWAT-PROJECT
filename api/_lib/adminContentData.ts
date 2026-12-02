@@ -292,9 +292,121 @@ async function audit(input: AdminContentSave, saved: AdminContentRecord, context
 }
 
 export interface AdminContentGateway {
+  remove(id: string, context: Context): Promise<void>
   list(kind: AdminContentKind): Promise<AdminContentRecord[]>
   save(input: AdminContentSave, context: Context): Promise<AdminContentRecord>
   createUploadAuth(): ImageKitUploadAuth
+}
+// async function ensureMediaIsUnused(mediaId: string): Promise<void> {
+//   const client = getSupabaseServerClient()
+
+//   const references = await Promise.all([
+//     client.from('gallery_items').select('id').eq('media_id', mediaId).limit(1),
+//     client.from('programs').select('id').eq('cover_media_id', mediaId).limit(1),
+//     client.from('events').select('id').eq('cover_media_id', mediaId).limit(1),
+//     client.from('news_posts').select('id').eq('cover_media_id', mediaId).limit(1),
+//     client.from('projects').select('id').eq('cover_media_id', mediaId).limit(1),
+//     client.from('officers').select('id').eq('portrait_media_id', mediaId).limit(1),
+//     client.from('mentors').select('id').eq('portrait_media_id', mediaId).limit(1),
+//     client.from('gallery_albums').select('id').eq('cover_media_id', mediaId).limit(1),
+//     client.from('public_youth_profiles').select('youth_profile_id').eq('portrait_media_id', mediaId).limit(1),
+//   ])
+
+//   if (references.some(result => result.error)) {
+//     throw new Error('Unable to verify whether this media is in use.')
+//   }
+
+//   if (references.some(result => (result.data?.length ?? 0) > 0)) {
+//     throw new HttpError(
+//       409,
+//       'conflict',
+//       'This image is being used by website content or a gallery. Remove those references before deleting it.',
+//     )
+//   }
+// }
+
+async function removeMediaReferences(mediaId: string): Promise<void> {
+  const client = getSupabaseServerClient()
+
+  const results = await Promise.all([
+    // Remove gallery associations.
+    client.from('gallery_items')
+      .delete()
+      .eq('media_id', mediaId),
+
+    // Clear website content image references.
+    client.from('programs')
+      .update({ cover_media_id: null })
+      .eq('cover_media_id', mediaId),
+
+    client.from('events')
+      .update({ cover_media_id: null })
+      .eq('cover_media_id', mediaId),
+
+    client.from('news_posts')
+      .update({ cover_media_id: null })
+      .eq('cover_media_id', mediaId),
+
+    client.from('projects')
+      .update({ cover_media_id: null })
+      .eq('cover_media_id', mediaId),
+
+    client.from('officers')
+      .update({ portrait_media_id: null })
+      .eq('portrait_media_id', mediaId),
+
+    client.from('mentors')
+      .update({ portrait_media_id: null })
+      .eq('portrait_media_id', mediaId),
+
+    client.from('gallery_albums')
+      .update({ cover_media_id: null })
+      .eq('cover_media_id', mediaId),
+
+    client.from('public_youth_profiles')
+      .update({ portrait_media_id: null })
+      .eq('portrait_media_id', mediaId),
+  ])
+
+  if (results.some(result => result.error)) {
+    throw new Error('Unable to remove existing media references.')
+  }
+}
+
+async function deleteImageKitFile(fileId: string): Promise<void> {
+  if (!fileId.trim()) {
+    throw new HttpError(
+      400,
+      'validation_failed',
+      'The media record does not contain a valid ImageKit file ID.',
+    )
+  }
+
+  const environment = readImageKitServerEnvironment()
+  const authorization = Buffer
+    .from(`${environment.IMAGEKIT_PRIVATE_KEY}:`)
+    .toString('base64')
+
+  const response = await fetch(
+    `https://api.imagekit.io/v1/files/${encodeURIComponent(fileId)}`,
+    {
+      method: 'DELETE',
+      headers: {
+        Authorization: `Basic ${authorization}`,
+      },
+    },
+  )
+
+  // A file already missing from ImageKit can still be cleaned up in Supabase.
+  if (response.status === 404) return
+
+  if (!response.ok) {
+    throw new HttpError(
+      502,
+      'upstream_error',
+      'ImageKit could not delete this file. The media record has not been removed.',
+    )
+  }
 }
 
 export const adminContentGateway: AdminContentGateway = {
@@ -543,7 +655,104 @@ export const adminContentGateway: AdminContentGateway = {
     await audit(input, saved, context)
     return saved
   },
+//   async remove(id, context) {
 
+
+//   const client = getSupabaseServerClient()
+
+//   const result = await client
+//     .from('media_assets')
+//     .select('*')
+//     .eq('id', id)
+//     .maybeSingle()
+
+//   if (result.error) {
+//     throw new Error('Unable to retrieve the media record.')
+//   }
+
+//   if (!result.data) {
+//     throw new HttpError(404, 'not_found', 'This media item no longer exists.')
+//   }
+
+//   const media = result.data
+
+//   // Do not delete an image that is still used elsewhere.
+//   await ensureMediaIsUnused(media.id)
+
+//   // Delete the ImageKit file using the server-only private key.
+//   await deleteImageKitFile(media.imagekit_file_id)
+
+//   // Remove the database record after the ImageKit request succeeds.
+//   const deletion = await client
+//     .from('media_assets')
+//     .delete()
+//     .eq('id', media.id)
+
+//   if (deletion.error) {
+//     throw new Error('The ImageKit file was deleted, but the media record could not be removed from the database.')
+//   }
+
+//   await writeAuditEvent(context.admin.userId, {
+//     action: 'admin_media.deleted',
+//     entityType: 'assets',
+//     entityId: media.id,
+//     requestId: context.requestId,
+//     beforeSummary: {
+//       title: media.file_name,
+//       url: media.url,
+//     },
+//   })
+// },
+async remove(id, context) {
+  const client = getSupabaseServerClient()
+
+  // Find the media record.
+  const result = await client
+    .from('media_assets')
+    .select('*')
+    .eq('id', id)
+    .maybeSingle()
+
+  if (result.error) {
+    throw new Error('Unable to retrieve the media record.')
+  }
+
+  if (!result.data) {
+    throw new HttpError(404, 'not_found', 'This media item no longer exists.')
+  }
+
+  const media = result.data
+
+  // Automatically remove all gallery and website references.
+  await removeMediaReferences(media.id)
+
+  // Delete the original file from ImageKit.
+  await deleteImageKitFile(media.imagekit_file_id)
+
+  // Delete the media database record.
+  const deletion = await client
+    .from('media_assets')
+    .delete()
+    .eq('id', media.id)
+
+  if (deletion.error) {
+    throw new Error(
+      'The ImageKit file was deleted, but the media record could not be removed from the database.',
+    )
+  }
+
+  // Record the deletion in the audit log.
+  await writeAuditEvent(context.admin.userId, {
+    action: 'admin_media.deleted',
+    entityType: 'assets',
+    entityId: media.id,
+    requestId: context.requestId,
+    beforeSummary: {
+      title: media.file_name,
+      url: media.url,
+    },
+  })
+},
   createUploadAuth() {
     return createImageKitUploadAuthentication(readImageKitServerEnvironment())
   },

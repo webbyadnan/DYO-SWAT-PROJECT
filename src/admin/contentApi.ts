@@ -8,8 +8,21 @@ import {
   type AdminContentSave,
   type ImageKitUploadAuth,
   type ImageKitUploadResult,
+  adminContentDeleteResultSchema
 } from '../../shared/adminContentApi'
 import { requestAdminApi } from '../lib/adminApiClient'
+// Keep your existing imports and functions.
+
+
+
+
+export function deleteAdminMedia(id: string): Promise<{ id: string }> {
+  return requestAdminApi(
+    `/content/media/${encodeURIComponent(id)}`,
+    adminContentDeleteResultSchema,
+    { method: 'DELETE' },
+  )
+}
 
 export async function listAdminContent(kind: AdminContentKind): Promise<AdminContentRecord[]> {
   const result = await requestAdminApi(`/content/${kind}`, adminContentListSchema)
