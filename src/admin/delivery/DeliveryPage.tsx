@@ -5,6 +5,7 @@ import {
   type DeliveryKind, type DeliveryRecord, type Publication,
 } from './deliveryData'
 import AdminPageSkeleton from '../components/AdminPageSkeleton'
+import AdminRecordModal from '../components/AdminRecordModal'
 import { listAdminContent } from '../contentApi'
 import './DeliveryPage.css'
 
@@ -21,7 +22,14 @@ function Status({ publication }: { publication: Publication }) {
   return <span className="ops-status delivery-status" data-status={publication}>{publicationLabels[publication]}</span>
 }
 
-function RecordList({ kind, data, root }: { kind: DeliveryKind; data: WorkspaceData; root: string }) {
+function RecordList({ kind, data, root, modal, onOpen, onEdit }: {
+  kind: DeliveryKind
+  data: WorkspaceData
+  root: string
+  modal?: boolean
+  onOpen?: (record: RecordData) => void
+  onEdit?: (record: RecordData) => void
+}) {
   const [query, setQuery] = useState('')
   const [publication, setPublication] = useState('')
   const [filter, setFilter] = useState('')
@@ -58,14 +66,47 @@ function RecordList({ kind, data, root }: { kind: DeliveryKind; data: WorkspaceD
     {records.length ? <div className="ops-table-wrap"><table className="ops-table">
       <thead><tr><th scope="col">Title</th><th scope="col">{filterLabel[kind]}</th><th scope="col">Publication</th><th scope="col">Actions</th></tr></thead>
       <tbody>{records.map(record => <tr key={record.id}>
-        <td data-label="Title"><Link to={`${root}/${record.id}`}>{record.title}</Link></td>
+        <td data-label="Title">{modal
+          ? <button className="delivery-record-link" type="button" onClick={() => onOpen?.(record)}>{record.title}</button>
+          : <Link to={`${root}/${record.id}`}>{record.title}</Link>}</td>
         <td data-label={filterLabel[kind]}>{(kind === 'batches' ? programName(record.fields[key] ?? '') : record.fields[key]) || '—'}</td>
         <td data-label="Publication"><Status publication={record.publication} /></td>
-        <td data-label="Actions"><Link aria-label={`Edit ${record.title}`} to={`${root}/${record.id}/edit`}>Edit</Link></td>
+        <td data-label="Actions">{modal
+          ? <button className="delivery-record-link" type="button" aria-label={`Edit ${record.title}`} onClick={() => onEdit?.(record)}>Edit</button>
+          : <Link aria-label={`Edit ${record.title}`} to={`${root}/${record.id}/edit`}>Edit</Link>}</td>
       </tr>)}</tbody>
     </table></div> : <p>{data.records.length ? 'No records match your search or filters.' : 'No records yet. Create a record to get started.'}</p>}
   </section>
 }
+
+const modalKinds: DeliveryKind[] = ['opportunities', 'events']
+
+function editorStepFor(kind: DeliveryKind, name: string): number {
+  if (kind === 'opportunities') {
+    if (['title', 'publication', 'description', 'category', 'organizer'].includes(name)) return 0
+    if (['eligibility', 'minAge', 'maxAge', 'gender', 'location', 'seats', 'deadline', 'applicationState'].includes(name)) return 1
+    return 2
+  }
+  if (kind === 'events') {
+    if (['title', 'publication', 'description', 'venue', 'map', 'start', 'end'].includes(name)) return 0
+    if (['capacity', 'registration', 'partners', 'attendance'].includes(name)) return 1
+    return 2
+  }
+  return 0
+}
+
+const editorStepCopy = {
+  opportunities: [
+    ['Basic information', 'Add the public title, description and organizer.'],
+    ['Eligibility & availability', 'Set who can apply, location, seats and deadline.'],
+    ['Application & image', 'Add requirements and choose the public card cover.'],
+  ],
+  events: [
+    ['Event information', 'Add the public description, venue and schedule.'],
+    ['Registration & attendance', 'Set capacity, registration and partner information.'],
+    ['Report & image', 'Add the report, gallery and public cover image.'],
+  ],
+} as const
 
 function validate(kind: DeliveryKind, record: RecordData, programs: WorkspaceData['programs']) {
   const errors: Record<string, string> = {}
@@ -92,18 +133,23 @@ function validate(kind: DeliveryKind, record: RecordData, programs: WorkspaceDat
   return errors
 }
 
-function Editor({ kind, record, data, root, onSave }: {
+function Editor({ kind, record, data, root, onSave, onCancel }: {
   kind: DeliveryKind
   record?: RecordData
   data: WorkspaceData
   root: string
   onSave: (record: RecordData) => void
+  onCancel?: () => void
 }) {
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [saving, setSaving] = useState(false)
   const [failed, setFailed] = useState(false)
+  const [step, setStep] = useState(0)
+  const [selectedAssetId, setSelectedAssetId] = useState(record?.fields.coverMediaId ?? '')
   const config = deliveryConfig[kind]
   const [searchParams] = useSearchParams()
+  const isStepped = modalKinds.includes(kind)
+  const steps = kind === 'opportunities' || kind === 'events' ? editorStepCopy[kind] : null
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -124,8 +170,9 @@ function Editor({ kind, record, data, root, onSave }: {
     setFailed(false)
     const first = Object.keys(problems)[0]
     if (first) {
+      if (isStepped) setStep(editorStepFor(kind, first))
       const control = form.elements.namedItem(first)
-      if (control instanceof HTMLElement) control.focus()
+      if (control instanceof HTMLElement) window.requestAnimationFrame(() => control.focus())
       return
     }
     if (next.publication === 'archived' && record?.publication !== 'archived'
@@ -151,43 +198,56 @@ function Editor({ kind, record, data, root, onSave }: {
     return errors[name] && <small className="delivery-error" id={`delivery-error-${name}`}>{errors[name]}</small>
   }
 
-  return <form className="ops-panel delivery-panel" onSubmit={submit} noValidate>
-    <h2>{record ? 'Edit' : 'Create'} {config.singular}</h2>
+  const fieldControl = (field: (typeof config.fields)[number]) => {
+    const defaultValue = record?.fields[field.name] ?? (!record && field.name === 'programId' ? searchParams.get('program') ?? undefined : undefined)
+    const props = inputProps(field.name, defaultValue, field.required)
+    const options = field.name === 'programId'
+      ? data.programs.map(program => ({ value: program.id, label: program.title }))
+      : field.type === 'asset'
+        ? data.assets.map(asset => ({ value: asset.id, label: asset.title }))
+        : field.options?.map(value => ({ value, label: value }))
+    const selectedAsset = field.type === 'asset' ? data.assets.find(asset => asset.id === selectedAssetId) : undefined
+    return <div key={field.name} className={field.type === 'textarea' ? 'delivery-wide' : undefined}>
+      <label>{field.label}
+        {options ? <select {...props} onChange={field.type === 'asset' ? event => setSelectedAssetId(event.target.value) : undefined}>
+          <option value="">Select</option>
+          {options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+        </select> : field.type === 'textarea' ? <textarea {...props} />
+          : <input {...props} type={field.type ?? 'text'} min={field.type === 'number' ? 0 : undefined} />}
+      </label>
+      {field.type === 'asset' && <div className="delivery-image-preview">
+        {selectedAsset ? <><img src={selectedAsset.url} alt="" /><span><strong>{selectedAsset.title}</strong><small>This image will appear on the public card.</small></span></> : <span><strong>No cover selected</strong><small>Choose a published image from the Media Library.</small></span>}
+      </div>}
+      {issue(field.name)}
+    </div>
+  }
+
+  return <form className={`ops-panel delivery-panel${isStepped ? ' delivery-panel--stepped' : ''}`} onSubmit={submit} noValidate>
+    <header className="delivery-editor-head"><div><p className="ops-eyebrow">{record ? 'Edit record' : 'New record'}</p><h2>{record ? 'Edit' : 'Create'} {config.singular}</h2></div>{isStepped && <span>Step {step + 1} of 3</span>}</header>
+    {steps && <div className="delivery-stepper" aria-label="Form progress">{steps.map(([title], index) => <button key={title} type="button" data-active={index === step || undefined} data-complete={index < step || undefined} aria-current={index === step ? 'step' : undefined} onClick={() => setStep(index)}><span>{index + 1}</span>{title}</button>)}</div>}
+    {steps && <div className="delivery-step-intro"><strong>{steps[step]?.[0]}</strong><p>{steps[step]?.[1]}</p></div>}
     {Object.keys(errors).length > 0 && <p role="alert" className="delivery-error">Correct the highlighted fields before saving.</p>}
     {failed && <p role="alert" className="delivery-error">The record could not be saved. Try again.</p>}
     {kind === 'batches' && data.programs.length === 0 && <p>Create a training program before adding a batch.</p>}
     <fieldset disabled={saving} className="delivery-form">
-      <legend>Record details</legend>
-      <div><label>Title<input {...inputProps('title', record?.title, true)} /></label>{issue('title')}</div>
-      <label>Publication<select name="publication" defaultValue={record?.publication ?? 'draft'}>
-        {Object.entries(publicationLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-      </select></label>
-      <div className="delivery-wide"><label>Description<textarea {...inputProps('description', record?.description, true)} /></label>{issue('description')}</div>
-      {config.fields.map(field => {
-        const defaultValue = record?.fields[field.name] ?? (!record && field.name === 'programId' ? searchParams.get('program') ?? undefined : undefined)
-        const props = inputProps(field.name, defaultValue, field.required)
-        const options = field.name === 'programId'
-          ? data.programs.map(program => ({ value: program.id, label: program.title }))
-          : field.type === 'asset'
-            ? data.assets.map(asset => ({ value: asset.id, label: asset.title }))
-          : field.options?.map(value => ({ value, label: value }))
-        return <div key={field.name} className={field.type === 'textarea' ? 'delivery-wide' : undefined}>
-          <label>{field.label}
-            {options ? <select {...props}>
-              <option value="">Select</option>
-              {options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
-            </select> : field.type === 'textarea' ? <textarea {...props} />
-              : <input {...props} type={field.type ?? 'text'} min={field.type === 'number' ? 0 : undefined} />}
-          </label>
-          {issue(field.name)}
-        </div>
-      })}
+      <legend className="sr-only">Record details</legend>
+      {(!isStepped || step === 0) && <>
+        <div><label>Title<input {...inputProps('title', record?.title, true)} /></label>{issue('title')}</div>
+        <label>Publication<select name="publication" defaultValue={record?.publication ?? 'draft'}>
+          {Object.entries(publicationLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+        </select></label>
+        <div className="delivery-wide"><label>Description<textarea {...inputProps('description', record?.description, true)} /></label>{issue('description')}</div>
+      </>}
+      {config.fields.map(field => <div key={field.name} className={isStepped && editorStepFor(kind, field.name) !== step ? 'delivery-step-hidden' : undefined}>{fieldControl(field)}</div>)}
     </fieldset>
     <div className="ops-actions delivery-actions">
-      <button className="ops-button ops-button--primary" type="submit" disabled={saving || (kind === 'batches' && !data.programs.length)}>
-        {saving ? 'Saving…' : 'Save record'}
-      </button>
-      <Link to={record ? `${root}/${record.id}` : root}>Cancel</Link>
+      {isStepped && step > 0 && <button className="ops-button ops-button--secondary" type="button" disabled={saving} onClick={() => setStep(current => current - 1)}>Back</button>}
+      {isStepped && step < 2
+        ? <button className="ops-button ops-button--primary" type="button" disabled={saving} onClick={() => setStep(current => current + 1)}>Continue</button>
+        : <button className="ops-button ops-button--primary" type="submit" disabled={saving || (kind === 'batches' && !data.programs.length)}>{saving ? 'Saving…' : 'Save record'}</button>}
+      {onCancel
+        ? <button className="delivery-cancel" type="button" disabled={saving} onClick={onCancel}>Cancel</button>
+        : <Link to={record ? `${root}/${record.id}` : root}>Cancel</Link>}
     </div>
   </form>
 }
@@ -203,11 +263,23 @@ function RecordRoute({ kind, data, root, canEdit, onSave }: {
   const record = data.records.find(item => item.id === id)
   if (!record) return <section className="ops-panel delivery-panel"><h2>Record not found</h2><Link to={root}>Return to records</Link></section>
   if (canEdit) return <Editor key={record.id} kind={kind} data={data} record={record} root={root} onSave={onSave} />
+  return <RecordDetail kind={kind} data={data} record={record} root={root} />
+}
+
+function RecordDetail({ kind, data, record, root, onEdit }: {
+  kind: DeliveryKind
+  data: WorkspaceData
+  record: RecordData
+  root: string
+  onEdit?: () => void
+}) {
   const related = data.batches.filter(batch => batch.fields.programId === record.id)
   const deliveryRoot = root.slice(0, root.lastIndexOf('/'))
 
   return <section className="ops-panel delivery-panel">
-    <div className="delivery-heading"><h2>{record.title}</h2><Link to={`${root}/${record.id}/edit`}>Edit record</Link></div>
+    <div className="delivery-heading"><h2>{record.title}</h2>{onEdit
+      ? <button className="delivery-record-link" type="button" onClick={onEdit}>Edit record</button>
+      : <Link to={`${root}/${record.id}/edit`}>Edit record</Link>}</div>
     <Status publication={record.publication} />
     <p className="delivery-value">{record.description}</p>
     <dl className="delivery-details">
@@ -234,8 +306,10 @@ function Workspace({ kind, base }: { kind: DeliveryKind; base: string }) {
   const [load, setLoad] = useState<LoadState>({ status: 'loading' })
   const [attempt, setAttempt] = useState(0)
   const [notice, setNotice] = useState('')
+  const [modal, setModal] = useState<{ mode: 'create' | 'detail' | 'edit'; record?: RecordData } | null>(null)
   const navigate = useNavigate()
   const root = `${base}/${kind}`
+  const usesModal = modalKinds.includes(kind)
 
   useEffect(() => {
     let active = true
@@ -256,15 +330,16 @@ function Workspace({ kind, base }: { kind: DeliveryKind; base: string }) {
       return { status: 'ready', data: { ...previous.data, records: [...previous.data.records.filter(item => item.id !== record.id), record] } }
     })
     setNotice(`${record.title} was saved.`)
-    void navigate(`${root}/${record.id}`, { replace: true })
+    if (usesModal) setModal(null)
+    else void navigate(`${root}/${record.id}`, { replace: true })
   }
 
   return <>
     <header className="ops-section-head delivery-heading">
       <div><h1>{deliveryConfig[kind].label}</h1><p>Create and edit the public cards, details, publication state and images shown on the website.</p></div>
-      <Link className="ops-button ops-button--primary" to={`${root}/new`} onClick={() => setNotice('')}>
-        Create {deliveryConfig[kind].singular}
-      </Link>
+      {usesModal
+        ? <button className="ops-button ops-button--primary" type="button" onClick={() => { setNotice(''); setModal({ mode: 'create' }) }}>Create {deliveryConfig[kind].singular}</button>
+        : <Link className="ops-button ops-button--primary" to={`${root}/new`} onClick={() => setNotice('')}>Create {deliveryConfig[kind].singular}</Link>}
     </header>
     {notice && <p className="delivery-notice"><span role="status">{notice}</span> <button type="button" onClick={() => setNotice('')}>Dismiss</button></p>}
     {load.status === 'loading' && <AdminPageSkeleton />}
@@ -272,13 +347,20 @@ function Workspace({ kind, base }: { kind: DeliveryKind; base: string }) {
       setLoad({ status: 'loading' })
       setAttempt(value => value + 1)
     }}>Retry</button></div>}
-    {load.status === 'ready' && <Routes>
+    {load.status === 'ready' && (usesModal ? <>
+      <RecordList kind={kind} data={load.data} root={root} modal onOpen={record => setModal({ mode: 'detail', record })} onEdit={record => setModal({ mode: 'edit', record })} />
+      {modal && <AdminRecordModal title={`${modal.mode === 'create' ? 'Create' : modal.mode === 'edit' ? 'Edit' : 'View'} ${deliveryConfig[kind].singular}`} onClose={() => setModal(null)}>
+        {modal.mode === 'detail' && modal.record
+          ? <RecordDetail kind={kind} data={load.data} record={modal.record} root={root} onEdit={() => setModal({ mode: 'edit', record: modal.record })} />
+          : <Editor key={modal.record?.id ?? 'new'} kind={kind} data={load.data} record={modal.record} root={root} onSave={onSave} onCancel={() => setModal(null)} />}
+      </AdminRecordModal>}
+    </> : <Routes>
       <Route index element={<RecordList kind={kind} data={load.data} root={root} />} />
       <Route path="new" element={<Editor kind={kind} data={load.data} root={root} onSave={onSave} />} />
       <Route path=":id" element={<RecordRoute kind={kind} data={load.data} root={root} onSave={onSave} />} />
       <Route path=":id/edit" element={<RecordRoute canEdit kind={kind} data={load.data} root={root} onSave={onSave} />} />
       <Route path="*" element={<p>Page not found. <Link to={root}>Return to records</Link></p>} />
-    </Routes>}
+    </Routes>)}
   </>
 }
 

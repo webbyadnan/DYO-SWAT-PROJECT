@@ -2,6 +2,19 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 2026-12-03 - Opportunity and event modal workflows
+
+**Owner:** Codex / Integration owner
+**Branch:** `codex/admin-inner-ui-polish`
+**Status:** complete locally; not pushed
+
+- Replaced Opportunity and Event create/edit route transitions with centered dialogs that preserve the list, filters, sidebar and URL behind them. Clicking a record title opens its details in the same dialog and Edit transitions inside the dialog.
+- Split both editors into three concise steps. Opportunity steps cover basic information, eligibility/availability and application/image; Event steps cover event information, registration/attendance and report/image.
+- Added a clear cover-image selector state with an immediate thumbnail/name preview from published Media Library assets.
+- Intentionally left Training programs and Program batches on their existing routes until the client provides the dedicated training-program requirements.
+- Authenticated browser checks passed for Opportunity create/edit and Event create on desktop. At 390 x 844 the dialog remains within the viewport with no horizontal overflow; no console errors were observed.
+- `npm run typecheck`, `npm run build` and `git diff --check` pass.
+
 ## 2026-12-03 - Dynamic homepage, public card media and protected contact completion
 
 **Owner:** Codex / Integration owner
