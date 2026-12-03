@@ -757,11 +757,14 @@ body:has(.ops-shell) .ops-confirm p { color: #4d5752; font-size: .84rem; }
 .ops-notification-center { position: relative; display: grid; }
 .ops-notification-backdrop { position: fixed; inset: 72px 0 0 282px; z-index: 64; border: 0; background: rgba(31, 35, 33, .18); backdrop-filter: blur(1px); }
 .ops-notification-panel {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
   position: fixed;
   top: 62px;
   right: clamp(14px, 3vw, 42px);
   z-index: 80;
-  width: min(440px, calc(100vw - 28px));
+  width: min(410px, calc(100vw - 28px));
+  height: min(560px, calc(100dvh - 82px));
   overflow: hidden;
   border: 1px solid #d3cdc2;
   border-radius: 12px;
@@ -785,7 +788,7 @@ body:has(.ops-shell) .ops-confirm p { color: #4d5752; font-size: .84rem; }
 .ops-notification-progress { position: relative; display: grid; min-height: 180px; place-items: center; align-content: center; gap: 13px; color: #727a76; font-size: .76rem; }
 .ops-notification-progress > span { width: 52px; height: 4px; overflow: hidden; border-radius: 99px; background: linear-gradient(90deg, var(--teal) 0 45%, #d8d2c7 45%); animation: notification-pulse .8s ease-in-out infinite alternate; }
 @keyframes notification-pulse { to { opacity: .45; transform: scaleX(.75); } }
-.ops-notification-list { max-height: 390px; overflow-y: auto; }
+.ops-notification-list { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
 .ops-notification-list > button { display: grid; width: 100%; grid-template-columns: 38px minmax(0,1fr) auto; align-items: center; gap: 11px; border: 0; border-bottom: 1px solid #e5dfd5; background: transparent; padding: 14px 16px; text-align: left; cursor: pointer; }
 .ops-notification-list > button:hover { background: #f7f2e9; }
 .ops-notification-list__icon { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 8px; background: var(--teal-soft); color: var(--teal-dark); }
@@ -805,7 +808,7 @@ body:has(.ops-shell) .ops-confirm p { color: #4d5752; font-size: .84rem; }
 .ops-notification-error p { max-width: 310px; margin: 0; font-size: .72rem; line-height: 1.5; }
 .ops-notification-error > svg { color: #a76620; }
 .ops-notification-error button { display: inline-flex; min-height: 38px; align-items: center; gap: 6px; border: 1px solid #d3cdc2; border-radius: 7px; background: #fff; color: var(--teal-dark); padding: 0 11px; font-size: .7rem; font-weight: 750; cursor: pointer; }
-.ops-notification-panel footer { border-top: 1px solid #ddd7cc; background: #f5f0e7; padding: 10px; }
+.ops-notification-panel footer { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; border-top: 1px solid #ddd7cc; background: #f5f0e7; padding: 10px; }
 .ops-notification-panel footer button { display: flex; width: 100%; min-height: 42px; align-items: center; justify-content: space-between; border: 0; border-radius: 7px; background: var(--teal-dark); color: #fff; padding: 0 13px; font-size: .75rem; font-weight: 750; cursor: pointer; }
 
 @media (max-width: 1180px) {
@@ -855,8 +858,7 @@ body:has(.ops-shell) .ops-confirm p { color: #4d5752; font-size: .84rem; }
   .editorial-nav { margin-inline: -4px; }
   .delivery-panel,
   .editorial-panel { padding: 18px 16px; }
-  .ops-notification-panel { top: 60px; right: 8px; width: calc(100vw - 16px); max-height: calc(100vh - 70px); }
-  .ops-notification-list { max-height: min(390px, 44vh); }
+  .ops-notification-panel { top: 60px; right: 8px; width: calc(100vw - 16px); height: min(540px, calc(100dvh - 70px)); }
 }
 
 @media (prefers-reduced-motion: reduce) {

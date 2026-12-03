@@ -17,6 +17,7 @@ const contactSubjects = [
 const subjectOptions = contactSubjects.map((label) => ({ label, value: label }))
 
 export default function ContactForm() {
+  const [step, setStep] = useState(0)
   const [reference, setReference] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
@@ -44,6 +45,7 @@ export default function ContactForm() {
       })
       setReference(receipt.referenceNumber)
       form.reset()
+      setStep(0)
     } catch (submissionError) {
       if (submissionError instanceof PublicSubmissionError) {
         setError(submissionError.message)
@@ -62,6 +64,8 @@ export default function ContactForm() {
   return (
     <form className="form-shell form-shell--readable form-shell--card" onSubmit={handleSubmit}>
       <FormStepper
+        step={step}
+        onStepChange={setStep}
         steps={[
           {
             shortTitle: 'Contact',

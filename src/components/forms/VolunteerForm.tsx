@@ -21,6 +21,7 @@ import DatePickerField from './DatePickerField'
 import FormStepper from './FormStepper'
 
 export default function VolunteerForm() {
+  const [step, setStep] = useState(0)
   const [reference, setReference] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
@@ -50,6 +51,7 @@ export default function VolunteerForm() {
       })
       setReference(receipt.referenceNumber)
       form.reset()
+      setStep(0)
     } catch (submissionError) {
       if (submissionError instanceof PublicSubmissionError) {
         setError(submissionError.message)
@@ -68,6 +70,8 @@ export default function VolunteerForm() {
   return (
     <form className="form-shell form-shell--readable" onSubmit={handleSubmit}>
       <FormStepper
+        step={step}
+        onStepChange={setStep}
         steps={[
           {
             shortTitle: 'About you',
@@ -83,7 +87,7 @@ export default function VolunteerForm() {
             shortTitle: 'Interests',
             title: 'Volunteer interests',
             description: 'Choose every area where you would like to contribute.',
-            content: <CheckboxGroup name="interests" options={volunteerInterestOptions} ariaLabel="Areas of interest" />,
+            content: <CheckboxGroup name="interests" options={volunteerInterestOptions} ariaLabel="Areas of interest" minimumOne />,
           },
           {
             shortTitle: 'Submit',

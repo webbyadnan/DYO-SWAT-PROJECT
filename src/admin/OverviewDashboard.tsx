@@ -14,6 +14,8 @@ import { useNavigate } from 'react-router-dom'
 import type { AdminContentRecord } from '../../shared/adminContentApi'
 import { listAdminContent } from './contentApi'
 import AdminPageSkeleton from './components/AdminPageSkeleton'
+import { listOperations } from './operations/operationsAdapter'
+import { getStatusMeta as getOperationStatusMeta, type OperationRecord } from './operations/operationsTypes'
 import { listReviews } from './reviews/reviewAdapter'
 import {
   getStatusMeta,
@@ -42,6 +44,7 @@ interface DashboardData {
   pendingApplications: number
   pendingYouthProfiles: number
   pendingVolunteers: number
+  pendingContactMessages: number
   queue: DashboardQueueItem[]
   deadlines: Array<{ title: string; label: string; date: Date; path: AdminSectionSlug }>
 }
@@ -84,11 +87,26 @@ function toQueueItem(record: ReviewRecord): DashboardQueueItem {
   }
 }
 
+function operationToQueueItem(record: OperationRecord): DashboardQueueItem {
+  const status = getOperationStatusMeta(record.status)
+  return {
+    id: record.id,
+    path: 'contact-messages',
+    reference: record.reference,
+    applicantName: record.requesterName,
+    subject: record.subject,
+    submittedAt: new Date(record.submittedAt),
+    statusLabel: status.label,
+    statusTone: status.tone,
+  }
+}
+
 async function loadDashboard(): Promise<DashboardData> {
-  const [applications, youthProfiles, volunteers, programs, events, opportunities] = await Promise.all([
+  const [applications, youthProfiles, volunteers, contactMessages, programs, events, opportunities] = await Promise.all([
     listReviews({ kind: 'application', page: 1, pageSize: 100 }),
     listReviews({ kind: 'youth-profile', page: 1, pageSize: 100 }),
     listReviews({ kind: 'volunteer', page: 1, pageSize: 100 }),
+    listOperations({ kind: 'contact-message', page: 1, pageSize: 100 }),
     listAdminContent('programs'),
     listAdminContent('events'),
     listAdminContent('opportunities'),
@@ -104,8 +122,10 @@ async function loadDashboard(): Promise<DashboardData> {
     .slice(0, 4)
     .map(item => ({ title: item.record.title, label: item.label, date: item.date, path: 'programs-events' as const }))
   const reviewRecords = [...applications.items, ...youthProfiles.items, ...volunteers.items]
-  const queue = reviewRecords
-    .map(toQueueItem)
+  const queue = [
+    ...reviewRecords.map(toQueueItem),
+    ...contactMessages.items.map(operationToQueueItem),
+  ]
     .filter(item => !Number.isNaN(item.submittedAt.getTime()))
     .sort((first, second) => second.submittedAt.getTime() - first.submittedAt.getTime())
     .slice(0, 5)
@@ -121,6 +141,7 @@ async function loadDashboard(): Promise<DashboardData> {
     pendingApplications: applications.items.filter(record => record.status === 'received' || record.status === 'under_review').length,
     pendingYouthProfiles: youthProfiles.items.filter(record => record.status === 'private_submitted' || record.status === 'under_review' || record.status === 'consent_pending').length,
     pendingVolunteers: volunteers.items.filter(record => record.status === 'received' || record.status === 'under_review').length,
+    pendingContactMessages: contactMessages.items.filter(record => record.status === 'received' || record.status === 'under_review').length,
     queue,
     deadlines,
   }
@@ -194,12 +215,13 @@ export default function OverviewDashboard({ base }: { base: string }) {
           <button type="button" onClick={() => goTo('applications')}><FileCheck2 size={20} /><span><strong>{state.data.pendingApplications}</strong> applications pending review</span><ArrowRight size={17} /></button>
           <button type="button" onClick={() => goTo('youth')}><Users size={20} /><span><strong>{state.data.pendingYouthProfiles}</strong> youth profiles need verification</span><ArrowRight size={17} /></button>
           <button type="button" onClick={() => goTo('volunteers')}><HeartHandshake size={20} /><span><strong>{state.data.pendingVolunteers}</strong> volunteer records pending</span><ArrowRight size={17} /></button>
+          <button type="button" onClick={() => goTo('contact-messages')}><FileCheck2 size={20} /><span><strong>{state.data.pendingContactMessages}</strong> contact messages awaiting review</span><ArrowRight size={17} /></button>
         </aside>
       </section>
 
       <section className="service-dashboard__work-grid">
         <article className="service-queue">
-          <div className="service-section-head"><div><span className="ops-kicker">Latest submissions</span><h2>Review queue</h2></div><button className="ops-link" type="button" onClick={() => goTo('applications')}>View applications <ArrowRight size={16} /></button></div>
+          <div className="service-section-head"><div><span className="ops-kicker">Latest submissions</span><h2>Review queue</h2></div><button className="ops-link" type="button" onClick={() => goTo('contact-messages')}>View contact messages <ArrowRight size={16} /></button></div>
           {state.data.queue.length ? <div className="service-queue__table-wrap"><table className="service-queue__table"><thead><tr><th>Reference</th><th>Applicant</th><th>Program / service</th><th>Submitted</th><th>Status</th><th><span className="ops-visually-hidden">Action</span></th></tr></thead><tbody>{state.data.queue.map(item => <tr key={`${item.path}-${item.id}`}><td><code>{item.reference}</code></td><td><strong>{item.applicantName}</strong></td><td>{item.subject}</td><td>{item.submittedAt.toLocaleDateString('en-PK', { day: '2-digit', month: 'short', year: 'numeric' })}</td><td><span className="service-status" data-tone={item.statusTone}>{item.statusLabel}</span></td><td><button type="button" aria-label={`Open ${item.reference}`} onClick={() => openRecord(item)}><ArrowRight size={17} /></button></td></tr>)}</tbody></table></div> : <div className="service-empty"><FileCheck2 size={24} /><p>No submissions are currently waiting in the review queue.</p></div>}
         </article>
 

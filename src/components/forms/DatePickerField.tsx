@@ -75,7 +75,7 @@ export default function DatePickerField({ label, name, required, min, max, hint 
 
   return (
     <label className="field-label date-picker" ref={wrapperRef}>
-      <span>{label}</span>
+      <span>{label}{required ? <span className="field-required" aria-hidden="true">*</span> : null}</span>
       <input
         className="date-picker__validity"
         name={name}

@@ -2,6 +2,32 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 2026-12-03 - Public form completion and contact activity
+
+**Owner:** Codex / Integration owner
+**Branch:** `codex/admin-inner-ui-polish`
+**Status:** complete locally; not pushed
+
+- Reset Contact, Opportunity Apply, Volunteer and Appointment forms to Step 1 after a successful submission while preserving the server-issued confirmation/reference; Talent Registry already used this behavior.
+- Removed the conflicting Radix item-close handler that prevented reliable Talent Registry gender selection and added a shared visible asterisk to required text, select, textarea, date and checkbox controls.
+- Added live contact messages to the Overview Latest submissions / Review queue and Needs attention panel. The top bell now combines recent contact requests with delivery activity and refreshes whenever it is reopened.
+- Reduced the notification center to a viewport-safe fixed height with an independently scrolling activity list and persistent header, summary and action footer.
+- Browser checks confirmed Talent Registry gender selection, required markers, a mocked successful Contact submission returning to Step 1 with its reference visible, live contact records in both the bell and Overview queue, and a 374 x 540 mobile notification panel contained within a 390 x 844 viewport with an internal scrollbar.
+- `npm run typecheck` and `npm run build` pass; no browser console errors were observed.
+
+## 2026-12-03 - Visual media selection and inline upload
+
+**Owner:** Codex / Integration owner
+**Branch:** `codex/admin-inner-ui-polish`
+**Status:** complete locally; not pushed
+
+- Replaced the Opportunity/Event cover-image name dropdown with a searchable thumbnail grid sourced from published Media Library images, so administrators no longer need to remember filenames.
+- Added an inline upload panel with image file, saved name, alt text and credit fields plus progress feedback. Uploads use the existing server-signed ImageKit flow, save as a published media asset and become selected immediately.
+- Added selected-image thumbnail/name feedback, an accessible X removal action and a live public-card preview using the current title, description, category/status, location/venue and cover.
+- Kept the full Media Library manager intact for album, caption and broader metadata workflows. No test upload was persisted during browser verification.
+- Authenticated desktop checks passed for search, thumbnail selection, removal, upload controls and preview. At 390 x 844 the dialog, picker and page have no horizontal overflow; no console errors were observed after network recovery.
+- `npm run typecheck`, `npm run build` and `git diff --check` pass.
+
 ## 2026-12-03 - Opportunity and event modal workflows
 
 **Owner:** Codex / Integration owner

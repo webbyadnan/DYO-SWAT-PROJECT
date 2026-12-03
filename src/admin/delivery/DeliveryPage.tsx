@@ -1,20 +1,22 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from 'react'
 import { Link, NavLink, Route, Routes, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { ImagePlus, Search, UploadCloud, X } from 'lucide-react'
 import {
   deliveryAdapters, deliveryConfig, deliveryKinds, publicationLabels,
   type DeliveryKind, type DeliveryRecord, type Publication,
 } from './deliveryData'
 import AdminPageSkeleton from '../components/AdminPageSkeleton'
 import AdminRecordModal from '../components/AdminRecordModal'
-import { listAdminContent } from '../contentApi'
+import { listAdminContent, saveAdminContent, uploadImageKitFile } from '../contentApi'
 import './DeliveryPage.css'
 
 type RecordData = DeliveryRecord<DeliveryKind>
+type DeliveryAsset = { id: string; title: string; url: string }
 type WorkspaceData = {
   records: RecordData[]
   programs: DeliveryRecord<'programs'>[]
   batches: DeliveryRecord<'batches'>[]
-  assets: { id: string; title: string; url: string }[]
+  assets: DeliveryAsset[]
 }
 type LoadState = { status: 'loading' | 'error' } | { status: 'ready'; data: WorkspaceData }
 
@@ -108,6 +110,90 @@ const editorStepCopy = {
   ],
 } as const
 
+function MediaPicker({ assets, selectedId, onChange, onCreated }: {
+  assets: DeliveryAsset[]
+  selectedId: string
+  onChange: (id: string) => void
+  onCreated: (asset: DeliveryAsset) => void
+}) {
+  const [query, setQuery] = useState('')
+  const [showUpload, setShowUpload] = useState(false)
+  const [uploading, setUploading] = useState(false)
+  const [progress, setProgress] = useState<number | null>(null)
+  const [error, setError] = useState('')
+  const [file, setFile] = useState<File | null>(null)
+  const [title, setTitle] = useState('')
+  const [alt, setAlt] = useState('')
+  const [credit, setCredit] = useState('District Youth Office Swat')
+  const filtered = useMemo(() => assets.filter(asset => asset.title.toLowerCase().includes(query.trim().toLowerCase())), [assets, query])
+  const selected = assets.find(asset => asset.id === selectedId)
+
+  async function upload() {
+    if (uploading) return
+    if (!file?.size || !file.type.startsWith('image/')) {
+      setError('Choose an image file.')
+      return
+    }
+    if (file.size > 15 * 1024 * 1024) {
+      setError('Choose an image smaller than 15 MB.')
+      return
+    }
+    if (!title.trim() || !alt.trim() || !credit.trim()) {
+      setError('Add the image name, alt text and credit before uploading.')
+      return
+    }
+    setUploading(true)
+    setProgress(0)
+    setError('')
+    try {
+      const result = await uploadImageKitFile(file, setProgress)
+      const saved = await saveAdminContent({
+        kind: 'assets', title: title.trim(), publication: 'published', order: 0,
+        values: {
+          album: '', caption: '', credit: credit.trim(), alt: alt.trim(), usage: 'Public opportunity or event card',
+          url: result.url, fileId: result.fileId, filePath: result.filePath,
+          originalName: result.name, mimeType: file.type || result.fileType || 'image/jpeg',
+          size: String(result.size ?? file.size), width: result.width ? String(result.width) : '',
+          height: result.height ? String(result.height) : '',
+        },
+      })
+      const asset = { id: saved.id, title: saved.title, url: saved.values.url }
+      onCreated(asset)
+      onChange(asset.id)
+      setShowUpload(false)
+      setProgress(null)
+      setFile(null)
+      setTitle('')
+      setAlt('')
+      setCredit('District Youth Office Swat')
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'The image could not be uploaded.')
+      setProgress(null)
+    } finally {
+      setUploading(false)
+    }
+  }
+
+  return <section className="delivery-media-picker" aria-label="Public card cover image">
+    <div className="delivery-media-picker__head"><div><strong>Public card cover image</strong><small>Select from Media Library or upload a new image.</small></div><button type="button" onClick={() => setShowUpload(current => !current)}><UploadCloud size={16} />{showUpload ? 'Cancel upload' : 'Upload new'}</button></div>
+    {showUpload && <div className="delivery-inline-upload">
+      <label>Image file<input type="file" accept="image/*" required onChange={event => setFile(event.target.files?.[0] ?? null)} /></label>
+      <label>Image name<input value={title} onChange={event => setTitle(event.target.value)} placeholder="Example: Digital skills session" required /></label>
+      <label>Alt text<input value={alt} onChange={event => setAlt(event.target.value)} placeholder="Describe what is visible" required /></label>
+      <label>Credit<input value={credit} onChange={event => setCredit(event.target.value)} required /></label>
+      {error && <p className="delivery-error" role="alert">{error}</p>}
+      {progress !== null && <div className="delivery-upload-progress" role="status"><span style={{ width: `${progress}%` }} /><strong>{progress}% uploaded</strong></div>}
+      <button className="ops-button ops-button--primary" type="button" disabled={uploading} onClick={() => void upload()}>{uploading ? 'Uploading…' : 'Upload and use image'}</button>
+    </div>}
+    {selected && <div className="delivery-selected-media"><img src={selected.url} alt="" /><span><strong>{selected.title}</strong><small>Selected public cover</small></span><button type="button" aria-label="Remove selected cover image" onClick={() => onChange('')}><X size={17} /></button></div>}
+    <label className="delivery-media-search"><span><Search size={15} />Search Media Library</span><input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search image name" /></label>
+    <div className="delivery-media-grid">
+      {filtered.length ? filtered.map(asset => <button key={asset.id} type="button" aria-pressed={asset.id === selectedId} data-selected={asset.id === selectedId || undefined} onClick={() => onChange(asset.id)}><img src={asset.url} alt="" loading="lazy" /><span>{asset.title}</span></button>) : <p>No published images match this search.</p>}
+    </div>
+    <input type="hidden" name="coverMediaId" value={selectedId} />
+  </section>
+}
+
 function validate(kind: DeliveryKind, record: RecordData, programs: WorkspaceData['programs']) {
   const errors: Record<string, string> = {}
   if (!record.title) errors.title = 'Enter a title.'
@@ -133,19 +219,23 @@ function validate(kind: DeliveryKind, record: RecordData, programs: WorkspaceDat
   return errors
 }
 
-function Editor({ kind, record, data, root, onSave, onCancel }: {
+function Editor({ kind, record, data, root, onSave, onCancel, onAssetCreated }: {
   kind: DeliveryKind
   record?: RecordData
   data: WorkspaceData
   root: string
   onSave: (record: RecordData) => void
   onCancel?: () => void
+  onAssetCreated?: (asset: DeliveryAsset) => void
 }) {
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [saving, setSaving] = useState(false)
   const [failed, setFailed] = useState(false)
   const [step, setStep] = useState(0)
   const [selectedAssetId, setSelectedAssetId] = useState(record?.fields.coverMediaId ?? '')
+  const [previewValues, setPreviewValues] = useState<Record<string, string>>({
+    title: record?.title ?? '', description: record?.description ?? '', ...record?.fields,
+  })
   const config = deliveryConfig[kind]
   const [searchParams] = useSearchParams()
   const isStepped = modalKinds.includes(kind)
@@ -191,6 +281,9 @@ function Editor({ kind, record, data, root, onSave, onCancel }: {
       name, defaultValue, required,
       'aria-invalid': !!errors[name],
       'aria-describedby': errors[name] ? `delivery-error-${name}` : undefined,
+      onChange: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+        setPreviewValues(current => ({ ...current, [name]: event.target.value }))
+      },
     }
   }
 
@@ -206,10 +299,19 @@ function Editor({ kind, record, data, root, onSave, onCancel }: {
       : field.type === 'asset'
         ? data.assets.map(asset => ({ value: asset.id, label: asset.title }))
         : field.options?.map(value => ({ value, label: value }))
+    if (field.type === 'asset' && isStepped) return <MediaPicker
+      assets={data.assets}
+      selectedId={selectedAssetId}
+      onChange={(id) => {
+        setSelectedAssetId(id)
+        setPreviewValues(current => ({ ...current, coverMediaId: id }))
+      }}
+      onCreated={asset => onAssetCreated?.(asset)}
+    />
     const selectedAsset = field.type === 'asset' ? data.assets.find(asset => asset.id === selectedAssetId) : undefined
     return <div key={field.name} className={field.type === 'textarea' ? 'delivery-wide' : undefined}>
       <label>{field.label}
-        {options ? <select {...props} onChange={field.type === 'asset' ? event => setSelectedAssetId(event.target.value) : undefined}>
+        {options ? <select {...props} onChange={field.type === 'asset' ? event => { setSelectedAssetId(event.target.value); props.onChange(event) } : props.onChange}>
           <option value="">Select</option>
           {options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
         </select> : field.type === 'textarea' ? <textarea {...props} />
@@ -222,6 +324,10 @@ function Editor({ kind, record, data, root, onSave, onCancel }: {
     </div>
   }
 
+  const previewAsset = data.assets.find(asset => asset.id === selectedAssetId)
+  const previewTitle = previewValues.title || `New ${config.singular}`
+  const previewDescription = previewValues.description || 'Your public description will appear here.'
+
   return <form className={`ops-panel delivery-panel${isStepped ? ' delivery-panel--stepped' : ''}`} onSubmit={submit} noValidate>
     <header className="delivery-editor-head"><div><p className="ops-eyebrow">{record ? 'Edit record' : 'New record'}</p><h2>{record ? 'Edit' : 'Create'} {config.singular}</h2></div>{isStepped && <span>Step {step + 1} of 3</span>}</header>
     {steps && <div className="delivery-stepper" aria-label="Form progress">{steps.map(([title], index) => <button key={title} type="button" data-active={index === step || undefined} data-complete={index < step || undefined} aria-current={index === step ? 'step' : undefined} onClick={() => setStep(index)}><span>{index + 1}</span>{title}</button>)}</div>}
@@ -229,8 +335,7 @@ function Editor({ kind, record, data, root, onSave, onCancel }: {
     {Object.keys(errors).length > 0 && <p role="alert" className="delivery-error">Correct the highlighted fields before saving.</p>}
     {failed && <p role="alert" className="delivery-error">The record could not be saved. Try again.</p>}
     {kind === 'batches' && data.programs.length === 0 && <p>Create a training program before adding a batch.</p>}
-    <fieldset disabled={saving} className="delivery-form">
-      <legend className="sr-only">Record details</legend>
+    <fieldset disabled={saving} className="delivery-form" aria-label="Record details">
       {(!isStepped || step === 0) && <>
         <div><label>Title<input {...inputProps('title', record?.title, true)} /></label>{issue('title')}</div>
         <label>Publication<select name="publication" defaultValue={record?.publication ?? 'draft'}>
@@ -240,6 +345,13 @@ function Editor({ kind, record, data, root, onSave, onCancel }: {
       </>}
       {config.fields.map(field => <div key={field.name} className={isStepped && editorStepFor(kind, field.name) !== step ? 'delivery-step-hidden' : undefined}>{fieldControl(field)}</div>)}
     </fieldset>
+    {isStepped && step === 2 && <section className="delivery-public-preview" aria-label="Public card preview">
+      <div className="delivery-public-preview__label"><ImagePlus size={16} /><span><strong>Public card preview</strong><small>Preview of how this record may appear to visitors.</small></span></div>
+      <article>
+        {previewAsset ? <img src={previewAsset.url} alt="" /> : <div className="delivery-public-preview__empty"><ImagePlus size={26} /><span>Choose or upload a cover image</span></div>}
+        <div><span>{kind === 'opportunities' ? previewValues.category || 'Opportunity' : previewValues.registration || 'Event'}</span><h3>{previewTitle}</h3><p>{previewDescription}</p><small>{kind === 'opportunities' ? previewValues.location || 'District Swat' : previewValues.venue || 'Venue to be confirmed'}</small></div>
+      </article>
+    </section>}
     <div className="ops-actions delivery-actions">
       {isStepped && step > 0 && <button className="ops-button ops-button--secondary" type="button" disabled={saving} onClick={() => setStep(current => current - 1)}>Back</button>}
       {isStepped && step < 2
@@ -334,6 +446,12 @@ function Workspace({ kind, base }: { kind: DeliveryKind; base: string }) {
     else void navigate(`${root}/${record.id}`, { replace: true })
   }
 
+  function onAssetCreated(asset: DeliveryAsset) {
+    setLoad(previous => previous.status === 'ready'
+      ? { status: 'ready', data: { ...previous.data, assets: [asset, ...previous.data.assets.filter(item => item.id !== asset.id)] } }
+      : previous)
+  }
+
   return <>
     <header className="ops-section-head delivery-heading">
       <div><h1>{deliveryConfig[kind].label}</h1><p>Create and edit the public cards, details, publication state and images shown on the website.</p></div>
@@ -352,7 +470,7 @@ function Workspace({ kind, base }: { kind: DeliveryKind; base: string }) {
       {modal && <AdminRecordModal title={`${modal.mode === 'create' ? 'Create' : modal.mode === 'edit' ? 'Edit' : 'View'} ${deliveryConfig[kind].singular}`} onClose={() => setModal(null)}>
         {modal.mode === 'detail' && modal.record
           ? <RecordDetail kind={kind} data={load.data} record={modal.record} root={root} onEdit={() => setModal({ mode: 'edit', record: modal.record })} />
-          : <Editor key={modal.record?.id ?? 'new'} kind={kind} data={load.data} record={modal.record} root={root} onSave={onSave} onCancel={() => setModal(null)} />}
+          : <Editor key={modal.record?.id ?? 'new'} kind={kind} data={load.data} record={modal.record} root={root} onSave={onSave} onCancel={() => setModal(null)} onAssetCreated={onAssetCreated} />}
       </AdminRecordModal>}
     </> : <Routes>
       <Route index element={<RecordList kind={kind} data={load.data} root={root} />} />

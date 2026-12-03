@@ -169,7 +169,7 @@ export default function RegistrationForm() {
             shortTitle: 'Talent',
             title: 'Talent, work and achievements',
             content: <>
-              <CheckboxGroup name="talent" options={talentCategoryOptions} ariaLabel="Talent categories" />
+              <CheckboxGroup name="talent" options={talentCategoryOptions} ariaLabel="Talent categories" minimumOne />
               <div className="form-grid">
                 <TextareaField label="Short profile" name="profile" fullWidth required placeholder="Tell us about your skills, work, achievements or goals." />
                 <TextareaField label="Talent, work and achievements" name="achievements" fullWidth required placeholder="Describe your strongest work, achievements, awards or community contribution." />

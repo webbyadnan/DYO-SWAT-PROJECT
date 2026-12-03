@@ -6,7 +6,7 @@ import type {
   SelectHTMLAttributes,
   TextareaHTMLAttributes,
 } from 'react'
-import { useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { ArrowRight, Check, ChevronDown, X } from 'lucide-react'
 import * as SelectPrimitive from '@radix-ui/react-select'
 import type { FormOption } from '../../data/formsData'
@@ -22,6 +22,10 @@ interface FieldShellProps {
 
 function fieldLabelClassName(fullWidth?: boolean): string {
   return fullWidth ? 'field-label field-label--full' : 'field-label'
+}
+
+function FieldLabelText({ label, required }: { label: string; required?: boolean }) {
+  return <span>{label}{required ? <span className="field-required" aria-hidden="true">*</span> : null}</span>
 }
 
 export interface TextFieldProps
@@ -72,7 +76,7 @@ export function TextField({
 
   return (
     <label className={fieldLabelClassName(fullWidth)}>
-      <span>{label}</span>
+      <FieldLabelText label={label} required={inputProps.required} />
       <span className="field-control-wrap">
         <input
           {...inputProps}
@@ -140,7 +144,7 @@ export function SelectField({
 
   return (
     <label className={fieldLabelClassName(fullWidth)}>
-      <span>{label}</span>
+      <FieldLabelText label={label} required={required} />
       <SelectPrimitive.Root
         name={name}
         value={isControlled ? value : undefined}
@@ -176,7 +180,6 @@ export function SelectField({
                   key={option.value}
                   value={option.value}
                   className="branded-select__item"
-                  onSelect={() => setOpen(false)}
                 >
                   <SelectPrimitive.ItemText>{option.label}</SelectPrimitive.ItemText>
                   <SelectPrimitive.ItemIndicator className="branded-select__indicator">
@@ -213,7 +216,7 @@ export function TextareaField({
 
   return (
     <label className={fieldLabelClassName(fullWidth)}>
-      <span>{label}</span>
+      <FieldLabelText label={label} required={textareaProps.required} />
       <textarea
         {...textareaProps}
         className="field-textarea"
@@ -242,7 +245,7 @@ export function CheckboxField({ name, children, ...inputProps }: CheckboxFieldPr
   return (
     <label className="choice-item">
       <input {...inputProps} type="checkbox" id={fieldId} name={name} />
-      <span>{children}</span>
+      <span>{children}{inputProps.required ? <span className="field-required" aria-hidden="true">*</span> : null}</span>
     </label>
   )
 }
@@ -252,21 +255,38 @@ export interface CheckboxGroupProps {
   options: readonly FormOption[]
   ariaLabel: string
   required?: boolean
+  minimumOne?: boolean
 }
 
-export function CheckboxGroup({ name, options, ariaLabel, required }: CheckboxGroupProps) {
+export function CheckboxGroup({ name, options, ariaLabel, required, minimumOne }: CheckboxGroupProps) {
   const groupId = useId()
+  const groupRef = useRef<HTMLDivElement>(null)
+  const [selectedCount, setSelectedCount] = useState(0)
+
+  useEffect(() => {
+    const form = groupRef.current?.closest('form')
+    if (!form) return
+    const resetGroup = () => setSelectedCount(0)
+    form.addEventListener('reset', resetGroup)
+    return () => form.removeEventListener('reset', resetGroup)
+  }, [])
+
+  const updateSelectedCount = () => {
+    setSelectedCount(groupRef.current?.querySelectorAll<HTMLInputElement>('input[type="checkbox"]:checked').length ?? 0)
+  }
 
   return (
-    <div className="choice-grid" role="group" aria-label={ariaLabel}>
-      {options.map((option) => (
+    <div className="choice-grid" role="group" aria-label={ariaLabel} ref={groupRef}>
+      {required || minimumOne ? <strong className="choice-group-label">{ariaLabel}<span className="field-required" aria-hidden="true">*</span></strong> : null}
+      {options.map((option, index) => (
         <label className="choice-item" key={option.value}>
           <input
             type="checkbox"
             id={`${groupId}-${option.value}`}
             name={name}
             value={option.value}
-            required={required}
+            required={required || Boolean(minimumOne && selectedCount === 0 && index === 0)}
+            onChange={updateSelectedCount}
           />
           <span>{option.label}</span>
         </label>

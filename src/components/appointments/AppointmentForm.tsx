@@ -30,6 +30,7 @@ export default function AppointmentForm({
   showHeading = false,
   appearance = 'default',
 }: AppointmentFormProps) {
+  const [step, setStep] = useState(0)
   const [reference, setReference] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
@@ -68,6 +69,7 @@ export default function AppointmentForm({
       })
       setReference(receipt.referenceNumber)
       form.reset()
+      setStep(0)
     } catch (submissionError) {
       if (submissionError instanceof PublicSubmissionError) {
         setError(submissionError.message)
@@ -87,6 +89,8 @@ export default function AppointmentForm({
     <form className={`form-shell form-shell--readable${appearance === 'card' ? ' form-shell--card' : ''}`} onSubmit={handleSubmit}>
       {showHeading ? <p className="form-intro">Complete the three short steps. Fields marked required must be completed.</p> : null}
       <FormStepper
+        step={step}
+        onStepChange={setStep}
         steps={[
           {
             shortTitle: 'Request',

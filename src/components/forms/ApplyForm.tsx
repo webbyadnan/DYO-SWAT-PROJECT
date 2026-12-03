@@ -87,6 +87,7 @@ export default function ApplyForm({ opportunityId }: ApplyFormProps) {
       setReference(receipt.referenceNumber)
       form.reset()
       setTehsil('')
+      setStep(0)
     } catch (submissionError) {
       if (submissionError instanceof PublicSubmissionError) {
         setError(submissionError.message)
