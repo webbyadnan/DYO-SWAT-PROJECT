@@ -100,6 +100,8 @@ export interface OperationRecordBase {
   requesterInitials: string
   phoneMasked: string
   emailMasked: string
+  phone?: string
+  email?: string
   location: string
   submittedAt: string
   assignedTo: string
@@ -340,6 +342,7 @@ export interface NotificationRecord {
   channel: NotificationChannel
   template: string
   recipientMasked: string
+  recipientAddress?: string
   relatedReference: string
   relatedKind: string
   state: NotificationState

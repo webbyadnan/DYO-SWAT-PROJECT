@@ -2,6 +2,21 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 2026-12-03 - Dynamic homepage, public card media and protected contact completion
+
+**Owner:** Codex / Integration owner
+**Branch:** `codex/admin-inner-ui-polish`
+**Status:** complete locally; not pushed
+
+- Expanded Homepage selections so the administrator can edit hero text, all three actions, service ticker, featured activity, youth story, links and both managed images; expanded Website settings with banner action, SEO keywords and Google Search Console verification.
+- Added typed public settings endpoints, route-aware SEO/canonical/social metadata, sitemap, robots and manifest assets. Backfilled the hosted homepage settings so the newly editable fields are populated rather than blank.
+- Renamed the delivery navigation to Opportunities & programs and clarified that it controls public cards. Added ImageKit cover selection for opportunity cards alongside the existing program/event cover controls, and connected the cover through Supabase and the public homepage/directory APIs.
+- Reviewed Sana's media-management branch and integrated its safe selection/bulk-removal capability without taking its reference-clearing or concealed-auth regressions. Deletion now refuses media used by any supported content relationship.
+- Kept queue contacts masked while exposing verified phone/email and call/email actions in authenticated review and service-request dialogs. Notification detail now exposes the actual recipient address to the authenticated administrator while the notification list stays masked.
+- Applied `202612020001_notification_recipient_address.sql`, `202612030001_opportunity_cover_media.sql` and `202612030002_homepage_settings_expansion.sql` to the configured hosted Supabase project.
+- Browser verification confirmed populated Homepage selections, the opportunity create/edit route with a public cover selector, DB-backed homepage copy, and real contact/call/email actions in a contact-message modal. No console errors were observed.
+- `npm run typecheck`, all 70 API tests, database checks, production build, release configuration checks and 12 applicable Playwright desktop/mobile tests pass; two device-specific tests are intentionally skipped by project configuration.
+
 ## 2026-12-02 - Admin identity and homepage portrait corrections
 
 **Owner:** Codex / Integration owner

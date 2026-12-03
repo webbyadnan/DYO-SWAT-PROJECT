@@ -20,6 +20,8 @@ const empty = <T>(): PaginatedResult<T> => ({ items: [], page: 1, pageSize: 20, 
 function createGateway(overrides: Partial<PublicContentGateway> = {}): PublicContentGateway {
   return {
     async getFormOptions() { return { tehsils: [], localitiesByTehsil: {} } },
+    async getHomepage() { return unused('getHomepage') },
+    async getWebsite() { return unused('getWebsite') },
     async listOpportunities() { return unused('listOpportunities') },
     async findOpportunity() { return unused('findOpportunity') },
     async listPrograms() { return unused('listPrograms') },
@@ -50,6 +52,30 @@ test('public form options expose only administrator-managed Swat location labels
     tehsils: ['Babuzai'],
     localitiesByTehsil: { Babuzai: ['Mingora', 'Saidu Sharif'] },
   })
+})
+
+test('public homepage and website settings are wired through typed gateways', async () => {
+  const homepage = {
+    heroEyebrow: 'A public platform for young Swat', heroTitleLineOne: 'Move your idea', heroTitleLineTwo: 'forward.',
+    intro: 'Discover opportunities.', primaryActionLabel: 'Explore', primaryActionUrl: '/opportunities',
+    secondaryActionLabel: 'Visit', secondaryActionUrl: '/jawan-markaz', tertiaryActionLabel: 'About', tertiaryActionUrl: '/about',
+    tickerItems: ['Career guidance'], featuredEyebrow: 'From the field', featuredTitle: 'Digital skills, in practice.',
+    featuredSummary: 'Skills in action.', featuredActionLabel: 'View', featuredActionUrl: '/opportunities', featuredImage: null,
+    storyEyebrow: 'Youth in action', storyTitle: 'Young people are building.', storySummary: 'Learning and leadership across Swat.',
+    storyImage: null, storyPrimaryActionLabel: 'Talented youth', storyPrimaryActionUrl: '/talented-youth',
+    storySecondaryActionLabel: 'Emerging youth', storySecondaryActionUrl: '/emerging-youth',
+  }
+  const website = {
+    siteName: 'DYO Swat', metaTitle: 'District Youth Office Swat', metaDescription: 'Official youth services.',
+    keywords: 'DYO Swat, youth opportunities', socialImage: '', googleSiteVerification: '',
+    facebookUrl: 'https://www.facebook.com/dyoswat', instagramUrl: '', banner: 'Notice', bannerState: 'Visible' as const,
+    bannerActionLabel: 'View current openings', bannerActionUrl: '/opportunities',
+  }
+  const gateway = createGateway({ async getHomepage() { return homepage }, async getWebsite() { return website } })
+  const homepageResponse = await requestApi(gateway, '/api/public/homepage')
+  const websiteResponse = await requestApi(gateway, '/api/public/website')
+  assert.deepEqual((await homepageResponse.json() as { data: unknown }).data, homepage)
+  assert.deepEqual((await websiteResponse.json() as { data: unknown }).data, website)
 })
 
 async function closeServer(server: Server): Promise<void> {
@@ -95,6 +121,7 @@ const opportunity: PublicOpportunity = {
   status: 'open',
   applicationFields: [],
   officialSourceUrl: null,
+  cover: null,
   publishedAt: '2026-11-01T00:00:00.000Z',
 }
 

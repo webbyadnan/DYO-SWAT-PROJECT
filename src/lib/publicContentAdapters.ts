@@ -111,6 +111,7 @@ export function opportunityFromApi(item: PublicOpportunity): Opportunity {
     tone: presentation.tone,
     title: asText(item.title, 'Opportunity'),
     description: asText(item.summary) || asText(item.description),
+    image: item.cover ? { src: item.cover.url, alt: item.cover.altText || item.title } : undefined,
     facts: [
       { label: 'Eligibility', value: asText(item.eligibility, 'See details') },
       { label: 'Age', value: age },

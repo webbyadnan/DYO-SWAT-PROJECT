@@ -20,7 +20,7 @@ export interface TransactionalEmailInput {
 }
 
 export interface EmailDeliveryStore {
-  queue(templateKey: string, recipientMasked: string, idempotencyKey: string): Promise<string>
+  queue(templateKey: string, recipientMasked: string, recipientAddress: string, idempotencyKey: string): Promise<string>
   markSent(deliveryId: string, providerMessageId: string): Promise<void>
   markFailed(deliveryId: string, code: string): Promise<void>
 }
@@ -55,7 +55,7 @@ export function createSupabaseEmailDeliveryStore(
   client: SupabaseClient<Database> = getSupabaseServerClient(),
 ): EmailDeliveryStore {
   return {
-    async queue(templateKey, recipientMasked, idempotencyKey) {
+    async queue(templateKey, recipientMasked, recipientAddress, idempotencyKey) {
       const { data: template } = await client
         .from('notification_templates')
         .select('id')
@@ -67,6 +67,7 @@ export function createSupabaseEmailDeliveryStore(
         template_id: template?.id ?? null,
         channel: 'email',
         recipient_masked: recipientMasked,
+        recipient_address: recipientAddress,
         provider_message_id: null,
         status: 'sending',
         failure_code: null,
@@ -123,6 +124,7 @@ export function createTransactionalEmailService(options: EmailServiceOptions): T
         deliveryId = await options.store.queue(
           input.template.kind,
           maskEmail(recipient),
+          recipient,
           input.idempotencyKey,
         )
       } catch {

@@ -11,8 +11,8 @@ import { createResendTransport, EmailProviderError, type EmailTransport } from '
 function createStore() {
   const calls: Array<{ action: string; values: string[] }> = []
   const store: EmailDeliveryStore = {
-    async queue(templateKey, recipientMasked, idempotencyKey) {
-      calls.push({ action: 'queue', values: [templateKey, recipientMasked, idempotencyKey] })
+    async queue(templateKey, recipientMasked, recipientAddress, idempotencyKey) {
+      calls.push({ action: 'queue', values: [templateKey, recipientMasked, recipientAddress, idempotencyKey] })
       return 'delivery-1'
     },
     async markSent(deliveryId, providerMessageId) {
@@ -79,7 +79,7 @@ test('transactional service masks recipients, sends once and records provider id
   assert.deepEqual(calls, [
     {
       action: 'queue',
-      values: ['application_received', 'ap*******@example.com', 'application-received/APP-26-001234'],
+      values: ['application_received', 'ap*******@example.com', 'Applicant@example.com', 'application-received/APP-26-001234'],
     },
     { action: 'sent', values: ['delivery-1', 'resend-message-1'] },
   ])

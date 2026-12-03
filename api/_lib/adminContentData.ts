@@ -94,6 +94,7 @@ function opportunityRecord(row: Tables['opportunities']['Row']): AdminContentRec
     deadline: row.application_deadline ?? '',
     applicationState: row.status === 'open' ? 'Open' : row.status === 'closed' || row.status === 'completed' ? 'Closed' : 'Planned',
     requirements: Array.isArray(row.application_fields) ? row.application_fields.map(String).join('\n') : '',
+    coverMediaId: row.cover_media_id ?? '',
   })
 }
 
@@ -255,7 +256,8 @@ export function validateAdminContentSave(input: AdminContentSave): void {
     services: ['serviceType', 'description'],
     mentors: ['expertise', 'bio'],
     office: ['address', 'hours'],
-    website: ['siteName', 'metaTitle', 'metaDescription'],
+    homepage: ['heroEyebrow', 'heroTitleLineOne', 'heroTitleLineTwo', 'intro', 'primaryActionLabel', 'primaryActionUrl', 'secondaryActionLabel', 'secondaryActionUrl', 'tertiaryActionLabel', 'tertiaryActionUrl', 'tickerItems', 'featuredEyebrow', 'featuredTitle', 'featuredSummary', 'featuredActionLabel', 'featuredActionUrl', 'storyEyebrow', 'storyTitle', 'storySummary', 'storyPrimaryActionLabel', 'storyPrimaryActionUrl', 'storySecondaryActionLabel', 'storySecondaryActionUrl'],
+    website: ['siteName', 'metaTitle', 'metaDescription', 'keywords'],
   }
   requireFields(input, required[input.kind] ?? [])
   if (input.kind === 'batches') {
@@ -298,9 +300,41 @@ async function audit(input: AdminContentSave, saved: AdminContentRecord, context
 }
 
 export interface AdminContentGateway {
+  remove(id: string, context: Context): Promise<void>
   list(kind: AdminContentKind): Promise<AdminContentRecord[]>
   save(input: AdminContentSave, context: Context): Promise<AdminContentRecord>
   createUploadAuth(): ImageKitUploadAuth
+}
+
+async function ensureMediaIsUnused(mediaId: string): Promise<void> {
+  const client = getSupabaseServerClient()
+  const references = await Promise.all([
+    client.from('gallery_items').select('id').eq('media_id', mediaId).limit(1),
+    client.from('opportunities').select('id').eq('cover_media_id', mediaId).limit(1),
+    client.from('programs').select('id').eq('cover_media_id', mediaId).limit(1),
+    client.from('events').select('id').eq('cover_media_id', mediaId).limit(1),
+    client.from('news_posts').select('id').eq('cover_media_id', mediaId).limit(1),
+    client.from('projects').select('id').eq('cover_media_id', mediaId).limit(1),
+    client.from('officers').select('id').eq('portrait_media_id', mediaId).limit(1),
+    client.from('mentors').select('id').eq('portrait_media_id', mediaId).limit(1),
+    client.from('gallery_albums').select('id').eq('cover_media_id', mediaId).limit(1),
+    client.from('public_youth_profiles').select('youth_profile_id').eq('portrait_media_id', mediaId).limit(1),
+  ])
+  if (references.some((result) => result.error)) throw new Error('Unable to verify whether this media is in use.')
+  if (references.some((result) => (result.data?.length ?? 0) > 0)) {
+    throw new HttpError(409, 'conflict', 'This image is used by website content or a gallery. Remove that assignment before deleting it.')
+  }
+}
+
+async function deleteImageKitFile(fileId: string): Promise<void> {
+  if (!fileId.trim()) throw new HttpError(400, 'validation_failed', 'The media record does not contain a valid ImageKit file ID.')
+  const environment = readImageKitServerEnvironment()
+  const authorization = Buffer.from(`${environment.IMAGEKIT_PRIVATE_KEY}:`).toString('base64')
+  const response = await fetch(`https://api.imagekit.io/v1/files/${encodeURIComponent(fileId)}`, {
+    method: 'DELETE', headers: { Authorization: `Basic ${authorization}` },
+  })
+  if (response.status === 404) return
+  if (!response.ok) throw new HttpError(502, 'upstream_error', 'ImageKit could not delete this file. The media record was kept.')
 }
 
 export const adminContentGateway: AdminContentGateway = {
@@ -367,6 +401,7 @@ export const adminContentGateway: AdminContentGateway = {
           eligibility: text(values, 'eligibility'), gender_requirement: text(values, 'gender') === 'Women' ? 'female' : text(values, 'gender') === 'Men' ? 'male' : 'any',
           minimum_age: integer(values, 'minAge'), maximum_age: integer(values, 'maxAge'), location: optional(values, 'location'),
           total_seats: integer(values, 'seats'), application_deadline: optional(values, 'deadline'), status,
+          cover_media_id: optional(values, 'coverMediaId'),
           application_fields: text(values, 'requirements') ? text(values, 'requirements').split(/\r?\n/).filter(Boolean) : [],
           published_at: status === 'open' || status === 'closed' ? new Date().toISOString() : null,
           created_by: context.admin.userId, updated_by: context.admin.userId,
@@ -555,6 +590,22 @@ export const adminContentGateway: AdminContentGateway = {
 
     await audit(input, saved, context)
     return saved
+  },
+
+  async remove(id, context) {
+    const client = getSupabaseServerClient()
+    const result = await client.from('media_assets').select('*').eq('id', id).maybeSingle()
+    if (result.error) throw new Error('Unable to retrieve the media record.')
+    if (!result.data) throw new HttpError(404, 'not_found', 'This media item no longer exists.')
+    const media = result.data
+    await ensureMediaIsUnused(media.id)
+    await deleteImageKitFile(media.imagekit_file_id)
+    const deletion = await client.from('media_assets').delete().eq('id', media.id)
+    if (deletion.error) throw new Error('The media file was removed, but its database record could not be deleted.')
+    await writeAuditEvent(context.admin.userId, {
+      action: 'admin_media.deleted', entityType: 'assets', entityId: media.id, requestId: context.requestId,
+      beforeSummary: { title: media.file_name },
+    })
   },
 
   createUploadAuth() {

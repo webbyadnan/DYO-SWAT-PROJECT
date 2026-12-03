@@ -414,17 +414,22 @@ export default function OperationDetailPage({ kind, recordId }: DetailProps) {
                   <div>
                     <span className="ops-kicker">Requester information</span>
                     <h2>{record.requesterName}</h2>
-                    <p>Contact details are masked in this workspace.</p>
+                    <p>Use the verified contact actions below to follow up with this requester.</p>
                   </div>
                   <OpsStatusBadge status={record.status} />
                 </div>
                 <dl className="ops-detail-facts">
-                  <div><dt><Phone size={13} aria-hidden="true" />Phone</dt><dd>{record.phoneMasked}</dd></div>
-                  <div><dt><Mail size={13} aria-hidden="true" />Email</dt><dd>{record.emailMasked}</dd></div>
+                  <div><dt><Phone size={13} aria-hidden="true" />Phone</dt><dd>{record.phone ?? record.phoneMasked}</dd></div>
+                  <div><dt><Mail size={13} aria-hidden="true" />Email</dt><dd>{record.email ?? record.emailMasked}</dd></div>
                   <div><dt><MapPin size={13} aria-hidden="true" />Location</dt><dd>{record.location}</dd></div>
                   <div><dt><UserRound size={13} aria-hidden="true" />Assigned to</dt><dd>{record.assignedTo}</dd></div>
                   <div><dt><Clock3 size={13} aria-hidden="true" />Received</dt><dd>{formatDateTime(record.submittedAt)}</dd></div>
                   <div><dt><CalendarClock size={13} aria-hidden="true" />Channel</dt><dd>{record.channel.replaceAll('_', ' ')}</dd></div>
+                  <div className="ops-detail-facts__wide ops-contact-actions"><dt>Contact requester</dt><dd><span>
+                    {record.phone ? <a className="ops-button ops-button--secondary" href={`tel:${record.phone.replace(/\s+/g, '')}`}><Phone size={15} aria-hidden="true" />Call requester</a> : null}
+                    {record.email ? <a className="ops-button ops-button--primary" href={`mailto:${record.email}?subject=${encodeURIComponent(`DYO Swat request ${record.reference}`)}`}><Mail size={15} aria-hidden="true" />Send email</a> : null}
+                    {!record.phone && !record.email ? 'Contact details are unavailable for this record.' : null}
+                  </span></dd></div>
                 </dl>
               </section>
 

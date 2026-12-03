@@ -617,7 +617,7 @@ function operationLocation(row: OperationRow): string {
   return 'Swat'
 }
 
-function mapOperation(row: OperationRow, kind: OperationDomainKind, context: OperationContext): AdminOperationRecordDTO {
+function mapOperation(row: OperationRow, kind: OperationDomainKind, context: OperationContext, includeContact = false): AdminOperationRecordDTO {
   const metadata = context.metadata.get(row.id)
   const status = deriveOperationStatus(row, metadata)
   const responseStatus = metadata?.response_status ?? (
@@ -633,6 +633,7 @@ function mapOperation(row: OperationRow, kind: OperationDomainKind, context: Ope
     requesterInitials: initialsFor(requesterName),
     phoneMasked: maskPhone(row.phone),
     emailMasked: maskEmail(row.email),
+    ...(includeContact ? { phone: row.phone, email: row.email } : {}),
     location: operationLocation(row),
     submittedAt: row.submitted_at,
     assignedTo: metadata?.assigned_to ? context.names.get(metadata.assigned_to) ?? 'Administrator' : 'Unassigned',
@@ -846,6 +847,7 @@ async function notificationContext(client: SupabaseClient, ids: string[], templa
 function mapNotification(
   row: Tables['notification_deliveries']['Row'],
   context: Awaited<ReturnType<typeof notificationContext>>,
+  exposeRecipient = false,
 ): AdminNotificationRecordDTO {
   const state = notificationState(row.status, row.failure_code)
   const auditRows = context.audit.get(row.id) ?? []
@@ -874,6 +876,7 @@ function mapNotification(
     channel: row.channel,
     template: row.template_id ? context.templates.get(row.template_id) ?? 'Notification' : 'Notification',
     recipientMasked: row.recipient_masked,
+    ...(exposeRecipient && row.recipient_address ? { recipientAddress: row.recipient_address } : {}),
     relatedReference: related.reference ?? 'Not linked',
     relatedKind: related.relatedKind ?? 'Notification',
     state,
@@ -1149,7 +1152,7 @@ export const adminDataGateway: AdminDataGateway = {
       [id],
       kind === 'mentor-appointment' ? foreignIds([(row as AppointmentRow).mentor_id]) : [],
     )
-    return mapOperation(row, kind, context)
+    return mapOperation(row, kind, context, true)
   },
 
   async assignOperation(kind, id, assignee, context) {
@@ -1291,7 +1294,7 @@ export const adminDataGateway: AdminDataGateway = {
       .maybeSingle()
     if (error || !row) return null
     const context = await notificationContext(client, [id], foreignIds([row.template_id]))
-    return mapNotification(row, context)
+    return mapNotification(row, context, true)
   },
 
   async retryNotification(id, context) {

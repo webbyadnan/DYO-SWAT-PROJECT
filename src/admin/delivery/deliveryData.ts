@@ -5,7 +5,7 @@ export type Publication = 'draft' | 'published' | 'archived'
 
 type FieldsByKind = {
   opportunities: 'category' | 'organizer' | 'eligibility' | 'minAge' | 'maxAge'
-    | 'gender' | 'location' | 'seats' | 'deadline' | 'applicationState' | 'requirements'
+    | 'gender' | 'location' | 'seats' | 'deadline' | 'applicationState' | 'requirements' | 'coverMediaId'
   programs: 'category' | 'organizer' | 'completionReport' | 'coverMediaId'
   batches: 'programId' | 'trainer' | 'venue' | 'start' | 'end' | 'opens'
     | 'closes' | 'capacity' | 'completionReport'
@@ -58,6 +58,7 @@ export const deliveryConfig: {
     { name: 'deadline', label: 'Application deadline', type: 'datetime-local', required: true },
     { name: 'applicationState', label: 'Application status', options: ['Planned', 'Open', 'Closed'], required: true },
     { name: 'requirements', label: 'Application requirements', type: 'textarea' },
+    { name: 'coverMediaId', label: 'Public card cover image', type: 'asset' },
   ] },
   programs: { label: 'Training programs', singular: 'training program', fields: [
     { name: 'category', label: 'Category', required: true },

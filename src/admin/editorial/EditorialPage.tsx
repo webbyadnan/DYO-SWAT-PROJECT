@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, Navigate, NavLink, Route, Routes, useNavigate, useParams } from 'react-router-dom'
-import { listAdminContent, saveAdminContent, uploadImageKitFile } from '../contentApi'
+import { deleteAdminMedia, listAdminContent, saveAdminContent, uploadImageKitFile } from '../contentApi'
 import AdminPageSkeleton from '../components/AdminPageSkeleton'
 import './EditorialPage.css'
 
@@ -10,7 +10,7 @@ type Publication = 'draft' | 'ready' | 'published' | 'archived'
 type Field = {
   name: string
   label: string
-  type?: 'text' | 'textarea' | 'url' | 'email' | 'number' | 'album' | 'asset'
+  type?: 'text' | 'textarea' | 'url' | 'link' | 'email' | 'number' | 'album' | 'asset'
   required?: boolean
   options?: string[]
 }
@@ -89,7 +89,31 @@ const configs = {
     label: 'Homepage selections',
     singleton: true,
     fields: [
-      { name: 'intro', label: 'Homepage introduction', type: 'textarea' },
+      { name: 'heroEyebrow', label: 'Hero eyebrow', required: true },
+      { name: 'heroTitleLineOne', label: 'Hero title — first line', required: true },
+      { name: 'heroTitleLineTwo', label: 'Hero title — second line', required: true },
+      { name: 'intro', label: 'Hero introduction', type: 'textarea', required: true },
+      { name: 'primaryActionLabel', label: 'Primary button label', required: true },
+      { name: 'primaryActionUrl', label: 'Primary button link', type: 'link', required: true },
+      { name: 'secondaryActionLabel', label: 'Secondary button label', required: true },
+      { name: 'secondaryActionUrl', label: 'Secondary button link', type: 'link', required: true },
+      { name: 'tertiaryActionLabel', label: 'Third button label', required: true },
+      { name: 'tertiaryActionUrl', label: 'Third button link', type: 'link', required: true },
+      { name: 'tickerItems', label: 'Service ticker items (one per line)', type: 'textarea', required: true },
+      { name: 'featuredEyebrow', label: 'Featured activity eyebrow', required: true },
+      { name: 'featuredTitle', label: 'Featured activity title', required: true },
+      { name: 'featuredSummary', label: 'Featured activity summary', type: 'textarea', required: true },
+      { name: 'featuredMediaId', label: 'Featured activity image', type: 'asset' },
+      { name: 'featuredActionLabel', label: 'Featured activity button label', required: true },
+      { name: 'featuredActionUrl', label: 'Featured activity button link', type: 'link', required: true },
+      { name: 'storyEyebrow', label: 'Youth story eyebrow', required: true },
+      { name: 'storyTitle', label: 'Youth story title', required: true },
+      { name: 'storySummary', label: 'Youth story summary', type: 'textarea', required: true },
+      { name: 'storyMediaId', label: 'Youth story image', type: 'asset' },
+      { name: 'storyPrimaryActionLabel', label: 'Youth story primary button label', required: true },
+      { name: 'storyPrimaryActionUrl', label: 'Youth story primary button link', type: 'link', required: true },
+      { name: 'storySecondaryActionLabel', label: 'Youth story secondary button label', required: true },
+      { name: 'storySecondaryActionUrl', label: 'Youth story secondary button link', type: 'link', required: true },
     ],
   },
   office: {
@@ -112,11 +136,15 @@ const configs = {
       { name: 'siteName', label: 'Site name', required: true },
       { name: 'metaTitle', label: 'Default SEO title', required: true },
       { name: 'metaDescription', label: 'Default SEO description', type: 'textarea', required: true },
+      { name: 'keywords', label: 'SEO keywords and search phrases', type: 'textarea', required: true },
       { name: 'socialImage', label: 'Default social image URL', type: 'url' },
+      { name: 'googleSiteVerification', label: 'Google Search Console verification code' },
       { name: 'facebook', label: 'Facebook URL', type: 'url' },
       { name: 'instagram', label: 'Instagram URL', type: 'url' },
       { name: 'banner', label: 'Urgent banner message', type: 'textarea' },
       { name: 'bannerState', label: 'Urgent banner', options: ['Hidden', 'Visible'] },
+      { name: 'bannerActionLabel', label: 'Urgent banner button label' },
+      { name: 'bannerActionUrl', label: 'Urgent banner button link', type: 'link' },
       { name: 'tehsils', label: 'Swat tehsils (one per line)', type: 'textarea' },
       { name: 'localities', label: 'Villages and cities (Tehsil | Locality, one per line)', type: 'textarea' },
     ],
@@ -137,6 +165,7 @@ type Entry = {
 interface EditorialAdapter {
   list(kinds: Kind[]): Promise<Entry[]>
   save(entry: Entry): Promise<Entry>
+  deleteMedia(id: string): Promise<void>
 }
 
 const tabs: Record<EditorialSection, Kind[]> = {
@@ -184,6 +213,10 @@ const editorialAdapter: EditorialAdapter = {
       values: saved.values,
     }
   },
+  async deleteMedia(id) {
+    const deleted = await deleteAdminMedia(id)
+    if (deleted.id !== id) throw new Error('The media deletion could not be verified.')
+  },
 }
 
 function sectionConfig(kind: Kind): SectionConfig {
@@ -225,11 +258,20 @@ function MediaPreview({ entry, label }: { entry?: Entry; label: string }) {
   </div>
 }
 
-function EntryList({ kind, all, root }: { kind: Kind; all: Entry[]; root: string }) {
+function EntryList({ kind, all, root, onDelete, onBulkDelete }: {
+  kind: Kind
+  all: Entry[]
+  root: string
+  onDelete: (entry: Entry) => Promise<void>
+  onBulkDelete: (entries: Entry[]) => Promise<string[]>
+}) {
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState('')
   const [album, setAlbum] = useState('')
   const [sort, setSort] = useState('order')
+  const [selectionMode, setSelectionMode] = useState(false)
+  const [selectedIds, setSelectedIds] = useState<string[]>([])
+  const [bulkDeleting, setBulkDeleting] = useState(false)
   const albums = all.filter(entry => entry.kind === 'galleries')
   const query = search.trim().toLowerCase()
   const entries = all.filter(entry => {
@@ -243,6 +285,19 @@ function EntryList({ kind, all, root }: { kind: Kind; all: Entry[]; root: string
     : first.order - second.order || first.title.localeCompare(second.title))
 
   const mediaEntries = kind === 'assets' || kind === 'galleries'
+  const selectedEntries = entries.filter((entry) => selectedIds.includes(entry.id))
+  const allVisibleSelected = entries.length > 0 && entries.every((entry) => selectedIds.includes(entry.id))
+
+  async function handleBulkDelete() {
+    if (!selectedEntries.length || bulkDeleting) return
+    setBulkDeleting(true)
+    try {
+      const deletedIds = await onBulkDelete(selectedEntries)
+      setSelectedIds((current) => current.filter((id) => !deletedIds.includes(id)))
+    } finally {
+      setBulkDeleting(false)
+    }
+  }
 
   return <section className="ops-panel editorial-panel">
     <div className="editorial-grid">
@@ -260,18 +315,40 @@ function EntryList({ kind, all, root }: { kind: Kind; all: Entry[]; root: string
       </select></label>
     </div>
     <p role="status">{entries.length} {entries.length === 1 ? 'record' : 'records'}</p>
+    {kind === 'assets' && <div className="editorial-bulk-toolbar">
+      <button className="editorial-select-button" type="button" disabled={bulkDeleting} onClick={() => {
+        setSelectionMode((current) => {
+          if (current) setSelectedIds([])
+          return !current
+        })
+      }}>{selectionMode ? 'Cancel selection' : 'Select media'}</button>
+      {selectionMode && <>
+        <label className="editorial-select-all"><input type="checkbox" checked={allVisibleSelected} disabled={bulkDeleting || entries.length === 0} onChange={(event) => {
+          setSelectedIds(event.target.checked ? entries.map((entry) => entry.id) : [])
+        }} />Select all visible</label>
+        <span>{selectedEntries.length} selected</span>
+        <button className="editorial-media-card__delete" type="button" disabled={!selectedEntries.length || bulkDeleting} onClick={() => void handleBulkDelete()}>
+          {bulkDeleting ? 'Deleting…' : `Delete selected (${selectedEntries.length})`}
+        </button>
+      </>}
+    </div>}
     {entries.length && mediaEntries ? <div className="editorial-media-grid">{entries.map(entry => {
       const galleryAssets = kind === 'galleries'
         ? all.filter(item => item.kind === 'assets' && item.values.album === entry.id)
         : []
       const previewEntry = kind === 'assets' ? entry : galleryAssets.find(item => safeMediaUrl(item))
       return <article className="editorial-media-card" key={entry.id}>
+        {kind === 'assets' && selectionMode && <label className="editorial-media-card__select"><input type="checkbox" checked={selectedIds.includes(entry.id)} disabled={bulkDeleting} onChange={(event) => {
+          setSelectedIds((current) => event.target.checked ? [...new Set([...current, entry.id])] : current.filter((id) => id !== entry.id))
+        }} /><span>Select</span></label>}
         <MediaPreview entry={previewEntry} label={kind === 'assets' ? entry.values.alt || entry.title : `${entry.title} gallery cover`} />
         <div className="editorial-media-card__body">
           <div><Status value={entry.publication} /><small>{kind === 'assets' ? mediaFileName(entry) : `${galleryAssets.length} ${galleryAssets.length === 1 ? 'asset' : 'assets'}`}</small></div>
           <h3><Link to={`${root}/${entry.id}`}>{entry.title}</Link></h3>
           <p>{kind === 'assets' ? entry.values.caption || 'No caption saved.' : entry.values.description || 'No description saved.'}</p>
-          <Link className="editorial-media-card__edit" to={`${root}/${entry.id}/edit`} aria-label={`Edit ${entry.title}`}>Edit details or rename</Link>
+          <div className="editorial-media-card__actions"><Link className="editorial-media-card__edit" to={`${root}/${entry.id}/edit`} aria-label={`Edit ${entry.title}`}>Edit details or rename</Link>
+            {kind === 'assets' && <button className="editorial-media-card__delete" type="button" disabled={bulkDeleting} onClick={() => void onDelete(entry)}>Delete media</button>}
+          </div>
         </div>
       </article>
     })}</div> : entries.length ? <div className="ops-table-wrap"><table className="ops-table">
@@ -322,6 +399,9 @@ function EntryForm({ kind, entry, all, root, onSave }: {
       if (value && field.type === 'url') {
         const url = URL.canParse(value) ? new URL(value) : null
         if (!url || !['http:', 'https:'].includes(url.protocol)) problems[field.name] = 'Enter an HTTP or HTTPS URL.'
+      }
+      if (value && field.type === 'link' && !value.startsWith('/') && !(URL.canParse(value) && ['http:', 'https:'].includes(new URL(value).protocol))) {
+        problems[field.name] = 'Enter a website path beginning with / or an HTTP/HTTPS URL.'
       }
       if (value && field.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
         problems[field.name] = 'Enter a valid email address.'
@@ -437,7 +517,7 @@ function EntryForm({ kind, entry, all, root, onSave }: {
               <option value="">Select</option>
               {options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
             </select> : field.type === 'textarea' ? <textarea {...inputProps} />
-              : <input {...inputProps} type={field.type ?? 'text'} />}
+              : <input {...inputProps} type={field.type === 'link' ? 'text' : field.type ?? 'text'} />}
           </label>
           {issue(field.name)}
         </div>
@@ -526,7 +606,7 @@ function Category({ kind, base }: { kind: Kind; base: string }) {
     let active = true
     const mediaLinkedKinds: Kind[] = ['news', 'projects', 'officers', 'mentors']
     const dependencies: Kind[] = kind === 'homepage'
-      ? ['homepage', ...featuredKinds]
+      ? ['homepage', ...featuredKinds, 'assets']
       : kind === 'assets' || kind === 'galleries' ? ['assets', 'galleries'] : [kind]
     if (mediaLinkedKinds.includes(kind)) dependencies.push('assets')
     void editorialAdapter.list(dependencies).then(entries => {
@@ -545,6 +625,40 @@ function Category({ kind, base }: { kind: Kind; base: string }) {
     if (!config.singleton) void navigate(`${root}/${entry.id}`, { replace: true })
   }
 
+  async function onDelete(entry: Entry) {
+    if (kind !== 'assets' || !window.confirm(`Delete "${entry.title}" permanently? This is allowed only when the image is not used anywhere on the website.`)) return
+    try {
+      await editorialAdapter.deleteMedia(entry.id)
+      setLoad(previous => previous.status === 'ready'
+        ? { status: 'ready', entries: previous.entries.filter(item => item.id !== entry.id) }
+        : previous)
+      setNotice(`${entry.title} was deleted.`)
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : 'The media could not be deleted.')
+    }
+  }
+
+  async function onBulkDelete(entries: Entry[]): Promise<string[]> {
+    if (kind !== 'assets' || !window.confirm(`Delete ${entries.length} selected media files permanently? Images currently used by website content will be kept.`)) return []
+    const deletedIds: string[] = []
+    const failures: string[] = []
+    for (const entry of entries) {
+      try {
+        await editorialAdapter.deleteMedia(entry.id)
+        deletedIds.push(entry.id)
+      } catch {
+        failures.push(entry.title)
+      }
+    }
+    setLoad(previous => previous.status === 'ready'
+      ? { status: 'ready', entries: previous.entries.filter(item => !deletedIds.includes(item.id)) }
+      : previous)
+    setNotice(failures.length
+      ? `${deletedIds.length} file(s) deleted. ${failures.length} file(s) were kept because they are in use or could not be removed.`
+      : `${deletedIds.length} media file(s) deleted.`)
+    return deletedIds
+  }
+
   return <>
     <header className="editorial-header">
       <div><h1>{config.label}</h1><p>Manage current DYO records.</p></div>
@@ -559,7 +673,7 @@ function Category({ kind, base }: { kind: Kind; base: string }) {
     {load.status === 'ready' && (config.singleton
       ? <EntryForm kind={kind} entry={load.entries.find(entry => entry.kind === kind)} all={load.entries} root={root} onSave={onSave} />
       : <Routes>
-        <Route index element={<EntryList kind={kind} all={load.entries} root={root} />} />
+        <Route index element={<EntryList kind={kind} all={load.entries} root={root} onDelete={onDelete} onBulkDelete={onBulkDelete} />} />
         <Route path="new" element={<EntryForm kind={kind} all={load.entries} root={root} onSave={onSave} />} />
         <Route path=":id" element={<EntryDetail kind={kind} all={load.entries} root={root} onSave={onSave} />} />
         <Route path=":id/edit" element={<EntryDetail edit kind={kind} all={load.entries} root={root} onSave={onSave} />} />

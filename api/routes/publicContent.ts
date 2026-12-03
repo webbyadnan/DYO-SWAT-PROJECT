@@ -38,6 +38,12 @@ export function createPublicContentRouter(gateway: PublicContentGateway = public
   router.get('/form-options', async (_request, response) => {
     sendData(response, await gateway.getFormOptions())
   })
+  router.get('/homepage', async (_request, response) => {
+    sendData(response, await gateway.getHomepage())
+  })
+  router.get('/website', async (_request, response) => {
+    sendData(response, await gateway.getWebsite())
+  })
 
   router.get('/opportunities', async (request, response) => {
     sendList(response, await gateway.listOpportunities(parseBody(opportunityListQuerySchema, request.query)))

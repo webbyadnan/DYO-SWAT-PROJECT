@@ -25,7 +25,9 @@ const record: AdminContentRecord = {
 
 function gatewaySpy() {
   const saved: AdminContentSave[] = []
+  const removed: string[] = []
   const gateway: AdminContentGateway = {
+    async remove(id) { removed.push(id) },
     async list(kind) { return kind === 'programs' ? [record] : [] },
     async save(input) {
       saved.push(input)
@@ -38,7 +40,7 @@ function gatewaySpy() {
       }
     },
   }
-  return { gateway, saved }
+  return { gateway, saved, removed }
 }
 
 const allowAdmin: RequestHandler = (_request, response, next) => {
@@ -124,6 +126,13 @@ test('ImageKit upload authentication is short-lived server data behind admin aut
   assert.equal(body.data.token, 'upload-token')
   assert.equal(body.data.signature, 'signed-value')
   assert.equal('privateKey' in body.data, false)
+})
+
+test('authenticated administrators can request safe media deletion', async () => {
+  const { gateway, removed } = gatewaySpy()
+  const response = await requestApi(gateway, allowAdmin, `/api/internal/content/media/${record.id}`, { method: 'DELETE' })
+  assert.equal(response.status, 200)
+  assert.deepEqual(removed, [record.id])
 })
 
 test('content rules reject invalid dates, incomplete publishable media and archived republishing', () => {

@@ -47,6 +47,7 @@ type OpportunityRow = {
   status: OpportunityStatus
   application_fields: Json
   official_source_url: string | null
+  cover_media_id: string | null
   published_at: string | null
   created_by: string | null
   updated_by: string | null
@@ -436,6 +437,7 @@ type NotificationDeliveryRow = {
   template_id: string | null
   channel: 'email' | 'sms'
   recipient_masked: string
+  recipient_address: string | null
   provider_message_id: string | null
   status: 'queued' | 'sending' | 'sent' | 'failed' | 'cancelled'
   failure_code: string | null

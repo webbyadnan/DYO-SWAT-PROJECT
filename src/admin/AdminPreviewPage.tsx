@@ -30,7 +30,7 @@ interface NavItem { label: string; icon: LucideIcon; path: AdminSectionSlug }
 const nav: NavItem[] = [
   { label: 'Dashboard', icon: House, path: 'overview' }, { label: 'Applications', icon: FileCheck2, path: 'applications' },
   { label: 'Youth profiles', icon: Users, path: 'youth' }, { label: 'Volunteers', icon: HeartHandshake, path: 'volunteers' },
-  { label: 'Programs & events', icon: CalendarDays, path: 'programs-events' },
+  { label: 'Opportunities & programs', icon: CalendarDays, path: 'programs-events' },
   { label: 'News & content', icon: Newspaper, path: 'content' }, { label: 'Media library', icon: GalleryHorizontalEnd, path: 'media' },
 ]
 

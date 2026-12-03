@@ -1,0 +1,17 @@
+{
+  "name": "District Youth Office Swat",
+  "short_name": "DYO Swat",
+  "description": "Youth opportunities, training, events and services in District Swat.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f4f0e7",
+  "theme_color": "#432a58",
+  "icons": [
+    {
+      "src": "/assets/images/District Youth Affairs Swat Logo.png",
+      "sizes": "112x107",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

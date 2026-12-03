@@ -19,6 +19,7 @@ Update the status and owner before beginning work. Valid statuses: `available`, 
 | Full admin Service Desk UI/UX and information-architecture migration | complete | Codex / Integration owner | `codex/admin-service-desk-redesign` |
 | Admin inner-page redesign, persistent zero-flash navigation and notification center | complete | Codex / Integration owner | `codex/admin-inner-ui-polish` |
 | Public status lookup for application, youth-profile and volunteer references | complete | Codex / Integration owner | `codex/admin-inner-ui-polish` |
+| Dynamic homepage/SEO, opportunity cover media, verified detail contacts and safe media deletion | complete locally; not pushed | Codex / Integration owner | `codex/admin-inner-ui-polish` |
 
 ## Member 1 — public content and media
 

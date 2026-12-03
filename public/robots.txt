@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /dyo-control-
+
+Sitemap: https://youthaffairsswat.com/sitemap.xml

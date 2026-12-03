@@ -4,13 +4,41 @@ import { Link } from 'react-router-dom'
 import ButtonLink from '../components/ui/ButtonLink'
 import HeroLeadersCarousel from '../components/home/HeroLeadersCarousel'
 import { homeEvents, registrations, type Registration } from '../data/homeData'
-import type { PublicEvent, PublicGalleryAlbum, PublicOpportunity } from '../../shared/publicContent'
+import type { PublicEvent, PublicGalleryAlbum, PublicHomepageSettings, PublicOpportunity } from '../../shared/publicContent'
 import type { PublicPage } from '../lib/publicContentAdapters'
 import { usePublicContent } from '../lib/publicApi'
 import './HomePage.css'
 
 interface RegistrationCardProps {
   item: Registration
+}
+
+const homepageDefaults: PublicHomepageSettings = {
+  heroEyebrow: 'A public platform for young Swat',
+  heroTitleLineOne: 'Move your idea',
+  heroTitleLineTwo: 'forward.',
+  intro: 'Discover training, career support, events and community programs organized around what you want to do next.',
+  primaryActionLabel: 'Explore opportunities',
+  primaryActionUrl: '/opportunities',
+  secondaryActionLabel: 'Visit Jawan Markaz',
+  secondaryActionUrl: '/jawan-markaz',
+  tertiaryActionLabel: 'About DYO Swat',
+  tertiaryActionUrl: '/about',
+  tickerItems: ['Career guidance', 'IT training', 'Entrepreneurship', 'Creative programs', 'Volunteer action'],
+  featuredEyebrow: 'From the field',
+  featuredTitle: 'Digital skills, in practice.',
+  featuredSummary: 'A real session from the district, alongside the training and digital skill pathways currently open to young people.',
+  featuredActionLabel: 'Check current registrations',
+  featuredActionUrl: '/opportunities',
+  featuredImage: null,
+  storyEyebrow: 'Youth in action',
+  storyTitle: 'Swat’s young people are learning, leading and building.',
+  storySummary: 'Every registration should lead somewhere meaningful: a skill practised, an idea tested, a voice heard or a young person connected to the right support.',
+  storyImage: null,
+  storyPrimaryActionLabel: 'Meet talented youth',
+  storyPrimaryActionUrl: '/talented-youth',
+  storySecondaryActionLabel: 'Explore emerging youth',
+  storySecondaryActionUrl: '/emerging-youth',
 }
 
 function RegistrationCard({ item }: RegistrationCardProps) {
@@ -72,16 +100,16 @@ function registrationFromApi(item: PublicOpportunity, index: number): Registrati
     : 'Contact DYO'
   const category = item.category.toLowerCase()
   const title = item.title.toLowerCase()
-  const image = title.includes('talent registry')
+  const image = item.cover?.url || (title.includes('talent registry')
     ? '/assets/images/programs/youth-talent-registry.jpg'
     : title.includes('digital') || category.includes('digital')
       ? '/assets/images/programs/youth-next-gen-digital-hub.jpg'
-      : registrations[index % registrations.length]?.image ?? '/assets/images/gallery/dyo-activity-02.jpg'
-  const imageAlt = title.includes('talent registry')
+      : registrations[index % registrations.length]?.image ?? '/assets/images/gallery/dyo-activity-02.jpg')
+  const imageAlt = item.cover?.altText || (title.includes('talent registry')
     ? 'Young men from Swat presenting talents in art, music, sport, writing and content creation'
     : title.includes('digital') || category.includes('digital')
       ? 'Young men learning practical digital skills with a trainer in Swat'
-      : `DYO Swat activity for ${item.title}`
+      : `DYO Swat activity for ${item.title}`)
   return {
     id: String(index + 1).padStart(2, '0'), tone: category.includes('talent') ? 'talent' : 'digital',
     status: item.status === 'open' ? 'Open' : item.status, category: item.category, title: item.title,
@@ -93,6 +121,7 @@ function registrationFromApi(item: PublicOpportunity, index: number): Registrati
 }
 
 export default function HomePage() {
+  const homepageRequest = usePublicContent<PublicHomepageSettings>('/api/public/homepage', homepageDefaults)
   const opportunityRequest = usePublicContent<PublicPage<PublicOpportunity> | null>('/api/public/opportunities?pageSize=3&status=open', null)
   const eventRequest = usePublicContent<PublicPage<PublicEvent> | null>('/api/public/events?pageSize=3&timing=all', null)
   const galleryRequest = usePublicContent<PublicPage<PublicGalleryAlbum> | null>('/api/public/galleries?pageSize=4', null)
@@ -101,36 +130,40 @@ export default function HomePage() {
     : registrations
   const eventItems = eventRequest.data?.items.length ? eventRequest.data.items : null
   const galleryItems = galleryRequest.data?.items.flatMap((album) => album.items).slice(0, 4) ?? []
+  const homepage = Object.fromEntries(Object.entries(homepageDefaults).map(([key, value]) => [
+    key,
+    homepageRequest.data[key as keyof PublicHomepageSettings] || value,
+  ])) as unknown as PublicHomepageSettings
 
   return (
     <>
       <section className="hero">
         <div className="hero__copy">
-          <p className="eyebrow">A public platform for young Swat</p>
-          <h1 id="hero-title"><span className="hero-title__line">Move your idea</span> <span className="hero-title__line">forward.</span></h1>
-          <p className="hero__lead">Discover training, career support, events and community programs organized around what you want to do next.</p>
+          <p className="eyebrow">{homepage.heroEyebrow}</p>
+          <h1 id="hero-title"><span className="hero-title__line">{homepage.heroTitleLineOne}</span> <span className="hero-title__line">{homepage.heroTitleLineTwo}</span></h1>
+          <p className="hero__lead">{homepage.intro}</p>
           <div className="hero__actions">
-            <ButtonLink to="/opportunities">Explore opportunities</ButtonLink>
-            <ButtonLink to="/jawan-markaz" variant="lime">Visit Jawan Markaz</ButtonLink>
-            <ButtonLink to="/about">About DYO Swat</ButtonLink>
+            <ButtonLink to={homepage.primaryActionUrl}>{homepage.primaryActionLabel}</ButtonLink>
+            <ButtonLink to={homepage.secondaryActionUrl} variant="lime">{homepage.secondaryActionLabel}</ButtonLink>
+            <ButtonLink to={homepage.tertiaryActionUrl}>{homepage.tertiaryActionLabel}</ButtonLink>
           </div>
         </div>
 
         <div className="service-ticker" aria-label="Available service categories">
-          {['Career guidance', 'IT training', 'Entrepreneurship', 'Creative programs', 'Volunteer action'].map((item) => <span key={item}>{item}</span>)}
+          {homepage.tickerItems.map((item) => <span key={item}>{item}</span>)}
         </div>
 
         <aside className="featured-opportunity" aria-labelledby="featured-title">
           <div>
-            <p className="eyebrow">From the field</p>
-            <h2 id="featured-title">Digital skills, in practice.</h2>
+            <p className="eyebrow">{homepage.featuredEyebrow}</p>
+            <h2 id="featured-title">{homepage.featuredTitle}</h2>
             <figure className="featured-opportunity__media">
-              <img src="/assets/images/programs/digital-skills-in-practice.jpg" alt="Young men learning practical computer and AI skills with a trainer in Swat" />
+              <img src={homepage.featuredImage?.url || '/assets/images/programs/digital-skills-in-practice.jpg'} alt={homepage.featuredImage?.altText || 'Young men learning practical computer and AI skills with a trainer in Swat'} />
               <figcaption>Skills session · DYO Swat</figcaption>
             </figure>
-            <p className="featured-opportunity__summary">A real session from the district, alongside the training and digital skill pathways currently open to young people.</p>
+            <p className="featured-opportunity__summary">{homepage.featuredSummary}</p>
           </div>
-          <Link className="text-link text-link--with-icon" to="/opportunities">Check current registrations <ArrowRight className="ui-icon" aria-hidden="true" /></Link>
+          <Link className="text-link text-link--with-icon" to={homepage.featuredActionUrl}>{homepage.featuredActionLabel} <ArrowRight className="ui-icon" aria-hidden="true" /></Link>
         </aside>
 
         <HeroLeadersCarousel />
@@ -163,8 +196,8 @@ export default function HomePage() {
 
       <section className="content-shell content-shell--soft home-visual-story" aria-labelledby="story-title">
         <div className="home-story-card">
-          <figure><img src="/assets/images/gallery/dyo-activity-06.jpg" alt="Young people gathered during an official DYO Swat activity" /></figure>
-          <div className="home-story-card__copy"><p className="eyebrow">Youth in action</p><h2 id="story-title">Swat’s young people are learning, leading and building.</h2><p>Every registration should lead somewhere meaningful: a skill practised, an idea tested, a voice heard or a young person connected to the right support.</p><div className="home-story-card__links"><ButtonLink to="/talented-youth">Meet talented youth</ButtonLink><Link className="text-link text-link--with-icon" to="/emerging-youth">Explore emerging youth <ArrowRight className="ui-icon" aria-hidden="true" /></Link></div></div>
+          <figure><img src={homepage.storyImage?.url || '/assets/images/gallery/dyo-activity-06.jpg'} alt={homepage.storyImage?.altText || 'Young people gathered during an official DYO Swat activity'} /></figure>
+          <div className="home-story-card__copy"><p className="eyebrow">{homepage.storyEyebrow}</p><h2 id="story-title">{homepage.storyTitle}</h2><p>{homepage.storySummary}</p><div className="home-story-card__links"><ButtonLink to={homepage.storyPrimaryActionUrl}>{homepage.storyPrimaryActionLabel}</ButtonLink><Link className="text-link text-link--with-icon" to={homepage.storySecondaryActionUrl}>{homepage.storySecondaryActionLabel} <ArrowRight className="ui-icon" aria-hidden="true" /></Link></div></div>
         </div>
         <div className="home-gallery-preview">
           <div className="content-shell__header"><div><p className="eyebrow">From the field</p><h2>Recent moments.</h2></div><Link className="text-link text-link--with-icon text-link--gallery" to="/gallery">Open gallery <ArrowRight className="ui-icon" aria-hidden="true" /></Link></div>

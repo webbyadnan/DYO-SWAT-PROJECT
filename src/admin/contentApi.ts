@@ -1,5 +1,6 @@
 import {
   adminContentListSchema,
+  adminContentDeleteResultSchema,
   adminContentRecordSchema,
   imageKitUploadAuthSchema,
   imageKitUploadResultSchema,
@@ -21,6 +22,10 @@ export function saveAdminContent(input: AdminContentSave): Promise<AdminContentR
     method: 'POST',
     body: input,
   })
+}
+
+export function deleteAdminMedia(id: string): Promise<{ id: string }> {
+  return requestAdminApi(`/content/media/${encodeURIComponent(id)}`, adminContentDeleteResultSchema, { method: 'DELETE' })
 }
 
 export function getImageKitUploadAuth(): Promise<ImageKitUploadAuth> {

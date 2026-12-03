@@ -40,6 +40,49 @@ export interface PublicFormOptions {
   localitiesByTehsil: Record<string, string[]>
 }
 
+export interface PublicHomepageSettings {
+  heroEyebrow: string
+  heroTitleLineOne: string
+  heroTitleLineTwo: string
+  intro: string
+  primaryActionLabel: string
+  primaryActionUrl: string
+  secondaryActionLabel: string
+  secondaryActionUrl: string
+  tertiaryActionLabel: string
+  tertiaryActionUrl: string
+  tickerItems: string[]
+  featuredEyebrow: string
+  featuredTitle: string
+  featuredSummary: string
+  featuredActionLabel: string
+  featuredActionUrl: string
+  featuredImage: PublicMedia | null
+  storyEyebrow: string
+  storyTitle: string
+  storySummary: string
+  storyImage: PublicMedia | null
+  storyPrimaryActionLabel: string
+  storyPrimaryActionUrl: string
+  storySecondaryActionLabel: string
+  storySecondaryActionUrl: string
+}
+
+export interface PublicWebsiteSettings {
+  siteName: string
+  metaTitle: string
+  metaDescription: string
+  keywords: string
+  socialImage: string
+  googleSiteVerification: string
+  facebookUrl: string
+  instagramUrl: string
+  banner: string
+  bannerState: 'Hidden' | 'Visible'
+  bannerActionLabel: string
+  bannerActionUrl: string
+}
+
 export interface PublicOpportunity {
   id: string
   slug: string
@@ -59,6 +102,7 @@ export interface PublicOpportunity {
   status: 'open' | 'closed' | 'completed'
   applicationFields: JsonValue[]
   officialSourceUrl: string | null
+  cover: PublicMedia | null
   publishedAt: string
 }
 

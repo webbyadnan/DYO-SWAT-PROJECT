@@ -23,7 +23,7 @@ export class AdminApiError extends Error {
 }
 
 interface AdminRequestOptions {
-  method?: 'GET' | 'POST'
+  method?: 'GET' | 'POST' | 'DELETE'
   body?: unknown
   signal?: AbortSignal
   accessToken?: string

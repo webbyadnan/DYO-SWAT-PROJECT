@@ -52,6 +52,7 @@ export interface Opportunity {
   tone: OpportunityTone
   title: string
   description: string
+  image?: { src: string; alt: string }
   facts: Fact[]
   actions: OpportunityAction[]
   detail: OpportunityDetail

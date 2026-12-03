@@ -17,7 +17,7 @@ export const adminSectionBySlug: Record<AdminSectionSlug, SectionConfig> = {
   notifications: { label: 'Notifications', eyebrow: 'Operations log', title: 'Notification delivery records', description: 'Inspect delivery state, failure reasons and retries.', icon: Bell },
   'status-history': { label: 'Status history', eyebrow: 'Operations log', title: 'Status history', description: 'Trace workflow transitions across service requests.', icon: History },
   'audit-log': { label: 'Audit log', eyebrow: 'Operations log', title: 'Audit log', description: 'Review safe administrator actions and timestamps.', icon: ScrollText },
-  'programs-events': { label: 'Programs & events', eyebrow: 'Delivery', title: 'Programs & events', description: 'Manage programs, batches, venues, capacity and reports.', icon: CircleDashed },
+  'programs-events': { label: 'Opportunities & programs', eyebrow: 'Public delivery', title: 'Opportunities & programs', description: 'Create and edit the public opportunity, training and event cards shown across the website.', icon: CircleDashed },
   content: { label: 'News & content', eyebrow: 'Publishing', title: 'News & content', description: 'Maintain official notices, news, projects, officers and services.', icon: FilePlus2 },
   media: { label: 'Media library', eyebrow: 'Media', title: 'Media library', description: 'Prepare approved public media, details and gallery assignments.', icon: Image },
   settings: { label: 'Site settings', eyebrow: 'Configuration', title: 'Site settings', description: 'Manage contact information, urgent banner, homepage selections and SEO.', icon: SlidersHorizontal },

@@ -6,6 +6,7 @@ import type {
   ProgramListQuery,
   PublicEvent,
   PublicFormOptions,
+  PublicHomepageSettings,
   PublicListQuery,
   PublicMedia,
   PublicMentor,
@@ -19,11 +20,14 @@ import type {
   PublicProgramBatch,
   PublicService,
   PublicYouthProfile,
+  PublicWebsiteSettings,
 } from '../../shared/publicContent.js'
 import { getSupabasePublicClient } from './supabasePublic.js'
 
 export interface PublicContentGateway {
   getFormOptions(): Promise<PublicFormOptions>
+  getHomepage(): Promise<PublicHomepageSettings>
+  getWebsite(): Promise<PublicWebsiteSettings>
   listOpportunities(query: OpportunityListQuery): Promise<PaginatedResult<PublicOpportunity>>
   findOpportunity(slug: string): Promise<PublicOpportunity | null>
   listPrograms(query: ProgramListQuery): Promise<PaginatedResult<PublicProgram>>
@@ -39,6 +43,20 @@ export interface PublicContentGateway {
   getOffice(): Promise<PublicOfficeSettings>
   listMentors(query: PublicListQuery): Promise<PaginatedResult<PublicMentor>>
   listYouthProfiles(query: PublicListQuery): Promise<PaginatedResult<PublicYouthProfile>>
+}
+
+async function publicSetting(key: 'homepage' | 'website'): Promise<Record<string, unknown>> {
+  const client = getSupabasePublicClient()
+  const { data, error } = await client.from('site_settings').select('value')
+    .eq('key', key).eq('is_public', true).maybeSingle()
+  if (error) throw new Error(`Public ${key} settings lookup failed: ${error.code ?? 'unknown'}`)
+  return data?.value && typeof data.value === 'object' && !Array.isArray(data.value)
+    ? data.value as Record<string, unknown>
+    : {}
+}
+
+function settingText(value: Record<string, unknown>, key: string): string {
+  return typeof value[key] === 'string' ? value[key].trim() : ''
 }
 
 type MediaRow = {
@@ -90,7 +108,7 @@ async function loadMedia(ids: Array<string | null>): Promise<Map<string, PublicM
   return new Map((data ?? []).map((row) => [row.id, publicMedia(row)]))
 }
 
-const opportunityColumns = 'id,slug,title,summary,description,category,organizer,eligibility,gender_requirement,minimum_age,maximum_age,location,total_seats,application_opens_at,application_deadline,status,application_fields,official_source_url,published_at'
+const opportunityColumns = 'id,slug,title,summary,description,category,organizer,eligibility,gender_requirement,minimum_age,maximum_age,location,total_seats,application_opens_at,application_deadline,status,application_fields,official_source_url,cover_media_id,published_at'
 const programColumns = 'id,slug,title,summary,description,category,featured,cover_media_id,published_at'
 const eventColumns = 'id,slug,title,summary,description,starts_at,ends_at,venue,map_url,capacity,registration_enabled,registration_deadline,attendance_count,audience_count,cover_media_id,published_at'
 const newsColumns = 'id,slug,title,excerpt,body,category,cover_media_id,published_at'
@@ -107,7 +125,7 @@ async function getOpportunityRow(slug: string) {
   return data
 }
 
-function mapOpportunity(row: NonNullable<OpportunityRow>): PublicOpportunity {
+function mapOpportunity(row: NonNullable<OpportunityRow>, media: Map<string, PublicMedia>): PublicOpportunity {
   return {
     id: row.id,
     slug: row.slug,
@@ -127,6 +145,7 @@ function mapOpportunity(row: NonNullable<OpportunityRow>): PublicOpportunity {
     status: row.status as PublicOpportunity['status'],
     applicationFields: Array.isArray(row.application_fields) ? row.application_fields : [],
     officialSourceUrl: row.official_source_url,
+    cover: row.cover_media_id ? media.get(row.cover_media_id) ?? null : null,
     publishedAt: row.published_at as string,
   }
 }
@@ -211,6 +230,58 @@ function mapNews(row: {
 }
 
 export const publicContentGateway: PublicContentGateway = {
+  async getHomepage() {
+    const value = await publicSetting('homepage')
+    const featuredMediaId = settingText(value, 'featuredMediaId')
+    const storyMediaId = settingText(value, 'storyMediaId')
+    const media = await loadMedia([featuredMediaId || null, storyMediaId || null])
+    return {
+      heroEyebrow: settingText(value, 'heroEyebrow'),
+      heroTitleLineOne: settingText(value, 'heroTitleLineOne'),
+      heroTitleLineTwo: settingText(value, 'heroTitleLineTwo'),
+      intro: settingText(value, 'intro'),
+      primaryActionLabel: settingText(value, 'primaryActionLabel'),
+      primaryActionUrl: settingText(value, 'primaryActionUrl'),
+      secondaryActionLabel: settingText(value, 'secondaryActionLabel'),
+      secondaryActionUrl: settingText(value, 'secondaryActionUrl'),
+      tertiaryActionLabel: settingText(value, 'tertiaryActionLabel'),
+      tertiaryActionUrl: settingText(value, 'tertiaryActionUrl'),
+      tickerItems: settingText(value, 'tickerItems').split(/\r?\n/).map((item) => item.trim()).filter(Boolean),
+      featuredEyebrow: settingText(value, 'featuredEyebrow'),
+      featuredTitle: settingText(value, 'featuredTitle'),
+      featuredSummary: settingText(value, 'featuredSummary'),
+      featuredActionLabel: settingText(value, 'featuredActionLabel'),
+      featuredActionUrl: settingText(value, 'featuredActionUrl'),
+      featuredImage: featuredMediaId ? media.get(featuredMediaId) ?? null : null,
+      storyEyebrow: settingText(value, 'storyEyebrow'),
+      storyTitle: settingText(value, 'storyTitle'),
+      storySummary: settingText(value, 'storySummary'),
+      storyImage: storyMediaId ? media.get(storyMediaId) ?? null : null,
+      storyPrimaryActionLabel: settingText(value, 'storyPrimaryActionLabel'),
+      storyPrimaryActionUrl: settingText(value, 'storyPrimaryActionUrl'),
+      storySecondaryActionLabel: settingText(value, 'storySecondaryActionLabel'),
+      storySecondaryActionUrl: settingText(value, 'storySecondaryActionUrl'),
+    }
+  },
+
+  async getWebsite() {
+    const value = await publicSetting('website')
+    return {
+      siteName: settingText(value, 'siteName'),
+      metaTitle: settingText(value, 'metaTitle'),
+      metaDescription: settingText(value, 'metaDescription'),
+      keywords: settingText(value, 'keywords'),
+      socialImage: settingText(value, 'socialImage'),
+      googleSiteVerification: settingText(value, 'googleSiteVerification'),
+      facebookUrl: settingText(value, 'facebook'),
+      instagramUrl: settingText(value, 'instagram'),
+      banner: settingText(value, 'banner'),
+      bannerState: settingText(value, 'bannerState') === 'Visible' ? 'Visible' : 'Hidden',
+      bannerActionLabel: settingText(value, 'bannerActionLabel'),
+      bannerActionUrl: settingText(value, 'bannerActionUrl'),
+    }
+  },
+
   async getFormOptions() {
     const client = getSupabasePublicClient()
     const { data, error } = await client.from('site_settings').select('value')
@@ -246,12 +317,14 @@ export const publicContentGateway: PublicContentGateway = {
     if (query.status) request = request.eq('status', query.status)
     const { data, error, count } = await request
     if (error) throw new Error(`Public opportunity list failed: ${error.code ?? 'unknown'}`)
-    return result((data ?? []).map(mapOpportunity), count, query)
+    const rows = data ?? []
+    const media = await loadMedia(rows.map((row) => row.cover_media_id))
+    return result(rows.map((row) => mapOpportunity(row, media)), count, query)
   },
 
   async findOpportunity(slug) {
     const row = await getOpportunityRow(slug)
-    return row ? mapOpportunity(row) : null
+    return row ? mapOpportunity(row, await loadMedia([row.cover_media_id])) : null
   },
 
   async listPrograms(query) {

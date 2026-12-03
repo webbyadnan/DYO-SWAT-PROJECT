@@ -32,6 +32,7 @@ export default function OpportunityCard({ opportunity }: OpportunityCardProps) {
 
   return (
     <article className={`opportunity-card${toneClass} opportunity-card--readable`}>
+      {opportunity.image && <figure className="opportunity-card__media"><img src={opportunity.image.src} alt={opportunity.image.alt} loading="lazy" /></figure>}
       <div className="opportunity-card__top">
         <span className="opportunity-card__category">{opportunity.categoryLabel}</span>
         <span className={opportunityStatusClassNames[opportunity.status]}>{opportunity.statusLabel}</span>

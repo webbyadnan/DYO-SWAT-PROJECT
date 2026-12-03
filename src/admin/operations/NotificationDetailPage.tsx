@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   Clock3,
   LockKeyhole,
+  Mail,
   RefreshCw,
   RotateCcw,
 } from 'lucide-react'
@@ -178,7 +179,9 @@ export default function NotificationDetailPage({ recordId }: { recordId: string 
                 <dl className="ops-detail-facts">
                   <div><dt>Channel</dt><dd>{record.channel.replaceAll('_', ' ')}</dd></div>
                   <div><dt>Template</dt><dd>{record.template}</dd></div>
-                  <div><dt>Recipient</dt><dd><span className="ops-recipient"><LockKeyhole size={12} aria-hidden="true" />{record.recipientMasked}</span></dd></div>
+                  <div><dt>Recipient</dt><dd>{record.recipientAddress
+                    ? <a className="ops-recipient" href={`mailto:${record.recipientAddress}`}><Mail size={12} aria-hidden="true" />{record.recipientAddress}</a>
+                    : <span className="ops-recipient"><LockKeyhole size={12} aria-hidden="true" />{record.recipientMasked}</span>}</dd></div>
                   <div><dt>Provider</dt><dd>{record.provider}</dd></div>
                   <div><dt>Attempts</dt><dd>{record.attempts}</dd></div>
                   <div><dt>Tracking request</dt><dd><code>{record.requestId}</code></dd></div>
