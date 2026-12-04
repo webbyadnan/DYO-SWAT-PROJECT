@@ -2,6 +2,37 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 2026-12-04 - Editorial pagination and status text fix
+
+**Owner:** AI agent  
+**Branch:** uncommitted local working tree  
+**Status:** complete locally; not pushed  
+
+- Added pagination (10 per page) to the Media Assets and Galleries list views in `EditorialPage.tsx`; `EntryList` now slices filtered entries into pages and renders `ListPagination` below the media card grid and editorial table.
+- Fixed vertical "Draft" status text inside media image cards by adding `white-space: nowrap` to `.editorial-status` in `EditorialPage.css`.
+- Narrow typecheck (`npx tsc -b tsconfig.app.json tsconfig.node.json tsconfig.api.json tsconfig.worker.json`) passes. Full `npm run typecheck`/`npm run build` remain blocked by missing `@playwright/test` types.
+- Files changed: `src/admin/editorial/EditorialPage.tsx`, `src/admin/editorial/EditorialPage.css`.
+
+## 2026-12-04 - Remove plain "N records" line above admin tables
+
+**Owner:** AI agent  
+**Branch:** uncommitted local working tree  
+**Status:** complete locally; not pushed  
+
+- Removed the `<p role="status">{records.length} ...</p>` status line above the Delivery table in `src/admin/delivery/DeliveryPage.tsx`.
+- Removed the `<p role="status">{entries.length} ...</p>` status line above the Editorial table in `src/admin/editorial/EditorialPage.tsx`.
+- Summary cards and empty-state messages remain unchanged.
+- Files changed: `src/admin/delivery/DeliveryPage.tsx`, `src/admin/editorial/EditorialPage.tsx`.
+
+## 2026-12-04 - Editorial summary cards follow active filters
+
+**Owner:** AI agent  
+**Branch:** uncommitted local working tree  
+**Status:** complete locally; not pushed  
+
+- The Delivery and Editorial summary cards now calculate Total, Published, Unpublished and Archived counts from the same filtered record list used by the table, so counts update with search/publication/category/album changes.
+- Files changed: `src/admin/delivery/DeliveryPage.tsx`, `src/admin/editorial/EditorialPage.tsx`.
+
 ## 2026-12-03 - Public form completion and contact activity
 
 **Owner:** Codex / Integration owner

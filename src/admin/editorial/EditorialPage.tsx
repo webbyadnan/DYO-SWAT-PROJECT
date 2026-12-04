@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Link, Navigate, NavLink, Route, Routes, useNavigate, useParams } from 'react-router-dom'
 import { deleteAdminMedia, listAdminContent, saveAdminContent, uploadImageKitFile } from '../contentApi'
 import AdminPageSkeleton from '../components/AdminPageSkeleton'
+import { ListPagination } from '../reviews/ReviewParts'
 import './EditorialPage.css'
 
 export type EditorialSection = 'content' | 'media' | 'settings'
@@ -269,6 +270,7 @@ function EntryList({ kind, all, root, onDelete, onBulkDelete }: {
   const [status, setStatus] = useState('')
   const [album, setAlbum] = useState('')
   const [sort, setSort] = useState('order')
+  const [page, setPage] = useState(1)
   const [selectionMode, setSelectionMode] = useState(false)
   const [selectedIds, setSelectedIds] = useState<string[]>([])
   const [bulkDeleting, setBulkDeleting] = useState(false)
@@ -285,6 +287,14 @@ function EntryList({ kind, all, root, onDelete, onBulkDelete }: {
     : first.order - second.order || first.title.localeCompare(second.title))
 
   const mediaEntries = kind === 'assets' || kind === 'galleries'
+  const publishedCount = entries.filter(entry => entry.publication === 'published').length
+  const archivedCount = entries.filter(entry => entry.publication === 'archived').length
+  const unpublishedCount = entries.length - publishedCount - archivedCount
+
+  const pageSize = 10
+  const pageCount = Math.max(1, Math.ceil(entries.length / pageSize))
+  const currentPage = Math.min(Math.max(page, 1), pageCount)
+  const pagedEntries = entries.slice((currentPage - 1) * pageSize, currentPage * pageSize)
   const selectedEntries = entries.filter((entry) => selectedIds.includes(entry.id))
   const allVisibleSelected = entries.length > 0 && entries.every((entry) => selectedIds.includes(entry.id))
 
@@ -299,7 +309,30 @@ function EntryList({ kind, all, root, onDelete, onBulkDelete }: {
     }
   }
 
-  return <section className="ops-panel editorial-panel">
+  return <>
+    <section className="ops-section-stats ops-review-summary" aria-label="Record summary">
+      <article>
+        <span>Total records</span>
+        <strong>{entries.length}</strong>
+        <small>Matching current filters</small>
+      </article>
+      <article>
+        <span>Published</span>
+        <strong>{publishedCount}</strong>
+        <small>Live on the website</small>
+      </article>
+      <article>
+        <span>Unpublished</span>
+        <strong>{unpublishedCount}</strong>
+        <small>Draft or awaiting publication</small>
+      </article>
+      <article>
+        <span>Archived</span>
+        <strong>{archivedCount}</strong>
+        <small>Kept for records</small>
+      </article>
+    </section>
+    <section className="ops-panel editorial-panel">
     <div className="editorial-grid">
       <label>Search<input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder={mediaEntries ? 'Search saved name, filename or album' : 'Search records'} /></label>
       <label>Publication<select value={status} onChange={event => setStatus(event.target.value)}>
@@ -314,7 +347,6 @@ function EntryList({ kind, all, root, onDelete, onBulkDelete }: {
         <option value="order">Display order</option><option value="title">Title (A–Z)</option>
       </select></label>
     </div>
-    <p role="status">{entries.length} {entries.length === 1 ? 'record' : 'records'}</p>
     {kind === 'assets' && <div className="editorial-bulk-toolbar">
       <button className="editorial-select-button" type="button" disabled={bulkDeleting} onClick={() => {
         setSelectionMode((current) => {
@@ -332,7 +364,7 @@ function EntryList({ kind, all, root, onDelete, onBulkDelete }: {
         </button>
       </>}
     </div>}
-    {entries.length && mediaEntries ? <div className="editorial-media-grid">{entries.map(entry => {
+    {entries.length && mediaEntries ? <div className="editorial-media-grid">{pagedEntries.map(entry => {
       const galleryAssets = kind === 'galleries'
         ? all.filter(item => item.kind === 'assets' && item.values.album === entry.id)
         : []
@@ -353,13 +385,15 @@ function EntryList({ kind, all, root, onDelete, onBulkDelete }: {
       </article>
     })}</div> : entries.length ? <div className="ops-table-wrap"><table className="ops-table">
       <thead><tr><th scope="col">Title</th><th scope="col">Publication</th><th scope="col">Actions</th></tr></thead>
-      <tbody>{entries.map(entry => <tr key={entry.id}>
+      <tbody>{pagedEntries.map(entry => <tr key={entry.id}>
         <td data-label="Title"><Link to={`${root}/${entry.id}`}>{entry.title}</Link></td>
         <td data-label="Publication"><Status value={entry.publication} /></td>
         <td data-label="Actions"><Link to={`${root}/${entry.id}/edit`} aria-label={`Edit ${entry.title}`}>Edit</Link></td>
       </tr>)}</tbody>
     </table></div> : <p>{query || status || album ? 'No records match these filters.' : 'No records yet.'}</p>}
-  </section>
+    {entries.length && <ListPagination page={currentPage} pageSize={pageSize} total={entries.length} onPageChange={setPage} />}
+    </section>
+  </>
 }
 
 function EntryForm({ kind, entry, all, root, onSave }: {

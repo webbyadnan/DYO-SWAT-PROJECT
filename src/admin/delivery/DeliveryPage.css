@@ -122,7 +122,10 @@
 }
 
 .delivery-navigation { justify-content: flex-start; margin-block-end: 1.5rem; }
+.delivery .ops-section-stats { margin-bottom: 14px; }
 .delivery a { color: #075c57; text-underline-offset: .2em; }
+.delivery .ops-table a { text-decoration: none; font-weight: 700; }
+.delivery .ops-table a:hover { text-decoration: none; color: #043f3b; }
 .delivery-navigation a { padding: .65rem .8rem; border-radius: .5rem; }
 .delivery-navigation a[aria-current] { background: #e0f2ed; font-weight: 700; }
 .delivery a.ops-button { text-decoration: none; }
@@ -175,10 +178,11 @@
   color: #075c57;
   font: inherit;
   font-weight: 700;
-  text-decoration: underline;
+  text-decoration: none;
   text-underline-offset: .2em;
   cursor: pointer;
 }
+.delivery-record-link:hover { color: #043f3b; }
 
 .delivery-editor-head {
   display: flex;

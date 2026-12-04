@@ -38,7 +38,7 @@
 .admin-shell-boot__brand strong { font-size: 1.18rem; letter-spacing: -.02em; }
 .admin-shell-boot__service { display: flex; min-height: 52px; align-items: center; background: #168d89; padding: 0 25px; font-size: 1.08rem; font-weight: 800; }
 .admin-shell-boot__topbar { position: fixed; inset: 0 0 auto 282px; height: 72px; border-bottom: 1px solid #ded9ce; background: #fffef9; }
-.admin-shell-boot__canvas { min-height: 100dvh; margin-left: 282px; background: linear-gradient(90deg,rgba(32,36,35,.025) 1px,transparent 1px),#f4f0e7; background-size: 42px 42px; }
+.admin-shell-boot__canvas { min-height: 100dvh; margin-left: 282px; background: #f4f0e7; }
 
 @media (max-width: 860px) {
   .admin-shell-boot__sidebar { display: none; }

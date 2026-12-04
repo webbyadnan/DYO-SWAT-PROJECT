@@ -1018,14 +1018,22 @@
   gap: 12px;
   align-items: center;
   justify-content: space-between;
-  margin-top: 16px;
+  margin-top: 0;
+  padding: 16px 22px 18px;
   color: #5f6d74;
-  font-size: .86rem;
+  font-size: .76rem;
+  line-height: 1.4;
 }
 
 .ops-list-pagination__actions {
   display: flex;
+  flex: 0 0 auto;
+  align-items: center;
   gap: 8px;
+}
+
+.ops-list-pagination__actions .ops-button {
+  min-height: 38px;
 }
 
 @media (prefers-reduced-motion: reduce) {
