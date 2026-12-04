@@ -48,7 +48,35 @@ function RecordList({ kind, data, root, modal, onOpen, onEdit }: {
       && (!filter || filter === record.fields[key])
   }).sort((first, second) => sort === 'title' ? first.title.localeCompare(second.title) : second.updatedAt.localeCompare(first.updatedAt))
 
-  return <section className="ops-panel delivery-panel" aria-label="Records">
+  const totalRecords = records
+  const publishedCount = totalRecords.filter(record => record.publication === 'published').length
+  const archivedCount = totalRecords.filter(record => record.publication === 'archived').length
+  const unpublishedCount = totalRecords.length - publishedCount - archivedCount
+
+  return <>
+    <section className="ops-section-stats ops-review-summary" aria-label="Record summary">
+      <article>
+        <span>Total records</span>
+        <strong>{totalRecords.length}</strong>
+        <small>Matching current filters</small>
+      </article>
+      <article>
+        <span>Published</span>
+        <strong>{publishedCount}</strong>
+        <small>Live on the website</small>
+      </article>
+      <article>
+        <span>Unpublished</span>
+        <strong>{unpublishedCount}</strong>
+        <small>Draft or awaiting publication</small>
+      </article>
+      <article>
+        <span>Archived</span>
+        <strong>{archivedCount}</strong>
+        <small>Kept for records</small>
+      </article>
+    </section>
+    <section className="ops-panel delivery-panel" aria-label="Records">
     <div className="delivery-filters">
       <label>Search<input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search records" /></label>
       <label>Publication<select value={publication} onChange={event => setPublication(event.target.value)}>
@@ -57,14 +85,13 @@ function RecordList({ kind, data, root, modal, onOpen, onEdit }: {
       </select></label>
       <label>{filterLabel[kind]}<select value={filter} onChange={event => setFilter(event.target.value)}>
         <option value="">All</option>
-        {options.map(value => <option key={value} value={value}>{kind === 'batches' ? programName(value) : value}</option>)}
+        {options.map(value => <option key={value} value={value}>{kind === 'batches' ? programName(value) : value.charAt(0).toUpperCase() + value.slice(1)}</option>)}
       </select></label>
       <label>Sort<select value={sort} onChange={event => setSort(event.target.value)}>
         <option value="recent">Recently updated</option>
         <option value="title">Title (A–Z)</option>
       </select></label>
     </div>
-    <p role="status">{records.length} {records.length === 1 ? 'record' : 'records'}</p>
     {records.length ? <div className="ops-table-wrap"><table className="ops-table">
       <thead><tr><th scope="col">Title</th><th scope="col">{filterLabel[kind]}</th><th scope="col">Publication</th><th scope="col">Actions</th></tr></thead>
       <tbody>{records.map(record => <tr key={record.id}>
@@ -78,7 +105,8 @@ function RecordList({ kind, data, root, modal, onOpen, onEdit }: {
           : <Link aria-label={`Edit ${record.title}`} to={`${root}/${record.id}/edit`}>Edit</Link>}</td>
       </tr>)}</tbody>
     </table></div> : <p>{data.records.length ? 'No records match your search or filters.' : 'No records yet. Create a record to get started.'}</p>}
-  </section>
+    </section>
+  </>
 }
 
 const modalKinds: DeliveryKind[] = ['opportunities', 'events']
