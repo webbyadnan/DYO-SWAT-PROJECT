@@ -13,7 +13,7 @@ export default function SiteFooter() {
         <a className="site-footer__brand-link" href="https://www.gfixdigital.com/" target="_blank" rel="noopener noreferrer">
           <div className="site-footer__brand site-footer__brand--gfix">
             <img className="brand__logo brand__logo--footer" src="/assets/images/GFix Digital Logo.png" alt="GFix Digital Logo" />
-            <div><strong>Power By GFix Digital</strong><p>Complete Digital Solutions For Businesses & Future Creators.</p></div>
+            <div><strong>Powered By GFix Digital</strong><p>Complete Digital Solutions For Businesses & Future Creators.</p></div>
           </div>
         </a>
       </div>
