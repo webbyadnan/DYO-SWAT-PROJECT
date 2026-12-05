@@ -20,6 +20,8 @@ function sessionReasonToNotice(reason: AdminSessionError['reason']): AdminAuthNo
   switch (reason) {
     case 'network_error':
       return 'offline'
+    case 'rate_limited':
+      return 'rate_limited'
     case 'configuration':
     case 'no_session':
     case 'expired':
@@ -31,13 +33,13 @@ function sessionReasonToNotice(reason: AdminSessionError['reason']): AdminAuthNo
   }
 }
 
-function throwNotice(noticeCode: AdminAuthNoticeCode, requestId?: string | null): never {
-  throw new AdminAuthNoticeError(noticeCode, requestId)
+function throwNotice(noticeCode: AdminAuthNoticeCode, requestId?: string | null, retryAfterSeconds?: number): never {
+  throw new AdminAuthNoticeError(noticeCode, requestId, retryAfterSeconds)
 }
 
 function throwUpstream(error: unknown): never {
   if (error instanceof AdminSessionError) {
-    return throwNotice(sessionReasonToNotice(error.reason))
+    return throwNotice(sessionReasonToNotice(error.reason), null, error.retryAfterSeconds)
   }
   if (error instanceof AdminApiError) {
     if (error.code === 'permission_denied') return throwNotice('denied', error.requestId)

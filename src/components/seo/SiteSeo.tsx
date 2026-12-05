@@ -19,6 +19,12 @@ const defaults: PublicWebsiteSettings = {
   bannerState: 'Visible',
   bannerActionLabel: 'View current openings',
   bannerActionUrl: '/opportunities',
+  popupState: 'Hidden',
+  popupTitle: '',
+  popupDescription: '',
+  popupActionLabel: '',
+  popupActionUrl: '',
+  popupImage: null,
 }
 
 const transactionalPaths = new Set(['/apply', '/register', '/volunteer', '/application-status', '/mentor-booking'])

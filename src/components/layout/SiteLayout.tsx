@@ -3,6 +3,7 @@ import { Link, Outlet } from 'react-router-dom'
 import SiteHeader from './SiteHeader'
 import SiteFooter from './SiteFooter'
 import SiteSeo from '../seo/SiteSeo'
+import SitePromotionPopup from './SitePromotionPopup'
 import type { PublicWebsiteSettings } from '../../../shared/publicContent'
 import { usePublicContent } from '../../lib/publicApi'
 import './SiteLayout.css'
@@ -13,6 +14,7 @@ export default function SiteLayout() {
     googleSiteVerification: '', facebookUrl: 'https://www.facebook.com/dyoswat', instagramUrl: '',
     banner: 'Confirm dates and seats before applying.', bannerState: 'Visible',
     bannerActionLabel: 'View current openings', bannerActionUrl: '/opportunities',
+    popupState: 'Hidden', popupTitle: '', popupDescription: '', popupActionLabel: '', popupActionUrl: '', popupImage: null,
   }).data
   return (
     <>
@@ -23,6 +25,7 @@ export default function SiteLayout() {
         <span className="service-bar__secondary">Serving young people aged 15 to 29</span>
       </div>
       <SiteHeader />
+      <SitePromotionPopup promotion={website} />
       {website.bannerState === 'Visible' && <div className="announcement-banner">
         <strong>Notice</strong>
         <span>{website.banner || 'Confirm dates and seats before applying.'}</span>

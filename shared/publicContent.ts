@@ -66,6 +66,15 @@ export interface PublicHomepageSettings {
   storyPrimaryActionUrl: string
   storySecondaryActionLabel: string
   storySecondaryActionUrl: string
+  leaders: PublicHomepageLeader[]
+}
+
+export interface PublicHomepageLeader {
+  id: string
+  name: string
+  title: string
+  message: string
+  portrait: PublicMedia | null
 }
 
 export interface PublicWebsiteSettings {
@@ -81,6 +90,12 @@ export interface PublicWebsiteSettings {
   bannerState: 'Hidden' | 'Visible'
   bannerActionLabel: string
   bannerActionUrl: string
+  popupState: 'Hidden' | 'Visible'
+  popupTitle: string
+  popupDescription: string
+  popupActionLabel: string
+  popupActionUrl: string
+  popupImage: PublicMedia | null
 }
 
 export interface PublicOpportunity {

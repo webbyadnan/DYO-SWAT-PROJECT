@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, Navigate, NavLink, Route, Routes, useNavigate, useParams } from 'react-router-dom'
 import { deleteAdminMedia, listAdminContent, saveAdminContent, uploadImageKitFile } from '../contentApi'
+import AdminMediaPicker from '../components/AdminMediaPicker'
 import AdminPageSkeleton from '../components/AdminPageSkeleton'
 import { ListPagination } from '../reviews/ReviewParts'
 import './EditorialPage.css'
@@ -115,6 +116,18 @@ const configs = {
       { name: 'storyPrimaryActionUrl', label: 'Youth story primary button link', type: 'link', required: true },
       { name: 'storySecondaryActionLabel', label: 'Youth story secondary button label', required: true },
       { name: 'storySecondaryActionUrl', label: 'Youth story secondary button link', type: 'link', required: true },
+      { name: 'leader1Name', label: 'Leadership card 1 — name', required: true },
+      { name: 'leader1Title', label: 'Leadership card 1 — role', required: true },
+      { name: 'leader1Message', label: 'Leadership card 1 — message', type: 'textarea', required: true },
+      { name: 'leader1MediaId', label: 'Leadership card 1 — portrait', type: 'asset' },
+      { name: 'leader2Name', label: 'Leadership card 2 — name', required: true },
+      { name: 'leader2Title', label: 'Leadership card 2 — role', required: true },
+      { name: 'leader2Message', label: 'Leadership card 2 — message', type: 'textarea', required: true },
+      { name: 'leader2MediaId', label: 'Leadership card 2 — portrait', type: 'asset' },
+      { name: 'leader3Name', label: 'Leadership card 3 — name', required: true },
+      { name: 'leader3Title', label: 'Leadership card 3 — role', required: true },
+      { name: 'leader3Message', label: 'Leadership card 3 — message', type: 'textarea', required: true },
+      { name: 'leader3MediaId', label: 'Leadership card 3 — portrait', type: 'asset' },
     ],
   },
   office: {
@@ -146,8 +159,23 @@ const configs = {
       { name: 'bannerState', label: 'Urgent banner', options: ['Hidden', 'Visible'] },
       { name: 'bannerActionLabel', label: 'Urgent banner button label' },
       { name: 'bannerActionUrl', label: 'Urgent banner button link', type: 'link' },
+      { name: 'popupState', label: 'Popup promotion', options: ['Hidden', 'Visible'] },
+      { name: 'popupTitle', label: 'Popup title' },
+      { name: 'popupDescription', label: 'Popup description', type: 'textarea' },
+      { name: 'popupImageMediaId', label: 'Popup image', type: 'asset' },
+      { name: 'popupActionLabel', label: 'Popup button label' },
+      { name: 'popupActionUrl', label: 'Popup destination page or link', type: 'link' },
       { name: 'tehsils', label: 'Swat tehsils (one per line)', type: 'textarea' },
       { name: 'localities', label: 'Villages and cities (Tehsil | Locality, one per line)', type: 'textarea' },
+    ],
+  },
+  security: {
+    label: 'Administrator security',
+    singleton: true,
+    fields: [
+      { name: 'recoveryEmail', label: 'Administrator recovery email', type: 'email', required: true },
+      { name: 'maxIncorrectAttempts', label: 'Incorrect attempts before lock', type: 'number', required: true },
+      { name: 'lockHours', label: 'Recovery lock duration (hours)', type: 'number', required: true },
     ],
   },
 } satisfies Record<string, SectionConfig>
@@ -160,6 +188,7 @@ type Entry = {
   title: string
   publication: Publication
   order: number
+  updatedAt: string
   values: Record<string, string>
 }
 
@@ -172,7 +201,7 @@ interface EditorialAdapter {
 const tabs: Record<EditorialSection, Kind[]> = {
   content: ['news', 'projects', 'officers', 'services', 'mentors'],
   media: ['assets', 'galleries'],
-  settings: ['homepage', 'office', 'website'],
+  settings: ['homepage', 'office', 'website', 'security'],
 }
 
 const publicationLabels: Record<Publication, string> = {
@@ -193,6 +222,7 @@ const editorialAdapter: EditorialAdapter = {
       title: record.title,
       publication: record.publication,
       order: record.order,
+      updatedAt: record.updatedAt,
       values: record.values,
     }))
   },
@@ -211,6 +241,7 @@ const editorialAdapter: EditorialAdapter = {
       title: saved.title,
       publication: saved.publication,
       order: saved.order,
+      updatedAt: saved.updatedAt,
       values: saved.values,
     }
   },
@@ -408,6 +439,9 @@ function EntryForm({ kind, entry, all, root, onSave }: {
   const [saving, setSaving] = useState(false)
   const [failed, setFailed] = useState(false)
   const [uploadProgress, setUploadProgress] = useState<number | null>(null)
+  const [assetSelections, setAssetSelections] = useState<Record<string, string>>(() => Object.fromEntries(
+    config.fields.filter(field => field.type === 'asset').map(field => [field.name, entry?.values[field.name] ?? '']),
+  ))
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -493,7 +527,7 @@ function EntryForm({ kind, entry, all, root, onSave }: {
         values.width = result.width ? String(result.width) : ''
         values.height = result.height ? String(result.height) : ''
       }
-      onSave(await editorialAdapter.save({ id: entry?.id ?? '', kind, title, publication, order, values }))
+      onSave(await editorialAdapter.save({ id: entry?.id ?? '', kind, title, publication, order, updatedAt: entry?.updatedAt ?? '', values }))
       setUploadProgress(null)
       setSaving(false)
     } catch {
@@ -540,11 +574,24 @@ function EntryForm({ kind, entry, all, root, onSave }: {
       {config.fields.map(field => {
         const options = field.type === 'album'
           ? all.filter(item => item.kind === 'galleries').map(item => ({ value: item.id, label: item.title }))
-          : field.type === 'asset'
-            ? all.filter(item => item.kind === 'assets' && item.publication === 'published' && item.values.mimeType.startsWith('image/'))
-              .map(item => ({ value: item.id, label: item.title }))
-            : field.options?.map(option => ({ value: option, label: option }))
+          : field.options?.map(option => ({ value: option, label: option }))
         const inputProps = { ...props(field.name, field.required), defaultValue: entry?.values[field.name] ?? '' }
+        if (field.type === 'asset') {
+          const mediaAssets = all
+            .filter(item => item.kind === 'assets' && item.publication === 'published' && item.values.mimeType.startsWith('image/'))
+            .map(item => ({ id: item.id, title: item.title, url: item.values.url, updatedAt: item.updatedAt }))
+          const selectedId = assetSelections[field.name] ?? ''
+          return <div key={field.name} className="editorial-wide">
+            <AdminMediaPicker
+              assets={mediaAssets}
+              label={field.label}
+              name={field.name}
+              selectedIds={selectedId ? [selectedId] : []}
+              onSelectionChange={ids => setAssetSelections(current => ({ ...current, [field.name]: ids[0] ?? '' }))}
+            />
+            {issue(field.name)}
+          </div>
+        }
         return <div key={field.name} className={field.type === 'textarea' ? 'editorial-wide' : undefined}>
           <label>{field.label}
             {options ? <select {...inputProps}>
@@ -642,7 +689,7 @@ function Category({ kind, base }: { kind: Kind; base: string }) {
     const dependencies: Kind[] = kind === 'homepage'
       ? ['homepage', ...featuredKinds, 'assets']
       : kind === 'assets' || kind === 'galleries' ? ['assets', 'galleries'] : [kind]
-    if (mediaLinkedKinds.includes(kind)) dependencies.push('assets')
+    if (mediaLinkedKinds.includes(kind) || kind === 'website') dependencies.push('assets')
     void editorialAdapter.list(dependencies).then(entries => {
       if (active) setLoad({ status: 'ready', entries })
     }).catch(() => {

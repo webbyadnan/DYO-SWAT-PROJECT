@@ -194,8 +194,8 @@ export function eventFromApi(item: PublicEvent): EventRecord {
       day: startsAt ? String(startsAt.getDate()).padStart(2, '0') : '--',
       monthYear: formatMonth(item.startsAt),
     },
-    image: item.cover?.url,
-    alt: item.cover?.altText,
+    image: item.cover?.url || '/assets/images/gallery/dyo-activity-04.jpg',
+    alt: item.cover?.altText || 'Young people taking part in an official DYO Swat activity',
     detail: {
       lead: description || summary,
       facts: [

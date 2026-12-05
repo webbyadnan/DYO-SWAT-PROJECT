@@ -64,12 +64,14 @@ test('public homepage and website settings are wired through typed gateways', as
     storyEyebrow: 'Youth in action', storyTitle: 'Young people are building.', storySummary: 'Learning and leadership across Swat.',
     storyImage: null, storyPrimaryActionLabel: 'Talented youth', storyPrimaryActionUrl: '/talented-youth',
     storySecondaryActionLabel: 'Emerging youth', storySecondaryActionUrl: '/emerging-youth',
+    leaders: [],
   }
   const website = {
     siteName: 'DYO Swat', metaTitle: 'District Youth Office Swat', metaDescription: 'Official youth services.',
     keywords: 'DYO Swat, youth opportunities', socialImage: '', googleSiteVerification: '',
     facebookUrl: 'https://www.facebook.com/dyoswat', instagramUrl: '', banner: 'Notice', bannerState: 'Visible' as const,
     bannerActionLabel: 'View current openings', bannerActionUrl: '/opportunities',
+    popupState: 'Hidden' as const, popupTitle: '', popupDescription: '', popupActionLabel: '', popupActionUrl: '', popupImage: null,
   }
   const gateway = createGateway({ async getHomepage() { return homepage }, async getWebsite() { return website } })
   const homepageResponse = await requestApi(gateway, '/api/public/homepage')

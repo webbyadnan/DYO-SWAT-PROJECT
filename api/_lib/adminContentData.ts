@@ -217,7 +217,7 @@ function galleryRecord(row: Tables['gallery_albums']['Row']): AdminContentRecord
   })
 }
 
-function settingRecord(kind: 'homepage' | 'office' | 'website', row: Tables['site_settings']['Row']): AdminContentRecord {
+function settingRecord(kind: 'homepage' | 'office' | 'website' | 'security', row: Tables['site_settings']['Row']): AdminContentRecord {
   const object = row.value && typeof row.value === 'object' && !Array.isArray(row.value)
     ? row.value as Record<string, Json | undefined>
     : {}
@@ -258,8 +258,23 @@ export function validateAdminContentSave(input: AdminContentSave): void {
     office: ['address', 'hours'],
     homepage: ['heroEyebrow', 'heroTitleLineOne', 'heroTitleLineTwo', 'intro', 'primaryActionLabel', 'primaryActionUrl', 'secondaryActionLabel', 'secondaryActionUrl', 'tertiaryActionLabel', 'tertiaryActionUrl', 'tickerItems', 'featuredEyebrow', 'featuredTitle', 'featuredSummary', 'featuredActionLabel', 'featuredActionUrl', 'storyEyebrow', 'storyTitle', 'storySummary', 'storyPrimaryActionLabel', 'storyPrimaryActionUrl', 'storySecondaryActionLabel', 'storySecondaryActionUrl'],
     website: ['siteName', 'metaTitle', 'metaDescription', 'keywords'],
+    security: ['recoveryEmail', 'maxIncorrectAttempts', 'lockHours'],
   }
   requireFields(input, required[input.kind] ?? [])
+  if (input.kind === 'security') {
+    const recoveryEmail = text(input.values, 'recoveryEmail')
+    const attempts = Number(text(input.values, 'maxIncorrectAttempts'))
+    const lockHours = Number(text(input.values, 'lockHours'))
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recoveryEmail)) {
+      throw new HttpError(400, 'validation_failed', 'Enter a valid administrator recovery email address.')
+    }
+    if (!Number.isSafeInteger(attempts) || attempts < 2 || attempts > 10) {
+      throw new HttpError(400, 'validation_failed', 'Incorrect attempts must be a whole number from 2 to 10.')
+    }
+    if (!Number.isSafeInteger(lockHours) || lockHours < 1 || lockHours > 168) {
+      throw new HttpError(400, 'validation_failed', 'Lock duration must be a whole number from 1 to 168 hours.')
+    }
+  }
   if (input.kind === 'batches') {
     validateDates(input.values, 'start', 'end')
     validateDates(input.values, 'opens', 'closes')
@@ -369,6 +384,11 @@ export const adminContentGateway: AdminContentGateway = {
       case 'homepage':
       case 'office':
       case 'website': {
+        const result = await client.from('site_settings').select('*').eq('key', kind).maybeSingle()
+        if (result.error) throw new Error('The protected content operation failed.')
+        return result.data ? [settingRecord(kind, result.data)] : []
+      }
+      case 'security': {
         const result = await client.from('site_settings').select('*').eq('key', kind).maybeSingle()
         if (result.error) throw new Error('The protected content operation failed.')
         return result.data ? [settingRecord(kind, result.data)] : []
@@ -581,6 +601,14 @@ export const adminContentGateway: AdminContentGateway = {
       case 'website': {
         const row = dbRow(await client.from('site_settings').upsert({
           key: input.kind, value: values, description: `${input.title} settings`, is_public: true,
+          updated_by: context.admin.userId, updated_at: new Date().toISOString(),
+        }).select('*').single())
+        saved = settingRecord(input.kind, row)
+        break
+      }
+      case 'security': {
+        const row = dbRow(await client.from('site_settings').upsert({
+          key: input.kind, value: values, description: 'Administrator recovery policy', is_public: false,
           updated_by: context.admin.userId, updated_at: new Date().toISOString(),
         }).select('*').single())
         saved = settingRecord(input.kind, row)

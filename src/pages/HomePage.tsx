@@ -39,6 +39,7 @@ const homepageDefaults: PublicHomepageSettings = {
   storyPrimaryActionUrl: '/talented-youth',
   storySecondaryActionLabel: 'Explore emerging youth',
   storySecondaryActionUrl: '/emerging-youth',
+  leaders: [],
 }
 
 function RegistrationCard({ item }: RegistrationCardProps) {
@@ -166,7 +167,7 @@ export default function HomePage() {
           <Link className="text-link text-link--with-icon" to={homepage.featuredActionUrl}>{homepage.featuredActionLabel} <ArrowRight className="ui-icon" aria-hidden="true" /></Link>
         </aside>
 
-        <HeroLeadersCarousel />
+        <HeroLeadersCarousel leaders={homepage.leaders} />
       </section>
 
       <section className="content-shell" aria-labelledby="open-title">

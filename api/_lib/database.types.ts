@@ -23,6 +23,14 @@ type AuditLogRow = {
   created_at: string
 }
 
+type PublicRequestLimitRow = {
+  scope: string
+  key_hash: string
+  window_started_at: string
+  request_count: number
+  updated_at: string
+}
+
 type SubmissionStatus = 'new' | 'under_review' | 'needs_information' | 'shortlisted' | 'approved' | 'rejected' | 'archived'
 type RequestStatus = 'new' | 'in_progress' | 'awaiting_applicant' | 'confirmed' | 'completed' | 'cancelled' | 'archived'
 type PublicationStatus = 'draft' | 'scheduled' | 'published' | 'archived'
@@ -484,6 +492,12 @@ export type Database = {
         Row: AuditLogRow
         Insert: Omit<AuditLogRow, 'id' | 'created_at'> & { id?: number; created_at?: string }
         Update: Partial<Omit<AuditLogRow, 'id' | 'created_at'>>
+        Relationships: []
+      }
+      public_request_limits: {
+        Row: PublicRequestLimitRow
+        Insert: Omit<PublicRequestLimitRow, 'window_started_at' | 'request_count' | 'updated_at'> & { window_started_at?: string; request_count?: number; updated_at?: string }
+        Update: Partial<Omit<PublicRequestLimitRow, 'scope' | 'key_hash'>>
         Relationships: []
       }
       admin_case_metadata: {

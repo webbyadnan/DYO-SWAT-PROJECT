@@ -95,7 +95,7 @@ function publicMedia(row: MediaRow): PublicMedia {
 }
 
 async function loadMedia(ids: Array<string | null>): Promise<Map<string, PublicMedia>> {
-  const uniqueIds = [...new Set(ids.filter((id): id is string => id !== null))]
+  const uniqueIds = [...new Set(ids.filter((id): id is string => typeof id === 'string' && id.length > 0))]
   if (uniqueIds.length === 0) return new Map()
 
   const client = getSupabasePublicClient()
@@ -234,7 +234,8 @@ export const publicContentGateway: PublicContentGateway = {
     const value = await publicSetting('homepage')
     const featuredMediaId = settingText(value, 'featuredMediaId')
     const storyMediaId = settingText(value, 'storyMediaId')
-    const media = await loadMedia([featuredMediaId || null, storyMediaId || null])
+    const leaderMediaIds = [1, 2, 3].map((index) => settingText(value, `leader${index}MediaId`))
+    const media = await loadMedia([featuredMediaId || null, storyMediaId || null, ...leaderMediaIds])
     return {
       heroEyebrow: settingText(value, 'heroEyebrow'),
       heroTitleLineOne: settingText(value, 'heroTitleLineOne'),
@@ -261,11 +262,20 @@ export const publicContentGateway: PublicContentGateway = {
       storyPrimaryActionUrl: settingText(value, 'storyPrimaryActionUrl'),
       storySecondaryActionLabel: settingText(value, 'storySecondaryActionLabel'),
       storySecondaryActionUrl: settingText(value, 'storySecondaryActionUrl'),
+      leaders: [1, 2, 3].map((index) => ({
+        id: `leader-${index}`,
+        name: settingText(value, `leader${index}Name`),
+        title: settingText(value, `leader${index}Title`),
+        message: settingText(value, `leader${index}Message`),
+        portrait: leaderMediaIds[index - 1] ? media.get(leaderMediaIds[index - 1]) ?? null : null,
+      })).filter((leader) => leader.name || leader.title || leader.message || leader.portrait),
     }
   },
 
   async getWebsite() {
     const value = await publicSetting('website')
+    const popupMediaId = settingText(value, 'popupImageMediaId')
+    const media = await loadMedia([popupMediaId || null])
     return {
       siteName: settingText(value, 'siteName'),
       metaTitle: settingText(value, 'metaTitle'),
@@ -279,6 +289,12 @@ export const publicContentGateway: PublicContentGateway = {
       bannerState: settingText(value, 'bannerState') === 'Visible' ? 'Visible' : 'Hidden',
       bannerActionLabel: settingText(value, 'bannerActionLabel'),
       bannerActionUrl: settingText(value, 'bannerActionUrl'),
+      popupState: settingText(value, 'popupState') === 'Visible' ? 'Visible' : 'Hidden',
+      popupTitle: settingText(value, 'popupTitle'),
+      popupDescription: settingText(value, 'popupDescription'),
+      popupActionLabel: settingText(value, 'popupActionLabel'),
+      popupActionUrl: settingText(value, 'popupActionUrl'),
+      popupImage: popupMediaId ? media.get(popupMediaId) ?? null : null,
     }
   },
 

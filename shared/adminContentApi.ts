@@ -15,6 +15,7 @@ export const adminContentKindSchema = z.enum([
   'homepage',
   'office',
   'website',
+  'security',
 ])
 
 export type AdminContentKind = z.infer<typeof adminContentKindSchema>

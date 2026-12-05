@@ -260,7 +260,7 @@
 .delivery-image-preview strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .delivery-image-preview small { color: #687773; font-size: .74rem; }
 .ops-record-modal:has(.delivery-panel--stepped) { width: min(980px, calc(100vw - 48px)); }
-.ops-record-modal:has(.delivery-panel--stepped) .ops-record-modal__content { overflow: hidden; }
+.ops-record-modal:has(.delivery-panel--stepped) .ops-record-modal__content { overflow-y: auto; }
 
 .delivery-media-picker { display: grid; gap: .8rem; grid-column: 1 / -1; }
 .delivery-media-picker__head,
@@ -378,7 +378,7 @@
   .delivery-stepper button span { font-size: .78rem; }
   .delivery-editor-head { padding-right: 2.75rem; }
   .delivery-panel--stepped { min-height: calc(100dvh - 26px); padding: 1rem; overflow-y: auto; }
-  .ops-record-modal:has(.delivery-panel--stepped) .ops-record-modal__content { overflow: hidden; }
+  .ops-record-modal:has(.delivery-panel--stepped) .ops-record-modal__content { overflow-y: auto; }
   .delivery-inline-upload { grid-template-columns: minmax(0, 1fr); }
   .delivery-inline-upload > * { grid-column: 1; }
   .delivery-media-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: 210px; }
