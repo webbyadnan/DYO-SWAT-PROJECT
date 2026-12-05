@@ -139,8 +139,10 @@ export function SelectField({
 }: SelectFieldProps) {
   const fieldId = useId()
   const hintId = `${fieldId}-hint`
+  const triggerRef = useRef<HTMLButtonElement>(null)
   const isControlled = value !== undefined
   const [open, setOpen] = useState(false)
+  const portalContainer = open ? triggerRef.current?.closest('dialog') ?? undefined : undefined
 
   return (
     <label className={fieldLabelClassName(fullWidth)}>
@@ -159,6 +161,7 @@ export function SelectField({
         required={required}
       >
         <SelectPrimitive.Trigger
+          ref={triggerRef}
           id={fieldId}
           className="field-select branded-select__trigger"
           aria-describedby={hint ? hintId : undefined}
@@ -168,7 +171,7 @@ export function SelectField({
             <ChevronDown aria-hidden="true" />
           </SelectPrimitive.Icon>
         </SelectPrimitive.Trigger>
-        <SelectPrimitive.Portal>
+        <SelectPrimitive.Portal container={portalContainer}>
           <SelectPrimitive.Content
             className="branded-select__content"
             position="popper"

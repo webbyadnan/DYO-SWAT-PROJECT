@@ -13,16 +13,19 @@ export type AdminSessionFailureReason =
   | 'refresh_failed'
   | 'invalid_credentials'
   | 'network_error'
+  | 'rate_limited'
   | 'unknown'
 
 export class AdminSessionError extends Error {
   readonly code = 'permission_denied'
   readonly reason: AdminSessionFailureReason
+  readonly retryAfterSeconds?: number
 
-  constructor(reason: AdminSessionFailureReason, message: string) {
+  constructor(reason: AdminSessionFailureReason, message: string, retryAfterSeconds?: number) {
     super(message)
     this.name = 'AdminSessionError'
     this.reason = reason
+    this.retryAfterSeconds = retryAfterSeconds
   }
 }
 
@@ -151,22 +154,27 @@ export async function signOutAdmin(): Promise<void> {
   }
 }
 
-/**
- * Supabase deliberately returns the same result for eligible and unknown addresses.
- * The browser adds no account-specific feedback and never exposes upstream error text.
- */
 export async function requestAdminPasswordRecovery(email: string): Promise<void> {
   try {
-    const { error } = await getAdminBrowserClient().auth.resetPasswordForEmail(email)
-    if (error) {
+    const response = await fetch('/api/admin-auth/recovery', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ email }),
+    })
+    if (response.status === 429) {
+      const retryAfterSeconds = Number.parseInt(response.headers.get('retry-after') || '86400', 10)
       throw new AdminSessionError(
-        isRetryableError(error) ? 'network_error' : 'unknown',
-        'Recovery is temporarily unavailable. Try again.',
+        'rate_limited',
+        'Password recovery is temporarily locked.',
+        Number.isFinite(retryAfterSeconds) ? retryAfterSeconds : 86_400,
       )
+    }
+    if (!response.ok) {
+      throw new AdminSessionError('unknown', 'Recovery is temporarily unavailable. Try again.')
     }
   } catch (error) {
     if (error instanceof AdminSessionError) throw error
-    throw new AdminSessionError('unknown', 'Recovery is temporarily unavailable. Try again.')
+    throw new AdminSessionError('network_error', 'Recovery is temporarily unavailable. Try again.')
   }
 }
 

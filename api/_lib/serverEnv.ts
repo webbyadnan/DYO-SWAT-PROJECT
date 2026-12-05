@@ -45,12 +45,18 @@ const rateLimitEnvironmentSchema = z.object({
   PUBLIC_RATE_LIMIT_SECRET: z.string().min(32),
 })
 
+const adminRecoveryEnvironmentSchema = z.object({
+  ADMIN_RECOVERY_EMAIL: emailAddressSchema.optional(),
+  PUBLIC_RATE_LIMIT_SECRET: z.string().min(32),
+})
+
 export type SupabaseServerEnvironment = z.infer<typeof supabaseServerEnvironmentSchema>
 export type SupabasePublicEnvironment = z.infer<typeof supabasePublicEnvironmentSchema>
 export type ImageKitServerEnvironment = z.infer<typeof imageKitServerEnvironmentSchema>
 export type MigrationEnvironment = z.infer<typeof migrationEnvironmentSchema>
 export type EmailEnvironment = z.infer<typeof emailEnvironmentSchema>
 export type RateLimitEnvironment = z.infer<typeof rateLimitEnvironmentSchema>
+export type AdminRecoveryEnvironment = z.infer<typeof adminRecoveryEnvironmentSchema>
 
 export function readSupabaseServerEnvironment(): SupabaseServerEnvironment {
   return supabaseServerEnvironmentSchema.parse({
@@ -102,4 +108,11 @@ export function readEmailEnvironment(): EmailEnvironment {
 
 export function readRateLimitEnvironment(): RateLimitEnvironment {
   return rateLimitEnvironmentSchema.parse(process.env)
+}
+
+export function readAdminRecoveryEnvironment(): AdminRecoveryEnvironment {
+  return adminRecoveryEnvironmentSchema.parse({
+    ADMIN_RECOVERY_EMAIL: process.env.ADMIN_RECOVERY_EMAIL,
+    PUBLIC_RATE_LIMIT_SECRET: process.env.PUBLIC_RATE_LIMIT_SECRET,
+  })
 }

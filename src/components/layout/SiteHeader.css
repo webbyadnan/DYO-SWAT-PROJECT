@@ -82,3 +82,14 @@
 .site-header .brand:hover .brand__logo {
   box-shadow: none;
 }
+
+/* Keep primary navigation available while visitors move through long public
+   pages. This override intentionally comes after the approved mobile rule that
+   previously changed the header back to position:relative. */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 45;
+  backdrop-filter: blur(16px);
+  box-shadow: 0 8px 24px rgba(53, 33, 63, .06);
+}

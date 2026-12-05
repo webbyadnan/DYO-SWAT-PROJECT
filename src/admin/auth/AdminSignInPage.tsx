@@ -21,6 +21,7 @@ export default function AdminSignInPage() {
   const [showPassword, setShowPassword] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [recoverySent, setRecoverySent] = useState(false)
+  const [remainingLockSeconds, setRemainingLockSeconds] = useState(0)
 
   const from = readAdminRedirectState(location.state)
 
@@ -31,6 +32,22 @@ export default function AdminSignInPage() {
   useEffect(() => {
     if (notice) alertRef.current?.focus()
   }, [notice])
+
+  useEffect(() => {
+    setRemainingLockSeconds(notice?.retryAfterSeconds ?? 0)
+  }, [notice])
+
+  useEffect(() => {
+    if (remainingLockSeconds <= 0) return
+    const timer = window.setInterval(() => {
+      setRemainingLockSeconds((seconds) => Math.max(0, seconds - 1))
+    }, 1000)
+    return () => window.clearInterval(timer)
+  }, [remainingLockSeconds > 0])
+
+  const lockTime = remainingLockSeconds > 0
+    ? `${String(Math.floor(remainingLockSeconds / 3600)).padStart(2, '0')}:${String(Math.floor((remainingLockSeconds % 3600) / 60)).padStart(2, '0')}:${String(remainingLockSeconds % 60).padStart(2, '0')}`
+    : ''
 
   const switchMode = (nextMode: AuthMode) => {
     clearNotice()
@@ -86,6 +103,7 @@ export default function AdminSignInPage() {
             tabIndex={-1}
           >
             <span>{notice.message}</span>
+            {notice.code === 'rate_limited' && lockTime ? <strong>Try again in {lockTime}</strong> : null}
             {notice.requestId ? <small>Reference: {notice.requestId}</small> : null}
             {notice.code === 'offline' || notice.code === 'service_error' ? (
               <button type="button" className="admin-auth__retry" onClick={() => void refresh(true)}>
@@ -164,7 +182,6 @@ export default function AdminSignInPage() {
               Back to sign in
             </button>
           )}
-          <p>Access is limited to the single full access DYO administrator account.</p>
         </div>
       </section>
     </main>

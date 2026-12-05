@@ -2,6 +2,20 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 2026-12-05 - Form, event and media regression audit
+
+**Owner:** Codex / Integration owner
+**Branch:** `codex/form-media-regression-fix`
+**Status:** complete locally; not pushed
+
+- Kept Radix dropdown portals inside their active native dialog, restoring Talent, Opportunity and Volunteer form selection; made the public header sticky and restored event-cover fallbacks.
+- Replaced long admin asset selects with a reusable newest-first thumbnail picker and searchable full-library modal while preserving authenticated ImageKit upload and selected-image removal.
+- Implemented the approved Concept 1 leadership layout with a six-second accessible rotation; all three names, roles, messages and portraits are managed under Site settings / Homepage selections.
+- Added an admin-managed public promotion popup under Site settings / SEO and website settings, with visibility, image, copy and destination controls.
+- Removed the single-admin access sentence from sign-in. Password recovery now uses a server-only eligible address and starts a persistent 24-hour IP lock on the third incorrect address, with a visible countdown.
+- Recovery email, incorrect-attempt threshold and lock hours now live in the private `site_settings.security` record and are editable at Site settings / Administrator security; the hashing secret remains environment-only.
+- Verification passed: `npm run typecheck`, 72 API/auth tests, `npm run build`, desktop/mobile browser checks, automatic leadership rotation, event images and sticky header. No code was pushed.
+
 ## 2026-12-04 - Editorial pagination and status text fix
 
 **Owner:** AI agent  

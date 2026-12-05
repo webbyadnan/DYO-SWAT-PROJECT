@@ -1,17 +1,18 @@
-import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from 'react'
+import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
 import { Link, NavLink, Route, Routes, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { ImagePlus, Search, UploadCloud, X } from 'lucide-react'
+import { ImagePlus, UploadCloud } from 'lucide-react'
 import {
   deliveryAdapters, deliveryConfig, deliveryKinds, publicationLabels,
   type DeliveryKind, type DeliveryRecord, type Publication,
 } from './deliveryData'
 import AdminPageSkeleton from '../components/AdminPageSkeleton'
+import AdminMediaPicker from '../components/AdminMediaPicker'
 import AdminRecordModal from '../components/AdminRecordModal'
 import { listAdminContent, saveAdminContent, uploadImageKitFile } from '../contentApi'
 import './DeliveryPage.css'
 
 type RecordData = DeliveryRecord<DeliveryKind>
-type DeliveryAsset = { id: string; title: string; url: string }
+type DeliveryAsset = { id: string; title: string; url: string; updatedAt?: string }
 type WorkspaceData = {
   records: RecordData[]
   programs: DeliveryRecord<'programs'>[]
@@ -144,7 +145,6 @@ function MediaPicker({ assets, selectedId, onChange, onCreated }: {
   onChange: (id: string) => void
   onCreated: (asset: DeliveryAsset) => void
 }) {
-  const [query, setQuery] = useState('')
   const [showUpload, setShowUpload] = useState(false)
   const [uploading, setUploading] = useState(false)
   const [progress, setProgress] = useState<number | null>(null)
@@ -153,8 +153,6 @@ function MediaPicker({ assets, selectedId, onChange, onCreated }: {
   const [title, setTitle] = useState('')
   const [alt, setAlt] = useState('')
   const [credit, setCredit] = useState('District Youth Office Swat')
-  const filtered = useMemo(() => assets.filter(asset => asset.title.toLowerCase().includes(query.trim().toLowerCase())), [assets, query])
-  const selected = assets.find(asset => asset.id === selectedId)
 
   async function upload() {
     if (uploading) return
@@ -185,7 +183,7 @@ function MediaPicker({ assets, selectedId, onChange, onCreated }: {
           height: result.height ? String(result.height) : '',
         },
       })
-      const asset = { id: saved.id, title: saved.title, url: saved.values.url }
+      const asset = { id: saved.id, title: saved.title, url: saved.values.url, updatedAt: saved.updatedAt }
       onCreated(asset)
       onChange(asset.id)
       setShowUpload(false)
@@ -213,12 +211,7 @@ function MediaPicker({ assets, selectedId, onChange, onCreated }: {
       {progress !== null && <div className="delivery-upload-progress" role="status"><span style={{ width: `${progress}%` }} /><strong>{progress}% uploaded</strong></div>}
       <button className="ops-button ops-button--primary" type="button" disabled={uploading} onClick={() => void upload()}>{uploading ? 'Uploading…' : 'Upload and use image'}</button>
     </div>}
-    {selected && <div className="delivery-selected-media"><img src={selected.url} alt="" /><span><strong>{selected.title}</strong><small>Selected public cover</small></span><button type="button" aria-label="Remove selected cover image" onClick={() => onChange('')}><X size={17} /></button></div>}
-    <label className="delivery-media-search"><span><Search size={15} />Search Media Library</span><input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search image name" /></label>
-    <div className="delivery-media-grid">
-      {filtered.length ? filtered.map(asset => <button key={asset.id} type="button" aria-pressed={asset.id === selectedId} data-selected={asset.id === selectedId || undefined} onClick={() => onChange(asset.id)}><img src={asset.url} alt="" loading="lazy" /><span>{asset.title}</span></button>) : <p>No published images match this search.</p>}
-    </div>
-    <input type="hidden" name="coverMediaId" value={selectedId} />
+    <AdminMediaPicker assets={assets} label="Public card cover image" name="coverMediaId" selectedIds={selectedId ? [selectedId] : []} onSelectionChange={ids => onChange(ids[0] ?? '')} />
   </section>
 }
 
@@ -327,27 +320,32 @@ function Editor({ kind, record, data, root, onSave, onCancel, onAssetCreated }: 
       : field.type === 'asset'
         ? data.assets.map(asset => ({ value: asset.id, label: asset.title }))
         : field.options?.map(value => ({ value, label: value }))
-    if (field.type === 'asset' && isStepped) return <MediaPicker
-      assets={data.assets}
-      selectedId={selectedAssetId}
-      onChange={(id) => {
+    if (field.type === 'asset') {
+      const onChange = (id: string) => {
         setSelectedAssetId(id)
-        setPreviewValues(current => ({ ...current, coverMediaId: id }))
-      }}
-      onCreated={asset => onAssetCreated?.(asset)}
-    />
-    const selectedAsset = field.type === 'asset' ? data.assets.find(asset => asset.id === selectedAssetId) : undefined
+        setPreviewValues(current => ({ ...current, [field.name]: id }))
+      }
+      return isStepped ? <MediaPicker
+        assets={data.assets}
+        selectedId={selectedAssetId}
+        onChange={onChange}
+        onCreated={asset => onAssetCreated?.(asset)}
+      /> : <AdminMediaPicker
+        assets={data.assets}
+        label={field.label}
+        name={field.name}
+        selectedIds={selectedAssetId ? [selectedAssetId] : []}
+        onSelectionChange={ids => onChange(ids[0] ?? '')}
+      />
+    }
     return <div key={field.name} className={field.type === 'textarea' ? 'delivery-wide' : undefined}>
       <label>{field.label}
-        {options ? <select {...props} onChange={field.type === 'asset' ? event => { setSelectedAssetId(event.target.value); props.onChange(event) } : props.onChange}>
+        {options ? <select {...props} onChange={props.onChange}>
           <option value="">Select</option>
           {options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
         </select> : field.type === 'textarea' ? <textarea {...props} />
           : <input {...props} type={field.type ?? 'text'} min={field.type === 'number' ? 0 : undefined} />}
       </label>
-      {field.type === 'asset' && <div className="delivery-image-preview">
-        {selectedAsset ? <><img src={selectedAsset.url} alt="" /><span><strong>{selectedAsset.title}</strong><small>This image will appear on the public card.</small></span></> : <span><strong>No cover selected</strong><small>Choose a published image from the Media Library.</small></span>}
-      </div>}
       {issue(field.name)}
     </div>
   }
@@ -457,7 +455,7 @@ function Workspace({ kind, base }: { kind: DeliveryKind; base: string }) {
       .then(([records, programs, batches, media]) => {
         const assets = media
           .filter(asset => asset.publication === 'published' && asset.values.mimeType.startsWith('image/'))
-          .map(asset => ({ id: asset.id, title: asset.title, url: asset.values.url }))
+          .map(asset => ({ id: asset.id, title: asset.title, url: asset.values.url, updatedAt: asset.updatedAt }))
         if (active) setLoad({ status: 'ready', data: { records, programs, batches, assets } })
       })
       .catch(() => { if (active) setLoad({ status: 'error' }) })

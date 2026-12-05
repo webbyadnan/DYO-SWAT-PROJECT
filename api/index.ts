@@ -14,6 +14,8 @@ import { createAdminContentRouter } from './routes/adminContent.js'
 import type { AdminContentGateway } from './_lib/adminContentData.js'
 import type { TransactionalEmailService } from './_lib/emailService.js'
 import { allowAllPublicRateLimiter, supabasePublicRateLimiter, type PublicRateLimiter } from './_lib/publicRateLimit.js'
+import { createAdminRecoveryRouter } from './routes/adminRecovery.js'
+import type { AdminRecoveryPolicyProvider, AdminRecoveryRateLimiter, AdminRecoverySender } from './_lib/adminRecovery.js'
 
 interface HealthData {
   status: 'ok'
@@ -37,6 +39,9 @@ interface ApiAppOptions {
   adminContent?: AdminContentGateway
   emailService?: TransactionalEmailService
   publicRateLimiter?: PublicRateLimiter
+  adminRecoverySender?: AdminRecoverySender
+  adminRecoveryRateLimiter?: AdminRecoveryRateLimiter
+  adminRecoveryPolicyProvider?: AdminRecoveryPolicyProvider
 }
 
 export function createApiApp(options: ApiAppOptions = {}) {
@@ -56,6 +61,12 @@ export function createApiApp(options: ApiAppOptions = {}) {
     }
     response.status(200).json(body)
   })
+
+  app.use('/api/admin-auth', createAdminRecoveryRouter(
+    options.adminRecoverySender,
+    options.adminRecoveryRateLimiter,
+    options.adminRecoveryPolicyProvider,
+  ))
 
   if (options.enablePublicContent ?? isPublicContentEnabled()) {
     app.use('/api/public', createPublicContentRouter(options.publicContent))
