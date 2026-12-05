@@ -1,31 +1,21 @@
 
-import { YouthHero, SectionHeader, CtaPanel } from "../components/youth/YouthPageParts";
+import ButtonLink from '../components/ui/ButtonLink'
+import YouthDirectory from '../components/youth/YouthDirectory'
 
 export default function EmergingYouthPage() {
   return (
     <>
-      <YouthHero
-        eyebrow="Youth of Swat"
-        title="Emerging youth"
-        lead="A place for young people who are building skills, taking early leadership roles and beginning meaningful work in their communities."
-        asideTitle="Private by default"
-        asideText="Submitting a profile does not make it public. DYO reviews every entry and publishes selected details only with consent."
-      />
-      <section className="content-shell">
-        <SectionHeader
-          eyebrow="Emerging pathways"
-          title="Show progress, not just prizes."
-          action={{ to: "/register", label: "Submit your profile" }}
-        />
-        <p role="status">Verified emerging-youth profiles will appear here after DYO review and consent.</p>
-      </section>
-      <CtaPanel
-        eyebrow="Your next step"
-        title="Let DYO know what you are building."
-        text="Register privately for review, recognition and future youth opportunities."
-        to="/register"
-        label="Open youth register"
-      />
+      <header className="content-shell youth-page-intro">
+        <div className="youth-page-intro__inner">
+          <div>
+            <p className="eyebrow">Youth of Swat</p>
+            <h1>Emerging youth</h1>
+            <p className="youth-page-intro__lead">Young people building skills, leadership experience and meaningful community work across Swat.</p>
+          </div>
+          <ButtonLink to="/register" variant="dark">Submit your profile</ButtonLink>
+        </div>
+      </header>
+      <YouthDirectory />
     </>
   );
 }

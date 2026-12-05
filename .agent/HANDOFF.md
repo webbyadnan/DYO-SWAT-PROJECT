@@ -2,6 +2,28 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 2026-12-05 - Talent Registry upload, fresh public content and youth directory scale
+
+**Owner:** Codex / Integration owner
+**Branch:** `codex/public-visit-intro`
+**Status:** complete locally; not pushed
+
+- Aligned the private Supabase application-document bucket with the Talent Registry contract so PDF, DOC and DOCX CVs are accepted; the live bucket was updated and a repeatable migration plus storage reconciliation script were added.
+- Added real upload progress, selected-file details and removal to the CV control. Talent submission success and failure now open an accessible result dialog; successful dialogs show the reference number and failed dialogs preserve the form plus safe request details.
+- Public APIs now prevent stale CDN/browser responses. Admin saves clear same-tab caches and broadcast an invalidation to other open tabs, while normal React navigation retains its in-memory deduplication for speed.
+- Replaced the oversized Emerging/Talented Youth introductions with compact headers and a shared consent-approved directory. The directory uses server pagination, public-name search, talent-category filtering, newest/name sorting and real portrait media; no subjective ranking is applied.
+- Live DOCX signed-upload verification returned HTTP 200 and the temporary object was discarded successfully. `npm run typecheck`, all 72 API/auth tests, `npm run db:check`, the production build and 12 applicable desktop/mobile E2E checks pass (2 viewport-specific checks skipped as designed).
+
+## 2026-12-05 - Public first-visit intro
+
+**Owner:** Codex / Integration owner
+**Branch:** `codex/public-visit-intro`
+**Status:** complete locally; not pushed
+
+- Adding a short DYO-branded intro only inside the persistent public layout, so it appears on the initial public visit but never during React route changes or inside the admin workspace.
+- The intro automatically exits after about one second and provides a reduced-motion presentation.
+- Browser verification confirmed it is visible on the first public render, is removed after 1.25 seconds and does not replay after navigating to another public route.
+
 ## 2026-12-05 - Form, event and media regression audit
 
 **Owner:** Codex / Integration owner

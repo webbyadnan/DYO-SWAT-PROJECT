@@ -4,6 +4,7 @@ export interface YouthProfile {
   category: string;
   title: string;
   text: string;
+  portrait?: { url: string; altText: string } | null;
   link?: { to: string; label: string };
 }
 

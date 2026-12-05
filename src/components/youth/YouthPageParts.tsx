@@ -74,7 +74,7 @@ export function ProfileGrid({ profiles }: { profiles: YouthProfile[] }) {
   return (
     <div className="profile-grid">
       {profiles.map((p) => (
-        <YouthProfileCard key={p.category} {...p} />
+        <YouthProfileCard key={p.id ?? `${p.category}-${p.number}`} {...p} />
       ))}
     </div>
   );

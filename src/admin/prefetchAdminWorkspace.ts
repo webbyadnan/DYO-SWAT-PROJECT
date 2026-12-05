@@ -16,7 +16,7 @@ const contentBySection: Partial<Record<AdminSectionSlug, AdminContentKind[]>> = 
   'programs-events': ['opportunities', 'programs', 'batches', 'events'],
   content: ['news', 'projects', 'officers', 'services', 'mentors'],
   media: ['assets', 'galleries'],
-  settings: ['homepage', 'news', 'projects', 'services', 'mentors', 'office', 'website'],
+  settings: ['homepage', 'news', 'projects', 'services', 'mentors', 'office', 'website', 'security'],
 }
 
 const warmedSections = new Set<AdminSectionSlug>()

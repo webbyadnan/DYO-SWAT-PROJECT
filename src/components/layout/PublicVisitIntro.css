@@ -1,0 +1,67 @@
+.public-visit-intro {
+  position: fixed;
+  z-index: 9999;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  overflow: hidden;
+  background: #fffdf8;
+  color: #321938;
+  opacity: 1;
+  transition: opacity 340ms ease, visibility 340ms ease;
+}
+
+.public-visit-intro::before,
+.public-visit-intro::after {
+  position: absolute;
+  width: min(32vw, 360px);
+  height: min(32vw, 360px);
+  border: 1px solid rgba(177, 31, 120, .16);
+  border-radius: 50%;
+  content: "";
+}
+
+.public-visit-intro::before { top: -18vw; left: -10vw; }
+.public-visit-intro::after { right: -12vw; bottom: -20vw; border-color: rgba(0, 158, 161, .18); }
+.public-visit-intro[data-phase='leaving'] { visibility: hidden; opacity: 0; }
+
+.public-visit-intro__brand {
+  position: relative;
+  display: grid;
+  min-width: min(100%, 310px);
+  justify-items: center;
+  text-align: center;
+  animation: public-intro-arrive 620ms cubic-bezier(.22, 1, .36, 1) both;
+}
+
+.public-visit-intro__rule { width: 84px; height: 4px; margin-bottom: 1.35rem; background: linear-gradient(90deg, #b41f79 0 31%, #f2a52b 31% 64%, #00a5a5 64%); transform-origin: left; animation: public-intro-rule 720ms cubic-bezier(.22, 1, .36, 1) both; }
+.public-visit-intro__brand img { width: 92px; height: 92px; object-fit: contain; filter: drop-shadow(0 12px 18px rgba(50, 25, 56, .12)); }
+.public-visit-intro__brand div { display: grid; gap: .15rem; margin-top: 1rem; }
+.public-visit-intro__brand p { margin: 0; font-family: "Sora", "DM Sans", system-ui, sans-serif; font-size: clamp(1.15rem, 3vw, 1.45rem); font-weight: 750; letter-spacing: -.035em; }
+.public-visit-intro__brand strong { color: #b41f79; font-size: .78rem; letter-spacing: .24em; text-transform: uppercase; }
+.public-visit-intro__message { margin-top: .9rem; color: #746a75; font-size: .7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.public-visit-intro__progress { width: 180px; height: 2px; margin-top: 1.35rem; overflow: hidden; background: #e9e2e7; }
+.public-visit-intro__progress i { display: block; width: 100%; height: 100%; background: #51215e; transform-origin: left; animation: public-intro-progress 900ms cubic-bezier(.4, 0, .2, 1) both; }
+
+@keyframes public-intro-arrive {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes public-intro-rule {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes public-intro-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .public-visit-intro,
+  .public-visit-intro__brand,
+  .public-visit-intro__rule,
+  .public-visit-intro__progress i { animation: none; transition-duration: 120ms; }
+}

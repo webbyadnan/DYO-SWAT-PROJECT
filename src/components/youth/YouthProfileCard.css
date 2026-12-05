@@ -13,3 +13,6 @@
 .youth-profile__link:focus-visible .ui-icon {
   transform: translateX(3px);
 }
+
+.youth-profile .profile-placeholder--image { overflow: hidden; padding: 0; }
+.youth-profile .profile-placeholder--image img { width: 100%; height: 100%; object-fit: cover; object-position: center top; }

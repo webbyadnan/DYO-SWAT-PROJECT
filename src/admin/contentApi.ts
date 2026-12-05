@@ -11,17 +11,20 @@ import {
   type ImageKitUploadResult,
 } from '../../shared/adminContentApi'
 import { requestAdminApi } from '../lib/adminApiClient'
+import { clearPublicContentCache } from '../lib/publicApi'
 
 export async function listAdminContent(kind: AdminContentKind): Promise<AdminContentRecord[]> {
   const result = await requestAdminApi(`/content/${kind}`, adminContentListSchema)
   return result.items
 }
 
-export function saveAdminContent(input: AdminContentSave): Promise<AdminContentRecord> {
-  return requestAdminApi(`/content/${input.kind}`, adminContentRecordSchema, {
+export async function saveAdminContent(input: AdminContentSave): Promise<AdminContentRecord> {
+  const saved = await requestAdminApi(`/content/${input.kind}`, adminContentRecordSchema, {
     method: 'POST',
     body: input,
   })
+  clearPublicContentCache(true)
+  return saved
 }
 
 export function deleteAdminMedia(id: string): Promise<{ id: string }> {

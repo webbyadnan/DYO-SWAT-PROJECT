@@ -7,6 +7,7 @@ import {
   opportunityListQuerySchema,
   programListQuerySchema,
   publicListQuerySchema,
+  youthProfileListQuerySchema,
 } from '../../shared/publicContent.js'
 import type { ApiSuccess } from '../_lib/contracts.js'
 import { HttpError } from '../_lib/errors.js'
@@ -14,7 +15,9 @@ import { publicContentGateway, type PublicContentGateway } from '../_lib/publicC
 import { parseBody } from '../_lib/validation.js'
 
 function sendData<T>(response: Response, data: T): void {
-  response.setHeader('cache-control', 'public, max-age=60, s-maxage=300, stale-while-revalidate=600')
+  // Admin edits must be visible on the next public refresh. The React client
+  // still keeps a small in-memory cache for instant route changes.
+  response.setHeader('cache-control', 'no-store, max-age=0')
   const body: ApiSuccess<T> = { data, meta: { requestId: response.locals.requestId as string } }
   response.status(200).json(body)
 }
@@ -92,7 +95,7 @@ export function createPublicContentRouter(gateway: PublicContentGateway = public
     sendList(response, await gateway.listMentors(parseBody(publicListQuerySchema, request.query)))
   })
   router.get('/youth-profiles', async (request, response) => {
-    sendList(response, await gateway.listYouthProfiles(parseBody(publicListQuerySchema, request.query)))
+    sendList(response, await gateway.listYouthProfiles(parseBody(youthProfileListQuerySchema, request.query)))
   })
 
   return router

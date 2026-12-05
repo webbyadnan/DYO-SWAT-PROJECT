@@ -1,22 +1,22 @@
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
+import { AlertTriangle, CheckCircle2, FileText, Trash2 } from 'lucide-react'
 import ButtonLink from '../ui/ButtonLink'
 import {
   CheckboxField,
   CheckboxGroup,
   FormActions,
-  FormMessage,
   FormSubmitButton,
   SelectField,
-  SubmissionMessage,
   TextField,
   TextareaField,
 } from './FormControls'
-import { useScrollToMessage } from './useScrollToMessage'
 import { genderOptions, talentCategoryOptions } from '../../data/formsData'
 import { createYouthRegistration, discardYouthCvUpload, PublicSubmissionError, uploadYouthCv } from '../../lib/publicSubmissionsApi'
 import DatePickerField from './DatePickerField'
 import FormStepper from './FormStepper'
 import { useSwatLocationOptions } from '../../lib/formOptions'
+import ModalDialog from '../ui/ModalDialog'
+import './RegistrationForm.css'
 
 const cvAllowedTypes = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document']
 const cvMaxBytes = 5 * 1024 * 1024
@@ -24,6 +24,7 @@ const cvMaxBytes = 5 * 1024 * 1024
 export default function RegistrationForm() {
   const [reference, setReference] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [errorRequestId, setErrorRequestId] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [tehsil, setTehsil] = useState('')
   const [step, setStep] = useState(0)
@@ -34,9 +35,22 @@ export default function RegistrationForm() {
   const [cvFile, setCvFile] = useState<File | null>(null)
   const [cvProgress, setCvProgress] = useState<number | null>(null)
   const [cvError, setCvError] = useState<string | null>(null)
+  const cvInputRef = useRef<HTMLInputElement>(null)
   const locations = useSwatLocationOptions()
-  const submitted = reference !== null
-  const messageRef = useScrollToMessage(submitted)
+  const resultOpen = reference !== null || error !== null
+
+  const clearCv = () => {
+    setCvFile(null)
+    setCvProgress(null)
+    setCvError(null)
+    if (cvInputRef.current) cvInputRef.current.value = ''
+  }
+
+  const closeResult = () => {
+    setReference(null)
+    setError(null)
+    setErrorRequestId(null)
+  }
 
   const handleAgreeAll = (checked: boolean) => {
     setAgreeAll(checked)
@@ -76,14 +90,15 @@ export default function RegistrationForm() {
 
     setSubmitting(true)
     setError(null)
+    setErrorRequestId(null)
     setFieldErrors({})
     setCvError(null)
     let pendingCvPath: string | null = null
     try {
       let cvMetadata: { originalFilename: string; mimeType: string; sizeBytes: number; storagePath: string } | undefined
       if (cvFile) {
-        setCvProgress(0)
-        const uploaded = await uploadYouthCv(cvFile)
+        setCvProgress(1)
+        const uploaded = await uploadYouthCv(cvFile, setCvProgress)
         pendingCvPath = uploaded.storagePath
         setCvProgress(100)
         cvMetadata = {
@@ -121,11 +136,13 @@ export default function RegistrationForm() {
       setAgreeAll(false)
       setCvFile(null)
       setCvProgress(null)
+      if (cvInputRef.current) cvInputRef.current.value = ''
       setStep(0)
     } catch (submissionError) {
       if (pendingCvPath) await discardYouthCvUpload(pendingCvPath).catch(() => undefined)
       if (submissionError instanceof PublicSubmissionError) {
         setError(submissionError.message)
+        setErrorRequestId(submissionError.requestId)
         const nextErrors: Record<string, string> = {}
         for (const fieldError of submissionError.fieldErrors) nextErrors[fieldError.path] = fieldError.message
         setFieldErrors(nextErrors)
@@ -138,8 +155,10 @@ export default function RegistrationForm() {
         if (firstField && stepForField[firstField] !== undefined) setStep(stepForField[firstField])
       } else {
         setError('The registration could not be submitted. Please try again.')
+        setErrorRequestId(null)
         setFieldErrors({})
       }
+      setCvProgress(null)
     } finally {
       setSubmitting(false)
     }
@@ -177,6 +196,7 @@ export default function RegistrationForm() {
                 <label className="field-label field-label--full">
                   <span>CV (Optional)</span>
                   <input
+                    ref={cvInputRef}
                     type="file"
                     name="cvFile"
                     accept="application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
@@ -189,8 +209,23 @@ export default function RegistrationForm() {
                     }}
                     className="field-control"
                   />
-                  {cvFile ? <span className="field-help">{cvFile.name} ({Math.round(cvFile.size / 1024)} KB)</span> : <span className="field-help">PDF or Word, up to 5 MB.</span>}
-                  {cvProgress !== null ? <span className="field-help">Upload progress: {cvProgress}%</span> : null}
+                  {cvFile ? (
+                    <span className="cv-file-summary">
+                      <span className="cv-file-summary__details">
+                        <FileText aria-hidden="true" />
+                        <span><strong>{cvFile.name}</strong><small>{Math.round(cvFile.size / 1024)} KB · PDF or Word document</small></span>
+                      </span>
+                      <button type="button" className="cv-file-summary__remove" onClick={clearCv} disabled={submitting}>
+                        <Trash2 aria-hidden="true" /> Remove
+                      </button>
+                    </span>
+                  ) : <span className="field-help">PDF or Word, up to 5 MB.</span>}
+                  {cvProgress !== null ? (
+                    <span className="cv-upload-progress" role="status">
+                      <span><span>Uploading securely</span><strong>{cvProgress}%</strong></span>
+                      <progress max="100" value={cvProgress}>{cvProgress}%</progress>
+                    </span>
+                  ) : null}
                   {cvError ? <span className="field-help" role="alert">{cvError}</span> : null}
                 </label>
               </div>
@@ -211,24 +246,41 @@ export default function RegistrationForm() {
           <ButtonLink to="/application-status" variant="default">Check existing submission</ButtonLink>
         </FormActions>}
       />
-      <SubmissionMessage
-        visible={submitted}
-        title="Talent profile received."
-        reference={reference}
-        messageRef={messageRef}
-        note="Save this reference number. If you supplied an email address, a confirmation will be sent there."
-      />
-      <FormMessage visible={Boolean(error)}>
-        <strong>Submission not completed</strong>
-        <p>{error}</p>
-        {Object.keys(fieldErrors).length > 0 ? (
-          <ul className="form-field-errors">
-            {Object.entries(fieldErrors).map(([path, message]) => (
-              <li key={path}><strong>{path}</strong>: {message}</li>
-            ))}
-          </ul>
-        ) : null}
-      </FormMessage>
+      <ModalDialog
+        open={resultOpen}
+        onClose={closeResult}
+        eyebrow={reference ? 'Submission complete' : 'Action needed'}
+        title={reference ? 'Talent profile received' : 'Submission not completed'}
+        lead={reference ? 'Your private profile has been sent to DYO Swat for review.' : 'Your information is still in the form, so you can correct the issue and try again.'}
+        titleId="talent-registration-result-title"
+      >
+        <div className={`submission-result ${reference ? 'submission-result--success' : 'submission-result--error'}`}>
+          {reference ? <CheckCircle2 aria-hidden="true" /> : <AlertTriangle aria-hidden="true" />}
+          <div>
+            {reference ? (
+              <>
+                <p>Your reference number</p>
+                <strong className="submission-result__reference">{reference}</strong>
+                <p>Save this number to check your status. A confirmation will also be sent to the email address you provided.</p>
+              </>
+            ) : (
+              <>
+                <p>{error}</p>
+                {Object.keys(fieldErrors).length > 0 ? (
+                  <ul className="form-field-errors">
+                    {Object.entries(fieldErrors).map(([path, message]) => <li key={path}><strong>{path}</strong>: {message}</li>)}
+                  </ul>
+                ) : null}
+                {errorRequestId ? <small>Support reference: {errorRequestId}</small> : null}
+              </>
+            )}
+          </div>
+        </div>
+        <div className="submission-result__actions">
+          {reference ? <ButtonLink to="/application-status" variant="default">Check status</ButtonLink> : null}
+          <button type="button" className="button button--dark" onClick={closeResult}>{reference ? 'Done' : 'Return to form'}</button>
+        </div>
+      </ModalDialog>
     </form>
   )
 }

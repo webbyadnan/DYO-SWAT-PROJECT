@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, Navigate, NavLink, Route, Routes, useNavigate, useParams } from 'react-router-dom'
+import { Building2, Globe2, House, ShieldCheck, type LucideIcon } from 'lucide-react'
 import { deleteAdminMedia, listAdminContent, saveAdminContent, uploadImageKitFile } from '../contentApi'
 import AdminMediaPicker from '../components/AdminMediaPicker'
 import AdminPageSkeleton from '../components/AdminPageSkeleton'
@@ -179,6 +180,39 @@ const configs = {
     ],
   },
 } satisfies Record<string, SectionConfig>
+
+type HomepageGroupId = 'hero' | 'actions' | 'featured' | 'story' | 'leader1' | 'leader2' | 'leader3' | 'selections'
+
+const homepageGroups: Array<{ id: HomepageGroupId; label: string; description: string }> = [
+  { id: 'hero', label: 'Hero introduction', description: 'The first heading and introduction visitors see on the homepage.' },
+  { id: 'actions', label: 'Hero actions', description: 'The three hero buttons and the service ticker beneath the introduction.' },
+  { id: 'featured', label: 'Featured activity', description: 'The highlighted activity card, its image, summary and destination.' },
+  { id: 'story', label: 'Youth story', description: 'The large youth story panel and its two action links.' },
+  { id: 'leader1', label: 'Leader 1', description: 'Name, official role, message and portrait for the first leadership profile.' },
+  { id: 'leader2', label: 'Leader 2', description: 'Name, official role, message and portrait for the second leadership profile.' },
+  { id: 'leader3', label: 'Leader 3', description: 'Name, official role, message and portrait for the third leadership profile.' },
+  { id: 'selections', label: 'Featured records', description: 'Choose which published records receive additional homepage emphasis.' },
+]
+
+function homepageGroupForField(name: string): HomepageGroupId {
+  if (name.startsWith('leader1')) return 'leader1'
+  if (name.startsWith('leader2')) return 'leader2'
+  if (name.startsWith('leader3')) return 'leader3'
+  if (name.startsWith('featured')) return 'featured'
+  if (name.startsWith('story')) return 'story'
+  if (name.includes('Action') || name === 'tickerItems') return 'actions'
+  return 'hero'
+}
+
+const settingsNavigation: Record<'homepage' | 'office' | 'website' | 'security', {
+  icon: LucideIcon
+  description: string
+}> = {
+  homepage: { icon: House, description: 'Hero, stories, leadership and homepage highlights' },
+  office: { icon: Building2, description: 'Address, contact information, timings and directions' },
+  website: { icon: Globe2, description: 'SEO, urgent banner, popup and public form locations' },
+  security: { icon: ShieldCheck, description: 'Recovery email and password-recovery protection' },
+}
 
 type Kind = keyof typeof configs
 
@@ -442,6 +476,7 @@ function EntryForm({ kind, entry, all, root, onSave }: {
   const [assetSelections, setAssetSelections] = useState<Record<string, string>>(() => Object.fromEntries(
     config.fields.filter(field => field.type === 'asset').map(field => [field.name, entry?.values[field.name] ?? '']),
   ))
+  const [activeHomepageGroup, setActiveHomepageGroup] = useState<HomepageGroupId>('hero')
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -550,12 +585,36 @@ function EntryForm({ kind, entry, all, root, onSave }: {
     return errors[name] && <small id={`editorial-error-${name}`} className="editorial-error">{errors[name]}</small>
   }
 
+  const activeGroup = homepageGroups.find(group => group.id === activeHomepageGroup) ?? homepageGroups[0]
+  const homepageGroupLabel = (group: typeof homepageGroups[number]) => {
+    const leaderNumber = group.id.startsWith('leader') ? group.id.slice(-1) : ''
+    return leaderNumber ? entry?.values[`leader${leaderNumber}Name`] || group.label : group.label
+  }
+
   return <form className="ops-panel editorial-panel" onSubmit={submit} noValidate>
     <h2>{config.singleton ? config.label : entry ? 'Edit record' : 'Create record'}</h2>
     {Object.keys(errors).length > 0 && <p role="alert" className="editorial-error">Correct the highlighted fields.</p>}
     {failed && <p role="alert" className="editorial-error">The record could not be saved. Try again.</p>}
+    {kind === 'homepage' && <>
+      <nav className="homepage-editor-tabs" aria-label="Homepage editing sections">
+        {homepageGroups.map(group => <button
+          key={group.id}
+          type="button"
+          aria-current={activeHomepageGroup === group.id ? 'page' : undefined}
+          onClick={() => setActiveHomepageGroup(group.id)}
+        >
+          <span>{homepageGroupLabel(group)}</span>
+          <small>{group.description}</small>
+        </button>)}
+      </nav>
+      <section className="homepage-editor-guide" aria-live="polite">
+        <span>Homepage section</span>
+        <h3>{homepageGroupLabel(activeGroup)}</h3>
+        <p>{activeGroup.description}</p>
+      </section>
+    </>}
     <fieldset disabled={saving} className="editorial-grid editorial-fields">
-      <legend>Details</legend>
+      <legend>{kind === 'homepage' ? homepageGroupLabel(activeGroup) : 'Details'}</legend>
       {!config.singleton && <>
         <div><label>{kind === 'assets' ? 'Saved display name' : 'Title'}<input {...props('title', true)} defaultValue={entry?.title} /></label>{issue('title')}</div>
         <div><label>Display order<input {...props('order')} type="number" min="0" defaultValue={entry?.order ?? 0} /></label>{issue('order')}</div>
@@ -576,12 +635,13 @@ function EntryForm({ kind, entry, all, root, onSave }: {
           ? all.filter(item => item.kind === 'galleries').map(item => ({ value: item.id, label: item.title }))
           : field.options?.map(option => ({ value: option, label: option }))
         const inputProps = { ...props(field.name, field.required), defaultValue: entry?.values[field.name] ?? '' }
+        const hiddenFromHomepage = kind === 'homepage' && homepageGroupForField(field.name) !== activeHomepageGroup
         if (field.type === 'asset') {
           const mediaAssets = all
             .filter(item => item.kind === 'assets' && item.publication === 'published' && item.values.mimeType.startsWith('image/'))
             .map(item => ({ id: item.id, title: item.title, url: item.values.url, updatedAt: item.updatedAt }))
           const selectedId = assetSelections[field.name] ?? ''
-          return <div key={field.name} className="editorial-wide">
+          return <div key={field.name} className="editorial-wide" hidden={hiddenFromHomepage}>
             <AdminMediaPicker
               assets={mediaAssets}
               label={field.label}
@@ -592,7 +652,7 @@ function EntryForm({ kind, entry, all, root, onSave }: {
             {issue(field.name)}
           </div>
         }
-        return <div key={field.name} className={field.type === 'textarea' ? 'editorial-wide' : undefined}>
+        return <div key={field.name} className={field.type === 'textarea' ? 'editorial-wide' : undefined} hidden={hiddenFromHomepage}>
           <label>{field.label}
             {options ? <select {...inputProps}>
               <option value="">Select</option>
@@ -606,7 +666,7 @@ function EntryForm({ kind, entry, all, root, onSave }: {
       {kind === 'homepage' && featuredKinds.map(featuredKind => {
         const choices = all.filter(item => item.kind === featuredKind && item.publication === 'published')
         const saved = entry?.values[featuredKind]
-        return <div key={featuredKind}>
+        return <div key={featuredKind} hidden={activeHomepageGroup !== 'selections'}>
           <label>Featured {sectionConfig(featuredKind).label.toLowerCase()}
             <select {...props(featuredKind)} defaultValue={choices.some(item => item.id === saved) ? saved : ''}>
               <option value="">None</option>
@@ -765,13 +825,37 @@ function Category({ kind, base }: { kind: Kind; base: string }) {
 
 export default function EditorialPage({ section, base }: { section: EditorialSection; base: string }) {
   const kinds = tabs[section]
+  const routes = <Routes>
+    {kinds.map(kind => <Route key={kind} path={`${kind}/*`} element={<Category key={kind} kind={kind} base={base} />} />)}
+    <Route path="*" element={<Navigate to={`${base}/${kinds[0]}`} replace />} />
+  </Routes>
+
+  if (section === 'settings') {
+    return <main className="ops-main ops-section-page editorial editorial--settings">
+      <header className="settings-workspace-heading">
+        <div><span>Website administration</span><h1>Site settings</h1></div>
+        <p>Choose one area to edit. Each setting is saved independently.</p>
+      </header>
+      <div className="settings-workspace">
+        <nav className="settings-side-nav" aria-label="Site setting areas">
+          {(kinds as Array<keyof typeof settingsNavigation>).map(kind => {
+            const navigation = settingsNavigation[kind]
+            const Icon = navigation.icon
+            return <NavLink key={kind} to={`${base}/${kind}`}>
+              <span className="settings-side-nav__icon"><Icon size={19} aria-hidden="true" /></span>
+              <span><strong>{sectionConfig(kind).label}</strong><small>{navigation.description}</small></span>
+            </NavLink>
+          })}
+        </nav>
+        <div className="settings-workspace__content">{routes}</div>
+      </div>
+    </main>
+  }
+
   return <main className="ops-main ops-section-page editorial">
     <nav className="editorial-nav" aria-label={`${section} sections`}>
       {kinds.map(kind => <NavLink key={kind} to={`${base}/${kind}`}>{sectionConfig(kind).label}</NavLink>)}
     </nav>
-    <Routes>
-      {kinds.map(kind => <Route key={kind} path={`${kind}/*`} element={<Category key={kind} kind={kind} base={base} />} />)}
-      <Route path="*" element={<Navigate to={`${base}/${kinds[0]}`} replace />} />
-    </Routes>
+    {routes}
   </main>
 }

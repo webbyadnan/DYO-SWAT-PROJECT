@@ -296,5 +296,6 @@ export function youthProfileFromApi(item: PublicYouthProfile, index: number): Yo
     category: talents.map((talent) => asText(talent.category)).filter(Boolean).join(' · ') || 'Youth profile',
     title: asText(item.publicName, 'Youth profile'),
     text: asText(item.biography) || asText(item.achievements),
+    portrait: item.portrait ? { url: item.portrait.url, altText: item.portrait.altText } : null,
   }
 }

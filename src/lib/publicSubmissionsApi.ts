@@ -100,7 +100,45 @@ export function createYouthRegistration(body: unknown): Promise<SubmissionReceip
   return post('youth-registrations', body, submissionReceiptSchema)
 }
 
-export async function uploadYouthCv(file: File): Promise<{ originalFilename: string; mimeType: string; sizeBytes: number; storagePath: string; token: string }> {
+function encodeStoragePath(path: string): string {
+  return path.split('/').map((segment) => encodeURIComponent(segment)).join('/')
+}
+
+function uploadSignedFile(
+  supabaseUrl: string,
+  storagePath: string,
+  token: string,
+  file: File,
+  onProgress: (percentage: number) => void,
+): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const request = new XMLHttpRequest()
+    const signedUrl = `${supabaseUrl.replace(/\/$/, '')}/storage/v1/object/upload/sign/application-documents/${encodeStoragePath(storagePath)}?token=${encodeURIComponent(token)}`
+    request.open('PUT', signedUrl)
+    request.setRequestHeader('Content-Type', file.type)
+    request.setRequestHeader('cache-control', 'max-age=3600')
+    request.setRequestHeader('x-upsert', 'false')
+    request.upload.addEventListener('progress', (event) => {
+      if (event.lengthComputable) onProgress(Math.round((event.loaded / event.total) * 100))
+    })
+    request.addEventListener('load', () => {
+      if (request.status >= 200 && request.status < 300) {
+        onProgress(100)
+        resolve()
+        return
+      }
+      reject(new Error(`Secure upload failed with status ${request.status}.`))
+    })
+    request.addEventListener('error', () => reject(new Error('The secure upload service could not be reached.')))
+    request.addEventListener('abort', () => reject(new Error('The secure upload was cancelled.')))
+    request.send(file)
+  })
+}
+
+export async function uploadYouthCv(
+  file: File,
+  onProgress: (percentage: number) => void = () => undefined,
+): Promise<{ originalFilename: string; mimeType: string; sizeBytes: number; storagePath: string; token: string }> {
   const environment = browserEnvironmentSchema.safeParse(import.meta.env)
   if (!environment.success) throw new PublicSubmissionError('Secure upload configuration is unavailable.')
   const authorization = await post('youth-cv-uploads', {
@@ -119,18 +157,16 @@ export async function uploadYouthCv(file: File): Promise<{ originalFilename: str
       token: z.string().min(1),
     }),
   }))
-  const client = (await import('@supabase/supabase-js')).createClient(environment.data.VITE_SUPABASE_URL, environment.data.VITE_SUPABASE_PUBLISHABLE_KEY, {
-    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-    global: { headers: { 'X-Client-Info': 'dyo-swat-public-upload' } },
-  })
   const document = authorization.document
-  const { error } = await client.storage.from('application-documents').uploadToSignedUrl(
-    document.storagePath,
-    document.token,
-    file,
-    { contentType: file.type },
-  )
-  if (error) {
+  try {
+    await uploadSignedFile(
+      environment.data.VITE_SUPABASE_URL,
+      document.storagePath,
+      document.token,
+      file,
+      onProgress,
+    )
+  } catch {
     await discardYouthCvUpload(document.storagePath).catch(() => undefined)
     throw new PublicSubmissionError('A CV could not be uploaded securely. Please try again.')
   }

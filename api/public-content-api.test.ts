@@ -135,7 +135,7 @@ test('public content routes are concealed while their release switch is disabled
   assert.equal(body.error.code, 'not_found')
 })
 
-test('opportunity list parses pagination and filters and sends shared-cache headers', async () => {
+test('opportunity list parses pagination and filters and prevents stale shared caching', async () => {
   let captured: OpportunityListQuery | undefined
   const gateway = createGateway({
     async listOpportunities(query) {
@@ -150,7 +150,7 @@ test('opportunity list parses pagination and filters and sends shared-cache head
   const body = await response.json() as { data: PaginatedResult<PublicOpportunity> }
 
   assert.equal(response.status, 200)
-  assert.equal(response.headers.get('cache-control'), 'public, max-age=60, s-maxage=300, stale-while-revalidate=600')
+  assert.equal(response.headers.get('cache-control'), 'no-store, max-age=0')
   assert.deepEqual(captured, {
     page: 2,
     pageSize: 10,

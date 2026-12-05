@@ -24,6 +24,8 @@ Update the status and owner before beginning work. Valid statuses: `available`, 
 | Visual card media picker, inline upload and live preview | complete locally; not pushed | Codex / Integration owner | `codex/admin-inner-ui-polish` |
 | Public form reset/required-field UX and live contact-message dashboard activity | complete locally; not pushed | Codex / Integration owner | `codex/admin-inner-ui-polish` |
 | Public modal dropdown, event editor scrolling, media picker, event image, leadership, popup and recovery regression audit | in review | Codex / Integration owner | `codex/form-media-regression-fix` |
+| First-visit public website intro animation | complete locally; not pushed | Codex / Integration owner | `codex/public-visit-intro` |
+| Talent Registry CV recovery, instant public-content refresh and scalable youth directories | complete locally; not pushed | Codex / Integration owner | `codex/public-visit-intro` |
 
 ## Member 1 — public content and media
 

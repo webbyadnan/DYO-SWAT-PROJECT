@@ -21,6 +21,7 @@ import type {
   PublicService,
   PublicYouthProfile,
   PublicWebsiteSettings,
+  YouthProfileListQuery,
 } from '../../shared/publicContent.js'
 import { getSupabasePublicClient } from './supabasePublic.js'
 
@@ -42,7 +43,7 @@ export interface PublicContentGateway {
   listGalleries(query: PublicListQuery): Promise<PaginatedResult<PublicGalleryAlbum>>
   getOffice(): Promise<PublicOfficeSettings>
   listMentors(query: PublicListQuery): Promise<PaginatedResult<PublicMentor>>
-  listYouthProfiles(query: PublicListQuery): Promise<PaginatedResult<PublicYouthProfile>>
+  listYouthProfiles(query: YouthProfileListQuery): Promise<PaginatedResult<PublicYouthProfile>>
 }
 
 async function publicSetting(key: 'homepage' | 'website'): Promise<Record<string, unknown>> {
@@ -585,11 +586,23 @@ export const publicContentGateway: PublicContentGateway = {
   async listYouthProfiles(query) {
     const client = getSupabasePublicClient()
     const [from, to] = range(query)
+    let categoryProfileIds: string[] | null = null
+    if (query.category) {
+      const { data: categoryRows, error: categoryError } = await client.from('youth_talents')
+        .select('youth_profile_id').eq('category', query.category)
+      if (categoryError) throw new Error(`Public youth category lookup failed: ${categoryError.code ?? 'unknown'}`)
+      categoryProfileIds = [...new Set((categoryRows ?? []).map((row) => row.youth_profile_id))]
+      if (categoryProfileIds.length === 0) return result([], 0, query)
+    }
     let request = client.from('public_youth_profiles')
       .select('youth_profile_id,public_name,public_biography,public_achievements,portrait_media_id,published_at', { count: 'exact' })
       .eq('is_published', true).not('published_at', 'is', null)
-      .order('published_at', { ascending: false }).range(from, to)
+    request = query.sort === 'name'
+      ? request.order('public_name', { ascending: true })
+      : request.order('published_at', { ascending: false })
+    request = request.range(from, to)
     if (query.search) request = request.ilike('public_name', `%${escapeLike(query.search)}%`)
+    if (categoryProfileIds) request = request.in('youth_profile_id', categoryProfileIds)
     const { data, error, count } = await request
     if (error) throw new Error(`Public youth profile list failed: ${error.code ?? 'unknown'}`)
     const rows = data ?? []

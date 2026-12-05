@@ -4,6 +4,7 @@ import SiteHeader from './SiteHeader'
 import SiteFooter from './SiteFooter'
 import SiteSeo from '../seo/SiteSeo'
 import SitePromotionPopup from './SitePromotionPopup'
+import PublicVisitIntro from './PublicVisitIntro'
 import type { PublicWebsiteSettings } from '../../../shared/publicContent'
 import { usePublicContent } from '../../lib/publicApi'
 import './SiteLayout.css'
@@ -18,6 +19,7 @@ export default function SiteLayout() {
   }).data
   return (
     <>
+      <PublicVisitIntro />
       <SiteSeo />
       <a className="skip-link" href="#main-content">Skip to main content</a>
       <div className="service-bar">

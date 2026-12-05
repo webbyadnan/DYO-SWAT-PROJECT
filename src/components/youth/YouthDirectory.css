@@ -1,0 +1,26 @@
+.youth-directory { padding-top: clamp(2rem, 5vw, 4rem); }
+.youth-directory__heading { display: flex; align-items: end; justify-content: space-between; gap: 1.5rem; margin-bottom: 1.4rem; }
+.youth-directory__heading h2 { margin: .15rem 0 .45rem; }
+.youth-directory__heading p:last-child { max-width: 680px; margin: 0; color: var(--muted); }
+.youth-directory__count { display: inline-flex; align-items: center; gap: .45rem; flex: 0 0 auto; padding: .6rem .8rem; border: 1px solid color-mix(in srgb, var(--brand-deep) 14%, white); border-radius: 999px; background: white; font-size: .82rem; font-weight: 800; }
+.youth-directory__count svg { width: 1rem; color: var(--blue); }
+.youth-directory__filters { display: grid; grid-template-columns: minmax(220px, 1.5fr) repeat(2, minmax(170px, .75fr)); gap: .8rem; margin-bottom: 1.6rem; padding: 1rem; border: 1px solid color-mix(in srgb, var(--brand-deep) 14%, white); border-radius: 16px; background: #fbfaf7; }
+.youth-directory__filters label { display: grid; gap: .38rem; color: var(--ink); font-size: .76rem; font-weight: 800; }
+.youth-directory__search > span:last-child { position: relative; display: block; }
+.youth-directory__search svg { position: absolute; top: 50%; left: .8rem; width: 1rem; color: var(--muted); transform: translateY(-50%); }
+.youth-directory__search input { width: 100%; min-height: 2.75rem; padding: .65rem .8rem .65rem 2.35rem; border: 1px solid color-mix(in srgb, var(--brand-deep) 18%, white); border-radius: 10px; background: white; font: inherit; font-size: .95rem; font-weight: 500; }
+.youth-directory__empty { padding: 2rem; text-align: center; border: 1px dashed color-mix(in srgb, var(--brand-deep) 25%, white); border-radius: 16px; }
+.youth-directory__pagination { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-top: 1.5rem; }
+.youth-directory__pagination button { min-width: 7rem; padding: .65rem 1rem; border: 1px solid color-mix(in srgb, var(--brand-deep) 20%, white); border-radius: 10px; background: white; color: var(--ink); font: inherit; font-weight: 800; cursor: pointer; }
+.youth-directory__pagination button:disabled { opacity: .45; cursor: not-allowed; }
+.youth-page-intro { padding-block: clamp(2rem, 5vw, 4rem) clamp(1rem, 2.5vw, 2rem); }
+.youth-page-intro__inner { display: flex; align-items: end; justify-content: space-between; gap: 2rem; }
+.youth-page-intro h1 { max-width: 760px; margin: .2rem 0 .55rem; }
+.youth-page-intro__lead { max-width: 760px; margin: 0; color: var(--muted); font-size: clamp(1rem, 1.6vw, 1.2rem); }
+
+@media (max-width: 760px) {
+  .youth-directory__heading, .youth-page-intro__inner { align-items: flex-start; flex-direction: column; }
+  .youth-directory__filters { grid-template-columns: 1fr; }
+  .youth-directory__pagination { justify-content: space-between; }
+  .youth-directory__pagination button { min-width: auto; }
+}

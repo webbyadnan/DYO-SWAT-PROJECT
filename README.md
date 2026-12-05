@@ -15,7 +15,7 @@ The approved frontend prototype has been migrated from static HTML into the prod
 - React youth registration, apply, volunteer and application status: reviewed and complete
 - Public opportunities/programs, events, news, officers, services, Jawan Markaz, mentors and youth profiles use typed API adapters with verified local official-source records as the temporary availability fallback
 - Shared accessible modal, reusable cards and live youth, volunteer, contact, appointment and multi-reference application-status form adapters: implemented
-- Public application, youth registration, volunteer, appointment and contact forms use responsive three-step flows with one active step at a time, branded select controls, visible required-field markers and a custom accessible calendar. Successful submissions retain their confirmation/reference while resetting the form to Step 1. Opportunity applications enforce identity, contact, gender, date-of-birth and Swat residence fields on both client and server.
+- Public application, youth registration, volunteer, appointment and contact forms use responsive three-step flows with one active step at a time, branded select controls, visible required-field markers and a custom accessible calendar. Successful submissions retain their confirmation/reference while resetting the form to Step 1. Talent Registry results use an accessible confirmation/error dialog, and optional PDF/DOC/DOCX CV uploads provide real progress, removal and private cleanup. Opportunity applications enforce identity, contact, gender, date-of-birth and Swat residence fields on both client and server.
 - Swat tehsil and village/city choices are published from Website Settings in the protected workspace, with a verified local fallback when settings are unavailable.
 - Planned public React routes: migrated, integrated and regression-tested
 - Public navigation now includes a responsive Explore dropdown for opportunities/training, services, Jawan Markaz, mentors, news, gallery, youth profiles, contributions, archive and contact routes that were previously footer-only.
@@ -34,6 +34,8 @@ The approved frontend prototype has been migrated from static HTML into the prod
 - Vercel routing: configured to serve the React SPA; the approved static prototype remains in `static-site/`
 
 Published opportunities, programs, events, news, officers, services, projects, gallery albums/assets, office details, mentors and consent-approved youth profiles are connected to typed public APIs. Homepage hero copy, three actions, service ticker, featured activity, youth story, both images and the urgent announcement action are managed through Site Settings. The homepage also consumes published opportunities, events and gallery media while retaining reviewed local official-source records only as an availability fallback when the API cannot be reached.
+
+Public editorial responses are non-cacheable at the HTTP/CDN boundary so a normal refresh always receives the latest administrator-published data. The React client still deduplicates requests during navigation, and a successful admin save broadcasts cache invalidation to other same-browser public tabs. Emerging, Talented and Youth Profiles routes share a consent-approved directory with 12-record server pagination, name search, talent-category filters and newest/name ordering; profiles are deliberately not ranked without an approved DYO scoring policy.
 
 See [the migration plan](docs/REACT-MIGRATION-PLAN.md) and [the team task board](.agent/TASKS.md) for the detailed status.
 

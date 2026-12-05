@@ -6,6 +6,10 @@ const optionalBooleanQuery = z.enum(['true', 'false']).transform((value) => valu
 
 export const contentSlugParamsSchema = z.object({ slug: slugSchema }).strict()
 export const publicListQuerySchema = paginationQuerySchema
+export const youthProfileListQuerySchema = paginationQuerySchema.extend({
+  category: filterText,
+  sort: z.enum(['newest', 'name']).default('newest'),
+})
 export const opportunityListQuerySchema = paginationQuerySchema.extend({
   category: filterText,
   status: opportunityStatusSchema.exclude(['draft', 'archived']).optional(),
@@ -20,6 +24,7 @@ export const eventListQuerySchema = paginationQuerySchema.extend({
 export const newsListQuerySchema = paginationQuerySchema.extend({ category: filterText })
 
 export type PublicListQuery = z.infer<typeof publicListQuerySchema>
+export type YouthProfileListQuery = z.infer<typeof youthProfileListQuerySchema>
 export type OpportunityListQuery = z.infer<typeof opportunityListQuerySchema>
 export type ProgramListQuery = z.infer<typeof programListQuerySchema>
 export type EventListQuery = z.infer<typeof eventListQuerySchema>

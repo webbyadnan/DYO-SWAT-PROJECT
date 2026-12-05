@@ -16,6 +16,14 @@ const client = createClient(supabaseUrl, secretKey, {
 })
 
 const bucketId = 'application-documents'
+const allowedMimeTypes = [
+  'application/pdf',
+  'image/jpeg',
+  'image/png',
+  'application/msword',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+]
+const fileSizeLimit = 10 * 1024 * 1024
 const { data: buckets, error: listError } = await client.storage.listBuckets()
 
 if (listError) throw new Error(`Unable to inspect hosted storage (${listError.name}).`)
@@ -27,14 +35,20 @@ if (existing?.public) {
 }
 
 if (existing) {
-  console.log('Private application-documents bucket already exists; no change required.')
+  const { error: updateError } = await client.storage.updateBucket(bucketId, {
+    public: false,
+    fileSizeLimit,
+    allowedMimeTypes,
+  })
+  if (updateError) throw new Error(`Unable to update the private document bucket (${updateError.name}).`)
+  console.log('Updated private application-documents bucket restrictions.')
   process.exit(0)
 }
 
 const { error: createError } = await client.storage.createBucket(bucketId, {
   public: false,
-  fileSizeLimit: 10 * 1024 * 1024,
-  allowedMimeTypes: ['application/pdf', 'image/jpeg', 'image/png'],
+  fileSizeLimit,
+  allowedMimeTypes,
 })
 
 if (createError) throw new Error(`Unable to create the private document bucket (${createError.name}).`)
