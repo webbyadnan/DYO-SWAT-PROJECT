@@ -21,7 +21,7 @@ export const CURRENT_OFFICER: Officer = {
   phone: "0336-5842012",
   phoneHref: "tel:03365842012",
   focus: "Youth empowerment, skills and participation",
-  sourceLabel: "View official KP directory source →",
+  sourceLabel: "View official KP directory source",
   sourceUrl: "https://kpyouthaffairs.gov.pk/contact-us",
    portraitUrl: "/assets/images/Dyo-profile/haider.jpeg",
   portraitAlt: "Haider Ali, District Youth Officer Swat",
@@ -42,7 +42,7 @@ export const FORMER_OFFICERS: FormerOfficerEntry[] = [
     name: "Farhad Ali Khan",
     text: "Official Directorate reports identify Farhad Ali Khan as District Youth Officer Swat during 2024, including the Youth Peace Leadership Summit and Green Growth plantation drive.",
     link: {
-      label: "View official progress report →",
+      label: "View official progress report",
       url: "https://kpyouthaffairs.gov.pk/media/980/may-2024-preport-final-perfect-for-soft-sharing-compressed-1.pdf",
     },
   },

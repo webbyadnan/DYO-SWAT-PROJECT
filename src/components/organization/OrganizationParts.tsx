@@ -91,8 +91,9 @@ export function OfficerFeature({ officer }: { officer: Officer }) {
             <dd>{officer.focus}</dd>
           </div>
         </dl>
-        <ExternalLink className="text-link" href={officer.sourceUrl}>
+        <ExternalLink className="text-link text-link--officials-contact" href={officer.sourceUrl}>
           {officer.sourceLabel}
+          <ArrowRight className="ui-icon" aria-hidden="true" strokeWidth={1.8} />
         </ExternalLink>
       </div>
     </article>
@@ -111,6 +112,7 @@ export function OfficerTimelineItem({ entry }: { entry: FormerOfficerEntry }) {
         {entry.link && (
           <ExternalLink className="text-link" href={entry.link.url}>
             {entry.link.label}
+            <ArrowRight className="ui-icon" aria-hidden="true" strokeWidth={1.8} />
           </ExternalLink>
         )}
       </div>

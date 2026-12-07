@@ -26,6 +26,8 @@ Update the status and owner before beginning work. Valid statuses: `available`, 
 | Public modal dropdown, event editor scrolling, media picker, event image, leadership, popup and recovery regression audit | in review | Codex / Integration owner | `codex/form-media-regression-fix` |
 | First-visit public website intro animation | complete locally; not pushed | Codex / Integration owner | `codex/public-visit-intro` |
 | Talent Registry CV recovery, instant public-content refresh and scalable youth directories | complete locally; not pushed | Codex / Integration owner | `codex/public-visit-intro` |
+| Officials page contact-link font and SVG arrow | in review | Copilot CLI | `branch1` |
+| Public header dropdown hover freeze (Youth of Swat / Explore) | complete | Big Pickle | `branch1` |
 
 ## Member 1 — public content and media
 

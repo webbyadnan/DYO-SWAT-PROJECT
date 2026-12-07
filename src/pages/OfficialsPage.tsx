@@ -10,6 +10,7 @@ import type { PublicPage } from "../lib/publicContentAdapters";
 import { officersFromApi } from "../lib/publicContentAdapters";
 import { usePublicContent } from "../lib/publicApi";
 import PublicDataState from "../components/content/PublicDataState";
+import "./OfficialsPage.css";
 
 export default function OfficialsPage() {
   const request = usePublicContent<PublicPage<PublicOfficer> | null>("/api/public/officers?pageSize=100", null);
