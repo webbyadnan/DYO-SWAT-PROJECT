@@ -1,0 +1,16 @@
+.text-link.text-link--officials-contact {
+  align-items: center;
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.text-link.text-link--officials-contact .ui-icon {
+  width: 1.15rem;
+  height: 1.15rem;
+  transition: transform 240ms var(--ease-silk);
+}
+
+.text-link.text-link--officials-contact:hover .ui-icon,
+.text-link.text-link--officials-contact:focus-visible .ui-icon {
+  transform: translateX(3px);
+}

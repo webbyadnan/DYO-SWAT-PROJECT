@@ -2,6 +2,32 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 2026-12-07 - Public header dropdown hover freeze
+
+**Owner:** Big Pickle (OpenCode)
+**Branch:** `branch1`
+**Status:** complete
+
+- Fixed the shared `SiteHeader` `Youth of Swat` and `Explore` dropdowns freezing when the pointer crossed the panel from bottom to top.
+- The native `<details>` element is now the single owner of the `open` state. The React-controlled `open` prop and `onToggle` were removed, so a native summary toggle or queued `toggle` event can no longer desync React state from the DOM and leave the panel stuck.
+- Hover-intent handlers set `element.open` directly through refs, use pointer enter/leave and a 160 ms close delay that is cancelled on re-entry and cleared on route change/menu close/unmount.
+- Added scoped `SiteHeader.css` overrides so a closed dropdown that keeps `:focus-within` cannot retain the revealed panel or rotated chevron.
+- Shared-file coordination: `src/components/layout/SiteHeader.tsx` and `src/components/layout/SiteHeader.css` are intentionally modified per the user's request. No global stylesheet or routing changes were made.
+- `npx tsc -b tsconfig.app.json tsconfig.node.json tsconfig.api.json tsconfig.worker.json`, `npx vite build` and `git diff --check` pass. The user confirmed in a browser that both dropdowns open and close cleanly on hover.
+- Changes remain uncommitted; no commit or push was requested.
+
+## 2026-12-07 - Officials page contact-link refinement
+
+**Owner:** Copilot CLI (Copilot SDK in VS Code)
+**Branch:** `branch1`
+**Status:** in review
+
+- Increasing the `/officials` contact-link label from the shared text-link size to 1rem.
+- Replacing the Unicode arrow in the published officer source label with a Lucide SVG arrow.
+- Scope is limited to the officials officer-card link and its local page stylesheet.
+- `npm run typecheck` passes after restoring dependencies with `npm install`.
+- `npm run build` passes; Vite reports only existing large-chunk and dependency annotation warnings.
+
 ## 2026-12-05 - Talent Registry upload, fresh public content and youth directory scale
 
 **Owner:** Codex / Integration owner

@@ -232,7 +232,7 @@ export function officersFromApi(items: PublicOfficer[]): { current: Officer | nu
       summary: asText(currentRecord.biography),
       office: asText(currentRecord.title, 'District Youth Officer'),
       focus: 'Youth empowerment, skills and participation',
-      sourceLabel: 'Contact District Youth Office Swat →',
+      sourceLabel: 'Contact District Youth Office Swat',
       sourceUrl: '/contact',
       portraitUrl: currentRecord.portrait?.url,
       portraitAlt: currentRecord.portrait?.altText,
