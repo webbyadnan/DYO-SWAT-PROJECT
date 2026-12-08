@@ -29,6 +29,7 @@ import {
   YNDSEDP_PROGRAM_SLUG,
   YNDSEDP_QUALIFICATIONS,
   YNDSEDP_STATUSES,
+  extractApiErrorMessage,
   type ProgramApplication,
   type ProgramBatchSummary,
   type ProgramInterviewer,
@@ -47,9 +48,9 @@ async function adminJsonFetch<T>(url: string, init: RequestInit = {}): Promise<T
     headers.set('Content-Type', 'application/json')
   }
   const res = await fetch(url, { ...init, headers })
-  const data = (await res.json().catch(() => ({}))) as { error?: string } & T
+  const data = (await res.json().catch(() => ({}))) as { error?: unknown } & T
   if (!res.ok) {
-    throw new Error(data.error || `Request failed (${res.status})`)
+    throw new Error(extractApiErrorMessage(data, `Request failed (${res.status})`))
   }
   return data
 }

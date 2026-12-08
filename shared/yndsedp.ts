@@ -202,6 +202,17 @@ export function sanitizeWhatsapp(raw: string): string {
   return raw.trim().replace(/[^\d+]/g, '')
 }
 
+export function extractApiErrorMessage(payload: unknown, fallback: string): string {
+  if (!payload || typeof payload !== 'object') return fallback
+  const err = (payload as { error?: unknown }).error
+  if (typeof err === 'string' && err.trim()) return err
+  if (err && typeof err === 'object') {
+    const msg = (err as { message?: unknown }).message
+    if (typeof msg === 'string' && msg.trim()) return msg
+  }
+  return fallback
+}
+
 export const cnicRegex = /^\d{5}-\d{7}-\d{1}$/
 
 export const publicApplySchema = z.object({
