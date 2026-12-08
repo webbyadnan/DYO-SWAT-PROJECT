@@ -116,12 +116,17 @@ function RecordList({ kind, data, root, modal, onOpen, onEdit }: {
   </>
 }
 
-const modalKinds: DeliveryKind[] = ['opportunities', 'events']
+const modalKinds: DeliveryKind[] = ['opportunities', 'programs', 'events']
 
 function editorStepFor(kind: DeliveryKind, name: string): number {
   if (kind === 'opportunities') {
     if (['title', 'publication', 'description', 'category', 'organizer'].includes(name)) return 0
     if (['eligibility', 'minAge', 'maxAge', 'gender', 'location', 'seats', 'deadline', 'applicationState'].includes(name)) return 1
+    return 2
+  }
+  if (kind === 'programs') {
+    if (['title', 'publication', 'description', 'category', 'organizer'].includes(name)) return 0
+    if (name === 'completionReport') return 1
     return 2
   }
   if (kind === 'events') {
@@ -137,6 +142,11 @@ const editorStepCopy = {
     ['Basic information', 'Add the public title, description and organizer.'],
     ['Eligibility & availability', 'Set who can apply, location, seats and deadline.'],
     ['Application & image', 'Add requirements and choose the public card cover.'],
+  ],
+  programs: [
+    ['Program information', 'Add the training program title, description, category and organizer.'],
+    ['Program details', 'Add program notes or completion report details.'],
+    ['Cover & preview', 'Choose a cover image and preview the public card.'],
   ],
   events: [
     ['Event information', 'Add the public description, venue and schedule.'],
@@ -269,7 +279,7 @@ function Editor({ kind, record, data, root, onSave, onCancel, onAssetCreated }: 
   const config = deliveryConfig[kind]
   const [searchParams] = useSearchParams()
   const isStepped = modalKinds.includes(kind)
-  const steps = kind === 'opportunities' || kind === 'events' ? editorStepCopy[kind] : null
+  const steps = kind === 'opportunities' || kind === 'programs' || kind === 'events' ? editorStepCopy[kind] : null
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -398,7 +408,7 @@ function Editor({ kind, record, data, root, onSave, onCancel, onAssetCreated }: 
       <div className="delivery-public-preview__label"><ImagePlus size={16} /><span><strong>Public card preview</strong><small>Preview of how this record may appear to visitors.</small></span></div>
       <article>
         {previewAsset ? <img src={previewAsset.url} alt="" style={{ objectPosition: coverPosition }} /> : <div className="delivery-public-preview__empty"><ImagePlus size={26} /><span>Choose or upload a cover image</span></div>}
-        <div><span>{kind === 'opportunities' ? previewValues.category || 'Opportunity' : previewValues.registration || 'Event'}</span><h3>{previewTitle}</h3><p>{previewDescription}</p><small>{kind === 'opportunities' ? previewValues.location || 'District Swat' : previewValues.venue || 'Venue to be confirmed'}</small></div>
+        <div><span>{kind === 'opportunities' || kind === 'programs' ? previewValues.category || 'Program' : previewValues.registration || 'Event'}</span><h3>{previewTitle}</h3><p>{previewDescription}</p><small>{kind === 'opportunities' ? previewValues.location || 'District Swat' : kind === 'programs' ? previewValues.organizer || 'District Youth Office Swat' : previewValues.venue || 'Venue to be confirmed'}</small></div>
       </article>
     </section>}
     <div className="ops-actions delivery-actions">

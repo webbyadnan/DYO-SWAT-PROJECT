@@ -42,6 +42,10 @@ export default function InterviewDeskPage() {
     return localStorage.getItem(THEME_STORAGE_KEY) === 'light' ? 'light' : 'dark'
   })
   const [actorLabel, setActorLabel] = useState<string>('Interviewer')
+  const [programs, setPrograms] = useState<Array<{ slug: string; title: string }>>([
+    { slug: YNDSEDP_PROGRAM_SLUG, title: 'YNDSEDP' },
+  ])
+  const [programSlug, setProgramSlug] = useState<string>(YNDSEDP_PROGRAM_SLUG)
   const [latestBatch, setLatestBatch] = useState<number>(4)
 
   // Search-first lookup (350ms debounce, min 2 chars, limit 50)
@@ -97,9 +101,18 @@ export default function InterviewDeskPage() {
 
       const authHeader = await resolveAuthHeader()
       if (!authHeader) return
-      const batchRes = await fetch(`/api/programs/batches?program_slug=${YNDSEDP_PROGRAM_SLUG}`, {
-        headers: { Authorization: authHeader },
-      })
+      const [listRes, batchRes] = await Promise.all([
+        fetch('/api/programs/list-admin', { headers: { Authorization: authHeader } }),
+        fetch(`/api/programs/batches?program_slug=${encodeURIComponent(programSlug)}`, {
+          headers: { Authorization: authHeader },
+        }),
+      ])
+      if (listRes.ok) {
+        const listJson = (await listRes.json()) as { programs?: Array<{ slug: string; title: string }> }
+        if (mounted && Array.isArray(listJson.programs) && listJson.programs.length > 0) {
+          setPrograms(listJson.programs)
+        }
+      }
       if (batchRes.ok) {
         const batchJson = (await batchRes.json()) as { latest_batch: number }
         if (mounted) setLatestBatch(batchJson.latest_batch)
@@ -109,7 +122,7 @@ export default function InterviewDeskPage() {
     return () => {
       mounted = false
     }
-  }, [navigate])
+  }, [navigate, programSlug])
 
   useEffect(() => {
     const trimmed = query.trim()
@@ -128,7 +141,7 @@ export default function InterviewDeskPage() {
           return
         }
         const params = new URLSearchParams({
-          program_slug: YNDSEDP_PROGRAM_SLUG,
+          program_slug: programSlug,
           search: trimmed,
           limit: '50',
           page: '1',
@@ -157,7 +170,7 @@ export default function InterviewDeskPage() {
     }, 350)
 
     return () => window.clearTimeout(timer)
-  }, [query, navigate])
+  }, [query, programSlug, navigate])
 
   function hydrateEvalForm(app: ProgramApplication) {
     setInterviewStatus(
@@ -311,9 +324,29 @@ export default function InterviewDeskPage() {
           </button>
 
           <div className="text-center">
-            <div className="flex items-center justify-center gap-2">
+            <div className="flex flex-wrap items-center justify-center gap-2">
               <ClipboardCheck className="h-5 w-5 text-emerald-500" />
               <span className="text-sm font-bold sm:text-base">DYO Swat Interview Desk</span>
+              {programs.length > 1 ? (
+                <select
+                  aria-label="Select training program"
+                  value={programSlug}
+                  onChange={(e) => {
+                    setProgramSlug(e.target.value)
+                    setSelected(null)
+                    setResults([])
+                  }}
+                  className={`rounded-lg border px-2 py-0.5 text-xs font-semibold ${
+                    isDark ? 'border-slate-700 bg-slate-800 text-slate-100' : 'border-slate-300 bg-white text-slate-800'
+                  }`}
+                >
+                  {programs.map((p) => (
+                    <option key={p.slug} value={p.slug}>
+                      {p.slug === YNDSEDP_PROGRAM_SLUG ? 'YNDSEDP' : p.title}
+                    </option>
+                  ))}
+                </select>
+              ) : null}
               <span className="rounded-full bg-emerald-600/20 px-2.5 py-0.5 text-xs font-semibold text-emerald-500">
                 Batch {latestBatch}
               </span>

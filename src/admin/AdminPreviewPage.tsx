@@ -2,7 +2,7 @@ import { startTransition, useEffect, useState, type ReactNode } from 'react'
 import * as Avatar from '@radix-ui/react-avatar'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 import * as Tooltip from '@radix-ui/react-tooltip'
-import { Bell, BookOpen, CalendarDays, ChevronRight, CircleHelp, FileCheck2, GalleryHorizontalEnd, GraduationCap, HeartHandshake, History, House, LifeBuoy, LogOut, Menu, Newspaper, PanelLeftClose, PanelLeftOpen, ScrollText, Settings, ShieldCheck, Users, X, type LucideIcon } from 'lucide-react'
+import { Bell, BookOpen, CalendarDays, ChevronRight, CircleHelp, FileCheck2, GalleryHorizontalEnd, HeartHandshake, History, House, LifeBuoy, LogOut, Menu, Newspaper, PanelLeftClose, PanelLeftOpen, ScrollText, Settings, ShieldCheck, Users, X, type LucideIcon } from 'lucide-react'
 import { ErrorBoundary, type FallbackProps } from 'react-error-boundary'
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import AdminSectionPage, { adminSectionBySlug, type AdminSectionSlug } from './AdminSectionPage'
@@ -24,7 +24,7 @@ import EditorialPage from './editorial/EditorialPage'
 import OverviewDashboard from './OverviewDashboard'
 import AdminNotificationCenter from './components/AdminNotificationCenter'
 import AdminRecordModal from './components/AdminRecordModal'
-import YndsedpAdminPage from './yndsedp/YndsedpAdminPage'
+import ApplicationsWorkspace from './yndsedp/ApplicationsWorkspace'
 import { prefetchAdminSection, prefetchAdminWorkspace } from './prefetchAdminWorkspace'
 import './AdminServiceDesk.css'
 
@@ -33,7 +33,6 @@ interface NavItem { label: string; icon: LucideIcon; path: AdminSectionSlug; per
 const nav: NavItem[] = [
   { label: 'Dashboard', icon: House, path: 'overview', permission: 'dashboard' },
   { label: 'Applications', icon: FileCheck2, path: 'applications', permission: 'reviews' },
-  { label: 'YNDSEDP Program', icon: GraduationCap, path: 'yndsedp', permission: 'reviews' },
   { label: 'Youth profiles', icon: Users, path: 'youth', permission: 'reviews' },
   { label: 'Volunteers', icon: HeartHandshake, path: 'volunteers', permission: 'reviews' },
   { label: 'Opportunities & programs', icon: CalendarDays, path: 'programs-events', permission: 'delivery' },
@@ -168,7 +167,20 @@ function AdminShell() {
   useEffect(() => { prefetchAdminWorkspace() }, [])
   useEffect(() => { setSelectedRecordId(null) }, [active])
   return <Tooltip.Provider delayDuration={250}><div className="ops-shell" data-sidebar-collapsed={collapsed || undefined}><aside className="ops-sidebar" data-open={open || undefined}><button className="ops-close" type="button" aria-label="Close navigation" onClick={() => setOpen(false)}><X size={20} /></button><Navigation active={active} admin={admin} collapsed={collapsed} onCollapse={toggleCollapsed} onNavigate={goTo} /></aside>{open ? <button className="ops-backdrop" type="button" aria-label="Close navigation" onClick={() => setOpen(false)} /> : null}<header className="ops-topbar"><button className="ops-icon ops-toggle" type="button" aria-label="Open navigation" onClick={() => setOpen(true)}><Menu size={20} /></button><div className="ops-breadcrumb"><span>Workspace</span><ChevronRight size={14} /><strong>{activeLabel}</strong></div><div className="ops-topbar__right"><Tooltip.Root><Tooltip.Trigger asChild><button className="ops-icon" type="button" aria-label="Open help center" onClick={() => setHelpOpen(true)}><CircleHelp size={18} /></button></Tooltip.Trigger><Tooltip.Portal><Tooltip.Content className="ops-tooltip" sideOffset={7}>Help center</Tooltip.Content></Tooltip.Portal></Tooltip.Root><AdminNotificationCenter base={configuredBase} account={admin?.email ?? 'admin'} /><DropdownMenu.Root modal={false}><DropdownMenu.Trigger asChild><button className="ops-user" type="button" title="Account menu" aria-label="Account menu"><Avatar.Root className="ops-avatar ops-avatar--admin"><Avatar.Fallback>{userInitials(admin?.displayName)}</Avatar.Fallback></Avatar.Root></button></DropdownMenu.Trigger><DropdownMenu.Portal><DropdownMenu.Content className="ops-menu ops-account-menu" sideOffset={9} align="end"><div className="ops-account-menu__head"><Avatar.Root className="ops-avatar ops-avatar--admin ops-account-menu__avatar"><Avatar.Fallback>{userInitials(admin?.displayName)}</Avatar.Fallback></Avatar.Root><div className="ops-account-menu__identity"><span>Signed in as</span><strong>{admin?.email ?? 'Administrator'}</strong><small><ShieldCheck size={12} /> {admin ? roleLabels[admin.accessRole] : 'Service Desk admin'}</small></div></div><DropdownMenu.Separator className="ops-menu__separator" /><DropdownMenu.Item className="ops-menu__item ops-account-menu__item" onSelect={() => void signOut()}><span className="ops-account-menu__icon"><LogOut size={16} /></span><span className="ops-account-menu__copy"><strong>Sign out</strong><small>End this admin session</small></span><ChevronRight size={15} /></DropdownMenu.Item></DropdownMenu.Content></DropdownMenu.Portal></DropdownMenu.Root></div></header>{helpOpen ? <div className="ops-help-overlay"><button className="ops-help-backdrop" type="button" aria-label="Close help center" onClick={() => setHelpOpen(false)} /><aside className="ops-help-panel" role="dialog" aria-modal="true" aria-labelledby="ops-help-title"><div className="ops-help-panel__head"><span><LifeBuoy size={22} /></span><div><strong id="ops-help-title">Help center</strong><small>Quick guidance for this workspace</small></div><button className="ops-icon ops-icon--quiet" type="button" aria-label="Close help center" onClick={() => setHelpOpen(false)}><X size={18} /></button></div><div className="ops-help-panel__body"><section><BookOpen size={18} /><div><strong>Managing records</strong><p>Open a section, review live data, then use its create or edit action. Draft content is not public.</p></div></section><section><ShieldCheck size={18} /><div><strong>Privacy and publishing</strong><p>Youth profiles and submissions remain private until the required review and consent steps are complete.</p></div></section>{hasPermission(admin, 'logs') && <button type="button" onClick={() => { setHelpOpen(false); goTo('audit-log') }}>Open audit log <ChevronRight size={15} /></button>}{sectionPermission('settings', admin) && <button type="button" onClick={() => { setHelpOpen(false); goTo('settings') }}>Open site settings <ChevronRight size={15} /></button>}</div></aside></div> : null}{active === 'overview' ? <OverviewDashboard base={configuredBase} displayName={admin?.displayName ?? 'Administrator'} />
-    : active === 'yndsedp' ? <YndsedpAdminPage />
+    : active === 'applications' && reviewKind ? (
+      <ApplicationsWorkspace
+        submissionsView={(
+          <>
+            <ReviewQueuePage kind={reviewKind} onOpenRecord={setSelectedRecordId} />
+            {visibleRecordId ? (
+              <AdminRecordModal title={`${activeLabel} record`} onClose={closeRecord}>
+                <ReviewDetailPage kind={reviewKind} recordId={decodeURIComponent(visibleRecordId)} />
+              </AdminRecordModal>
+            ) : null}
+          </>
+        )}
+      />
+    )
     : reviewKind ? <><ReviewQueuePage kind={reviewKind} onOpenRecord={setSelectedRecordId} />{visibleRecordId ? <AdminRecordModal title={`${activeLabel} record`} onClose={closeRecord}><ReviewDetailPage kind={reviewKind} recordId={decodeURIComponent(visibleRecordId)} /></AdminRecordModal> : null}</>
     : activeOperationKind ? <><OperationQueuePage kind={activeOperationKind} onOpenRecord={setSelectedRecordId} />{visibleRecordId ? <AdminRecordModal title={`${activeLabel} record`} onClose={closeRecord}><OperationDetailPage kind={activeOperationKind} recordId={decodeURIComponent(visibleRecordId)} /></AdminRecordModal> : null}</>
     : active === 'notifications' ? <><NotificationsPage onOpenRecord={setSelectedRecordId} />{visibleRecordId ? <AdminRecordModal title="Notification record" onClose={closeRecord}><NotificationDetailPage recordId={decodeURIComponent(visibleRecordId)} /></AdminRecordModal> : null}</>

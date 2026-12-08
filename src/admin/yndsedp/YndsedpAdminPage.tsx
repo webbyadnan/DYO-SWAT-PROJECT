@@ -55,7 +55,13 @@ async function adminJsonFetch<T>(url: string, init: RequestInit = {}): Promise<T
   return data
 }
 
-export default function YndsedpAdminPage() {
+export default function YndsedpAdminPage({
+  programSlug = YNDSEDP_PROGRAM_SLUG,
+  programTitle,
+}: {
+  programSlug?: string
+  programTitle?: string
+}) {
   const [tab, setTab] = useState<ActiveTab>('applicants')
   const [bannerError, setBannerError] = useState<string | null>(null)
   const [bannerSuccess, setBannerSuccess] = useState<string | null>(null)
@@ -118,7 +124,7 @@ export default function YndsedpAdminPage() {
 
   const buildFilterParams = useCallback(() => {
     const params = new URLSearchParams()
-    params.set('program_slug', YNDSEDP_PROGRAM_SLUG)
+    params.set('program_slug', programSlug)
     if (selectedBatch !== 'All') params.set('batch', selectedBatch)
     if (search.trim()) params.set('search', search.trim())
     if (courseFilter !== 'All') params.set('course', courseFilter)
@@ -127,18 +133,22 @@ export default function YndsedpAdminPage() {
     if (genderFilter !== 'All') params.set('gender', genderFilter)
     if (qualificationFilter !== 'All') params.set('qualification', qualificationFilter)
     return params
-  }, [selectedBatch, search, courseFilter, statusFilter, interviewStatusFilter, genderFilter, qualificationFilter])
+  }, [programSlug, selectedBatch, search, courseFilter, statusFilter, interviewStatusFilter, genderFilter, qualificationFilter])
 
   const loadConfigAndBatches = useCallback(async () => {
     try {
       const [cfgRes, batchRes] = await Promise.all([
-        fetch('/api/programs/config').then((r) => r.json()) as Promise<{
-          form_status: YndsedpFormStatus
-          content: YndsedpProgramContent
-          latest_batch: number
-        }>,
+        fetch(`/api/programs/config?program_slug=${encodeURIComponent(programSlug)}`).then(async (r) => {
+          const j = (await r.json().catch(() => ({}))) as {
+            form_status: YndsedpFormStatus
+            content: YndsedpProgramContent
+            latest_batch: number
+          }
+          if (!r.ok) throw new Error(extractApiErrorMessage(j, 'Failed to load program configuration'))
+          return j
+        }),
         adminJsonFetch<{ batches: ProgramBatchSummary[]; latest_batch: number }>(
-          `/api/programs/batches?program_slug=${YNDSEDP_PROGRAM_SLUG}`,
+          `/api/programs/batches?program_slug=${encodeURIComponent(programSlug)}`,
         ),
       ])
       setFormStatus(cfgRes.form_status)
@@ -148,21 +158,21 @@ export default function YndsedpAdminPage() {
       setLatestBatch(batchRes.latest_batch)
       setImportBatchNumber(batchRes.latest_batch + 1)
     } catch (err) {
-      setBannerError(err instanceof Error ? err.message : 'Failed to load YNDSEDP configuration.')
+      setBannerError(err instanceof Error ? err.message : 'Failed to load program configuration.')
     }
-  }, [])
+  }, [programSlug])
 
   const loadCourses = useCallback(async (batchVal: string) => {
     try {
       const res = await adminJsonFetch<{ courses: string[] }>(
-        `/api/programs/courses?program_slug=${YNDSEDP_PROGRAM_SLUG}&batch=${encodeURIComponent(batchVal)}`,
+        `/api/programs/courses?program_slug=${encodeURIComponent(programSlug)}&batch=${encodeURIComponent(batchVal)}`,
       )
       setCourses(res.courses)
       setCourseFilter((prev) => (prev !== 'All' && !res.courses.includes(prev) ? 'All' : prev))
     } catch {
       // Ignore transient course refresh errors
     }
-  }, [])
+  }, [programSlug])
 
   const loadApplications = useCallback(async () => {
     setLoadingApps(true)
@@ -229,7 +239,7 @@ export default function YndsedpAdminPage() {
         '/api/programs/config/status',
         {
           method: 'PATCH',
-          body: JSON.stringify({ form_status: nextStatus }),
+          body: JSON.stringify({ form_status: nextStatus, program_slug: programSlug }),
         },
       )
       setFormStatus(res.form_status)
@@ -244,7 +254,7 @@ export default function YndsedpAdminPage() {
     try {
       const res = await adminJsonFetch<{ latest_batch: number }>('/api/programs/batch/create', {
         method: 'POST',
-        body: JSON.stringify({ program_slug: YNDSEDP_PROGRAM_SLUG }),
+        body: JSON.stringify({ program_slug: programSlug }),
       })
       setBannerSuccess(`Created Batch ${res.latest_batch}. New registrations will use Batch ${res.latest_batch}.`)
       await loadConfigAndBatches()
@@ -374,7 +384,12 @@ export default function YndsedpAdminPage() {
         '/api/programs/batch/import',
         {
           method: 'POST',
-          body: JSON.stringify({ batch_number: importBatchNumber, rows: parsed }),
+          body: JSON.stringify({
+            program_slug: programSlug,
+            program_title: programTitle || programContent.title,
+            batch_number: importBatchNumber,
+            rows: parsed,
+          }),
         },
       )
       setImportModalOpen(false)
@@ -397,6 +412,7 @@ export default function YndsedpAdminPage() {
       }>('/api/programs/applications/batch-message', {
         method: 'POST',
         body: JSON.stringify({
+          program_slug: programSlug,
           dry_run: dryRun,
           channel: msgChannel,
           subject: msgSubject,
@@ -475,10 +491,13 @@ export default function YndsedpAdminPage() {
   async function handleSaveContent() {
     try {
       const parsed = JSON.parse(contentJsonText) as YndsedpProgramContent
-      const res = await adminJsonFetch<{ content: YndsedpProgramContent }>('/api/programs/content', {
-        method: 'PUT',
-        body: JSON.stringify(parsed),
-      })
+      const res = await adminJsonFetch<{ content: YndsedpProgramContent }>(
+        `/api/programs/content?program_slug=${encodeURIComponent(programSlug)}`,
+        {
+          method: 'PUT',
+          body: JSON.stringify(parsed),
+        },
+      )
       setProgramContent(res.content)
       setBannerSuccess('YNDSEDP program content & closed notice updated.')
     } catch (err) {
@@ -491,11 +510,11 @@ export default function YndsedpAdminPage() {
       <header className="ops-section-head">
         <div>
           <span className="ops-kicker">
-            <Users size={14} /> YNDSEDP Program Operations
+            <Users size={14} /> Training Program Operations
           </span>
-          <h1>YNDSEDP Applicants & Batches</h1>
+          <h1>{programTitle || programContent.title || 'Program Applicants & Batches'}</h1>
           <p>
-            Manage Batch 1–4 historical records, Batch {latestBatch}+ admissions, merit exports, and interview team accounts.
+            Manage cohorts, Batch {latestBatch}+ admissions, merit exports, and interview team accounts.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -507,7 +526,7 @@ export default function YndsedpAdminPage() {
             {formStatus === 'open' ? 'Form: OPEN (Accepting)' : 'Form: CLOSED (Hidden)'}
           </button>
           <a
-            href="/yndsedp"
+            href={programSlug === YNDSEDP_PROGRAM_SLUG ? '/yndsedp' : `/programs/${programSlug}/apply`}
             target="_blank"
             rel="noopener noreferrer"
             className="ops-button ops-button--ghost"

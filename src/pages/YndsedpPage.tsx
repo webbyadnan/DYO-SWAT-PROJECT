@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { useParams } from 'react-router-dom'
 import {
   AlertCircle,
   CheckCircle2,
@@ -16,6 +17,7 @@ import {
 import {
   DEFAULT_YNDSEDP_CONTENT,
   YNDSEDP_GENDERS,
+  YNDSEDP_PROGRAM_SLUG,
   YNDSEDP_QUALIFICATIONS,
   formatCnic,
   type ProgramApplicationPublicStatus,
@@ -35,6 +37,8 @@ interface AdmitCardData {
 const ADMIT_CARD_STORAGE_KEY = 'yndsedp_admit_card_v1'
 
 export default function YndsedpPage() {
+  const { programSlug: routeSlug } = useParams<{ programSlug?: string }>()
+  const programSlug = routeSlug || YNDSEDP_PROGRAM_SLUG
   const [formStatus, setFormStatus] = useState<YndsedpFormStatus>('closed')
   const [content, setContent] = useState<YndsedpProgramContent>(DEFAULT_YNDSEDP_CONTENT)
   const [latestBatch, setLatestBatch] = useState<number>(4)
@@ -78,7 +82,7 @@ export default function YndsedpPage() {
 
   useEffect(() => {
     let active = true
-    fetch('/api/programs/config')
+    fetch(`/api/programs/config?program_slug=${encodeURIComponent(programSlug)}`)
       .then(async (res) => {
         if (!res.ok) throw new Error('Failed to load program configuration')
         return res.json() as Promise<{
@@ -179,6 +183,7 @@ export default function YndsedpPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          program_slug: programSlug,
           course_applied: courseApplied,
           full_name: fullName.trim(),
           father_name: fatherName.trim(),
@@ -256,7 +261,9 @@ export default function YndsedpPage() {
     setCheckingStatus(true)
 
     try {
-      const res = await fetch(`/api/programs/status-check/${encodeURIComponent(q)}`)
+      const res = await fetch(
+        `/api/programs/status-check/${encodeURIComponent(q)}?program_slug=${encodeURIComponent(programSlug)}`,
+      )
       const data = (await res.json()) as {
         application?: ProgramApplicationPublicStatus
         error?: string

@@ -18,6 +18,7 @@ export const routeDefinitions: RouteDefinition[] = [
   { path: 'opportunities', title: 'Opportunities and Programs', description: 'Courses, training, scholarships, jobs and youth programs.' },
   { path: 'opportunities/:opportunityId', title: 'Opportunity Details', description: 'Eligibility, deadline and application information.' },
   { path: 'programs/:programId', title: 'Program Details', description: 'Program batches, trainers, venue and completion information.' },
+  { path: 'programs/:programSlug/apply', title: 'Program Registration', description: 'Apply for a DYO Swat training program and check application status.' },
   { path: 'services', title: 'Youth Services', description: 'Guidance and support available through DYO Swat.' },
   { path: 'jawan-markaz', title: 'Jawan Markaz', description: 'Facilities, counselling, incubation and appointment services.' },
   { path: 'mentors', title: 'Mentors', description: 'Meet mentors and request an appointment.' },

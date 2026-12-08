@@ -48,6 +48,7 @@ const migratedRoutes: Record<string, ReactNode> = {
   opportunities: <OpportunitiesPage />,
   'opportunities/:opportunityId': <OpportunityDetailPage />,
   'programs/:programId': <ProgramDetailPage />,
+  'programs/:programSlug/apply': <YndsedpPage />,
   services: <ServicesPage />,
   'jawan-markaz': <JawanMarkazPage />,
   mentors: <MentorsPage />,

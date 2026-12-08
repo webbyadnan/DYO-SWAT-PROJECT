@@ -85,12 +85,17 @@ export async function getLatestBatchNumber(programSlug = YNDSEDP_PROGRAM_SLUG): 
 
 export async function getNextRegistrationId(programSlug = YNDSEDP_PROGRAM_SLUG): Promise<string> {
   const supabase = getSupabaseServerClient()
+  const prefix =
+    programSlug === YNDSEDP_PROGRAM_SLUG
+      ? 'YNDS-2026'
+      : `${programSlug.replace(/[^a-z0-9]/gi, '').slice(0, 4).toUpperCase() || 'PROG'}-2026`
+
   const [{ data: byRegDesc, error: err1 }, { data: byIdDesc, error: err2 }] = await Promise.all([
     supabase
       .from('program_applications')
       .select('registration_id')
       .eq('program_slug', programSlug)
-      .ilike('registration_id', 'YNDS-2026-%')
+      .ilike('registration_id', `${prefix}-%`)
       .order('registration_id', { ascending: false })
       .limit(50),
     supabase
@@ -113,28 +118,38 @@ export async function getNextRegistrationId(programSlug = YNDSEDP_PROGRAM_SLUG):
     }
   }
 
-  return `YNDS-2026-${String(maxNum + 1).padStart(4, '0')}`
+  return `${prefix}-${String(maxNum + 1).padStart(4, '0')}`
 }
 
-export async function getFormStatus(): Promise<YndsedpFormStatus> {
+function formStatusSettingKey(programSlug = YNDSEDP_PROGRAM_SLUG): string {
+  if (programSlug === YNDSEDP_PROGRAM_SLUG) return 'yndsedp_form_status'
+  const safeSlug = programSlug.toLowerCase().replace(/[^a-z0-9_-]/g, '-')
+  return `program_form_status.${safeSlug}`
+}
+
+export async function getFormStatus(programSlug = YNDSEDP_PROGRAM_SLUG): Promise<YndsedpFormStatus> {
   const supabase = getSupabaseServerClient()
   const { data, error } = await supabase
     .from('site_settings')
     .select('value')
-    .eq('key', 'yndsedp_form_status')
+    .eq('key', formStatusSettingKey(programSlug))
     .maybeSingle()
 
   if (error) throw new Error(`Failed to read form status: ${error.code}`)
   return data?.value === 'open' ? 'open' : 'closed'
 }
 
-export async function setFormStatus(status: YndsedpFormStatus, updatedBy?: string | null): Promise<YndsedpFormStatus> {
+export async function setFormStatus(
+  status: YndsedpFormStatus,
+  updatedBy?: string | null,
+  programSlug = YNDSEDP_PROGRAM_SLUG,
+): Promise<YndsedpFormStatus> {
   const supabase = getSupabaseServerClient()
   const { error } = await supabase.from('site_settings').upsert(
     {
-      key: 'yndsedp_form_status',
+      key: formStatusSettingKey(programSlug),
       value: status,
-      description: 'YNDSEDP public registration form status (open or closed)',
+      description: `Registration form status for ${programSlug} (open or closed)`,
       is_public: true,
       updated_by: updatedBy ?? null,
       updated_at: new Date().toISOString(),
@@ -144,6 +159,65 @@ export async function setFormStatus(status: YndsedpFormStatus, updatedBy?: strin
 
   if (error) throw new Error(`Failed to update form status: ${error.code}`)
   return status
+}
+
+export async function ensureProgramWorkspace(
+  programSlug: string,
+  title: string,
+  summary = '',
+): Promise<void> {
+  const supabase = getSupabaseServerClient()
+  await supabase
+    .from('yndsedp_batches')
+    .upsert(
+      { program_slug: programSlug, batch_number: 1 },
+      { onConflict: 'program_slug,batch_number', ignoreDuplicates: true },
+    )
+
+  const { data: existingContent } = await supabase
+    .from('program_content')
+    .select('program_slug')
+    .eq('program_slug', programSlug)
+    .maybeSingle()
+
+  if (!existingContent) {
+    const defaultContent: YndsedpProgramContent = {
+      ...DEFAULT_YNDSEDP_CONTENT,
+      badge: 'District Youth Office Swat • Training Program',
+      title,
+      subtitle: summary || DEFAULT_YNDSEDP_CONTENT.subtitle,
+      courses: [
+        {
+          title,
+          code: 'Track 1',
+          timing: 'Schedule TBA',
+          focus: summary || 'Practical youth training and skill development.',
+          topics: ['Core Skills', 'Practical Workshops', 'Assessment'],
+          eligibility: 'Youth of District Swat (Male & Female)',
+        },
+      ],
+    }
+    await supabase.from('program_content').upsert(
+      {
+        program_slug: programSlug,
+        content: defaultContent as unknown as Json,
+        updated_at: new Date().toISOString(),
+        updated_by: 'system',
+      },
+      { onConflict: 'program_slug', ignoreDuplicates: true },
+    )
+  }
+
+  await supabase.from('site_settings').upsert(
+    {
+      key: formStatusSettingKey(programSlug),
+      value: 'closed',
+      description: `Registration form status for ${programSlug} (open or closed)`,
+      is_public: true,
+      updated_at: new Date().toISOString(),
+    },
+    { onConflict: 'key', ignoreDuplicates: true },
+  )
 }
 
 export async function getProgramContent(programSlug = YNDSEDP_PROGRAM_SLUG): Promise<YndsedpProgramContent> {

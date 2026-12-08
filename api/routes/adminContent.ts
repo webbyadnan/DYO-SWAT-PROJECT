@@ -3,6 +3,7 @@ import type { ApiSuccess } from '../_lib/contracts.js'
 import { readAuthenticatedAdmin, requireActiveAdmin, requireAdminPermission } from '../_lib/auth.js'
 import { sendNotFound } from '../_lib/errors.js'
 import { adminContentGateway, type AdminContentGateway } from '../_lib/adminContentData.js'
+import { ensureProgramWorkspace } from '../_lib/yndsedp.js'
 import {
   adminContentKindSchema,
   adminContentListSchema,
@@ -84,6 +85,13 @@ export function createAdminContentRouter(
       admin: readAuthenticatedAdmin(response.locals),
       requestId,
     })
+    if (kind === 'programs' && gateway === adminContentGateway) {
+      const slug = typeof saved.values.slug === 'string' ? saved.values.slug : ''
+      const summary = typeof saved.values.summary === 'string' ? saved.values.summary : ''
+      if (slug) {
+        await ensureProgramWorkspace(slug, saved.title, summary)
+      }
+    }
     sendData(response, adminContentRecordSchema.parse(saved), input.id ? 200 : 201)
   }))
 

@@ -95,7 +95,7 @@ export function createProgramsRouter(): Router {
         : YNDSEDP_PROGRAM_SLUG
 
       const [form_status, content, latest_batch] = await Promise.all([
-        getFormStatus(),
+        getFormStatus(slug),
         getProgramContent(slug),
         getLatestBatchNumber(slug),
       ])
@@ -149,12 +149,6 @@ export function createProgramsRouter(): Router {
 
   router.post('/apply', async (request, response, next) => {
     try {
-      const formStatus = await getFormStatus()
-      if (formStatus !== 'open') {
-        response.status(403).json({ error: 'Registration form is currently closed.' })
-        return
-      }
-
       const parsed = publicApplySchema.safeParse(request.body)
       if (!parsed.success) {
         response.status(400).json({ error: parsed.error.issues[0]?.message || 'Invalid application input' })
@@ -163,6 +157,11 @@ export function createProgramsRouter(): Router {
 
       const input = parsed.data
       const programSlug = input.program_slug || YNDSEDP_PROGRAM_SLUG
+      const formStatus = await getFormStatus(programSlug)
+      if (formStatus !== 'open') {
+        response.status(403).json({ error: 'Registration form is currently closed.' })
+        return
+      }
       const supabase = getSupabaseServerClient()
 
       const [{ data: cnicMatch, error: cnicErr }, { data: waMatch, error: waErr }] = await Promise.all([
@@ -285,10 +284,14 @@ export function createProgramsRouter(): Router {
         orParts.push(`whatsapp.eq.${cleanWa}`)
       }
 
+      const slug = typeof request.query.program_slug === 'string' && request.query.program_slug.trim()
+        ? request.query.program_slug.trim()
+        : YNDSEDP_PROGRAM_SLUG
+
       const { data, error } = await supabase
         .from('program_applications')
         .select('registration_id, full_name, course_applied, status, batch_number, interview_date, interview_status, created_at')
-        .eq('program_slug', YNDSEDP_PROGRAM_SLUG)
+        .eq('program_slug', slug)
         .or(orParts.join(','))
         .order('id', { ascending: false })
         .limit(1)
@@ -311,9 +314,37 @@ export function createProgramsRouter(): Router {
   // (Placed before parameterized /applications/:id routes)
   // =========================================================================
 
-  router.get('/config/status', requireActiveAdmin, async (_request, response, next) => {
+  router.get('/list-admin', requireInterviewAccess, async (_request, response, next) => {
     try {
-      const form_status = await getFormStatus()
+      const supabase = getSupabaseServerClient()
+      const { data, error } = await supabase
+        .from('programs')
+        .select('id, slug, title, category, publication_status')
+        .order('created_at', { ascending: false })
+
+      if (error) throw new Error(`Failed to list training programs: ${error.code}`)
+      const list = data ?? []
+      if (!list.some((p) => p.slug === YNDSEDP_PROGRAM_SLUG)) {
+        list.unshift({
+          id: YNDSEDP_PROGRAM_SLUG,
+          slug: YNDSEDP_PROGRAM_SLUG,
+          title: YNDSEDP_PROGRAM_TITLE,
+          category: 'Courses',
+          publication_status: 'published',
+        })
+      }
+      response.json({ programs: list })
+    } catch (error) {
+      next(error)
+    }
+  })
+
+  router.get('/config/status', requireActiveAdmin, async (request, response, next) => {
+    try {
+      const slug = typeof request.query.program_slug === 'string' && request.query.program_slug.trim()
+        ? request.query.program_slug.trim()
+        : YNDSEDP_PROGRAM_SLUG
+      const form_status = await getFormStatus(slug)
       response.json({ form_status })
     } catch (error) {
       next(error)
@@ -322,13 +353,19 @@ export function createProgramsRouter(): Router {
 
   router.patch('/config/status', requireActiveAdmin, async (request, response, next) => {
     try {
-      const parsed = z.object({ form_status: z.enum(['open', 'closed']) }).safeParse(request.body)
+      const parsed = z
+        .object({
+          form_status: z.enum(['open', 'closed']),
+          program_slug: z.string().trim().min(1).optional(),
+        })
+        .safeParse(request.body)
       if (!parsed.success) {
         response.status(400).json({ error: 'form_status must be open or closed' })
         return
       }
       const admin = readAuthenticatedAdmin(response.locals)
-      const form_status = await setFormStatus(parsed.data.form_status, admin.userId)
+      const slug = parsed.data.program_slug || YNDSEDP_PROGRAM_SLUG
+      const form_status = await setFormStatus(parsed.data.form_status, admin.userId, slug)
       response.json({ form_status })
     } catch (error) {
       next(error)
@@ -369,7 +406,10 @@ export function createProgramsRouter(): Router {
         return
       }
       const admin = readAuthenticatedAdmin(response.locals)
-      const content = await saveProgramContent(parsed.data as YndsedpProgramContent, admin.displayName)
+      const slug = typeof request.query.program_slug === 'string' && request.query.program_slug.trim()
+        ? request.query.program_slug.trim()
+        : YNDSEDP_PROGRAM_SLUG
+      const content = await saveProgramContent(parsed.data as YndsedpProgramContent, admin.displayName, slug)
       response.json({ content })
     } catch (error) {
       next(error)
@@ -399,8 +439,12 @@ export function createProgramsRouter(): Router {
         (qualification && qualification !== 'All'),
       )
 
+      const programSlug = typeof request.query.program_slug === 'string' && request.query.program_slug.trim()
+        ? request.query.program_slug.trim()
+        : YNDSEDP_PROGRAM_SLUG
+
       const rows = await fetchAllFilteredApplications({
-        programSlug: YNDSEDP_PROGRAM_SLUG,
+        programSlug,
         batch,
         search,
         course,
@@ -423,8 +467,12 @@ export function createProgramsRouter(): Router {
         : null
       const batch = batchParam && Number.isInteger(batchParam) && batchParam > 0 ? batchParam : null
 
+      const programSlug = typeof request.query.program_slug === 'string' && request.query.program_slug.trim()
+        ? request.query.program_slug.trim()
+        : YNDSEDP_PROGRAM_SLUG
+
       const rows = await fetchAllFilteredApplications({
-        programSlug: YNDSEDP_PROGRAM_SLUG,
+        programSlug,
         batch,
         search: typeof request.query.search === 'string' ? request.query.search : undefined,
         course: typeof request.query.course === 'string' ? request.query.course : undefined,
@@ -485,6 +533,8 @@ export function createProgramsRouter(): Router {
       })
 
       const schema = z.object({
+        program_slug: z.string().trim().min(1).optional(),
+        program_title: z.string().trim().min(1).optional(),
         batch_number: z.number().int().min(1),
         rows: z.array(importRowSchema).min(1).max(1000),
       })
@@ -496,11 +546,13 @@ export function createProgramsRouter(): Router {
       }
 
       const { batch_number, rows } = parsed.data
+      const programSlug = parsed.data.program_slug || YNDSEDP_PROGRAM_SLUG
+      const programTitle = parsed.data.program_title || YNDSEDP_PROGRAM_TITLE
       const supabase = getSupabaseServerClient()
 
       await supabase
         .from('yndsedp_batches')
-        .upsert({ program_slug: YNDSEDP_PROGRAM_SLUG, batch_number }, { onConflict: 'program_slug,batch_number', ignoreDuplicates: true })
+        .upsert({ program_slug: programSlug, batch_number }, { onConflict: 'program_slug,batch_number', ignoreDuplicates: true })
 
       let imported = 0
       let skipped = 0
@@ -508,11 +560,11 @@ export function createProgramsRouter(): Router {
 
       for (let i = 0; i < rows.length; i += 1) {
         const row = rows[i]
-        const regId = row.registration_id?.trim() || (await getNextRegistrationId(YNDSEDP_PROGRAM_SLUG))
+        const regId = row.registration_id?.trim() || (await getNextRegistrationId(programSlug))
         const { error } = await supabase.from('program_applications').insert({
           registration_id: regId,
-          program_slug: YNDSEDP_PROGRAM_SLUG,
-          program_title: YNDSEDP_PROGRAM_TITLE,
+          program_slug: programSlug,
+          program_title: programTitle,
           course_applied: row.course_applied,
           full_name: row.full_name,
           father_name: row.father_name,
@@ -559,6 +611,7 @@ export function createProgramsRouter(): Router {
   router.post('/applications/batch-message', requireActiveAdmin, async (request, response, next) => {
     try {
       const schema = z.object({
+        program_slug: z.string().trim().min(1).optional(),
         dry_run: z.boolean().default(true),
         channel: z.enum(['email', 'whatsapp']).default('email'),
         subject: z.string().trim().min(1).max(200),
@@ -575,9 +628,9 @@ export function createProgramsRouter(): Router {
         return
       }
 
-      const { dry_run, channel, subject, message, batch, status, course, selected_ids } = parsed.data
+      const { program_slug, dry_run, channel, subject, message, batch, status, course, selected_ids } = parsed.data
       let recipients = await fetchAllFilteredApplications({
-        programSlug: YNDSEDP_PROGRAM_SLUG,
+        programSlug: program_slug || YNDSEDP_PROGRAM_SLUG,
         batch: batch ?? null,
         status,
         course,
