@@ -58,9 +58,11 @@ async function adminJsonFetch<T>(url: string, init: RequestInit = {}): Promise<T
 export default function YndsedpAdminPage({
   programSlug = YNDSEDP_PROGRAM_SLUG,
   programTitle,
+  embedded = false,
 }: {
   programSlug?: string
   programTitle?: string
+  embedded?: boolean
 }) {
   const [tab, setTab] = useState<ActiveTab>('applicants')
   const [bannerError, setBannerError] = useState<string | null>(null)
@@ -506,7 +508,7 @@ export default function YndsedpAdminPage({
   }
 
   return (
-    <main className="ops-main ops-section-page">
+    <main className={embedded ? 'ops-section-page' : 'ops-main ops-section-page'}>
       <header className="ops-section-head">
         <div>
           <span className="ops-kicker">

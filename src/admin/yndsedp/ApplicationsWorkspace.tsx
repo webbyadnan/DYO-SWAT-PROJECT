@@ -50,37 +50,51 @@ export default function ApplicationsWorkspace({
   const selectedProgram = programs.find((p) => p.slug === activeTab)
 
   return (
-    <div className="space-y-4">
-      <div className="ops-main" style={{ paddingBottom: 0 }}>
-        <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 pb-3">
+    <div className="ops-main">
+      <div
+        className="mb-5 grid gap-2.5 border-b border-slate-200 pb-4"
+        style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(210px, 1fr))' }}
+      >
+        <button
+          type="button"
+          onClick={() => setActiveTab('submissions')}
+          className={`ops-button justify-start ${activeTab === 'submissions' ? 'ops-button--primary' : 'ops-button--ghost'}`}
+        >
+          <FileCheck2 size={15} /> Submissions
+        </button>
+        {programs.map((program) => (
           <button
+            key={program.slug}
             type="button"
-            onClick={() => setActiveTab('submissions')}
-            className={`ops-button ${activeTab === 'submissions' ? 'ops-button--primary' : 'ops-button--ghost'}`}
+            onClick={() => setActiveTab(program.slug)}
+            title={program.title}
+            className={`ops-button justify-start truncate ${activeTab === program.slug ? 'ops-button--primary' : 'ops-button--ghost'}`}
           >
-            <FileCheck2 size={15} /> Submissions
-          </button>
-          {programs.map((program) => (
-            <button
-              key={program.slug}
-              type="button"
-              onClick={() => setActiveTab(program.slug)}
-              className={`ops-button ${activeTab === program.slug ? 'ops-button--primary' : 'ops-button--ghost'}`}
-            >
-              <GraduationCap size={15} />
+            <GraduationCap size={15} className="shrink-0" />
+            <span className="truncate">
               {program.slug === YNDSEDP_PROGRAM_SLUG ? 'YNDSEDP Program' : program.title}
-            </button>
-          ))}
-        </div>
+            </span>
+          </button>
+        ))}
       </div>
 
       {activeTab === 'submissions' || !selectedProgram ? (
-        submissionsView
+        <div className="apps-workspace-submissions">
+          <style>{`
+            .apps-workspace-submissions .ops-main {
+              margin-left: 0 !important;
+              padding: 0 !important;
+              min-height: 0 !important;
+            }
+          `}</style>
+          {submissionsView}
+        </div>
       ) : (
         <YndsedpAdminPage
           key={selectedProgram.slug}
           programSlug={selectedProgram.slug}
           programTitle={selectedProgram.title}
+          embedded
         />
       )}
     </div>

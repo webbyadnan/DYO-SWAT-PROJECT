@@ -118,7 +118,7 @@ function registrationFromApi(item: PublicOpportunity, index: number): Registrati
     image, imageAlt, description: item.summary || item.description,
     facts: [['Age', item.minimumAge || item.maximumAge ? `${item.minimumAge ?? 'Any'} to ${item.maximumAge ?? 'Any'}` : 'See eligibility'], ['Location', item.location || 'District Swat'], ['Gender', item.genderRequirement === 'any' ? 'All' : item.genderRequirement], ['Deadline', deadline]],
     caption: item.organizer || 'District Youth Office Swat', action: category.includes('talent') ? 'Register' : 'Apply',
-    to: category.includes('talent') ? '/register' : `/opportunities/${item.slug}`,
+    to: category.includes('talent') ? '/register' : `/apply?opportunity=${encodeURIComponent(item.slug)}`,
   }
 }
 
