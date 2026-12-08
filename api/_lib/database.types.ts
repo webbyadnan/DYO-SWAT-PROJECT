@@ -56,6 +56,7 @@ type OpportunityRow = {
   application_fields: Json
   official_source_url: string | null
   cover_media_id: string | null
+  cover_object_position: string
   published_at: string | null
   created_by: string | null
   updated_by: string | null
@@ -73,6 +74,7 @@ type ProgramRow = {
   publication_status: PublicationStatus
   featured: boolean
   cover_media_id: string | null
+  cover_object_position: string
   published_at: string | null
   created_by: string | null
   updated_by: string | null
@@ -114,6 +116,7 @@ type EventRow = {
   audience_count: number | null
   publication_status: PublicationStatus
   cover_media_id: string | null
+  cover_object_position: string
   published_at: string | null
   created_by: string | null
   updated_by: string | null
@@ -479,6 +482,67 @@ type AdminInternalNoteRow = {
   updated_at: string
 }
 
+type ProgramApplicationRow = {
+  id: number
+  registration_id: string
+  program_slug: string
+  program_title: string
+  course_applied: string
+  full_name: string
+  father_name: string
+  email: string | null
+  cnic: string | null
+  gender: string | null
+  qualification: string | null
+  whatsapp: string | null
+  domicile_url: string | null
+  domicile_filename: string | null
+  status: string
+  batch_number: number
+  interview_date: string | null
+  interview_status: string
+  interview_score: number | null
+  interview_rubric: Json
+  interview_notes: string | null
+  interviewer_name: string | null
+  interviewer_id: number | null
+  interviewer_email: string | null
+  interview_claimed_by: string | null
+  interview_claimed_by_name: string | null
+  interview_claimed_at: string | null
+  confirmation: boolean
+  created_at: string
+  updated_at: string
+}
+
+type YndsedpBatchRow = {
+  id: number
+  program_slug: string
+  batch_number: number
+  created_at: string
+}
+
+type ProgramContentRow = {
+  program_slug: string
+  content: Json
+  updated_at: string
+  updated_by: string | null
+}
+
+type ProgramInterviewerRow = {
+  id: number
+  full_name: string
+  email: string
+  role_title: string
+  password_hash: string
+  active: boolean
+  must_change_password: boolean
+  last_login_at: string | null
+  created_by: string | null
+  created_at: string
+  updated_at: string
+}
+
 export type Database = {
   public: {
     Tables: {
@@ -736,6 +800,30 @@ export type Database = {
         Row: NotificationDeliveryRow
         Insert: Omit<NotificationDeliveryRow, 'id' | 'queued_at' | 'updated_at'> & { id?: string; queued_at?: string; updated_at?: string }
         Update: Partial<Omit<NotificationDeliveryRow, 'id' | 'queued_at'>>
+        Relationships: []
+      }
+      program_applications: {
+        Row: ProgramApplicationRow
+        Insert: Omit<ProgramApplicationRow, 'id' | 'created_at' | 'updated_at'> & { id?: number; created_at?: string; updated_at?: string }
+        Update: Partial<Omit<ProgramApplicationRow, 'id'>>
+        Relationships: []
+      }
+      yndsedp_batches: {
+        Row: YndsedpBatchRow
+        Insert: Omit<YndsedpBatchRow, 'id' | 'created_at'> & { id?: number; created_at?: string }
+        Update: Partial<Omit<YndsedpBatchRow, 'id'>>
+        Relationships: []
+      }
+      program_content: {
+        Row: ProgramContentRow
+        Insert: Omit<ProgramContentRow, 'updated_at'> & { updated_at?: string }
+        Update: Partial<Omit<ProgramContentRow, 'program_slug'>>
+        Relationships: []
+      }
+      program_interviewers: {
+        Row: ProgramInterviewerRow
+        Insert: Omit<ProgramInterviewerRow, 'id' | 'created_at' | 'updated_at'> & { id?: number; created_at?: string; updated_at?: string }
+        Update: Partial<Omit<ProgramInterviewerRow, 'id'>>
         Relationships: []
       }
     }

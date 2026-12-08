@@ -49,6 +49,9 @@ const allowAdmin: RequestHandler = (_request, response, next) => {
     email: 'admin@example.invalid',
     displayName: 'Administrator',
     role: 'admin',
+    accessRole: 'administrator',
+    permissions: ['dashboard', 'reviews', 'delivery', 'content', 'media', 'requests', 'notifications', 'logs', 'settings', 'staff'],
+    mustChangePassword: false,
   }
   next()
 }
@@ -144,10 +147,10 @@ test('content rules reject invalid dates, incomplete publishable media and archi
     },
   }), /end must be after start/i)
 
-  assert.throws(() => validateAdminContentSave({
-    kind: 'assets', title: 'Published image', publication: 'published', order: 0,
+  assert.doesNotThrow(() => validateAdminContentSave({
+    kind: 'assets', title: 'Published image without optional metadata', publication: 'published', order: 0,
     values: { fileId: 'file', filePath: '/file.jpg', url: 'https://example.test/file.jpg', mimeType: 'image/jpeg' },
-  }), /alt text and credit/i)
+  }))
 
   assert.throws(() => validatePublicationTransition('archived', 'published'), /cannot be republished/i)
   assert.doesNotThrow(() => validatePublicationTransition('draft', 'published'))

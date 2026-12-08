@@ -1,12 +1,13 @@
-import { Bell, Building2, CalendarClock, CheckCircle2, CircleDashed, Database, FilePlus2, Handshake, HeartHandshake, History, Image, Mail, MessageSquareText, ScrollText, SlidersHorizontal, Users, type LucideIcon } from 'lucide-react'
+import { Bell, Building2, CalendarClock, CheckCircle2, CircleDashed, Database, FilePlus2, GraduationCap, Handshake, HeartHandshake, History, Image, Mail, MessageSquareText, ScrollText, SlidersHorizontal, Users, type LucideIcon } from 'lucide-react'
 
-export type AdminSectionSlug = 'overview' | 'applications' | 'youth' | 'volunteers' | 'mentor-appointments' | 'facility-requests' | 'contact-messages' | 'feedback' | 'partnerships' | 'notifications' | 'status-history' | 'audit-log' | 'programs-events' | 'content' | 'media' | 'settings'
+export type AdminSectionSlug = 'overview' | 'applications' | 'yndsedp' | 'youth' | 'volunteers' | 'mentor-appointments' | 'facility-requests' | 'contact-messages' | 'feedback' | 'partnerships' | 'notifications' | 'status-history' | 'audit-log' | 'programs-events' | 'content' | 'media' | 'settings'
 
 interface SectionConfig { label: string; eyebrow: string; title: string; description: string; icon: LucideIcon }
 
 export const adminSectionBySlug: Record<AdminSectionSlug, SectionConfig> = {
   overview: { label: 'Overview', eyebrow: 'Workspace', title: 'Overview', description: '', icon: Database },
   applications: { label: 'Applications', eyebrow: 'Submissions', title: 'Applications', description: 'Review, filter and safely update submitted applications.', icon: CheckCircle2 },
+  yndsedp: { label: 'YNDSEDP Program', eyebrow: 'YNDSEDP Cohort', title: 'YNDSEDP Applicants & Batches', description: 'Manage YNDSEDP public registration, batches, merit exports and interview team.', icon: GraduationCap },
   youth: { label: 'Youth registry', eyebrow: 'Youth data', title: 'Youth registry', description: 'Review private profiles, consent and publication readiness.', icon: Users },
   volunteers: { label: 'Volunteers', eyebrow: 'Registrations', title: 'Volunteer registrations', description: 'Review, filter and safely update volunteer registrations.', icon: HeartHandshake },
   'mentor-appointments': { label: 'Mentor appointments', eyebrow: 'Service requests', title: 'Mentor appointments', description: 'Manage appointment requests with DYO mentors.', icon: CalendarClock },

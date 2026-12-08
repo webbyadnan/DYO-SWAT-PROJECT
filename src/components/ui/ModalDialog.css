@@ -4,6 +4,9 @@
   margin: auto;
 }
 
+.action-modal.action-modal--wide { width: min(1120px, calc(100vw - 2rem)); max-width: 1120px; }
+.action-modal.action-modal--wide .action-modal__body { max-height: min(72dvh, 820px); overflow-y: auto; }
+
 @media (max-width: 600px) {
   .action-modal {
     margin: auto 0 0;

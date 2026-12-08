@@ -169,7 +169,7 @@ function greeting(): string {
   return 'Good evening'
 }
 
-export default function OverviewDashboard({ base }: { base: string }) {
+export default function OverviewDashboard({ base, displayName }: { base: string; displayName: string }) {
   const navigate = useNavigate()
   const [state, setState] = useState<DashboardState>({ status: 'loading' })
   const [attempt, setAttempt] = useState(0)
@@ -191,7 +191,7 @@ export default function OverviewDashboard({ base }: { base: string }) {
     <header className="service-dashboard__masthead">
       <div className="service-dashboard__welcome">
         <span className="ops-kicker">DYO Swat Service Desk</span>
-        <h1>{salutation}, Administrator</h1>
+        <h1>{salutation}, <span>{displayName}</span></h1>
         <span className="service-dashboard__rule" />
         <p>Oversee applications, youth services, programs and events across District Swat.</p>
       </div>

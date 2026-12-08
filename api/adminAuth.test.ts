@@ -18,6 +18,9 @@ const activeAdmin: AdminSession = {
   email: 'administrator@example.invalid',
   displayName: 'Test Administrator',
   role: 'admin',
+  accessRole: 'administrator',
+  permissions: ['dashboard', 'reviews', 'delivery', 'content', 'media', 'requests', 'notifications', 'logs', 'settings', 'staff'],
+  mustChangePassword: false,
 }
 
 function snapshot(accessToken = 'test-access-token', expiresAt = Date.now() + 600_000): AdminSessionSnapshot {

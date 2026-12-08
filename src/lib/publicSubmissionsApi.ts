@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { showToast } from '../components/ui/toast'
 
 const apiErrorDetailSchema = z.object({
   path: z.string().optional(),
@@ -70,7 +71,9 @@ async function post<T extends z.ZodType>(path: string, body: unknown, schema: T)
       body: JSON.stringify(body),
     })
   } catch {
-    throw new PublicSubmissionError('The service could not be reached. Check your connection and try again.')
+    const message = 'The service could not be reached. Check your connection and try again.'
+    showToast({ title: 'Connection problem', message, variant: 'error' })
+    throw new PublicSubmissionError(message)
   }
 
   const payload: unknown = await response.json().catch(() => null)
@@ -86,14 +89,40 @@ async function post<T extends z.ZodType>(path: string, body: unknown, schema: T)
         .filter((detail) => Boolean(detail?.path && detail?.message))
         .map((detail) => ({ path: String(detail.path), message: String(detail.message) }))
     : []
-  throw new PublicSubmissionError(message, requestId, fieldErrors)
+    showToast({ title: 'Request not completed', message, variant: 'error' })
+    throw new PublicSubmissionError(message, requestId, fieldErrors)
   }
 
   const parsedEnvelope = z.object({ data: z.unknown() }).safeParse(payload)
-  if (!parsedEnvelope.success) throw new PublicSubmissionError('The server returned an unexpected response.')
+  if (!parsedEnvelope.success) {
+    showToast({ title: 'Unexpected response', message: 'The server returned an unexpected response.', variant: 'error' })
+    throw new PublicSubmissionError('The server returned an unexpected response.')
+  }
   const parsedData = schema.safeParse(parsedEnvelope.data.data)
-  if (!parsedData.success) throw new PublicSubmissionError('The server returned an unexpected response.')
-  return parsedData.data
+  if (!parsedData.success) {
+    showToast({ title: 'Unexpected response', message: 'The server returned an unexpected response.', variant: 'error' })
+    throw new PublicSubmissionError('The server returned an unexpected response.')
+  }
+  const result = parsedData.data
+  const resultRecord = typeof result === 'object' && result !== null ? result as Record<string, unknown> : null
+  const reference = typeof resultRecord?.referenceNumber === 'string' ? resultRecord.referenceNumber : null
+  const titles: Record<string, string> = {
+    applications: 'Application submitted',
+    'youth-registrations': 'Talent profile submitted',
+    volunteers: 'Volunteer registration submitted',
+    contact: 'Message sent',
+    appointments: 'Request submitted',
+    'application-status': 'Status found',
+  }
+  if (titles[path]) {
+    showToast({
+      title: titles[path],
+      message: reference ? `Reference: ${reference}` : 'The request was completed successfully.',
+      variant: 'success',
+      duration: reference ? 7000 : 4500,
+    })
+  }
+  return result
 }
 
 export function createYouthRegistration(body: unknown): Promise<SubmissionReceipt> {
@@ -168,7 +197,9 @@ export async function uploadYouthCv(
     )
   } catch {
     await discardYouthCvUpload(document.storagePath).catch(() => undefined)
-    throw new PublicSubmissionError('A CV could not be uploaded securely. Please try again.')
+    const message = 'A CV could not be uploaded securely. Please try again.'
+    showToast({ title: 'CV upload failed', message, variant: 'error' })
+    throw new PublicSubmissionError(message)
   }
   return document
 }
@@ -216,7 +247,11 @@ export async function uploadApplicationDocuments(files: Array<{ category: 'ident
       source.file,
       { contentType: source.file.type },
     )
-    if (error) throw new PublicSubmissionError('A document could not be uploaded securely. Please try again.')
+    if (error) {
+      const message = 'A document could not be uploaded securely. Please try again.'
+      showToast({ title: 'Document upload failed', message, variant: 'error' })
+      throw new PublicSubmissionError(message)
+    }
   }
   return authorization.documents
 }

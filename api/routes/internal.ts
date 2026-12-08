@@ -6,7 +6,7 @@ import {
   type Response,
 } from 'express'
 import type { ApiSuccess } from '../_lib/contracts.js'
-import { readAuthenticatedAdmin, requireActiveAdmin } from '../_lib/auth.js'
+import { readAuthenticatedAdmin, requireActiveAdmin, requireAdminPermission } from '../_lib/auth.js'
 import {
   adminDataGateway,
   type AdminDataGateway,
@@ -25,7 +25,16 @@ import {
   adminOperationKindSchema,
   adminResponseSchema,
   adminReviewKindSchema,
+  adminReplyBodySchema,
+  adminStaffCreateSchema,
+  adminStaffRecordSchema,
+  adminStaffUpdateSchema,
 } from '../../shared/adminApi.js'
+import { getTransactionalEmailService } from '../_lib/emailService.js'
+import { writeAuditEvent } from '../_lib/audit.js'
+import { HttpError } from '../_lib/errors.js'
+import { z } from 'zod'
+import { createStaff, listStaff, sendStaffRecovery, updateStaff, changeOwnPassword } from '../_lib/adminStaff.js'
 
 type AsyncRouteHandler = (
   request: Request,
@@ -115,6 +124,56 @@ export function createInternalRouter(
     response.status(200).json(body)
   })
 
+  internalRouter.post('/session/login-audit', asyncRoute(async (_request, response) => {
+    const context = adminContext(response)
+    await writeAuditEvent(context.admin.userId, {
+      action: 'admin.signed_in',
+      entityType: 'admin_profile',
+      entityId: context.admin.userId,
+      requestId: context.requestId,
+    })
+    sendData(response, { recorded: true as const })
+  }))
+
+  internalRouter.post('/account/change-password', asyncRoute(async (request, response) => {
+    const { newPassword } = z.object({ newPassword: z.string().min(12).max(128) }).parse(request.body)
+    const context = adminContext(response)
+    await changeOwnPassword(context.admin, newPassword, context.requestId)
+    sendData(response, { status: 'updated' as const })
+  }))
+
+  internalRouter.use('/reviews', requireAdminPermission('reviews'))
+  internalRouter.use('/documents', requireAdminPermission('reviews'))
+  internalRouter.use('/replies', requireAdminPermission('reviews', 'requests'))
+  internalRouter.use('/operations', requireAdminPermission('requests'))
+  internalRouter.use('/notifications', requireAdminPermission('notifications'))
+  internalRouter.use('/logs', requireAdminPermission('logs'))
+  internalRouter.use('/staff', requireAdminPermission('staff'))
+
+  internalRouter.get('/staff', asyncRoute(async (_request, response) => {
+    sendData(response, { items: await listStaff() })
+  }))
+
+  internalRouter.post('/staff', asyncRoute(async (request, response) => {
+    const input = adminStaffCreateSchema.parse(request.body)
+    const context = adminContext(response)
+    sendData(response, await createStaff({ ...input, isActive: true }, context.admin, context.requestId))
+  }))
+
+  internalRouter.patch('/staff/:id', asyncRoute(async (request, response) => {
+    const userId = adminStaffRecordSchema.shape.userId.parse(routeParam(request, 'id'))
+    const input = adminStaffUpdateSchema.parse(request.body)
+    const context = adminContext(response)
+    sendData(response, await updateStaff(userId, input, context.admin, context.requestId))
+  }))
+
+  internalRouter.post('/staff/:id/recovery', asyncRoute(async (request, response) => {
+    const userId = adminStaffRecordSchema.shape.userId.parse(routeParam(request, 'id'))
+    const context = adminContext(response)
+    await sendStaffRecovery(userId, context.admin, context.requestId)
+    sendData(response, { status: 'sent' as const })
+  }))
+
   internalRouter.get('/reviews/:kind', asyncRoute(async (request, response) => {
     const kind = adminReviewKindSchema.parse(routeParam(request, 'kind'))
     sendData(response, await dataGateway.listReviews(kind, listQuery(request)))
@@ -157,6 +216,33 @@ export function createInternalRouter(
   internalRouter.get('/documents/:id/url', asyncRoute(async (request, response) => {
     const document = await dataGateway.getDocumentUrl(routeParam(request, 'id'))
     sendData(response, adminDocumentUrlSchema.parse(document))
+  }))
+
+  internalRouter.post('/replies', asyncRoute(async (request, response) => {
+    const input = adminReplyBodySchema.parse(request.body)
+    const context = adminContext(response)
+    const result = await getTransactionalEmailService().send({
+      to: input.recipientEmail,
+      idempotencyKey: `admin-reply-${input.relatedKind}-${input.relatedId}-${Date.now()}`,
+      template: {
+        kind: 'admin_reply',
+        recipientName: input.recipientName,
+        referenceNumber: input.referenceNumber,
+        subject: input.subject,
+        message: input.message,
+      },
+    })
+    if (result.status !== 'sent') {
+      throw new HttpError(502, 'internal_error', 'The email could not be delivered. Please try again.')
+    }
+    await writeAuditEvent(context.admin.userId, {
+      action: 'admin_reply.sent',
+      entityType: input.relatedKind,
+      entityId: input.relatedId,
+      requestId: context.requestId,
+      afterSummary: { reference: input.referenceNumber, subject: input.subject },
+    })
+    sendData(response, { status: 'sent' as const })
   }))
 
   internalRouter.get('/operations/:kind', asyncRoute(async (request, response) => {

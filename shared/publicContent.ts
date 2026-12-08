@@ -38,6 +38,7 @@ export interface PublicMedia {
   credit: string | null
   width: number | null
   height: number | null
+  objectPosition?: string
 }
 
 export interface PublicFormOptions {
@@ -71,6 +72,7 @@ export interface PublicHomepageSettings {
   storyPrimaryActionUrl: string
   storySecondaryActionLabel: string
   storySecondaryActionUrl: string
+  registrationOpportunityIds: string[]
   leaders: PublicHomepageLeader[]
 }
 

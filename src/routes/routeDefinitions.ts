@@ -30,4 +30,6 @@ export const routeDefinitions: RouteDefinition[] = [
   { path: 'register', title: 'Youth Registration', description: 'Register youth talent and achievements.' },
   { path: 'volunteer', title: 'Volunteer', description: 'Join volunteer activities in District Swat.' },
   { path: 'application-status', title: 'Application Status', description: 'Check an application using its reference number.' },
+  { path: 'yndsedp', title: 'YNDSEDP Program Registration', description: 'Apply for Youth NexGen Digital Skills & Entrepreneurship Development Program and check application status.' },
+  { path: 'freecourse', title: 'YNDSEDP Free Course Registration', description: 'Apply for YNDSEDP free courses and check application status.' },
 ]

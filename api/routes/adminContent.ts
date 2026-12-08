@@ -1,6 +1,7 @@
 import { Router, type NextFunction, type Request, type RequestHandler, type Response } from 'express'
 import type { ApiSuccess } from '../_lib/contracts.js'
-import { readAuthenticatedAdmin, requireActiveAdmin } from '../_lib/auth.js'
+import { readAuthenticatedAdmin, requireActiveAdmin, requireAdminPermission } from '../_lib/auth.js'
+import { sendNotFound } from '../_lib/errors.js'
 import { adminContentGateway, type AdminContentGateway } from '../_lib/adminContentData.js'
 import {
   adminContentKindSchema,
@@ -38,6 +39,8 @@ export function createAdminContentRouter(
   })
   router.use(authorizer)
 
+  router.use('/media', requireAdminPermission('media'))
+
   router.get('/media/upload-auth', (_request, response) => {
     sendData(response, imageKitUploadAuthSchema.parse(gateway.createUploadAuth()))
   })
@@ -49,6 +52,23 @@ export function createAdminContentRouter(
     await gateway.remove(id, { admin: readAuthenticatedAdmin(response.locals), requestId })
     sendData(response, { id })
   }))
+
+  router.use('/:kind', (request, response, next) => {
+    const kind = adminContentKindSchema.parse(parameter(request, 'kind'))
+    const permission = ['opportunities', 'programs', 'batches', 'events'].includes(kind)
+      ? 'delivery'
+      : ['assets', 'galleries'].includes(kind)
+        ? 'media'
+        : ['homepage', 'office', 'website', 'security'].includes(kind)
+          ? 'settings'
+          : 'content'
+    const admin = readAuthenticatedAdmin(response.locals)
+    if (admin.accessRole === 'administrator' || admin.permissions?.includes(permission)) {
+      next()
+      return
+    }
+    sendNotFound(response)
+  })
 
   router.get('/:kind', asyncRoute(async (request, response) => {
     const kind = adminContentKindSchema.parse(parameter(request, 'kind'))

@@ -64,6 +64,7 @@ test('public homepage and website settings are wired through typed gateways', as
     storyEyebrow: 'Youth in action', storyTitle: 'Young people are building.', storySummary: 'Learning and leadership across Swat.',
     storyImage: null, storyPrimaryActionLabel: 'Talented youth', storyPrimaryActionUrl: '/talented-youth',
     storySecondaryActionLabel: 'Emerging youth', storySecondaryActionUrl: '/emerging-youth',
+    registrationOpportunityIds: [],
     leaders: [],
   }
   const website = {

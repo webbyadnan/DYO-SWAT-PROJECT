@@ -25,6 +25,7 @@ import EmergingYouthPage from "./pages/EmergingYouthPage"
 import TalentedYouthPage from "./pages/TalentedYouthPage"
 import ActiveYouthPage from "./pages/ActiveYouthPage"
 import YouthProfilesPage from "./pages/YouthProfilesPage"
+import ToastCenter from './components/ui/ToastCenter'
 
 import AboutPage from './pages/AboutPage'
 import OfficialsPage from './pages/OfficialsPage'
@@ -36,8 +37,12 @@ import EventsPage from './pages/EventsPage'
 import EventDetailPage from './pages/EventDetailPage'
 import GalleryPage from './pages/GalleryPage'
 import NewsPage from './pages/NewsPage'
+import YndsedpPage from './pages/YndsedpPage'
 
 const AdminAuthRoute = lazy(() => import('./admin/auth/AdminAuthRoute'))
+const AdminPasswordResetPage = lazy(() => import('./pages/AdminPasswordResetPage'))
+const InterviewerLoginPage = lazy(() => import('./admin/yndsedp/InterviewerLoginPage'))
+const InterviewDeskPage = lazy(() => import('./admin/yndsedp/InterviewDeskPage'))
 
 const migratedRoutes: Record<string, ReactNode> = {
   opportunities: <OpportunitiesPage />,
@@ -65,6 +70,8 @@ const migratedRoutes: Record<string, ReactNode> = {
   apply: <ApplyPage />,
   volunteer: <VolunteerPage />,
   'application-status': <ApplicationStatusPage />,
+  yndsedp: <YndsedpPage />,
+  freecourse: <YndsedpPage />,
 }
 
 function ScrollToTop() {
@@ -92,9 +99,34 @@ export default function App() {
   return (
     <AppointmentDialogProvider>
       <FormDialogProvider>
+        <ToastCenter />
         <ScrollToTop />
         <RouteErrorBoundary>
           <Routes>
+            <Route
+              path="/admin-password-reset"
+              element={(
+                <Suspense fallback={<AdminBootShell />}>
+                  <AdminPasswordResetPage />
+                </Suspense>
+              )}
+            />
+            <Route
+              path="/admin/interviewer/login"
+              element={(
+                <Suspense fallback={<AdminBootShell />}>
+                  <InterviewerLoginPage />
+                </Suspense>
+              )}
+            />
+            <Route
+              path="/admin/interview-desk"
+              element={(
+                <Suspense fallback={<AdminBootShell />}>
+                  <InterviewDeskPage />
+                </Suspense>
+              )}
+            />
             {adminBasePath ? (
               <Route
                 path={`${adminBasePath}/*`}

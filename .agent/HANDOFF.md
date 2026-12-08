@@ -2,6 +2,44 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 2026-12-08 - YNDSEDP public registration, batch/applicant admin, interviewer accounts & Interview Desk
+
+**Owner:** AI agent
+**Branch:** `main` working tree
+**Status:** complete locally; not pushed
+
+- Added Supabase migration `supabase/migrations/202612080001_yndsedp_programs.sql` creating RLS-protected tables `program_applications`, `yndsedp_batches`, `program_content`, and `program_interviewers`, plus seeding `site_settings` key `yndsedp_form_status = 'closed'`. (`yndsedp_batches` avoids colliding with the existing `program_batches` FK table in `202611170002_domain_schema.sql`.)
+- Added `supabase/seed/yndsedp_batches_1_to_4_backup.json` and repeatable idempotent seed script `scripts/seed-yndsedp.mjs` to import Batches 1–4 (641 historical records, up to `YNDS-2026-0643`) so new registrations/batches begin at Batch 5 / `YNDS-2026-0644`.
+- Added shared contracts & validation (`shared/yndsedp.ts`), interviewer scrypt+HS256 JWT auth (`api/_lib/interviewerAuth.ts`, `api/routes/interviewerAuth.ts`), and YNDSEDP endpoints (`api/_lib/yndsedp.ts`, `api/routes/programs.ts`) mounted in `api/index.ts`.
+- Added DYO-styled public registration & status tracker (`src/pages/YndsedpPage.tsx` on `/yndsedp` and `/freecourse`), DYO Service Desk YNDSEDP admin section (`src/admin/yndsedp/YndsedpAdminPage.tsx`), 2-step Interviewer Login (`src/admin/yndsedp/InterviewerLoginPage.tsx` on `/admin/interviewer/login`), and standalone Interview Desk (`src/admin/yndsedp/InterviewDeskPage.tsx` on `/admin/interview-desk`).
+- Verification passed: `npm run typecheck`, `npm run test:api` (`75/75`), `npm run db:check` (`17` migrations, `44` tables), and `npm run build`.
+
+## 2026-12-08 - Admin workflow, staff permissions, password security and test recovery
+
+**Owner:** AI agent (continuing interrupted Codex session)
+**Branch:** `main` working tree
+**Status:** complete locally; not pushed
+- Hosted DB check: `202612060001_homepage_leadership_order.sql` and `202612070001_content_cover_position.sql` (`cover_object_position` on `opportunities`, `programs`, `events`) are verified on the hosted Supabase project.
+
+- Fixed the 4 failing tests in `api/adminContent.test.ts` by populating `accessRole`, `permissions`, and `mustChangePassword` on the `allowAdmin` mock and guarding `admin.permissions?.includes(...)` in `api/routes/adminContent.ts`.
+- Completed staff access-control enforcement in the browser: `AdminPreviewPage.tsx` and `EditorialPage.tsx` now filter sidebar navigation, workspace routes, Help Center links, and Site Settings areas (`settings` vs `staff`) using the authenticated staff member's `accessRole` and `permissions`.
+- Added first-login forced password change (`AdminForcePasswordChange.tsx` + `POST /api/internal/account/change-password`) and sign-in audit logging (`POST /api/internal/session/login-audit` triggered from `AdminAuthProvider.tsx`).
+- Replaced the staff recovery redirect with a server-issued, SHA-256-hashed 30-minute single-use password reset token stored in `site_settings` (`staff-reset:<hash>`), emailed via `staff_password_reset`, and handled by `GET`/`POST /api/admin-auth/staff-reset` and `/admin-password-reset` (`AdminPasswordResetPage.tsx`).
+- Verification passed: `npm run typecheck`, `npm run test:api` (`72/72`), `npm run db:check` (`16` migrations, `40` tables), `npm run db:runtime-check`, `npm run check:release-config`, `npm run build`, `npm run test:e2e` (`12` passed, `2` expected viewport skips), and `git diff --check`.
+
+## 2026-12-06 - Settings workflow, homepage ordering and modal media management
+
+**Owner:** Codex / Integration owner
+**Branch:** `main` working tree
+**Status:** complete locally; not pushed
+
+- Split Homepage, Office, Website/SEO and Administrator Security settings into focused tabbed groups while keeping one validated settings record per section. Added a sticky save area and global accessible success/error toast feedback for admin mutations and public submissions.
+- Added administrator-selected ordering for the three homepage registration cards. Published opportunities chosen under Site settings / Homepage selections are placed first in the selected order; empty slots fall back to the nearest open deadline rather than random records.
+- Corrected leadership order to Adnan Ibrar, Haider Ali and Dr. Noman Mujahid, with automatic six-second rotation and database-managed copy/portraits.
+- Added direct authenticated image upload to all editorial media pickers, including Featured Activity. New images are saved as Media Assets and selected immediately without submitting or refreshing the parent settings page. Uploads show progress plus persistent done/error state; credit is optional while accessible alt text remains required. Placement previews include horizontal/vertical focus controls for managed homepage images.
+- Changed Media Asset and Gallery Album create, view, edit and rename routes into wide centered dialogs over the retained list, with internal scrolling and unchanged authenticated CRUD behavior.
+- Verification passed: `npm run typecheck`, all 72 API/auth tests, `npm run db:check`, production build, `git diff --check`, and 12 applicable desktop/mobile E2E checks (2 viewport-specific checks skipped as designed).
+
 ## 2026-12-07 - Public header dropdown hover freeze
 
 **Owner:** Big Pickle (OpenCode)

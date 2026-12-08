@@ -46,6 +46,7 @@ import {
   type StatusHistoryEntry,
 } from './reviewTypes'
 import './ReviewPages.css'
+import AdminEmailComposer from '../components/AdminEmailComposer'
 
 type DetailLoadState = 'loading' | 'ready' | 'not-found' | 'error' | 'permission-denied'
 
@@ -510,6 +511,7 @@ export default function ReviewDetailPage({ kind, recordId }: DetailProps) {
   const [noteText, setNoteText] = useState('')
   const [saveMessage, setSaveMessage] = useState('')
   const [actionError, setActionError] = useState('')
+  const [emailOpen, setEmailOpen] = useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -754,7 +756,7 @@ export default function ReviewDetailPage({ kind, recordId }: DetailProps) {
                     <dt>Contact applicant</dt>
                     <dd>
                       {record.phone ? <a className="ops-button ops-button--secondary" href={`tel:${record.phone.replace(/\s+/g, '')}`}><Phone size={15} aria-hidden="true" />Call applicant</a> : null}
-                      {record.email ? <a className="ops-button ops-button--primary" href={`mailto:${record.email}?subject=${encodeURIComponent(`DYO Swat application ${record.reference}`)}`}><Mail size={15} aria-hidden="true" />Send email</a> : null}
+                      {record.email ? <button className="ops-button ops-button--primary" type="button" onClick={() => setEmailOpen(true)}><Mail size={15} aria-hidden="true" />Send email</button> : null}
                       {!record.phone && !record.email ? <span>Contact details are unavailable for this record.</span> : null}
                     </dd>
                   </div>
@@ -890,6 +892,8 @@ export default function ReviewDetailPage({ kind, recordId }: DetailProps) {
         onClose={() => setConfirmAction(null)}
         onConfirm={() => { if (confirmAction) void runAction(confirmAction) }}
       />
+
+      {record?.email ? <AdminEmailComposer open={emailOpen} recipientEmail={record.email} recipientName={record.applicantName} referenceNumber={record.reference} relatedKind={record.kind} relatedId={record.id} onClose={() => setEmailOpen(false)} onSent={() => setSaveMessage('Email sent to the applicant.')} /> : null}
 
     </main>
   )

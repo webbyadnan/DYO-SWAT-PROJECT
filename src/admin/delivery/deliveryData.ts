@@ -6,11 +6,12 @@ export type Publication = 'draft' | 'published' | 'archived'
 type FieldsByKind = {
   opportunities: 'category' | 'organizer' | 'eligibility' | 'minAge' | 'maxAge'
     | 'gender' | 'location' | 'seats' | 'deadline' | 'applicationState' | 'requirements' | 'coverMediaId'
-  programs: 'category' | 'organizer' | 'completionReport' | 'coverMediaId'
+    | 'applicationsReceived' | 'activeApplications' | 'approvedApplications' | 'remainingSeats' | 'coverPosition'
+  programs: 'category' | 'organizer' | 'completionReport' | 'coverMediaId' | 'coverPosition'
   batches: 'programId' | 'trainer' | 'venue' | 'start' | 'end' | 'opens'
     | 'closes' | 'capacity' | 'completionReport'
   events: 'venue' | 'map' | 'start' | 'end' | 'capacity' | 'registration'
-    | 'partners' | 'attendance' | 'report' | 'gallery' | 'coverMediaId'
+    | 'partners' | 'attendance' | 'report' | 'gallery' | 'coverMediaId' | 'coverPosition'
 }
 
 export type DeliveryRecord<K extends DeliveryKind> = {
@@ -54,7 +55,7 @@ export const deliveryConfig: {
     { name: 'maxAge', label: 'Maximum age', type: 'number' },
     { name: 'gender', label: 'Gender eligibility', options: ['All genders', 'Women', 'Men', 'See eligibility'] },
     { name: 'location', label: 'Location', required: true },
-    { name: 'seats', label: 'Seats', type: 'number', required: true },
+    { name: 'seats', label: 'Seat limit (blank means unlimited)', type: 'number' },
     { name: 'deadline', label: 'Application deadline', type: 'datetime-local', required: true },
     { name: 'applicationState', label: 'Application status', options: ['Planned', 'Open', 'Closed'], required: true },
     { name: 'requirements', label: 'Application requirements', type: 'textarea' },

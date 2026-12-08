@@ -16,6 +16,8 @@ import type { TransactionalEmailService } from './_lib/emailService.js'
 import { allowAllPublicRateLimiter, supabasePublicRateLimiter, type PublicRateLimiter } from './_lib/publicRateLimit.js'
 import { createAdminRecoveryRouter } from './routes/adminRecovery.js'
 import type { AdminRecoveryPolicyProvider, AdminRecoveryRateLimiter, AdminRecoverySender } from './_lib/adminRecovery.js'
+import { createProgramsRouter } from './routes/programs.js'
+import { createInterviewerAuthRouter } from './routes/interviewerAuth.js'
 
 interface HealthData {
   status: 'ok'
@@ -81,6 +83,8 @@ export function createApiApp(options: ApiAppOptions = {}) {
     options.adminContent,
   ))
   app.use('/api/internal', createInternalRouter(options.internalAuthorization ?? requireActiveAdmin, options.adminData))
+  app.use('/api/programs', createProgramsRouter())
+  app.use('/api/interviewer-auth', createInterviewerAuthRouter())
   app.use((_request, response) => sendNotFound(response))
   app.use(errorHandler)
   return app

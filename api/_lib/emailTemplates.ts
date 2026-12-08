@@ -5,6 +5,8 @@ export type EmailTemplateKey =
   | 'appointment_received'
   | 'contact_message_received'
   | 'application_status_updated'
+  | 'admin_reply'
+  | 'staff_password_reset'
 
 export interface EmailTemplateRequest {
   kind: EmailTemplateKey
@@ -13,6 +15,8 @@ export interface EmailTemplateRequest {
   submittedAt?: string
   statusLabel?: string
   message?: string
+  subject?: string
+  actionPath?: string
 }
 
 export interface EmailBrandOptions {
@@ -86,6 +90,22 @@ const copies: Record<EmailTemplateKey, TemplateCopy> = {
     actionLabel: 'Check application status',
     actionPath: '/application-status',
   },
+  admin_reply: {
+    subject: 'A message from DYO Swat',
+    title: 'Message from DYO Swat',
+    intro: 'The District Youth Office, Swat has sent you a message regarding your submission or service request.',
+    nextStep: 'Please review the message below. You may reply to this email if further information is required.',
+    actionLabel: 'Visit DYO Swat',
+    actionPath: '/',
+  },
+  staff_password_reset: {
+    subject: 'Reset your DYO Service Desk password',
+    title: 'Password reset link',
+    intro: 'An administrator sent you a one-time link to reset your DYO Service Desk password.',
+    nextStep: 'This link expires in 30 minutes and can only be used once. If you did not expect it, contact your administrator.',
+    actionLabel: 'Reset password',
+    actionPath: '/admin-password-reset',
+  },
 }
 
 function escapeHtml(value: string): string {
@@ -128,7 +148,8 @@ export function renderTransactionalEmail(
     ? `New status: ${request.statusLabel}`
     : undefined
   const submittedAt = formatDate(request.submittedAt)
-  const actionUrl = `${normalizeBaseUrl(brand.appUrl)}${copy.actionPath}`
+  const resolvedPath = request.actionPath?.startsWith('/') ? request.actionPath : copy.actionPath
+  const actionUrl = `${normalizeBaseUrl(brand.appUrl)}${resolvedPath}`
   const logoUrl = brand.logoUrl?.trim() || `${normalizeBaseUrl(brand.appUrl)}/assets/images/dyo-swat-logo.png`
   const details = [
     ['Reference number', referenceNumber],
@@ -144,7 +165,8 @@ export function renderTransactionalEmail(
   const supportLine = brand.replyTo
     ? `Questions? Reply to this email or contact ${brand.replyTo}.`
     : 'Questions? Reply to this email and the DYO Swat team will assist you.'
-  const subject = `${copy.subject} · ${referenceNumber}`
+  const requestedSubject = request.kind === 'admin_reply' ? request.subject?.trim() : undefined
+  const subject = `${requestedSubject || copy.subject} · ${referenceNumber}`
 
   const html = `<!doctype html>
 <html lang="en">

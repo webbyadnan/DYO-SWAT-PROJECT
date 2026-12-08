@@ -39,6 +39,7 @@ const homepageDefaults: PublicHomepageSettings = {
   storyPrimaryActionUrl: '/talented-youth',
   storySecondaryActionLabel: 'Explore emerging youth',
   storySecondaryActionUrl: '/emerging-youth',
+  registrationOpportunityIds: [],
   leaders: [],
 }
 
@@ -123,18 +124,24 @@ function registrationFromApi(item: PublicOpportunity, index: number): Registrati
 
 export default function HomePage() {
   const homepageRequest = usePublicContent<PublicHomepageSettings>('/api/public/homepage', homepageDefaults)
-  const opportunityRequest = usePublicContent<PublicPage<PublicOpportunity> | null>('/api/public/opportunities?pageSize=3&status=open', null)
+  const opportunityRequest = usePublicContent<PublicPage<PublicOpportunity> | null>('/api/public/opportunities?pageSize=100&status=open', null)
   const eventRequest = usePublicContent<PublicPage<PublicEvent> | null>('/api/public/events?pageSize=3&timing=all', null)
   const galleryRequest = usePublicContent<PublicPage<PublicGalleryAlbum> | null>('/api/public/galleries?pageSize=4', null)
-  const registrationItems = opportunityRequest.data?.items.length
-    ? opportunityRequest.data.items.map(registrationFromApi)
-    : registrations
   const eventItems = eventRequest.data?.items.length ? eventRequest.data.items : null
   const galleryItems = galleryRequest.data?.items.flatMap((album) => album.items).slice(0, 4) ?? []
   const homepage = Object.fromEntries(Object.entries(homepageDefaults).map(([key, value]) => [
     key,
     homepageRequest.data[key as keyof PublicHomepageSettings] || value,
   ])) as unknown as PublicHomepageSettings
+  const openOpportunities = opportunityRequest.data?.items ?? []
+  const selectedOpportunities = homepage.registrationOpportunityIds
+    .map((id) => openOpportunities.find((item) => item.id === id))
+    .filter((item): item is PublicOpportunity => Boolean(item))
+  const remainingOpportunities = openOpportunities.filter((item) => !selectedOpportunities.some((selected) => selected.id === item.id))
+  const orderedOpportunities = [...selectedOpportunities, ...remainingOpportunities].slice(0, 3)
+  const registrationItems = orderedOpportunities.length
+    ? orderedOpportunities.map(registrationFromApi)
+    : registrations
 
   return (
     <>
@@ -159,7 +166,7 @@ export default function HomePage() {
             <p className="eyebrow">{homepage.featuredEyebrow}</p>
             <h2 id="featured-title">{homepage.featuredTitle}</h2>
             <figure className="featured-opportunity__media">
-              <img src={homepage.featuredImage?.url || '/assets/images/programs/digital-skills-in-practice.jpg'} alt={homepage.featuredImage?.altText || 'Young men learning practical computer and AI skills with a trainer in Swat'} />
+              <img src={homepage.featuredImage?.url || '/assets/images/programs/digital-skills-in-practice.jpg'} alt={homepage.featuredImage?.altText || 'Young men learning practical computer and AI skills with a trainer in Swat'} style={homepage.featuredImage?.objectPosition ? { objectPosition: homepage.featuredImage.objectPosition } : undefined} />
               <figcaption>Skills session · DYO Swat</figcaption>
             </figure>
             <p className="featured-opportunity__summary">{homepage.featuredSummary}</p>
@@ -197,7 +204,7 @@ export default function HomePage() {
 
       <section className="content-shell content-shell--soft home-visual-story" aria-labelledby="story-title">
         <div className="home-story-card">
-          <figure><img src={homepage.storyImage?.url || '/assets/images/gallery/dyo-activity-06.jpg'} alt={homepage.storyImage?.altText || 'Young people gathered during an official DYO Swat activity'} /></figure>
+          <figure><img src={homepage.storyImage?.url || '/assets/images/gallery/dyo-activity-06.jpg'} alt={homepage.storyImage?.altText || 'Young people gathered during an official DYO Swat activity'} style={homepage.storyImage?.objectPosition ? { objectPosition: homepage.storyImage.objectPosition } : undefined} /></figure>
           <div className="home-story-card__copy"><p className="eyebrow">{homepage.storyEyebrow}</p><h2 id="story-title">{homepage.storyTitle}</h2><p>{homepage.storySummary}</p><div className="home-story-card__links"><ButtonLink to={homepage.storyPrimaryActionUrl}>{homepage.storyPrimaryActionLabel}</ButtonLink><Link className="text-link text-link--with-icon" to={homepage.storySecondaryActionUrl}>{homepage.storySecondaryActionLabel} <ArrowRight className="ui-icon" aria-hidden="true" /></Link></div></div>
         </div>
         <div className="home-gallery-preview">

@@ -1,10 +1,14 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, Navigate, NavLink, Route, Routes, useNavigate, useParams } from 'react-router-dom'
-import { Building2, Globe2, House, ShieldCheck, type LucideIcon } from 'lucide-react'
+import { Building2, Globe2, House, ShieldCheck, UserRoundCog, type LucideIcon } from 'lucide-react'
 import { deleteAdminMedia, listAdminContent, saveAdminContent, uploadImageKitFile } from '../contentApi'
-import AdminMediaPicker from '../components/AdminMediaPicker'
+import AdminMediaPicker, { type AdminMediaPickerAsset, type AdminMediaUploadInput } from '../components/AdminMediaPicker'
 import AdminPageSkeleton from '../components/AdminPageSkeleton'
 import { ListPagination } from '../reviews/ReviewParts'
+import { showToast } from '../../components/ui/toast'
+import ModalDialog from '../../components/ui/ModalDialog'
+import AdminStaffPage from '../settings/AdminStaffPage'
+import { useAdminAuth } from '../auth/AdminAuthProvider'
 import './EditorialPage.css'
 
 export type EditorialSection = 'content' | 'media' | 'settings'
@@ -66,7 +70,6 @@ const configs = {
     fields: [
       { name: 'expertise', label: 'Areas of expertise', required: true },
       { name: 'bio', label: 'Biography', type: 'textarea', required: true },
-      { name: 'booking', label: 'Booking URL', type: 'url' },
       { name: 'portraitMediaId', label: 'Portrait image', type: 'asset' },
     ],
   },
@@ -75,8 +78,8 @@ const configs = {
     fields: [
       { name: 'album', label: 'Gallery album', type: 'album' },
       { name: 'caption', label: 'Caption', type: 'textarea' },
-      { name: 'credit', label: 'Credit' },
-      { name: 'alt', label: 'Alt text' },
+      { name: 'credit', label: 'Credit (optional)' },
+      { name: 'alt', label: 'Alt text (optional)' },
       { name: 'usage', label: 'Usage locations', type: 'textarea' },
     ],
   },
@@ -84,7 +87,7 @@ const configs = {
     label: 'Gallery albums',
     fields: [
       { name: 'description', label: 'Description', type: 'textarea' },
-      { name: 'location', label: 'Website placement' },
+      { name: 'location', label: 'Public gallery section or event name' },
       { name: 'coverMediaId', label: 'Album cover image', type: 'asset' },
     ],
   },
@@ -181,20 +184,50 @@ const configs = {
   },
 } satisfies Record<string, SectionConfig>
 
-type HomepageGroupId = 'hero' | 'actions' | 'featured' | 'story' | 'leader1' | 'leader2' | 'leader3' | 'selections'
+type Kind = keyof typeof configs
+type HomepageGroupId = 'hero' | 'actions' | 'featured' | 'story' | 'registrations' | 'leader1' | 'leader2' | 'leader3' | 'selections'
+
+interface SettingsGroup {
+  id: string
+  label: string
+  description: string
+  fields: string[]
+}
 
 const homepageGroups: Array<{ id: HomepageGroupId; label: string; description: string }> = [
   { id: 'hero', label: 'Hero introduction', description: 'The first heading and introduction visitors see on the homepage.' },
   { id: 'actions', label: 'Hero actions', description: 'The three hero buttons and the service ticker beneath the introduction.' },
   { id: 'featured', label: 'Featured activity', description: 'The highlighted activity card, its image, summary and destination.' },
   { id: 'story', label: 'Youth story', description: 'The large youth story panel and its two action links.' },
+  { id: 'registrations', label: 'Open registrations', description: 'Choose and order the three open opportunity cards shown on the homepage.' },
   { id: 'leader1', label: 'Leader 1', description: 'Name, official role, message and portrait for the first leadership profile.' },
   { id: 'leader2', label: 'Leader 2', description: 'Name, official role, message and portrait for the second leadership profile.' },
   { id: 'leader3', label: 'Leader 3', description: 'Name, official role, message and portrait for the third leadership profile.' },
   { id: 'selections', label: 'Featured records', description: 'Choose which published records receive additional homepage emphasis.' },
 ]
 
+const settingsGroups: Partial<Record<Kind, SettingsGroup[]>> = {
+  homepage: homepageGroups.map(group => ({ ...group, fields: [] })),
+  office: [
+    { id: 'identity', label: 'Office identity', description: 'The official office name and public address.', fields: ['officeName', 'address'] },
+    { id: 'contact', label: 'Contact channels', description: 'The phone number and email address visitors use to contact DYO Swat.', fields: ['phone', 'email'] },
+    { id: 'visit', label: 'Visit the office', description: 'Opening hours, directions, nearby landmarks and the map destination.', fields: ['hours', 'directions', 'map'] },
+  ],
+  website: [
+    { id: 'seo', label: 'Search appearance', description: 'The site name, search title, description and keywords used by search engines.', fields: ['siteName', 'metaTitle', 'metaDescription', 'keywords'] },
+    { id: 'discovery', label: 'Search & social', description: 'Social preview, Search Console verification and official social accounts.', fields: ['socialImage', 'googleSiteVerification', 'facebook', 'instagram'] },
+    { id: 'banner', label: 'Urgent banner', description: 'Control the announcement bar, its message, button and visibility.', fields: ['banner', 'bannerState', 'bannerActionLabel', 'bannerActionUrl'] },
+    { id: 'popup', label: 'Promotion popup', description: 'Control the optional public popup image, copy, destination and visibility.', fields: ['popupState', 'popupTitle', 'popupDescription', 'popupImageMediaId', 'popupActionLabel', 'popupActionUrl'] },
+    { id: 'locations', label: 'Form locations', description: 'Maintain the Swat tehsil, village and city choices used by public forms.', fields: ['tehsils', 'localities'] },
+  ],
+  security: [
+    { id: 'recovery', label: 'Recovery account', description: 'The only email address allowed to request administrator password recovery.', fields: ['recoveryEmail'] },
+    { id: 'protection', label: 'Attempt protection', description: 'Control the incorrect-attempt threshold and temporary recovery lock duration.', fields: ['maxIncorrectAttempts', 'lockHours'] },
+  ],
+}
+
 function homepageGroupForField(name: string): HomepageGroupId {
+  if (name.startsWith('registrationOpportunity')) return 'registrations'
   if (name.startsWith('leader1')) return 'leader1'
   if (name.startsWith('leader2')) return 'leader2'
   if (name.startsWith('leader3')) return 'leader3'
@@ -204,7 +237,18 @@ function homepageGroupForField(name: string): HomepageGroupId {
   return 'hero'
 }
 
-const settingsNavigation: Record<'homepage' | 'office' | 'website' | 'security', {
+function settingsGroupForField(kind: Kind, name: string): string {
+  if (kind === 'homepage') return homepageGroupForField(name)
+  return settingsGroups[kind]?.find(group => group.fields.includes(name))?.id ?? 'details'
+}
+
+function positionFieldForMediaField(name: string): string {
+  return name.endsWith('MediaId') ? `${name.slice(0, -2)}Position` : `${name}Position`
+}
+
+type SettingsArea = 'homepage' | 'office' | 'website' | 'security' | 'staff'
+
+const settingsNavigation: Record<SettingsArea, {
   icon: LucideIcon
   description: string
 }> = {
@@ -212,13 +256,18 @@ const settingsNavigation: Record<'homepage' | 'office' | 'website' | 'security',
   office: { icon: Building2, description: 'Address, contact information, timings and directions' },
   website: { icon: Globe2, description: 'SEO, urgent banner, popup and public form locations' },
   security: { icon: ShieldCheck, description: 'Recovery email and password-recovery protection' },
+  staff: { icon: UserRoundCog, description: 'Staff accounts, roles and workspace permissions' },
 }
 
-type Kind = keyof typeof configs
+function settingsAreaLabel(kind: SettingsArea): string {
+  return kind === 'staff' ? 'Staff access' : sectionConfig(kind).label
+}
+
+type DependencyKind = Kind | 'opportunities'
 
 type Entry = {
   id: string
-  kind: Kind
+  kind: DependencyKind
   title: string
   publication: Publication
   order: number
@@ -227,7 +276,7 @@ type Entry = {
 }
 
 interface EditorialAdapter {
-  list(kinds: Kind[]): Promise<Entry[]>
+  list(kinds: DependencyKind[]): Promise<Entry[]>
   save(entry: Entry): Promise<Entry>
   deleteMedia(id: string): Promise<void>
 }
@@ -252,7 +301,7 @@ const editorialAdapter: EditorialAdapter = {
     const groups = await Promise.all(kinds.map(kind => listAdminContent(kind)))
     return groups.flat().map(record => ({
       id: record.id,
-      kind: record.kind as Kind,
+      kind: record.kind as DependencyKind,
       title: record.title,
       publication: record.publication,
       order: record.order,
@@ -322,6 +371,42 @@ function MediaPreview({ entry, label }: { entry?: Entry; label: string }) {
       ? <img src={url} alt={label} loading="lazy" />
       : <span>{url ? 'Preview unavailable for this file type' : 'No image preview'}</span>}
   </div>
+}
+
+function GalleryAlbumPicker({ all, value, onChange }: { all: Entry[]; value: string; onChange: (value: string) => void }) {
+  const [query, setQuery] = useState('')
+  const galleries = all.filter(item => item.kind === 'galleries' && item.title.toLowerCase().includes(query.trim().toLowerCase()))
+  const assets = all.filter(item => item.kind === 'assets')
+
+  return <div className="editorial-album-picker">
+    <input type="hidden" name="album" value={value} />
+    <div className="editorial-album-picker__head"><strong>Gallery album</strong><input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search albums" /></div>
+    <div className="editorial-album-picker__grid">
+      <button type="button" data-selected={!value || undefined} onClick={() => onChange('')}><span className="editorial-album-picker__empty">No album</span><strong>Unassigned media</strong></button>
+      {galleries.map(gallery => {
+        const coverId = gallery.values.coverMediaId
+        const cover = assets.find(asset => asset.id === coverId) ?? assets.find(asset => asset.values.album === gallery.id)
+        return <button key={gallery.id} type="button" data-selected={value === gallery.id || undefined} onClick={() => onChange(gallery.id)}>
+          {cover?.values.url ? <img src={cover.values.url} alt="" loading="lazy" /> : <span className="editorial-album-picker__empty">No cover</span>}
+          <strong>{gallery.title}</strong>
+        </button>
+      })}
+    </div>
+  </div>
+}
+
+function SettingsEditorShell({ singleton, title, activeLabel, onClose, children }: {
+  singleton: boolean
+  title: string
+  activeLabel?: string
+  onClose: () => void
+  children: ReactNode
+}) {
+  if (!singleton) return <>{children}</>
+  if (!activeLabel) return null
+  return <ModalDialog open onClose={onClose} eyebrow={title} title={activeLabel} titleId="settings-group-modal-title" size="wide">
+    <div className="editorial-record-modal editorial-record-modal--settings-group">{children}</div>
+  </ModalDialog>
 }
 
 function EntryList({ kind, all, root, onDelete, onBulkDelete }: {
@@ -469,14 +554,26 @@ function EntryForm({ kind, entry, all, root, onSave }: {
   onSave: (entry: Entry) => void
 }) {
   const config = sectionConfig(kind)
+  const automaticOrder = all
+    .filter(item => item.kind === kind)
+    .reduce((highest, item) => Math.max(highest, item.order), -1) + 1
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [saving, setSaving] = useState(false)
   const [failed, setFailed] = useState(false)
   const [uploadProgress, setUploadProgress] = useState<number | null>(null)
+  const [uploadedAssets, setUploadedAssets] = useState<Entry[]>([])
+  const [albumSelection, setAlbumSelection] = useState(entry?.values.album ?? '')
   const [assetSelections, setAssetSelections] = useState<Record<string, string>>(() => Object.fromEntries(
     config.fields.filter(field => field.type === 'asset').map(field => [field.name, entry?.values[field.name] ?? '']),
   ))
-  const [activeHomepageGroup, setActiveHomepageGroup] = useState<HomepageGroupId>('hero')
+  const [assetPositions, setAssetPositions] = useState<Record<string, string>>(() => Object.fromEntries(
+    config.fields.filter(field => field.type === 'asset').map(field => {
+      const positionField = positionFieldForMediaField(field.name)
+      return [positionField, entry?.values[positionField] || '50% 50%']
+    }),
+  ))
+  const groups = settingsGroups[kind] ?? []
+  const [activeSettingsGroup, setActiveSettingsGroup] = useState(config.singleton ? '' : 'details')
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -491,6 +588,10 @@ function EntryForm({ kind, entry, all, root, onSave }: {
     const values = {
       ...(entry?.values ?? {}),
       ...Object.fromEntries(config.fields.map(field => [field.name, read(field.name)])),
+    }
+    for (const field of config.fields.filter(field => field.type === 'asset')) {
+      const positionField = positionFieldForMediaField(field.name)
+      values[positionField] = read(positionField) || '50% 50%'
     }
 
     if (!title) problems.title = 'Enter a title.'
@@ -519,10 +620,6 @@ function EntryForm({ kind, entry, all, root, onSave }: {
       if (values.album && !all.some(item => item.kind === 'galleries' && item.id === values.album)) {
         problems.album = 'Choose an existing album.'
       }
-      if (publication === 'ready' || publication === 'published') {
-        if (!values.alt) problems.alt = 'Add alt text before marking the asset ready or published.'
-        if (!values.credit) problems.credit = 'Add a credit before marking the asset ready or published.'
-      }
     }
 
     if (kind === 'homepage') {
@@ -533,14 +630,31 @@ function EntryForm({ kind, entry, all, root, onSave }: {
         }
         values[featuredKind] = id
       }
+      const registrationIds = [1, 2, 3].map((index) => read(`registrationOpportunity${index}`)).filter(Boolean)
+      if (new Set(registrationIds).size !== registrationIds.length) {
+        problems.registrationOpportunity1 = 'Choose each open registration only once.'
+      }
+      for (const index of [1, 2, 3]) {
+        const field = `registrationOpportunity${index}`
+        const id = read(field)
+        if (id && !all.some(item => item.kind === 'opportunities' && item.id === id && item.publication === 'published')) {
+          problems[field] = 'Choose a published opportunity.'
+        }
+        values[field] = id
+      }
     }
 
     setErrors(problems)
     setFailed(false)
     const firstError = Object.keys(problems)[0]
     if (firstError) {
-      const control = form.elements.namedItem(firstError)
-      if (control instanceof HTMLElement) control.focus()
+      const targetGroup = settingsGroupForField(kind, firstError)
+      if (config.singleton && groups.some(group => group.id === targetGroup)) setActiveSettingsGroup(targetGroup)
+      showToast({ title: 'Review required fields', message: problems[firstError], variant: 'error' })
+      window.requestAnimationFrame(() => {
+        const control = form.elements.namedItem(firstError)
+        if (control instanceof HTMLElement) control.focus()
+      })
       return
     }
 
@@ -563,12 +677,18 @@ function EntryForm({ kind, entry, all, root, onSave }: {
         values.height = result.height ? String(result.height) : ''
       }
       onSave(await editorialAdapter.save({ id: entry?.id ?? '', kind, title, publication, order, updatedAt: entry?.updatedAt ?? '', values }))
+      if (config.singleton) setActiveSettingsGroup('')
       setUploadProgress(null)
       setSaving(false)
-    } catch {
+    } catch (error) {
       setFailed(true)
       setUploadProgress(null)
       setSaving(false)
+      showToast({
+        title: 'Changes were not saved',
+        message: error instanceof Error ? error.message : 'The record could not be saved. Try again.',
+        variant: 'error',
+      })
     }
   }
 
@@ -585,39 +705,65 @@ function EntryForm({ kind, entry, all, root, onSave }: {
     return errors[name] && <small id={`editorial-error-${name}`} className="editorial-error">{errors[name]}</small>
   }
 
-  const activeGroup = homepageGroups.find(group => group.id === activeHomepageGroup) ?? homepageGroups[0]
-  const homepageGroupLabel = (group: typeof homepageGroups[number]) => {
+  const activeGroup = groups.find(group => group.id === activeSettingsGroup)
+  const settingsGroupLabel = (group: SettingsGroup) => {
     const leaderNumber = group.id.startsWith('leader') ? group.id.slice(-1) : ''
     return leaderNumber ? entry?.values[`leader${leaderNumber}Name`] || group.label : group.label
+  }
+
+  async function uploadPickerImage(input: AdminMediaUploadInput, onProgress: (percentage: number) => void): Promise<AdminMediaPickerAsset> {
+    const upload = await uploadImageKitFile(input.file, onProgress)
+    const saved = await editorialAdapter.save({
+      id: '',
+      kind: 'assets',
+      title: input.title,
+      publication: 'published',
+      order: 0,
+      updatedAt: '',
+      values: {
+        album: '', caption: '', credit: input.credit, alt: input.altText, usage: '',
+        url: upload.url, fileId: upload.fileId, filePath: upload.filePath,
+        originalName: upload.name, mimeType: input.file.type || upload.fileType || 'image/jpeg',
+        size: String(upload.size ?? input.file.size), width: upload.width ? String(upload.width) : '', height: upload.height ? String(upload.height) : '',
+      },
+    })
+    setUploadedAssets(current => [...current.filter(asset => asset.id !== saved.id), saved])
+    showToast({ title: 'Image uploaded', message: `${saved.title} was saved to Media Assets and selected.`, variant: 'success' })
+    return { id: saved.id, title: saved.title, url: saved.values.url, updatedAt: saved.updatedAt }
   }
 
   return <form className="ops-panel editorial-panel" onSubmit={submit} noValidate>
     <h2>{config.singleton ? config.label : entry ? 'Edit record' : 'Create record'}</h2>
     {Object.keys(errors).length > 0 && <p role="alert" className="editorial-error">Correct the highlighted fields.</p>}
     {failed && <p role="alert" className="editorial-error">The record could not be saved. Try again.</p>}
-    {kind === 'homepage' && <>
-      <nav className="homepage-editor-tabs" aria-label="Homepage editing sections">
-        {homepageGroups.map(group => <button
+    {config.singleton && <>
+      <nav className="homepage-editor-tabs" aria-label={`${config.label} editing sections`}>
+        {groups.map(group => <button
           key={group.id}
           type="button"
-          aria-current={activeHomepageGroup === group.id ? 'page' : undefined}
-          onClick={() => setActiveHomepageGroup(group.id)}
+          aria-current={activeSettingsGroup === group.id ? 'page' : undefined}
+          onClick={() => setActiveSettingsGroup(group.id)}
         >
-          <span>{homepageGroupLabel(group)}</span>
+          <span>{settingsGroupLabel(group)}</span>
           <small>{group.description}</small>
         </button>)}
       </nav>
+    </>}
+    <SettingsEditorShell singleton={Boolean(config.singleton)} title={config.label} activeLabel={activeGroup ? settingsGroupLabel(activeGroup) : undefined} onClose={() => setActiveSettingsGroup('')}>
+    {config.singleton && activeGroup && <>
       <section className="homepage-editor-guide" aria-live="polite">
-        <span>Homepage section</span>
-        <h3>{homepageGroupLabel(activeGroup)}</h3>
+        <span>{kind === 'homepage' ? 'Homepage section' : 'Settings section'}</span>
+        <h3>{settingsGroupLabel(activeGroup)}</h3>
         <p>{activeGroup.description}</p>
       </section>
     </>}
     <fieldset disabled={saving} className="editorial-grid editorial-fields">
-      <legend>{kind === 'homepage' ? homepageGroupLabel(activeGroup) : 'Details'}</legend>
+      <legend>{activeGroup ? settingsGroupLabel(activeGroup) : 'Details'}</legend>
       {!config.singleton && <>
         <div><label>{kind === 'assets' ? 'Saved display name' : 'Title'}<input {...props('title', true)} defaultValue={entry?.title} /></label>{issue('title')}</div>
-        <div><label>Display order<input {...props('order')} type="number" min="0" defaultValue={entry?.order ?? 0} /></label>{issue('order')}</div>
+        {entry
+          ? <div><label>Display order<input {...props('order')} type="number" min="0" defaultValue={entry.order} /></label>{issue('order')}</div>
+          : <input type="hidden" name="order" value={automaticOrder} />}
         <label>Publication<select name="publication" defaultValue={entry?.publication ?? 'draft'}>
           {Object.entries(publicationLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
         </select></label>
@@ -635,24 +781,35 @@ function EntryForm({ kind, entry, all, root, onSave }: {
           ? all.filter(item => item.kind === 'galleries').map(item => ({ value: item.id, label: item.title }))
           : field.options?.map(option => ({ value: option, label: option }))
         const inputProps = { ...props(field.name, field.required), defaultValue: entry?.values[field.name] ?? '' }
-        const hiddenFromHomepage = kind === 'homepage' && homepageGroupForField(field.name) !== activeHomepageGroup
+        const hiddenFromSettingsGroup = config.singleton && settingsGroupForField(kind, field.name) !== activeSettingsGroup
+        if (field.type === 'album') {
+          return <div key={field.name} className="editorial-wide" hidden={hiddenFromSettingsGroup}>
+            <GalleryAlbumPicker all={all} value={albumSelection} onChange={setAlbumSelection} />
+            {issue(field.name)}
+          </div>
+        }
         if (field.type === 'asset') {
-          const mediaAssets = all
+          const mediaAssets = [...all, ...uploadedAssets]
             .filter(item => item.kind === 'assets' && item.publication === 'published' && item.values.mimeType.startsWith('image/'))
             .map(item => ({ id: item.id, title: item.title, url: item.values.url, updatedAt: item.updatedAt }))
           const selectedId = assetSelections[field.name] ?? ''
-          return <div key={field.name} className="editorial-wide" hidden={hiddenFromHomepage}>
+          const positionField = positionFieldForMediaField(field.name)
+          return <div key={field.name} className="editorial-wide" hidden={hiddenFromSettingsGroup}>
             <AdminMediaPicker
               assets={mediaAssets}
               label={field.label}
               name={field.name}
               selectedIds={selectedId ? [selectedId] : []}
               onSelectionChange={ids => setAssetSelections(current => ({ ...current, [field.name]: ids[0] ?? '' }))}
+              positionName={positionField}
+              positionValue={assetPositions[positionField] ?? '50% 50%'}
+              onPositionChange={value => setAssetPositions(current => ({ ...current, [positionField]: value }))}
+              onUpload={uploadPickerImage}
             />
             {issue(field.name)}
           </div>
         }
-        return <div key={field.name} className={field.type === 'textarea' ? 'editorial-wide' : undefined} hidden={hiddenFromHomepage}>
+        return <div key={field.name} className={field.type === 'textarea' ? 'editorial-wide' : undefined} hidden={hiddenFromSettingsGroup}>
           <label>{field.label}
             {options ? <select {...inputProps}>
               <option value="">Select</option>
@@ -666,7 +823,7 @@ function EntryForm({ kind, entry, all, root, onSave }: {
       {kind === 'homepage' && featuredKinds.map(featuredKind => {
         const choices = all.filter(item => item.kind === featuredKind && item.publication === 'published')
         const saved = entry?.values[featuredKind]
-        return <div key={featuredKind} hidden={activeHomepageGroup !== 'selections'}>
+        return <div key={featuredKind} hidden={activeSettingsGroup !== 'selections'}>
           <label>Featured {sectionConfig(featuredKind).label.toLowerCase()}
             <select {...props(featuredKind)} defaultValue={choices.some(item => item.id === saved) ? saved : ''}>
               <option value="">None</option>
@@ -675,6 +832,20 @@ function EntryForm({ kind, entry, all, root, onSave }: {
           </label>
           {saved && !choices.some(item => item.id === saved) && <small>Previous selection is no longer published.</small>}
           {issue(featuredKind)}
+        </div>
+      })}
+      {kind === 'homepage' && [1, 2, 3].map(index => {
+        const field = `registrationOpportunity${index}`
+        const choices = all.filter(item => item.kind === 'opportunities' && item.publication === 'published')
+        const saved = entry?.values[field] ?? ''
+        return <div key={field} hidden={activeSettingsGroup !== 'registrations'}>
+          <label>Homepage card {index}
+            <select {...props(field)} defaultValue={choices.some(item => item.id === saved) ? saved : ''}>
+              <option value="">Automatic — nearest deadline</option>
+              {choices.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}
+            </select>
+          </label>
+          {issue(field)}
         </div>
       })}
     </fieldset>
@@ -688,6 +859,7 @@ function EntryForm({ kind, entry, all, root, onSave }: {
       </button>
       {!config.singleton && <Link to={entry ? `${root}/${entry.id}` : root}>Cancel</Link>}
     </div>
+    </SettingsEditorShell>
   </form>
 }
 
@@ -735,6 +907,38 @@ function EntryDetail({ kind, all, root, edit, onSave }: {
 
 type LoadState = { status: 'loading' | 'error' } | { status: 'ready'; entries: Entry[] }
 
+function EditorialRecordModal({ kind, all, root, mode, onSave, onDelete, onBulkDelete }: {
+  kind: Kind
+  all: Entry[]
+  root: string
+  mode: 'create' | 'view' | 'edit'
+  onSave: (entry: Entry) => void
+  onDelete: (entry: Entry) => Promise<void>
+  onBulkDelete: (entries: Entry[]) => Promise<string[]>
+}) {
+  const navigate = useNavigate()
+  const { id } = useParams()
+  const entry = id ? all.find(item => item.id === id && item.kind === kind) : undefined
+  const recordLabel = kind === 'assets'
+    ? 'media asset'
+    : kind === 'galleries'
+      ? 'gallery album'
+      : sectionConfig(kind).label.replace(/s$/i, '').toLowerCase()
+  const title = mode === 'create' ? `Add ${recordLabel}`
+    : mode === 'edit' ? `Edit ${recordLabel}` : `${recordLabel[0].toUpperCase()}${recordLabel.slice(1)} details`
+
+  return <>
+    <EntryList kind={kind} all={all} root={root} onDelete={onDelete} onBulkDelete={onBulkDelete} />
+    <ModalDialog open onClose={() => void navigate(root)} eyebrow={sectionConfig(kind).label} title={title} titleId="editorial-record-modal-title" size="wide">
+      <div className={`editorial-record-modal editorial-record-modal--${kind}`}>
+        {mode === 'create' ? <EntryForm kind={kind} all={all} root={root} onSave={onSave} />
+          : mode === 'edit' ? <EntryForm key={entry?.id} kind={kind} entry={entry} all={all} root={root} onSave={onSave} />
+            : <EntryDetail kind={kind} all={all} root={root} onSave={onSave} />}
+      </div>
+    </ModalDialog>
+  </>
+}
+
 function Category({ kind, base }: { kind: Kind; base: string }) {
   const [load, setLoad] = useState<LoadState>({ status: 'loading' })
   const [attempt, setAttempt] = useState(0)
@@ -746,8 +950,8 @@ function Category({ kind, base }: { kind: Kind; base: string }) {
   useEffect(() => {
     let active = true
     const mediaLinkedKinds: Kind[] = ['news', 'projects', 'officers', 'mentors']
-    const dependencies: Kind[] = kind === 'homepage'
-      ? ['homepage', ...featuredKinds, 'assets']
+    const dependencies: DependencyKind[] = kind === 'homepage'
+      ? ['homepage', ...featuredKinds, 'assets', 'opportunities']
       : kind === 'assets' || kind === 'galleries' ? ['assets', 'galleries'] : [kind]
     if (mediaLinkedKinds.includes(kind) || kind === 'website') dependencies.push('assets')
     void editorialAdapter.list(dependencies).then(entries => {
@@ -763,7 +967,8 @@ function Category({ kind, base }: { kind: Kind; base: string }) {
       ? { status: 'ready', entries: [...previous.entries.filter(item => item.id !== entry.id), entry] }
       : previous)
     setNotice('Changes were saved.')
-    if (!config.singleton) void navigate(`${root}/${entry.id}`, { replace: true })
+    showToast({ title: 'Changes saved', message: `${config.label} is up to date.`, variant: 'success' })
+    if (!config.singleton) void navigate(root, { replace: true })
   }
 
   async function onDelete(entry: Entry) {
@@ -774,8 +979,10 @@ function Category({ kind, base }: { kind: Kind; base: string }) {
         ? { status: 'ready', entries: previous.entries.filter(item => item.id !== entry.id) }
         : previous)
       setNotice(`${entry.title} was deleted.`)
+      showToast({ title: 'Media deleted', message: `${entry.title} was removed.`, variant: 'success' })
     } catch (error) {
       setNotice(error instanceof Error ? error.message : 'The media could not be deleted.')
+      showToast({ title: 'Media was not deleted', message: error instanceof Error ? error.message : 'The media could not be deleted.', variant: 'error' })
     }
   }
 
@@ -797,6 +1004,13 @@ function Category({ kind, base }: { kind: Kind; base: string }) {
     setNotice(failures.length
       ? `${deletedIds.length} file(s) deleted. ${failures.length} file(s) were kept because they are in use or could not be removed.`
       : `${deletedIds.length} media file(s) deleted.`)
+    showToast({
+      title: failures.length ? 'Bulk deletion partially completed' : 'Media deleted',
+      message: failures.length
+        ? `${deletedIds.length} deleted and ${failures.length} kept.`
+        : `${deletedIds.length} media file(s) were removed.`,
+      variant: failures.length ? 'warning' : 'success',
+    })
     return deletedIds
   }
 
@@ -815,19 +1029,37 @@ function Category({ kind, base }: { kind: Kind; base: string }) {
       ? <EntryForm kind={kind} entry={load.entries.find(entry => entry.kind === kind)} all={load.entries} root={root} onSave={onSave} />
       : <Routes>
         <Route index element={<EntryList kind={kind} all={load.entries} root={root} onDelete={onDelete} onBulkDelete={onBulkDelete} />} />
-        <Route path="new" element={<EntryForm kind={kind} all={load.entries} root={root} onSave={onSave} />} />
-        <Route path=":id" element={<EntryDetail kind={kind} all={load.entries} root={root} onSave={onSave} />} />
-        <Route path=":id/edit" element={<EntryDetail edit kind={kind} all={load.entries} root={root} onSave={onSave} />} />
+        <Route path="new" element={<EditorialRecordModal kind={kind} all={load.entries} root={root} mode="create" onSave={onSave} onDelete={onDelete} onBulkDelete={onBulkDelete} />} />
+        <Route path=":id" element={<EditorialRecordModal kind={kind} all={load.entries} root={root} mode="view" onSave={onSave} onDelete={onDelete} onBulkDelete={onBulkDelete} />} />
+        <Route path=":id/edit" element={<EditorialRecordModal kind={kind} all={load.entries} root={root} mode="edit" onSave={onSave} onDelete={onDelete} onBulkDelete={onBulkDelete} />} />
         <Route path="*" element={<Navigate to={root} replace />} />
       </Routes>)}
   </>
 }
 
 export default function EditorialPage({ section, base }: { section: EditorialSection; base: string }) {
+  const { admin } = useAdminAuth()
+  const canEditSettings = !admin || admin.accessRole === 'administrator' || admin.permissions.includes('settings')
+  const canManageStaff = !admin || admin.accessRole === 'administrator' || admin.permissions.includes('staff')
   const kinds = tabs[section]
+  const settingsKinds: SettingsArea[] = section === 'settings'
+    ? [
+      ...(canEditSettings ? ['homepage', 'office', 'website', 'security'] as SettingsArea[] : []),
+      ...(canManageStaff ? ['staff'] as SettingsArea[] : []),
+    ]
+    : []
   const routes = <Routes>
-    {kinds.map(kind => <Route key={kind} path={`${kind}/*`} element={<Category key={kind} kind={kind} base={base} />} />)}
-    <Route path="*" element={<Navigate to={`${base}/${kinds[0]}`} replace />} />
+    {section === 'settings' && <Route index element={<section className="settings-landing" aria-labelledby="settings-landing-title">
+      <div><span>Choose an area</span><h2 id="settings-landing-title">What would you like to update?</h2><p>Each editor opens separately, so you only see the settings relevant to the task.</p></div>
+      <div className="settings-landing__grid">{settingsKinds.map(kind => {
+        const navigation = settingsNavigation[kind]
+        const Icon = navigation.icon
+        return <Link key={kind} to={`${base}/${kind}`}><span><Icon size={22} aria-hidden="true" /></span><strong>{settingsAreaLabel(kind)}</strong><small>{navigation.description}</small></Link>
+      })}</div>
+    </section>} />}
+    {section === 'settings' && canManageStaff && <Route path="staff" element={<AdminStaffPage />} />}
+    {(section === 'settings' && !canEditSettings ? [] : kinds).map(kind => <Route key={kind} path={`${kind}/*`} element={<Category key={kind} kind={kind} base={base} />} />)}
+    <Route path="*" element={<Navigate to={section === 'settings' ? base : `${base}/${kinds[0]}`} replace />} />
   </Routes>
 
   if (section === 'settings') {
@@ -838,12 +1070,12 @@ export default function EditorialPage({ section, base }: { section: EditorialSec
       </header>
       <div className="settings-workspace">
         <nav className="settings-side-nav" aria-label="Site setting areas">
-          {(kinds as Array<keyof typeof settingsNavigation>).map(kind => {
+          {settingsKinds.map(kind => {
             const navigation = settingsNavigation[kind]
             const Icon = navigation.icon
             return <NavLink key={kind} to={`${base}/${kind}`}>
               <span className="settings-side-nav__icon"><Icon size={19} aria-hidden="true" /></span>
-              <span><strong>{sectionConfig(kind).label}</strong><small>{navigation.description}</small></span>
+              <span><strong>{settingsAreaLabel(kind)}</strong><small>{navigation.description}</small></span>
             </NavLink>
           })}
         </nav>

@@ -1,6 +1,7 @@
 import type { ZodType } from 'zod'
 import { z } from 'zod'
 import { AdminSessionError, getAdminAccessToken } from './adminSession'
+import { showToast } from '../components/ui/toast'
 
 export type AdminApiErrorCode =
   | 'permission_denied'
@@ -23,10 +24,11 @@ export class AdminApiError extends Error {
 }
 
 interface AdminRequestOptions {
-  method?: 'GET' | 'POST' | 'DELETE'
+  method?: 'GET' | 'POST' | 'PATCH' | 'DELETE'
   body?: unknown
   signal?: AbortSignal
   accessToken?: string
+  feedback?: boolean
 }
 
 const responseCache = new Map<string, unknown>()
@@ -195,7 +197,28 @@ export async function requestAdminApi<T>(
   return envelope.data.data
   }
 
-  if (!cacheable) return execute()
+  if (!cacheable) {
+    try {
+      const result = await execute()
+      if (method !== 'GET' && options.feedback !== false) {
+        showToast({
+          title: method === 'DELETE' ? 'Record deleted' : 'Action completed',
+          message: 'The administrator change was completed successfully.',
+          variant: 'success',
+        })
+      }
+      return result
+    } catch (error) {
+      if (method !== 'GET' && options.feedback !== false && !(error instanceof DOMException && error.name === 'AbortError')) {
+        showToast({
+          title: 'Action not completed',
+          message: error instanceof Error ? error.message : 'The administrator action could not be completed.',
+          variant: 'error',
+        })
+      }
+      throw error
+    }
+  }
   const request = execute().finally(() => pendingRequests.delete(path))
   pendingRequests.set(path, request)
   return request

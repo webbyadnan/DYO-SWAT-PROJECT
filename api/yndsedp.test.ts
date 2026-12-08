@@ -1,0 +1,104 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import {
+  formatCnic,
+  publicApplySchema,
+  sanitizeWhatsapp,
+  type ProgramApplication,
+} from '../shared/yndsedp.js'
+import {
+  hashInterviewerPassword,
+  signInterviewerJwt,
+  verifyInterviewerJwt,
+  verifyInterviewerPassword,
+} from './_lib/interviewerAuth.js'
+import { buildMeritListWorkbookBuffer, computeStatsFromRows } from './_lib/yndsedp.js'
+
+test('formatCnic and sanitizeWhatsapp normalize inputs properly', () => {
+  assert.equal(formatCnic('1560212345671'), '15602-1234567-1')
+  assert.equal(formatCnic('15602-1234567-1999'), '15602-1234567-1')
+  assert.equal(sanitizeWhatsapp(' +92 345-123 4567 '), '+923451234567')
+
+  const valid = publicApplySchema.safeParse({
+    course_applied: 'Information Communication Technology',
+    full_name: 'Ali Khan',
+    father_name: 'Umer Khan',
+    cnic: '15602-1234567-1',
+    whatsapp: '0345-1234567',
+    email: 'ALI@EXAMPLE.COM',
+    gender: 'Male',
+    qualification: 'Intermediate',
+    confirmation: true,
+  })
+  assert.equal(valid.success, true)
+  if (valid.success) {
+    assert.equal(valid.data.email, 'ali@example.com')
+    assert.equal(valid.data.whatsapp, '03451234567')
+  }
+})
+
+test('interviewer password hashing and JWT verification work', () => {
+  process.env.INTERVIEWER_JWT_SECRET = 'test-secret-key-at-least-32-chars-long'
+  const hash = hashInterviewerPassword('TempPass123!')
+  assert.equal(verifyInterviewerPassword('TempPass123!', hash), true)
+  assert.equal(verifyInterviewerPassword('WrongPass', hash), false)
+
+  const token = signInterviewerJwt({
+    id: 7,
+    email: 'panel@dyoswat.pk',
+    full_name: 'Panel Lead',
+    role_title: 'Lead Interviewer',
+  })
+  const decoded = verifyInterviewerJwt(token)
+  assert.ok(decoded)
+  assert.equal(decoded?.sub, '7')
+  assert.equal(decoded?.role, 'interviewer')
+})
+
+test('computeStatsFromRows and buildMeritListWorkbookBuffer compute accurate KPIs and xlsx buffer', () => {
+  const sample: ProgramApplication[] = [
+    {
+      id: 1,
+      registration_id: 'YNDS-2026-0644',
+      program_slug: 'yndsedp-2026',
+      program_title: 'YNDSEDP',
+      course_applied: 'Information Communication Technology',
+      full_name: 'Ayesha Bibi',
+      father_name: 'Saeedullah',
+      email: 'ayesha@example.com',
+      cnic: '15602-1111111-2',
+      gender: 'Female',
+      qualification: "Bachelor's",
+      whatsapp: '03451111111',
+      domicile_url: null,
+      domicile_filename: null,
+      status: 'Selected',
+      batch_number: 5,
+      interview_date: '2026-09-29',
+      interview_status: 'Appeared',
+      interview_score: 27,
+      interview_rubric: { communication: 9, technical: 9, commitment: 9 },
+      interview_notes: 'Strong candidate',
+      interviewer_name: 'Panel Lead',
+      interviewer_id: 1,
+      interviewer_email: 'panel@dyoswat.pk',
+      interview_claimed_by: null,
+      interview_claimed_by_name: null,
+      interview_claimed_at: null,
+      confirmation: true,
+      created_at: '2026-12-08T10:00:00.000Z',
+      updated_at: '2026-12-08T10:00:00.000Z',
+    },
+  ]
+
+  const stats = computeStatsFromRows(sample, 5, false)
+  assert.equal(stats.total, 1)
+  assert.equal(stats.female_count, 1)
+  assert.equal(stats.selected, 1)
+  assert.equal(stats.interviewed, 1)
+  assert.equal(stats.by_course[0]?.course, 'Information Communication Technology')
+
+  const buffer = buildMeritListWorkbookBuffer(sample, 5)
+  assert.ok(Buffer.isBuffer(buffer))
+  assert.ok(buffer.byteLength > 1000)
+})

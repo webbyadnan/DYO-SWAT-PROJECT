@@ -26,17 +26,6 @@ const fallbackLeaders: HeroLeader[] = [
     imageAlt: 'Adnan Ibrar, Deputy Commissioner Swat',
   },
   {
-    id: 'dr-noman',
-    name: 'Dr. Noman Mujahid',
-    title: 'Director Youth Affairs khyber Pakhtunkhwa',
-    message:
-      'Our priority is to make youth participation visible, structured and useful for every community in Swat.',
-    image:
-      'https://ik.imagekit.io/DYOSWAT/dyo-swat/home/hero-leaders/dyo-director-dr-noman.png',
-    imageAlt: 'Dr. Noman, Director of the District Youth Affairs Khyber Pakhtunkhwa',
-    imagePosition: 'center 68%',
-  },
-  {
     id: 'haider-ali',
     name: 'Haider Ali',
     title: 'District Youth Office Swat',
@@ -45,6 +34,17 @@ const fallbackLeaders: HeroLeader[] = [
     image:
       'https://ik.imagekit.io/DYOSWAT/dyo-swat/home/hero-leaders/dyo-swat-haider-ali.png',
     imageAlt: 'Haider Ali from the District Youth Office Swat',
+  },
+  {
+    id: 'dr-noman',
+    name: 'Dr. Noman Mujahid',
+    title: 'Director Youth Affairs Khyber Pakhtunkhwa',
+    message:
+      'Our priority is to make youth participation visible, structured and useful for every community in Swat.',
+    image:
+      'https://ik.imagekit.io/DYOSWAT/dyo-swat/home/hero-leaders/dyo-director-dr-noman.png',
+    imageAlt: 'Dr. Noman Mujahid, Director Youth Affairs Khyber Pakhtunkhwa',
+    imagePosition: 'center 68%',
   },
 ]
 
@@ -57,10 +57,10 @@ export default function HeroLeadersCarousel({ leaders: managedLeaders = [] }: { 
         message: leader.message,
         image: leader.portrait?.url || fallbackLeaders[index]?.image || fallbackLeaders[0].image,
         imageAlt: leader.portrait?.altText || `${leader.name}, ${leader.title}`,
-        imagePosition: fallbackLeaders[index]?.imagePosition,
+        imagePosition: leader.portrait?.objectPosition || fallbackLeaders[index]?.imagePosition,
       }))
     : fallbackLeaders
-  const [active, setActive] = useState(1)
+  const [active, setActive] = useState(0)
   const [paused, setPaused] = useState(false)
   const [reducedMotion, setReducedMotion] = useState(false)
 
@@ -81,7 +81,7 @@ export default function HeroLeadersCarousel({ leaders: managedLeaders = [] }: { 
     }, 6000)
 
     return () => window.clearInterval(timer)
-  }, [paused, reducedMotion])
+  }, [leaders.length, paused, reducedMotion])
 
   const move = (direction: -1 | 1) => {
     setActive((current) => (current + direction + leaders.length) % leaders.length)
@@ -95,8 +95,6 @@ export default function HeroLeadersCarousel({ leaders: managedLeaders = [] }: { 
       role="region"
       aria-roledescription="carousel"
       aria-label="Messages from District Youth Office Swat leadership"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)}
       onBlurCapture={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) setPaused(false)

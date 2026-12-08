@@ -77,7 +77,13 @@ function baseRecord(
   return { id, kind, title, publication, order, updatedAt, values }
 }
 
-function opportunityRecord(row: Tables['opportunities']['Row']): AdminContentRecord {
+interface OpportunityApplicationCounts {
+  received: number
+  active: number
+  approved: number
+}
+
+function opportunityRecord(row: Tables['opportunities']['Row'], counts: OpportunityApplicationCounts = { received: 0, active: 0, approved: 0 }): AdminContentRecord {
   const publication: AdminContentPublication = row.status === 'draft'
     ? 'draft'
     : row.status === 'archived' ? 'archived' : 'published'
@@ -95,6 +101,11 @@ function opportunityRecord(row: Tables['opportunities']['Row']): AdminContentRec
     applicationState: row.status === 'open' ? 'Open' : row.status === 'closed' || row.status === 'completed' ? 'Closed' : 'Planned',
     requirements: Array.isArray(row.application_fields) ? row.application_fields.map(String).join('\n') : '',
     coverMediaId: row.cover_media_id ?? '',
+    coverPosition: row.cover_object_position ?? '50% 50%',
+    applicationsReceived: String(counts.received),
+    activeApplications: String(counts.active),
+    approvedApplications: String(counts.approved),
+    remainingSeats: row.total_seats === null ? '' : String(Math.max(0, row.total_seats - counts.active)),
   })
 }
 
@@ -105,6 +116,7 @@ function programRecord(row: Tables['programs']['Row']): AdminContentRecord {
     organizer: 'DYO Swat',
     completionReport: '',
     coverMediaId: row.cover_media_id ?? '',
+    coverPosition: row.cover_object_position ?? '50% 50%',
   })
 }
 
@@ -140,6 +152,7 @@ function eventRecord(row: Tables['events']['Row']): AdminContentRecord {
     report: '',
     gallery: '',
     coverMediaId: row.cover_media_id ?? '',
+    coverPosition: row.cover_object_position ?? '50% 50%',
   })
 }
 
@@ -287,11 +300,6 @@ export function validateAdminContentSave(input: AdminContentSave): void {
       throw new HttpError(400, 'validation_failed', 'Maximum age must be at least the minimum age.')
     }
   }
-  if (input.kind === 'assets' && (input.publication === 'ready' || input.publication === 'published')) {
-    if (!text(input.values, 'alt') || !text(input.values, 'credit')) {
-      throw new HttpError(400, 'validation_failed', 'Alt text and credit are required before media publication.')
-    }
-  }
   if (input.kind === 'assets' && !input.id) requireFields(input, ['fileId', 'filePath', 'url', 'mimeType'])
 }
 
@@ -356,7 +364,21 @@ export const adminContentGateway: AdminContentGateway = {
   async list(kind) {
     const client = getSupabaseServerClient()
     switch (kind) {
-      case 'opportunities': return dbRows(await client.from('opportunities').select('*').order('updated_at', { ascending: false })).map(opportunityRecord)
+      case 'opportunities': {
+        const [opportunities, applications] = await Promise.all([
+          client.from('opportunities').select('*').order('updated_at', { ascending: false }),
+          client.from('applications').select('opportunity_id,status'),
+        ])
+        const counts = new Map<string, OpportunityApplicationCounts>()
+        for (const application of dbRows(applications)) {
+          const current = counts.get(application.opportunity_id) ?? { received: 0, active: 0, approved: 0 }
+          current.received += 1
+          if (application.status !== 'rejected' && application.status !== 'archived') current.active += 1
+          if (application.status === 'approved') current.approved += 1
+          counts.set(application.opportunity_id, current)
+        }
+        return dbRows(opportunities).map(row => opportunityRecord(row, counts.get(row.id)))
+      }
       case 'programs': return dbRows(await client.from('programs').select('*').order('updated_at', { ascending: false })).map(programRecord)
       case 'batches': return dbRows(await client.from('program_batches').select('*').order('updated_at', { ascending: false })).map(batchRecord)
       case 'events': return dbRows(await client.from('events').select('*').order('updated_at', { ascending: false })).map(eventRecord)
@@ -422,6 +444,7 @@ export const adminContentGateway: AdminContentGateway = {
           minimum_age: integer(values, 'minAge'), maximum_age: integer(values, 'maxAge'), location: optional(values, 'location'),
           total_seats: integer(values, 'seats'), application_deadline: optional(values, 'deadline'), status,
           cover_media_id: optional(values, 'coverMediaId'),
+          cover_object_position: text(values, 'coverPosition') || '50% 50%',
           application_fields: text(values, 'requirements') ? text(values, 'requirements').split(/\r?\n/).filter(Boolean) : [],
           published_at: status === 'open' || status === 'closed' ? new Date().toISOString() : null,
           created_by: context.admin.userId, updated_by: context.admin.userId,
@@ -437,6 +460,7 @@ export const adminContentGateway: AdminContentGateway = {
           slug: slugify(input.title), title: input.title, summary: text(values, 'description').slice(0, 500),
           description: text(values, 'description'), category: text(values, 'category'),
           cover_media_id: optional(values, 'coverMediaId'),
+          cover_object_position: text(values, 'coverPosition') || '50% 50%',
           publication_status: publicationToDatabase(input.publication), published_at: publishedAt(input.publication),
           created_by: context.admin.userId, updated_by: context.admin.userId,
         }
@@ -470,6 +494,7 @@ export const adminContentGateway: AdminContentGateway = {
           venue: optional(values, 'venue'), map_url: optional(values, 'map'), capacity: integer(values, 'capacity'),
           registration_enabled: text(values, 'registration') === 'Open', attendance_count: integer(values, 'attendance'),
           cover_media_id: optional(values, 'coverMediaId'),
+          cover_object_position: text(values, 'coverPosition') || '50% 50%',
           publication_status: publicationToDatabase(input.publication), published_at: publishedAt(input.publication),
           created_by: context.admin.userId, updated_by: context.admin.userId,
         }

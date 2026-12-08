@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Check, Images, Search, X } from 'lucide-react'
+import { Check, Images, Search, Upload, X } from 'lucide-react'
 import './AdminMediaPicker.css'
 
 export interface AdminMediaPickerAsset {
@@ -7,6 +7,13 @@ export interface AdminMediaPickerAsset {
   title: string
   url: string
   updatedAt?: string
+}
+
+export interface AdminMediaUploadInput {
+  file: File
+  title: string
+  altText: string
+  credit: string
 }
 
 interface AdminMediaPickerProps {
@@ -17,6 +24,15 @@ interface AdminMediaPickerProps {
   onSelectionChange: (ids: string[]) => void
   multiple?: boolean
   recentLimit?: number
+  positionName?: string
+  positionValue?: string
+  onPositionChange?: (value: string) => void
+  onUpload?: (input: AdminMediaUploadInput, onProgress: (percentage: number) => void) => Promise<AdminMediaPickerAsset>
+}
+
+function parsePosition(value = '50% 50%'): [number, number] {
+  const values = value.match(/\d+/g)?.map(Number) ?? []
+  return [Math.min(100, Math.max(0, values[0] ?? 50)), Math.min(100, Math.max(0, values[1] ?? 50))]
 }
 
 function newestFirst(first: AdminMediaPickerAsset, second: AdminMediaPickerAsset): number {
@@ -33,10 +49,24 @@ export default function AdminMediaPicker({
   onSelectionChange,
   multiple = false,
   recentLimit = 6,
+  positionName,
+  positionValue = '50% 50%',
+  onPositionChange,
+  onUpload,
 }: AdminMediaPickerProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
+  const [showUpload, setShowUpload] = useState(false)
+  const [uploading, setUploading] = useState(false)
+  const [uploadProgress, setUploadProgress] = useState<number | null>(null)
+  const [uploadError, setUploadError] = useState('')
+  const [uploadDone, setUploadDone] = useState(false)
+  const [uploadFile, setUploadFile] = useState<File | null>(null)
+  const [uploadTitle, setUploadTitle] = useState('')
+  const [uploadAlt, setUploadAlt] = useState('')
+  const [uploadCredit, setUploadCredit] = useState('')
+  const uploadFileRef = useRef<HTMLInputElement>(null)
   const sorted = useMemo(() => [...assets].sort(newestFirst), [assets])
   const recent = sorted.slice(0, recentLimit)
   const normalizedQuery = query.trim().toLowerCase()
@@ -44,6 +74,61 @@ export default function AdminMediaPicker({
     ? sorted.filter(asset => asset.title.toLowerCase().includes(normalizedQuery))
     : sorted
   const selected = selectedIds.map(id => assets.find(asset => asset.id === id)).filter((asset): asset is AdminMediaPickerAsset => Boolean(asset))
+  const [positionX, positionY] = parsePosition(positionValue)
+  const changePosition = (x: number, y: number) => onPositionChange?.(`${x}% ${y}%`)
+
+  async function upload() {
+    if (!onUpload || uploading) return
+    if (!uploadFile?.size || !uploadTitle.trim()) {
+      setUploadError('Choose an image and enter its saved name.')
+      setUploadDone(false)
+      return
+    }
+    setUploading(true)
+    setUploadError('')
+    setUploadDone(false)
+    setUploadProgress(0)
+    try {
+      const asset = await onUpload({
+        file: uploadFile,
+        title: uploadTitle.trim(),
+        altText: uploadAlt.trim(),
+        credit: uploadCredit.trim(),
+      }, setUploadProgress)
+      onSelectionChange([asset.id])
+      setUploadProgress(100)
+      setUploadDone(true)
+      setUploadFile(null)
+      setUploadTitle('')
+      setUploadAlt('')
+      setUploadCredit('')
+      if (uploadFileRef.current) uploadFileRef.current.value = ''
+    } catch (error) {
+      setUploadError(error instanceof Error ? error.message : 'The image could not be uploaded.')
+      setUploadProgress(null)
+    } finally {
+      setUploading(false)
+    }
+  }
+
+  function closeUpload() {
+    if (uploading) return
+    setShowUpload(false)
+    setUploadError('')
+    setUploadDone(false)
+    setUploadProgress(null)
+  }
+
+  function toggleUpload() {
+    if (showUpload) {
+      closeUpload()
+      return
+    }
+    setUploadError('')
+    setUploadDone(false)
+    setUploadProgress(null)
+    setShowUpload(true)
+  }
 
   useEffect(() => {
     const dialog = dialogRef.current
@@ -64,20 +149,48 @@ export default function AdminMediaPicker({
 
   return <section className="admin-media-picker" aria-label={label}>
     <input type="hidden" name={name} value={selectedIds[0] ?? ''} />
+    {positionName ? <input type="hidden" name={positionName} value={positionValue} /> : null}
     {multiple && selectedIds.slice(1).map(id => <input key={id} type="hidden" name={name} value={id} />)}
 
     <div className="admin-media-picker__heading">
       <div><strong>{label}</strong><small>{multiple ? 'Select one or more published images.' : 'Select one published image.'}</small></div>
-      <button type="button" onClick={() => setOpen(true)}><Images size={16} />Browse all media</button>
+      <div><button type="button" onClick={() => setOpen(true)}><Images size={16} />Browse all media</button>{onUpload ? <button type="button" onClick={toggleUpload}><Upload size={16} />{showUpload ? 'Close upload' : 'Upload new'}</button> : null}</div>
     </div>
+
+    {showUpload && onUpload ? <div className="admin-media-picker__upload">
+      <label>Image file<input ref={uploadFileRef} type="file" accept="image/*" onChange={event => setUploadFile(event.target.files?.[0] ?? null)} /></label>
+      <label>Saved image name<input value={uploadTitle} onChange={event => setUploadTitle(event.target.value)} /></label>
+      <label>Alt text <small>Optional</small><input value={uploadAlt} onChange={event => setUploadAlt(event.target.value)} /></label>
+      <label>Credit <small>Optional</small><input value={uploadCredit} onChange={event => setUploadCredit(event.target.value)} /></label>
+      {uploadProgress !== null ? <div className="admin-media-picker__progress" role="status" aria-live="polite">
+        <span><strong>{uploadDone ? 'Upload complete' : 'Uploading image'}</strong><b>{uploadProgress}%</b></span>
+        <progress max="100" value={uploadProgress}>{uploadProgress}%</progress>
+      </div> : null}
+      {uploadDone ? <p className="admin-media-picker__upload-success" role="status">Done — the image is saved in Media Assets and selected below.</p> : null}
+      {uploadError ? <p className="admin-media-picker__upload-error" role="alert">Error — {uploadError}</p> : null}
+      <div><button type="button" onClick={closeUpload} disabled={uploading}>{uploadDone ? 'Close upload' : 'Cancel'}</button><button type="button" onClick={() => void upload()} disabled={uploading}>{uploading ? 'Uploading…' : 'Upload and select image'}</button></div>
+    </div> : null}
 
     {selected.length ? <div className="admin-media-picker__selected" aria-label="Selected media">
       {selected.map(asset => <article key={asset.id}>
-        <img src={asset.url} alt="" loading="lazy" />
+        <img src={asset.url} alt="" loading="lazy" style={{ objectPosition: positionValue }} />
         <span><strong>{asset.title}</strong><small>Selected</small></span>
         <button type="button" aria-label={`Remove ${asset.title}`} onClick={() => onSelectionChange(selectedIds.filter(id => id !== asset.id))}><X size={16} /></button>
       </article>)}
     </div> : <div className="admin-media-picker__empty"><Images size={20} /><span>No image selected</span></div>}
+
+    {selected.length && positionName && onPositionChange ? <div className="admin-media-picker__position">
+      <div className="admin-media-picker__position-preview">
+        <img src={selected[0].url} alt={`Crop preview for ${selected[0].title}`} style={{ objectPosition: positionValue }} />
+        <span>Live website preview</span>
+      </div>
+      <div className="admin-media-picker__position-controls">
+        <div><strong>Adjust visible image area</strong><small>Move the focus until faces and important details remain inside the preview.</small></div>
+        <label>Horizontal <span>{positionX}%</span><input type="range" min="0" max="100" value={positionX} onChange={event => changePosition(Number(event.target.value), positionY)} /></label>
+        <label>Vertical <span>{positionY}%</span><input type="range" min="0" max="100" value={positionY} onChange={event => changePosition(positionX, Number(event.target.value))} /></label>
+        <button className="admin-media-picker__position-reset" type="button" onClick={() => changePosition(50, 50)}>Center image</button>
+      </div>
+    </div> : null}
 
     {recent.length ? <div className="admin-media-picker__recent">
       <span>Newest media</span>

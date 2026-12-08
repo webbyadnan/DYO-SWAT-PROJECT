@@ -48,6 +48,7 @@ import {
 } from './operationsTypes'
 import '../reviews/ReviewPages.css'
 import './OperationsPages.css'
+import AdminEmailComposer from '../components/AdminEmailComposer'
 
 type DetailLoadState = 'loading' | 'ready' | 'not-found' | 'error' | 'permission-denied'
 
@@ -182,6 +183,7 @@ export default function OperationDetailPage({ kind, recordId }: DetailProps) {
   const [responseChoice, setResponseChoice] = useState<ResponseStatus>('not_started')
   const [saveMessage, setSaveMessage] = useState('')
   const [actionError, setActionError] = useState('')
+  const [emailOpen, setEmailOpen] = useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -427,7 +429,7 @@ export default function OperationDetailPage({ kind, recordId }: DetailProps) {
                   <div><dt><CalendarClock size={13} aria-hidden="true" />Channel</dt><dd>{record.channel.replaceAll('_', ' ')}</dd></div>
                   <div className="ops-detail-facts__wide ops-contact-actions"><dt>Contact requester</dt><dd><span>
                     {record.phone ? <a className="ops-button ops-button--secondary" href={`tel:${record.phone.replace(/\s+/g, '')}`}><Phone size={15} aria-hidden="true" />Call requester</a> : null}
-                    {record.email ? <a className="ops-button ops-button--primary" href={`mailto:${record.email}?subject=${encodeURIComponent(`DYO Swat request ${record.reference}`)}`}><Mail size={15} aria-hidden="true" />Send email</a> : null}
+                    {record.email ? <button className="ops-button ops-button--primary" type="button" onClick={() => setEmailOpen(true)}><Mail size={15} aria-hidden="true" />Send email</button> : null}
                     {!record.phone && !record.email ? 'Contact details are unavailable for this record.' : null}
                   </span></dd></div>
                 </dl>
@@ -603,6 +605,8 @@ export default function OperationDetailPage({ kind, recordId }: DetailProps) {
         onClose={() => setConfirmAction(null)}
         onConfirm={() => { if (confirmAction) void runAction(confirmAction) }}
       />
+
+      {record?.email ? <AdminEmailComposer open={emailOpen} recipientEmail={record.email} recipientName={record.requesterName} referenceNumber={record.reference} relatedKind={record.kind} relatedId={record.id} onClose={() => setEmailOpen(false)} onSent={() => setSaveMessage('Email sent to the requester.')} /> : null}
 
       {record ? <p className="ops-note"><Info size={13} aria-hidden="true" /> Priority: {record.priority}.</p> : null}
     </main>

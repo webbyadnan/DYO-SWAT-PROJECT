@@ -24,7 +24,9 @@ export default function AdminRecordModal({ title, children, onClose }: AdminReco
         event.preventDefault()
         onClose()
       }}
-      onClose={onClose}
+      onClose={(event) => {
+        if (event.target === event.currentTarget) onClose()
+      }}
     >
       <button className="ops-record-modal__close" type="button" aria-label="Close record" onClick={onClose}>
         <X size={20} aria-hidden="true" />

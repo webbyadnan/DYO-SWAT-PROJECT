@@ -5,11 +5,13 @@ import {
   ChevronDown,
   ChevronRight,
   Clock3,
+  Download,
   FilterX,
   History,
   RefreshCw,
   Search,
   ShieldCheck,
+  Printer,
 } from 'lucide-react'
 import { ListPagination } from '../reviews/ReviewParts'
 import {
@@ -52,6 +54,7 @@ export default function LogsPage({ view }: { view: LogView }) {
   const [actorOptions, setActorOptions] = useState<string[]>([])
   const [reloadToken, setReloadToken] = useState(0)
   const [expandedId, setExpandedId] = useState<string | null>(null)
+  const [selectedIds, setSelectedIds] = useState<string[]>([])
   const hasFilters = searchInput.trim().length > 0 || entityType !== 'all' || actor !== 'all' || outcome !== 'all' || dateFrom.length > 0 || dateTo.length > 0
   const rowCount = view === 'audit-log' ? auditEntries.length : historyEntries.length
 
@@ -65,6 +68,7 @@ export default function LogsPage({ view }: { view: LogView }) {
     setDateTo('')
     setPage(1)
     setExpandedId(null)
+    setSelectedIds([])
   }, [view])
 
   useEffect(() => {
@@ -154,6 +158,63 @@ export default function LogsPage({ view }: { view: LogView }) {
     setDateTo('')
     setPage(1)
     setExpandedId(null)
+    setSelectedIds([])
+  }
+
+  const visibleEntries = view === 'audit-log' ? auditEntries : historyEntries
+  const exportEntries = selectedIds.length
+    ? visibleEntries.filter(entry => selectedIds.includes(entry.id))
+    : visibleEntries
+  const allVisibleSelected = visibleEntries.length > 0 && visibleEntries.every(entry => selectedIds.includes(entry.id))
+
+  const toggleSelected = (id: string) => {
+    setSelectedIds(current => current.includes(id) ? current.filter(item => item !== id) : [...current, id])
+  }
+
+  const toggleAllVisible = () => {
+    setSelectedIds(current => allVisibleSelected
+      ? current.filter(id => !visibleEntries.some(entry => entry.id === id))
+      : Array.from(new Set([...current, ...visibleEntries.map(entry => entry.id)])))
+  }
+
+  const csvValue = (value: string) => `"${value.replaceAll('"', '""')}"`
+
+  const downloadCsv = () => {
+    if (!exportEntries.length) return
+    const rows = exportEntries.map(entry => view === 'audit-log' && 'action' in entry
+      ? [entry.at, entry.administrator, entry.action, entry.entityType, entry.entityReference, entry.outcome, entry.requestId, entry.detail]
+      : 'toStatus' in entry
+        ? [entry.at, entry.actor, entry.entityType, entry.entityReference, entry.fromStatus, entry.toStatus, entry.requestId, entry.note ?? '']
+        : [])
+    const headers = view === 'audit-log'
+      ? ['Timestamp', 'Administrator', 'Action', 'Entity type', 'Reference', 'Outcome', 'Request', 'Detail']
+      : ['Timestamp', 'Actor', 'Entity type', 'Reference', 'From status', 'To status', 'Request', 'Note']
+    const blob = new Blob([[headers, ...rows].map(row => row.map(value => csvValue(String(value))).join(',')).join('\n')], { type: 'text/csv;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `dyo-${view}-${new Date().toISOString().slice(0, 10)}.csv`
+    link.click()
+    URL.revokeObjectURL(url)
+  }
+
+  const printEntries = () => {
+    if (!exportEntries.length) return
+    const report = window.open('', '_blank')
+    if (!report) return
+    const rows = exportEntries.map(entry => {
+      const values = view === 'audit-log' && 'action' in entry
+        ? [entry.at, entry.administrator, entry.action, entry.entityType, entry.entityReference, entry.outcome, entry.requestId]
+        : 'toStatus' in entry
+          ? [entry.at, entry.actor, entry.entityType, entry.entityReference, `${entry.fromStatus} → ${entry.toStatus}`, entry.requestId]
+          : []
+      return `<tr>${values.map(value => `<td>${String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')}</td>`).join('')}</tr>`
+    }).join('')
+    const headers = view === 'audit-log'
+      ? ['Timestamp', 'Administrator', 'Action', 'Entity', 'Reference', 'Outcome', 'Request']
+      : ['Timestamp', 'Actor', 'Entity', 'Reference', 'Transition', 'Request']
+    report.document.write(`<title>DYO ${config.title}</title><style>body{font:13px Arial;padding:28px;color:#172522}h1{font-size:22px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #cfd8d5;padding:8px;text-align:left;vertical-align:top}th{background:#edf5f3}@media print{button{display:none}}</style><h1>DYO Swat — ${config.title}</h1><p>Generated ${new Date().toLocaleString()}</p><table><thead><tr>${headers.map(header => `<th>${header}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table><script>window.onload=()=>window.print()<\/script>`)
+    report.document.close()
   }
 
   return (
@@ -165,6 +226,12 @@ export default function LogsPage({ view }: { view: LogView }) {
           <p>{config.description}</p>
         </div>
         <div className="ops-actions">
+          <button className="ops-button ops-button--secondary" type="button" onClick={downloadCsv} disabled={!exportEntries.length}>
+            <Download size={15} aria-hidden="true" />Export CSV
+          </button>
+          <button className="ops-button ops-button--secondary" type="button" onClick={printEntries} disabled={!exportEntries.length}>
+            <Printer size={15} aria-hidden="true" />Print / save PDF
+          </button>
           <button className="ops-button ops-button--secondary" type="button" onClick={refresh}>
             <RefreshCw size={15} aria-hidden="true" />
             Refresh
@@ -283,6 +350,7 @@ export default function LogsPage({ view }: { view: LogView }) {
               <table className="ops-table ops-review-table ops-operations-table ops-log-table">
                 <thead>
                   <tr>
+                    <th><input type="checkbox" aria-label="Select all visible status entries" checked={allVisibleSelected} onChange={toggleAllVisible} /></th>
                     <th>Timestamp</th>
                     <th>Entity</th>
                     <th>Reference</th>
@@ -298,6 +366,8 @@ export default function LogsPage({ view }: { view: LogView }) {
                       key={entry.id}
                       entry={entry}
                       expanded={expandedId === entry.id}
+                      selected={selectedIds.includes(entry.id)}
+                      onSelect={() => toggleSelected(entry.id)}
                       onToggle={() => setExpandedId(expandedId === entry.id ? null : entry.id)}
                     />
                   ))}
@@ -320,6 +390,7 @@ export default function LogsPage({ view }: { view: LogView }) {
               <table className="ops-table ops-review-table ops-operations-table ops-log-table">
                 <thead>
                   <tr>
+                    <th><input type="checkbox" aria-label="Select all visible audit entries" checked={allVisibleSelected} onChange={toggleAllVisible} /></th>
                     <th>Timestamp</th>
                     <th>Administrator</th>
                     <th>Action</th>
@@ -335,6 +406,8 @@ export default function LogsPage({ view }: { view: LogView }) {
                       key={entry.id}
                       entry={entry}
                       expanded={expandedId === entry.id}
+                      selected={selectedIds.includes(entry.id)}
+                      onSelect={() => toggleSelected(entry.id)}
                       onToggle={() => setExpandedId(expandedId === entry.id ? null : entry.id)}
                     />
                   ))}
@@ -378,15 +451,20 @@ function LogToggle({ expanded, onToggle }: { expanded: boolean; onToggle: () => 
 function HistoryLogRow({
   entry,
   expanded,
+  selected,
+  onSelect,
   onToggle,
 }: {
   entry: StatusHistoryLogEntry
   expanded: boolean
+  selected: boolean
+  onSelect: () => void
   onToggle: () => void
 }) {
   return (
     <>
       <tr>
+        <td><input type="checkbox" aria-label={`Select ${entry.entityReference}`} checked={selected} onChange={onSelect} /></td>
         <td data-label="Timestamp">
           <span className="ops-muted"><Clock3 size={14} aria-hidden="true" />{formatDateTime(entry.at)}</span>
         </td>
@@ -401,7 +479,7 @@ function HistoryLogRow({
       </tr>
       {expanded ? (
         <tr className="ops-log-detail-row">
-          <td colSpan={7}>
+          <td colSpan={8}>
             <div className="ops-log-detail">
               <History size={15} aria-hidden="true" />
               <div>
@@ -420,10 +498,14 @@ function HistoryLogRow({
 function AuditLogRow({
   entry,
   expanded,
+  selected,
+  onSelect,
   onToggle,
 }: {
   entry: AuditLogEntry
   expanded: boolean
+  selected: boolean
+  onSelect: () => void
   onToggle: () => void
 }) {
   const OutcomeIcon = entry.outcome === 'success' ? CheckCircle2 : entry.outcome === 'denied' ? ShieldCheck : AlertTriangle
@@ -431,6 +513,7 @@ function AuditLogRow({
   return (
     <>
       <tr>
+        <td><input type="checkbox" aria-label={`Select ${entry.entityReference}`} checked={selected} onChange={onSelect} /></td>
         <td data-label="Timestamp">
           <span className="ops-muted"><Clock3 size={14} aria-hidden="true" />{formatDateTime(entry.at)}</span>
         </td>
@@ -454,7 +537,7 @@ function AuditLogRow({
       </tr>
       {expanded ? (
         <tr className="ops-log-detail-row">
-          <td colSpan={7}>
+          <td colSpan={8}>
             <div className="ops-log-detail">
               <ShieldCheck size={15} aria-hidden="true" />
               <div>
@@ -468,9 +551,9 @@ function AuditLogRow({
                     ))}
                   </ul>
                 ) : (
-                  <p>No field values were changed.</p>
+                  <p>This action did not change a tracked workflow field.</p>
                 )}
-                <small>Masked address {entry.ipMasked} · Request {entry.requestId}</small>
+                <small>{entry.ipMasked !== 'Not stored' ? `Masked address ${entry.ipMasked} · ` : ''}Request {entry.requestId}</small>
               </div>
             </div>
           </td>

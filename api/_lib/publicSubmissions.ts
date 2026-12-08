@@ -131,7 +131,7 @@ export const publicSubmissionGateway: PublicSubmissionGateway = {
     const client = getSupabaseServerClient()
     const { data: opportunity, error: opportunityError } = await client
       .from('opportunities')
-      .select('id,status,application_opens_at,application_deadline,published_at')
+      .select('id,status,application_opens_at,application_deadline,published_at,total_seats')
       .eq('slug', input.opportunitySlug)
       .maybeSingle()
 
@@ -145,6 +145,15 @@ export const publicSubmissionGateway: PublicSubmissionGateway = {
       || (opportunity.application_deadline !== null && Date.parse(opportunity.application_deadline) < now)
 
     if (outsideWindow) throw new SubmissionGatewayError('opportunity_unavailable')
+
+    if (opportunity.total_seats !== null) {
+      const { count, error: countError } = await client.from('applications')
+        .select('id', { count: 'exact', head: true })
+        .eq('opportunity_id', opportunity.id)
+        .not('status', 'in', '(rejected,archived)')
+      if (countError) throwDatabaseFailure(countError)
+      if ((count ?? 0) >= opportunity.total_seats) throw new SubmissionGatewayError('opportunity_unavailable')
+    }
 
     for (const document of input.documents) {
       const [folder, sessionId, fileName] = document.storagePath.split('/')

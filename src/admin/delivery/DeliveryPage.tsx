@@ -21,6 +21,8 @@ type WorkspaceData = {
 }
 type LoadState = { status: 'loading' | 'error' } | { status: 'ready'; data: WorkspaceData }
 
+const opportunityCategories = ['Courses and training', 'Scholarships', 'Entrepreneurship', 'Internships and jobs', 'Competitions', 'Volunteer opportunities', 'Grants and loans', 'Talent programs']
+
 function Status({ publication }: { publication: Publication }) {
   return <span className="ops-status delivery-status" data-status={publication}>{publicationLabels[publication]}</span>
 }
@@ -94,12 +96,16 @@ function RecordList({ kind, data, root, modal, onOpen, onEdit }: {
       </select></label>
     </div>
     {records.length ? <div className="ops-table-wrap"><table className="ops-table">
-      <thead><tr><th scope="col">Title</th><th scope="col">{filterLabel[kind]}</th><th scope="col">Publication</th><th scope="col">Actions</th></tr></thead>
+      <thead><tr><th scope="col">Title</th><th scope="col">{filterLabel[kind]}</th>{kind === 'opportunities' ? <><th scope="col">Applicants</th><th scope="col">Seats</th></> : null}<th scope="col">Publication</th><th scope="col">Actions</th></tr></thead>
       <tbody>{records.map(record => <tr key={record.id}>
         <td data-label="Title">{modal
           ? <button className="delivery-record-link" type="button" onClick={() => onOpen?.(record)}>{record.title}</button>
           : <Link to={`${root}/${record.id}`}>{record.title}</Link>}</td>
         <td data-label={filterLabel[kind]}>{(kind === 'batches' ? programName(record.fields[key] ?? '') : record.fields[key]) || '—'}</td>
+        {kind === 'opportunities' ? <>
+          <td data-label="Applicants"><strong>{record.fields.applicationsReceived ?? '0'}</strong> received</td>
+          <td data-label="Seats"><span className="delivery-capacity-badge">{record.fields.seats ? `${record.fields.activeApplications ?? '0'} / ${record.fields.seats}` : 'Unlimited'}</span></td>
+        </> : null}
         <td data-label="Publication"><Status publication={record.publication} /></td>
         <td data-label="Actions">{modal
           ? <button className="delivery-record-link" type="button" aria-label={`Edit ${record.title}`} onClick={() => onEdit?.(record)}>Edit</button>
@@ -139,10 +145,12 @@ const editorStepCopy = {
   ],
 } as const
 
-function MediaPicker({ assets, selectedId, onChange, onCreated }: {
+function MediaPicker({ assets, selectedId, position, onChange, onPositionChange, onCreated }: {
   assets: DeliveryAsset[]
   selectedId: string
+  position: string
   onChange: (id: string) => void
+  onPositionChange: (value: string) => void
   onCreated: (asset: DeliveryAsset) => void
 }) {
   const [showUpload, setShowUpload] = useState(false)
@@ -164,8 +172,8 @@ function MediaPicker({ assets, selectedId, onChange, onCreated }: {
       setError('Choose an image smaller than 15 MB.')
       return
     }
-    if (!title.trim() || !alt.trim() || !credit.trim()) {
-      setError('Add the image name, alt text and credit before uploading.')
+    if (!title.trim()) {
+      setError('Add the image name before uploading.')
       return
     }
     setUploading(true)
@@ -205,13 +213,13 @@ function MediaPicker({ assets, selectedId, onChange, onCreated }: {
     {showUpload && <div className="delivery-inline-upload">
       <label>Image file<input type="file" accept="image/*" required onChange={event => setFile(event.target.files?.[0] ?? null)} /></label>
       <label>Image name<input value={title} onChange={event => setTitle(event.target.value)} placeholder="Example: Digital skills session" required /></label>
-      <label>Alt text<input value={alt} onChange={event => setAlt(event.target.value)} placeholder="Describe what is visible" required /></label>
-      <label>Credit<input value={credit} onChange={event => setCredit(event.target.value)} required /></label>
+      <label>Alt text (optional)<input value={alt} onChange={event => setAlt(event.target.value)} placeholder="Describe what is visible" /></label>
+      <label>Credit (optional)<input value={credit} onChange={event => setCredit(event.target.value)} /></label>
       {error && <p className="delivery-error" role="alert">{error}</p>}
       {progress !== null && <div className="delivery-upload-progress" role="status"><span style={{ width: `${progress}%` }} /><strong>{progress}% uploaded</strong></div>}
       <button className="ops-button ops-button--primary" type="button" disabled={uploading} onClick={() => void upload()}>{uploading ? 'Uploading…' : 'Upload and use image'}</button>
     </div>}
-    <AdminMediaPicker assets={assets} label="Public card cover image" name="coverMediaId" selectedIds={selectedId ? [selectedId] : []} onSelectionChange={ids => onChange(ids[0] ?? '')} />
+    <AdminMediaPicker assets={assets} label="Public card cover image" name="coverMediaId" selectedIds={selectedId ? [selectedId] : []} onSelectionChange={ids => onChange(ids[0] ?? '')} positionName="coverPosition" positionValue={position} onPositionChange={onPositionChange} />
   </section>
 }
 
@@ -254,6 +262,7 @@ function Editor({ kind, record, data, root, onSave, onCancel, onAssetCreated }: 
   const [failed, setFailed] = useState(false)
   const [step, setStep] = useState(0)
   const [selectedAssetId, setSelectedAssetId] = useState(record?.fields.coverMediaId ?? '')
+  const [coverPosition, setCoverPosition] = useState(record?.fields.coverPosition ?? '50% 50%')
   const [previewValues, setPreviewValues] = useState<Record<string, string>>({
     title: record?.title ?? '', description: record?.description ?? '', ...record?.fields,
   })
@@ -274,7 +283,7 @@ function Editor({ kind, record, data, root, onSave, onCancel, onAssetCreated }: 
       title: read('title'),
       description: read('description'),
       publication: read('publication') as Publication,
-      fields: Object.fromEntries(config.fields.map(field => [field.name, read(field.name)])),
+      fields: { ...Object.fromEntries(config.fields.map(field => [field.name, read(field.name)])), coverPosition },
     }
     const problems = validate(kind, next, data.programs)
     setErrors(problems)
@@ -328,7 +337,9 @@ function Editor({ kind, record, data, root, onSave, onCancel, onAssetCreated }: 
       return isStepped ? <MediaPicker
         assets={data.assets}
         selectedId={selectedAssetId}
+        position={coverPosition}
         onChange={onChange}
+        onPositionChange={setCoverPosition}
         onCreated={asset => onAssetCreated?.(asset)}
       /> : <AdminMediaPicker
         assets={data.assets}
@@ -336,7 +347,19 @@ function Editor({ kind, record, data, root, onSave, onCancel, onAssetCreated }: 
         name={field.name}
         selectedIds={selectedAssetId ? [selectedAssetId] : []}
         onSelectionChange={ids => onChange(ids[0] ?? '')}
+        positionName="coverPosition"
+        positionValue={coverPosition}
+        onPositionChange={setCoverPosition}
       />
+    }
+    if (kind === 'opportunities' && field.name === 'category') {
+      const categoryOptions = [...new Set([...opportunityCategories, ...data.records.map(item => item.fields.category ?? '').filter(Boolean)])]
+      return <div key={field.name}>
+        <label>{field.label}<input {...props} list="opportunity-category-options" placeholder="Choose or type a category" /></label>
+        <datalist id="opportunity-category-options">{categoryOptions.map(option => <option key={option} value={option} />)}</datalist>
+        <small className="delivery-field-hint">Choose a common category or type a new one. New categories become available after saving.</small>
+        {issue(field.name)}
+      </div>
     }
     return <div key={field.name} className={field.type === 'textarea' ? 'delivery-wide' : undefined}>
       <label>{field.label}
@@ -374,7 +397,7 @@ function Editor({ kind, record, data, root, onSave, onCancel, onAssetCreated }: 
     {isStepped && step === 2 && <section className="delivery-public-preview" aria-label="Public card preview">
       <div className="delivery-public-preview__label"><ImagePlus size={16} /><span><strong>Public card preview</strong><small>Preview of how this record may appear to visitors.</small></span></div>
       <article>
-        {previewAsset ? <img src={previewAsset.url} alt="" /> : <div className="delivery-public-preview__empty"><ImagePlus size={26} /><span>Choose or upload a cover image</span></div>}
+        {previewAsset ? <img src={previewAsset.url} alt="" style={{ objectPosition: coverPosition }} /> : <div className="delivery-public-preview__empty"><ImagePlus size={26} /><span>Choose or upload a cover image</span></div>}
         <div><span>{kind === 'opportunities' ? previewValues.category || 'Opportunity' : previewValues.registration || 'Event'}</span><h3>{previewTitle}</h3><p>{previewDescription}</p><small>{kind === 'opportunities' ? previewValues.location || 'District Swat' : previewValues.venue || 'Venue to be confirmed'}</small></div>
       </article>
     </section>}

@@ -134,6 +134,15 @@
   font-size: .72rem;
 }
 .editorial-media-card__actions { align-items: center !important; flex-wrap: wrap; }
+.editorial-album-picker { display: grid; gap: .65rem; }
+.editorial-album-picker__head { display: flex; align-items: center; justify-content: space-between; gap: .8rem; }
+.editorial-album-picker__head input { max-width: 260px; min-height: 38px; }
+.editorial-album-picker__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: .65rem; max-height: 265px; overflow-y: auto; padding: 2px 4px 6px 2px; scrollbar-gutter: stable; }
+.editorial-album-picker__grid button { display: grid; min-width: 0; overflow: hidden; border: 2px solid transparent; border-radius: .65rem; background: #f1f4f3; padding: 0; color: #283733; text-align: left; cursor: pointer; }
+.editorial-album-picker__grid button:hover { border-color: #93bdb7; }
+.editorial-album-picker__grid button[data-selected] { border-color: #08756d; box-shadow: 0 0 0 2px rgb(8 117 109 / 12%); }
+.editorial-album-picker__grid img, .editorial-album-picker__empty { display: grid; width: 100%; aspect-ratio: 16 / 10; place-items: center; object-fit: contain; background: #e8eeec; color: #71807b; font-size: .65rem; }
+.editorial-album-picker__grid strong { overflow: hidden; padding: .55rem .65rem; font-size: .68rem; text-overflow: ellipsis; white-space: nowrap; }
 
 .settings-workspace-heading {
   display: flex;
@@ -159,9 +168,26 @@
 .settings-side-nav strong { color: #1f2c29; font-size: .84rem; }
 .settings-side-nav small { color: #73817d; font-size: .67rem; line-height: 1.4; }
 .settings-workspace__content { min-width: 0; }
+.settings-landing { display: grid; gap: 1rem; min-height: 420px; align-content: start; border: 1px solid #dce3e1; border-radius: .9rem; background: #fff; padding: clamp(1.1rem, 3vw, 1.65rem); box-shadow: 0 9px 25px rgb(31 48 44 / 6%); }
+.settings-landing > div:first-child { display: grid; gap: .3rem; }
+.settings-landing > div:first-child span { color: #087d79; font-size: .67rem; font-weight: 850; letter-spacing: .09em; text-transform: uppercase; }
+.settings-landing h2, .settings-landing p { margin: 0; }
+.settings-landing h2 { font-size: 1.25rem; }
+.settings-landing p { color: #6f7c78; font-size: .78rem; }
+.settings-landing__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+.settings-landing__grid a { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: .25rem .7rem; min-height: 112px; align-content: center; border: 1px solid #dce4e1; border-radius: .75rem; background: #fbfcfb; padding: .9rem; color: #263532; text-decoration: none; transition: border-color .18s ease, transform .18s ease, box-shadow .18s ease; }
+.settings-landing__grid a:hover { border-color: #74ada6; transform: translateY(-2px); box-shadow: 0 10px 22px rgb(24 67 62 / 9%); }
+.settings-landing__grid a > span { display: grid; grid-row: 1 / 3; width: 40px; height: 40px; place-items: center; border-radius: .65rem; background: #e5f3f1; color: #08756d; }
+.settings-landing__grid a strong { align-self: end; font-size: .82rem; }
+.settings-landing__grid a small { align-self: start; color: #73817d; font-size: .65rem; line-height: 1.35; }
+.settings-modal-placeholder { min-height: 250px; align-content: center; text-align: center; }
+.settings-modal-placeholder > span { color: #087d79; font-size: .68rem; font-weight: 850; letter-spacing: .08em; text-transform: uppercase; }
+.settings-modal-placeholder h2 { margin: .35rem 0; }
+.settings-modal-placeholder p { max-width: 48ch; margin: 0 auto; color: #71807c; font-size: .78rem; }
 .editorial--settings .editorial-header { margin-bottom: .75rem; }
 .editorial--settings .editorial-header p { margin: .2rem 0 0; color: #71807c; font-size: .78rem; }
 .editorial--settings .editorial-panel > h2 { margin-top: 0; font-size: 1rem; }
+.editorial--settings .editorial-actions { position: sticky; z-index: 4; bottom: 0; margin: 1rem -1rem -1rem; padding: .8rem 1rem; border-top: 1px solid #dfe5e3; background: rgb(255 255 255 / 96%); box-shadow: 0 -10px 24px rgb(25 48 44 / 7%); backdrop-filter: blur(8px); }
 
 .homepage-editor-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .55rem; margin: 1rem 0; }
 .homepage-editor-tabs button { display: grid; gap: .25rem; min-width: 0; padding: .75rem; border: 1px solid #dce4e2; border-radius: .7rem; background: #fff; color: #263532; text-align: left; cursor: pointer; }
@@ -175,6 +201,15 @@
 .homepage-editor-guide p { margin: 0; color: #6f6870; font-size: .76rem; }
 .editorial-fields > [hidden] { display: none !important; }
 
+.editorial-record-modal,
+.editorial-record-modal > .editorial-panel { width: 100%; min-width: 0; box-sizing: border-box; }
+.editorial-record-modal > .editorial-panel { margin: 0; border: 0; border-radius: 0; background: transparent; padding: 0; box-shadow: none; }
+.editorial-record-modal > .editorial-panel > h2 { margin: 0 0 1rem; font-size: 1.05rem; }
+.editorial-record-modal--assets .editorial-fields { grid-template-columns: minmax(220px, 2fr) minmax(110px, .55fr) minmax(155px, .75fr); }
+.editorial-record-modal--assets .editorial-media-preview { max-width: 100%; max-height: 300px; }
+.editorial-record-modal--assets .editorial-media-preview img { object-fit: contain; background: #eef2ef; }
+.editorial-record-modal .editorial-actions { position: sticky; z-index: 2; bottom: -26px; margin: 1rem -25px -26px; border-top: 1px solid #ddd7cc; background: rgb(255 254 249 / 97%); padding: .9rem 25px; box-shadow: 0 -9px 22px rgb(35 42 38 / 7%); }
+
 @media (max-width: 560px) {
   .editorial-grid { grid-template-columns: minmax(0, 1fr); }
   .settings-workspace-heading { align-items: start; flex-direction: column; }
@@ -183,6 +218,9 @@
   .settings-side-nav a { grid-template-columns: 32px minmax(0, 1fr); padding: .7rem; }
   .settings-side-nav__icon { width: 32px; height: 32px; }
   .settings-side-nav small { display: none; }
+  .settings-landing__grid { grid-template-columns: minmax(0, 1fr); }
   .homepage-editor-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .homepage-editor-tabs button small { display: none; }
+  .editorial-record-modal--assets .editorial-fields { grid-template-columns: minmax(0, 1fr); }
+  .editorial-record-modal .editorial-actions { bottom: -26px; }
 }

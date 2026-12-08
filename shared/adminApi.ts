@@ -2,14 +2,50 @@ import { z } from 'zod'
 
 /** Runtime contracts for the protected admin API. All values are safe admin DTOs. */
 
+export const adminAccessRoleSchema = z.enum(['administrator', 'manager', 'content_editor', 'support'])
+export const adminPermissionSchema = z.enum(['dashboard', 'reviews', 'delivery', 'content', 'media', 'requests', 'notifications', 'logs', 'settings', 'staff'])
+
 export const adminSessionSchema = z.object({
   userId: z.string().min(1),
   email: z.string().min(1).nullable(),
   displayName: z.string().min(1),
   role: z.literal('admin'),
+  accessRole: adminAccessRoleSchema.default('administrator'),
+  permissions: z.array(adminPermissionSchema).default(['dashboard', 'reviews', 'delivery', 'content', 'media', 'requests', 'notifications', 'logs', 'settings', 'staff']),
+  mustChangePassword: z.boolean().default(false),
 })
 
 export type AdminSession = z.infer<typeof adminSessionSchema>
+
+export const adminStaffRecordSchema = z.object({
+  userId: z.string().uuid(),
+  email: z.string().email(),
+  displayName: z.string().trim().min(1).max(120),
+  accessRole: adminAccessRoleSchema,
+  permissions: z.array(adminPermissionSchema),
+  isActive: z.boolean(),
+  mustChangePassword: z.boolean(),
+  createdAt: z.string(),
+  lastSignInAt: z.string().nullable(),
+})
+
+export const adminStaffListSchema = z.object({ items: z.array(adminStaffRecordSchema) })
+export const adminStaffCreateSchema = z.object({
+  email: z.string().email().max(254),
+  displayName: z.string().trim().min(2).max(120),
+  temporaryPassword: z.string().min(12).max(128),
+  accessRole: adminAccessRoleSchema,
+  permissions: z.array(adminPermissionSchema).min(1),
+})
+export const adminStaffUpdateSchema = z.object({
+  displayName: z.string().trim().min(2).max(120),
+  accessRole: adminAccessRoleSchema,
+  permissions: z.array(adminPermissionSchema).min(1),
+  isActive: z.boolean(),
+})
+export type AdminAccessRole = z.infer<typeof adminAccessRoleSchema>
+export type AdminPermission = z.infer<typeof adminPermissionSchema>
+export type AdminStaffRecord = z.infer<typeof adminStaffRecordSchema>
 
 export const adminKindSchema = z.enum([
   'application',
@@ -212,6 +248,19 @@ export const adminAuditLogSchema = z.object({
 export const adminReviewKindSchema = adminReviewRecordSchema.shape.kind
 export const adminOperationKindSchema = adminOperationRecordSchema.shape.kind
 export const adminLogViewSchema = z.enum(['status-history', 'audit-log'])
+
+export const adminReplyBodySchema = z.object({
+  recipientEmail: z.string().email().max(254),
+  recipientName: z.string().trim().min(1).max(120),
+  referenceNumber: z.string().trim().min(1).max(80),
+  subject: z.string().trim().min(3).max(160),
+  message: z.string().trim().min(5).max(5000),
+  relatedKind: adminKindSchema,
+  relatedId: z.string().min(1).max(120),
+})
+
+export const adminReplyResultSchema = z.object({ status: z.literal('sent') })
+export type AdminReplyBody = z.infer<typeof adminReplyBodySchema>
 
 export type AdminLogView = z.infer<typeof adminLogViewSchema>
 

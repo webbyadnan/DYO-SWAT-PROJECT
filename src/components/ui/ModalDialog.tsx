@@ -10,6 +10,7 @@ interface ModalDialogProps {
   lead?: string
   titleId: string
   children: ReactNode
+  size?: 'default' | 'wide'
 }
 
 export default function ModalDialog({
@@ -20,6 +21,7 @@ export default function ModalDialog({
   lead,
   titleId,
   children,
+  size = 'default',
 }: ModalDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const triggerRef = useRef<HTMLElement | null>(null)
@@ -95,7 +97,7 @@ export default function ModalDialog({
   return (
     <dialog
       ref={dialogRef}
-      className="action-modal"
+      className={`action-modal${size === 'wide' ? ' action-modal--wide' : ''}`}
       aria-labelledby={titleId}
     >
       <div className="action-modal__header">

@@ -60,6 +60,10 @@ function settingText(value: Record<string, unknown>, key: string): string {
   return typeof value[key] === 'string' ? value[key].trim() : ''
 }
 
+function withObjectPosition(media: PublicMedia | null, position: string): PublicMedia | null {
+  return media ? { ...media, objectPosition: /^\d{1,3}% \d{1,3}%$/.test(position) ? position : '50% 50%' } : null
+}
+
 type MediaRow = {
   id: string
   url: string
@@ -109,9 +113,9 @@ async function loadMedia(ids: Array<string | null>): Promise<Map<string, PublicM
   return new Map((data ?? []).map((row) => [row.id, publicMedia(row)]))
 }
 
-const opportunityColumns = 'id,slug,title,summary,description,category,organizer,eligibility,gender_requirement,minimum_age,maximum_age,location,total_seats,application_opens_at,application_deadline,status,application_fields,official_source_url,cover_media_id,published_at'
-const programColumns = 'id,slug,title,summary,description,category,featured,cover_media_id,published_at'
-const eventColumns = 'id,slug,title,summary,description,starts_at,ends_at,venue,map_url,capacity,registration_enabled,registration_deadline,attendance_count,audience_count,cover_media_id,published_at'
+const opportunityColumns = 'id,slug,title,summary,description,category,organizer,eligibility,gender_requirement,minimum_age,maximum_age,location,total_seats,application_opens_at,application_deadline,status,application_fields,official_source_url,cover_media_id,cover_object_position,published_at'
+const programColumns = 'id,slug,title,summary,description,category,featured,cover_media_id,cover_object_position,published_at'
+const eventColumns = 'id,slug,title,summary,description,starts_at,ends_at,venue,map_url,capacity,registration_enabled,registration_deadline,attendance_count,audience_count,cover_media_id,cover_object_position,published_at'
 const newsColumns = 'id,slug,title,excerpt,body,category,cover_media_id,published_at'
 
 type OpportunityRow = Awaited<ReturnType<typeof getOpportunityRow>>
@@ -146,14 +150,14 @@ function mapOpportunity(row: NonNullable<OpportunityRow>, media: Map<string, Pub
     status: row.status as PublicOpportunity['status'],
     applicationFields: Array.isArray(row.application_fields) ? row.application_fields : [],
     officialSourceUrl: row.official_source_url,
-    cover: row.cover_media_id ? media.get(row.cover_media_id) ?? null : null,
+    cover: row.cover_media_id ? withObjectPosition(media.get(row.cover_media_id) ?? null, row.cover_object_position) : null,
     publishedAt: row.published_at as string,
   }
 }
 
 function mapProgram(row: {
   id: string; slug: string; title: string; summary: string; description: string; category: string
-  featured: boolean; cover_media_id: string | null; published_at: string | null
+  featured: boolean; cover_media_id: string | null; cover_object_position: string; published_at: string | null
 }, media: Map<string, PublicMedia>): PublicProgram {
   return {
     id: row.id,
@@ -163,7 +167,7 @@ function mapProgram(row: {
     description: row.description,
     category: row.category,
     featured: row.featured,
-    cover: row.cover_media_id ? media.get(row.cover_media_id) ?? null : null,
+    cover: row.cover_media_id ? withObjectPosition(media.get(row.cover_media_id) ?? null, row.cover_object_position) : null,
     publishedAt: row.published_at as string,
   }
 }
@@ -192,7 +196,7 @@ function mapEvent(row: {
   id: string; slug: string; title: string; summary: string; description: string; starts_at: string
   ends_at: string | null; venue: string | null; map_url: string | null; capacity: number | null
   registration_enabled: boolean; registration_deadline: string | null; attendance_count: number | null
-  audience_count: number | null; cover_media_id: string | null; published_at: string | null
+  audience_count: number | null; cover_media_id: string | null; cover_object_position: string; published_at: string | null
 }, media: Map<string, PublicMedia>): PublicEvent {
   return {
     id: row.id,
@@ -209,7 +213,7 @@ function mapEvent(row: {
     registrationDeadline: row.registration_deadline,
     attendanceCount: row.attendance_count,
     audienceCount: row.audience_count,
-    cover: row.cover_media_id ? media.get(row.cover_media_id) ?? null : null,
+    cover: row.cover_media_id ? withObjectPosition(media.get(row.cover_media_id) ?? null, row.cover_object_position) : null,
     publishedAt: row.published_at as string,
   }
 }
@@ -254,21 +258,27 @@ export const publicContentGateway: PublicContentGateway = {
       featuredSummary: settingText(value, 'featuredSummary'),
       featuredActionLabel: settingText(value, 'featuredActionLabel'),
       featuredActionUrl: settingText(value, 'featuredActionUrl'),
-      featuredImage: featuredMediaId ? media.get(featuredMediaId) ?? null : null,
+      featuredImage: withObjectPosition(featuredMediaId ? media.get(featuredMediaId) ?? null : null, settingText(value, 'featuredMediaPosition')),
       storyEyebrow: settingText(value, 'storyEyebrow'),
       storyTitle: settingText(value, 'storyTitle'),
       storySummary: settingText(value, 'storySummary'),
-      storyImage: storyMediaId ? media.get(storyMediaId) ?? null : null,
+      storyImage: withObjectPosition(storyMediaId ? media.get(storyMediaId) ?? null : null, settingText(value, 'storyMediaPosition')),
       storyPrimaryActionLabel: settingText(value, 'storyPrimaryActionLabel'),
       storyPrimaryActionUrl: settingText(value, 'storyPrimaryActionUrl'),
       storySecondaryActionLabel: settingText(value, 'storySecondaryActionLabel'),
       storySecondaryActionUrl: settingText(value, 'storySecondaryActionUrl'),
+      registrationOpportunityIds: [1, 2, 3]
+        .map((index) => settingText(value, `registrationOpportunity${index}`))
+        .filter(Boolean),
       leaders: [1, 2, 3].map((index) => ({
         id: `leader-${index}`,
         name: settingText(value, `leader${index}Name`),
         title: settingText(value, `leader${index}Title`),
         message: settingText(value, `leader${index}Message`),
-        portrait: leaderMediaIds[index - 1] ? media.get(leaderMediaIds[index - 1]) ?? null : null,
+        portrait: withObjectPosition(
+          leaderMediaIds[index - 1] ? media.get(leaderMediaIds[index - 1]) ?? null : null,
+          settingText(value, `leader${index}MediaPosition`),
+        ),
       })).filter((leader) => leader.name || leader.title || leader.message || leader.portrait),
     }
   },
@@ -295,7 +305,7 @@ export const publicContentGateway: PublicContentGateway = {
       popupDescription: settingText(value, 'popupDescription'),
       popupActionLabel: settingText(value, 'popupActionLabel'),
       popupActionUrl: settingText(value, 'popupActionUrl'),
-      popupImage: popupMediaId ? media.get(popupMediaId) ?? null : null,
+      popupImage: withObjectPosition(popupMediaId ? media.get(popupMediaId) ?? null : null, settingText(value, 'popupImageMediaPosition')),
     }
   },
 

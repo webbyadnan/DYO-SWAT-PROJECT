@@ -35,7 +35,7 @@ export default function SitePromotionPopup({ promotion }: { promotion: Promotion
       </button>
       {promotion.popupImage ? (
         <figure className="site-promotion__media">
-          <img src={promotion.popupImage.url} alt={promotion.popupImage.altText} />
+          <img src={promotion.popupImage.url} alt={promotion.popupImage.altText} style={promotion.popupImage.objectPosition ? { objectPosition: promotion.popupImage.objectPosition } : undefined} />
         </figure>
       ) : null}
       <div className="site-promotion__body">

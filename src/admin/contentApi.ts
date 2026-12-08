@@ -22,13 +22,14 @@ export async function saveAdminContent(input: AdminContentSave): Promise<AdminCo
   const saved = await requestAdminApi(`/content/${input.kind}`, adminContentRecordSchema, {
     method: 'POST',
     body: input,
+    feedback: false,
   })
   clearPublicContentCache(true)
   return saved
 }
 
 export function deleteAdminMedia(id: string): Promise<{ id: string }> {
-  return requestAdminApi(`/content/media/${encodeURIComponent(id)}`, adminContentDeleteResultSchema, { method: 'DELETE' })
+  return requestAdminApi(`/content/media/${encodeURIComponent(id)}`, adminContentDeleteResultSchema, { method: 'DELETE', feedback: false })
 }
 
 export function getImageKitUploadAuth(): Promise<ImageKitUploadAuth> {
