@@ -31,6 +31,7 @@ Update the status and owner before beginning work. Valid statuses: `available`, 
 | Grouped site settings, global toast feedback, homepage ordering controls and modal media management | complete | Codex / Integration owner | `main` |
 | Staff accounts, permissions, first-login password change, 30-min reset flow and admin UX polish | complete | Codex / AI agent | `main` |
 | YNDSEDP public registration, status tracker, Batch 1–4 seed, Admin batch/applicant ops, Interviewer portal & Interview Desk | complete | AI agent | `main` |
+| Unified Training Programs modal, Applications grid tabs, Batch deadline/auto-interview date, in-modal 2-step Apply & /interview-desk redesign | complete | AI agent | `feat/yndsedp-unified-programs` |
 
 ## Member 1 — public content and media
 

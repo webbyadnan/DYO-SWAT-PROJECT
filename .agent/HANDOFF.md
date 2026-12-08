@@ -2,6 +2,19 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 2026-12-08 - Unified Training Programs, In-Modal 2-Step Apply, Batch Deadlines & /interview-desk
+
+**Owner:** AI agent
+**Branch:** `feat/yndsedp-unified-programs`
+**Status:** complete locally; pushed to `feat/yndsedp-unified-programs` and `main`
+
+- Unified YNDSEDP (`yndsedp-2026`) into `Opportunities & programs → Training programs` (replacing `youth-next-gen-digital-skill-hub` in Supabase `programs`) and added a 3-step `Create training program` modal in `src/admin/delivery/DeliveryPage.tsx`. Saving any training program in `api/routes/adminContent.ts` automatically initializes its Batch 1, default `program_content`, and closed form status via `ensureProgramWorkspace`.
+- Removed standalone `YNDSEDP Program` from the Admin sidebar (`AdminPreviewPage.tsx`) and integrated dynamic per-program tabs alongside `Submissions` inside `Applications` (`src/admin/yndsedp/ApplicationsWorkspace.tsx` + `YndsedpAdminPage.tsx` with `embedded` layout fix).
+- Removed standalone `/yndsedp` and `/freecourse` pages and the `View Application Page` button; updated `src/components/opportunities/ProgramCard.tsx`, `ProgramDetailApplyModal.tsx`, and `HomePage.tsx` so clicking **Program details** or **Apply** opens an in-modal course selector (`COURSE 1 • ICT` / `COURSE 2 • BUSINESS`), compact 2-step application form, and Admit Card + WhatsApp Group lock without navigating away.
+- Added `deadline` and `interview_date` columns to `yndsedp_batches` (`supabase/migrations/202612080002_batch_deadline_interview_date.sql`), a `Create Batch` modal that auto-calculates `interview_date = deadline + 1 day`, and a pre-filled `Message Batch` interview invitation template supporting `{{full_name}}`, `{{registration_id}}`, `{{course_applied}}`, and `{{interview_date}}`.
+- Moved and redesigned the standalone Interview Desk to `/interview-desk` and `/interviewer/login` (`src/admin/yndsedp/InterviewDeskPage.tsx`, `InterviewerLoginPage.tsx`) in a clean light layout with DYO Swat branding, `Welcome, <username>`, centered `CANDIDATE LOOKUP` search, and 2-column candidate cards.
+- Verification passed: `npm run typecheck`, `npm run test:api` (`75/75`), `npm run db:check` (`18` migrations, `44` tables), and `npm run build`.
+
 ## 2026-12-08 - YNDSEDP public registration, batch/applicant admin, interviewer accounts & Interview Desk
 
 **Owner:** AI agent
