@@ -58,12 +58,23 @@ export function mapApplicationRow(row: ProgramApplicationRow): ProgramApplicatio
   }
 }
 
-export async function getLatestBatchNumber(programSlug = YNDSEDP_PROGRAM_SLUG): Promise<number> {
+export function addDaysIso(dateStr: string, days: number): string {
+  const d = new Date(`${dateStr.slice(0, 10)}T00:00:00Z`)
+  if (Number.isNaN(d.getTime())) return dateStr
+  d.setUTCDate(d.getUTCDate() + days)
+  return d.toISOString().slice(0, 10)
+}
+
+export async function getLatestBatchMeta(programSlug = YNDSEDP_PROGRAM_SLUG): Promise<{
+  batch_number: number
+  deadline: string | null
+  interview_date: string | null
+}> {
   const supabase = getSupabaseServerClient()
   const [{ data: batchRow, error: batchErr }, { data: appRow, error: appErr }] = await Promise.all([
     supabase
       .from('yndsedp_batches')
-      .select('batch_number')
+      .select('batch_number, deadline, interview_date')
       .eq('program_slug', programSlug)
       .order('batch_number', { ascending: false })
       .limit(1)
@@ -80,7 +91,15 @@ export async function getLatestBatchNumber(programSlug = YNDSEDP_PROGRAM_SLUG): 
   if (batchErr) throw new Error(`Failed to fetch latest batch: ${batchErr.code}`)
   if (appErr) throw new Error(`Failed to fetch latest application batch: ${appErr.code}`)
 
-  return Math.max(batchRow?.batch_number ?? 0, appRow?.batch_number ?? 0, 1)
+  const batch_number = Math.max(batchRow?.batch_number ?? 0, appRow?.batch_number ?? 0, 1)
+  const deadline = batchRow?.deadline ?? null
+  const interview_date = batchRow?.interview_date ?? (deadline ? addDaysIso(deadline, 1) : null)
+  return { batch_number, deadline, interview_date }
+}
+
+export async function getLatestBatchNumber(programSlug = YNDSEDP_PROGRAM_SLUG): Promise<number> {
+  const meta = await getLatestBatchMeta(programSlug)
+  return meta.batch_number
 }
 
 export async function getNextRegistrationId(programSlug = YNDSEDP_PROGRAM_SLUG): Promise<string> {
@@ -407,7 +426,7 @@ export async function getBatchesWithCounts(programSlug = YNDSEDP_PROGRAM_SLUG): 
   const [{ data: batchRows, error: batchError }, allApps] = await Promise.all([
     supabase
       .from('yndsedp_batches')
-      .select('batch_number, created_at')
+      .select('batch_number, deadline, interview_date, created_at')
       .eq('program_slug', programSlug)
       .order('batch_number', { ascending: true }),
     fetchAllFilteredApplications({ programSlug }),
@@ -427,6 +446,8 @@ export async function getBatchesWithCounts(programSlug = YNDSEDP_PROGRAM_SLUG): 
     batches.push({
       batch_number: b.batch_number,
       count: counts.get(b.batch_number) ?? 0,
+      deadline: b.deadline ?? null,
+      interview_date: b.interview_date ?? (b.deadline ? addDaysIso(b.deadline, 1) : null),
       created_at: b.created_at,
     })
   }

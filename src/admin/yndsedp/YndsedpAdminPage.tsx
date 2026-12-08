@@ -97,15 +97,18 @@ export default function YndsedpAdminPage({
 
   // Modals
   const [toggleModalOpen, setToggleModalOpen] = useState(false)
+  const [createBatchModalOpen, setCreateBatchModalOpen] = useState(false)
+  const [newBatchDeadline, setNewBatchDeadline] = useState('')
+  const [newBatchInterviewDate, setNewBatchInterviewDate] = useState('')
   const [editingApp, setEditingApp] = useState<ProgramApplication | null>(null)
   const [importModalOpen, setImportModalOpen] = useState(false)
   const [importText, setImportText] = useState('')
   const [importBatchNumber, setImportBatchNumber] = useState<number>(5)
   const [messageModalOpen, setMessageModalOpen] = useState(false)
   const [msgChannel, setMsgChannel] = useState<'email' | 'whatsapp'>('email')
-  const [msgSubject, setMsgSubject] = useState('YNDSEDP Update — District Youth Office Swat')
+  const [msgSubject, setMsgSubject] = useState('Interview Invitation — District Youth Office Swat')
   const [msgBody, setMsgBody] = useState(
-    'Dear {{full_name}} ({{registration_id}}),\n\nRegarding your application for {{course_applied}}, please check the YNDSEDP portal for updates.\n\nRegards,\nDistrict Youth Office Swat',
+    'Dear {{full_name}} (Registration ID: {{registration_id}}),\n\nYour interview for {{course_applied}} is scheduled on {{interview_date}} at 10:00 AM at District Youth Office Swat (Jawan Markaz / DYO Swat Office).\n\nPlease bring your original Domicile Certificate and your last Degree / Marks Certificate.\n\nRegards,\nDistrict Youth Office Swat',
   )
   const [dryRunResult, setDryRunResult] = useState<{
     eligible_count: number
@@ -252,12 +255,20 @@ export default function YndsedpAdminPage({
     }
   }
 
-  async function handleCreateBatch() {
+  async function handleCreateBatch(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
     try {
       const res = await adminJsonFetch<{ latest_batch: number }>('/api/programs/batch/create', {
         method: 'POST',
-        body: JSON.stringify({ program_slug: programSlug }),
+        body: JSON.stringify({
+          program_slug: programSlug,
+          deadline: newBatchDeadline || undefined,
+          interview_date: newBatchInterviewDate || undefined,
+        }),
       })
+      setCreateBatchModalOpen(false)
+      setNewBatchDeadline('')
+      setNewBatchInterviewDate('')
       setBannerSuccess(`Created Batch ${res.latest_batch}. New registrations will use Batch ${res.latest_batch}.`)
       await loadConfigAndBatches()
       handleBatchChange(String(res.latest_batch))
@@ -528,15 +539,7 @@ export default function YndsedpAdminPage({
             {formStatus === 'open' ? 'Form: OPEN (Accepting)' : 'Form: CLOSED (Hidden)'}
           </button>
           <a
-            href={programSlug === YNDSEDP_PROGRAM_SLUG ? '/yndsedp' : `/programs/${programSlug}/apply`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="ops-button ops-button--ghost"
-          >
-            View Application Page <ExternalLink size={14} />
-          </a>
-          <a
-            href="/admin/interview-desk"
+            href="/interview-desk"
             target="_blank"
             rel="noopener noreferrer"
             className="ops-button ops-button--ghost"
@@ -615,7 +618,11 @@ export default function YndsedpAdminPage({
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
-                <button type="button" onClick={() => void handleCreateBatch()} className="ops-button ops-button--ghost">
+                <button
+                  type="button"
+                  onClick={() => setCreateBatchModalOpen(true)}
+                  className="ops-button ops-button--ghost"
+                >
                   <Plus size={15} /> Create Batch {latestBatch + 1}
                 </button>
                 <button type="button" onClick={() => setImportModalOpen(true)} className="ops-button ops-button--ghost">
@@ -1075,6 +1082,67 @@ export default function YndsedpAdminPage({
             className="w-full rounded-xl border border-slate-300 bg-slate-50 p-4 font-mono text-xs"
           />
         </section>
+      ) : null}
+
+      {/* Create Batch Modal */}
+      {createBatchModalOpen ? (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+          <form
+            onSubmit={handleCreateBatch}
+            className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl"
+          >
+            <h3 className="text-lg font-bold">Create Batch {latestBatch + 1}</h3>
+            <p className="mt-1 text-xs text-slate-600">
+              Select the registration deadline. The interview date is automatically set to the next day after the deadline.
+            </p>
+            <div className="mt-4 space-y-3">
+              <div>
+                <label className="mb-1 block text-xs font-semibold">Registration Deadline</label>
+                <input
+                  type="date"
+                  required
+                  value={newBatchDeadline}
+                  onChange={(e) => {
+                    const dl = e.target.value
+                    setNewBatchDeadline(dl)
+                    if (dl) {
+                      const d = new Date(`${dl}T00:00:00Z`)
+                      if (!Number.isNaN(d.getTime())) {
+                        d.setUTCDate(d.getUTCDate() + 1)
+                        setNewBatchInterviewDate(d.toISOString().slice(0, 10))
+                      }
+                    }
+                  }}
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold">
+                  Auto-Calculated Interview Date
+                </label>
+                <input
+                  type="date"
+                  required
+                  value={newBatchInterviewDate}
+                  onChange={(e) => setNewBatchInterviewDate(e.target.value)}
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                />
+              </div>
+            </div>
+            <div className="mt-5 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setCreateBatchModalOpen(false)}
+                className="ops-button ops-button--ghost"
+              >
+                Cancel
+              </button>
+              <button type="submit" className="ops-button ops-button--primary">
+                Create Batch {latestBatch + 1}
+              </button>
+            </div>
+          </form>
+        </div>
       ) : null}
 
       {/* Form Toggle Confirmation Modal */}

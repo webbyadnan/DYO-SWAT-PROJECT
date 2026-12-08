@@ -519,6 +519,8 @@ type YndsedpBatchRow = {
   id: number
   program_slug: string
   batch_number: number
+  deadline: string | null
+  interview_date: string | null
   created_at: string
 }
 
@@ -810,7 +812,7 @@ export type Database = {
       }
       yndsedp_batches: {
         Row: YndsedpBatchRow
-        Insert: Omit<YndsedpBatchRow, 'id' | 'created_at'> & { id?: number; created_at?: string }
+        Insert: Omit<YndsedpBatchRow, 'id' | 'created_at' | 'deadline' | 'interview_date'> & { id?: number; created_at?: string; deadline?: string | null; interview_date?: string | null }
         Update: Partial<Omit<YndsedpBatchRow, 'id'>>
         Relationships: []
       }

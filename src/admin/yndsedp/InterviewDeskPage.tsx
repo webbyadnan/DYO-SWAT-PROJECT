@@ -4,14 +4,11 @@ import {
   AlertTriangle,
   ArrowLeft,
   CheckCircle2,
-  ClipboardCheck,
+  ChevronRight,
   Lock,
-  LogOut,
-  Moon,
   RefreshCw,
   Search,
-  Sun,
-  UserCheck,
+  Users,
 } from 'lucide-react'
 import { getAdminAccessToken } from '../../lib/adminSession'
 import {
@@ -19,11 +16,10 @@ import {
   YNDSEDP_PROGRAM_SLUG,
   YNDSEDP_STATUSES,
   type ProgramApplication,
+  type ProgramBatchSummary,
   type ProgramInterviewer,
 } from '../../../shared/yndsedp'
 import { INTERVIEWER_PROFILE_KEY, INTERVIEWER_TOKEN_KEY } from './InterviewerLoginPage'
-
-const THEME_STORAGE_KEY = 'dyo_interview_desk_theme'
 
 async function resolveAuthHeader(): Promise<string | null> {
   const intToken = localStorage.getItem(INTERVIEWER_TOKEN_KEY)
@@ -36,17 +32,22 @@ async function resolveAuthHeader(): Promise<string | null> {
   }
 }
 
+function initialsOf(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean)
+  if (parts.length === 0) return 'DY'
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
+  return `${parts[0][0]}${parts[1][0]}`.toUpperCase()
+}
+
 export default function InterviewDeskPage() {
   const navigate = useNavigate()
-  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
-    return localStorage.getItem(THEME_STORAGE_KEY) === 'light' ? 'light' : 'dark'
-  })
-  const [actorLabel, setActorLabel] = useState<string>('Interviewer')
+  const [welcomeName, setWelcomeName] = useState<string>('Interviewer')
   const [programs, setPrograms] = useState<Array<{ slug: string; title: string }>>([
     { slug: YNDSEDP_PROGRAM_SLUG, title: 'YNDSEDP' },
   ])
   const [programSlug, setProgramSlug] = useState<string>(YNDSEDP_PROGRAM_SLUG)
   const [latestBatch, setLatestBatch] = useState<number>(4)
+  const [latestBatchCount, setLatestBatchCount] = useState<number>(0)
 
   // Search-first lookup (350ms debounce, min 2 chars, limit 50)
   const [query, setQuery] = useState('')
@@ -67,10 +68,6 @@ export default function InterviewDeskPage() {
   const [saving, setSaving] = useState(false)
 
   useEffect(() => {
-    localStorage.setItem(THEME_STORAGE_KEY, theme)
-  }, [theme])
-
-  useEffect(() => {
     let mounted = true
     async function verifySession() {
       const intToken = localStorage.getItem(INTERVIEWER_TOKEN_KEY)
@@ -81,22 +78,22 @@ export default function InterviewDeskPage() {
         if (!res.ok) {
           localStorage.removeItem(INTERVIEWER_TOKEN_KEY)
           localStorage.removeItem(INTERVIEWER_PROFILE_KEY)
-          if (mounted) navigate('/admin/interviewer/login', { replace: true })
+          if (mounted) navigate('/interviewer/login', { replace: true })
           return
         }
         const data = (await res.json()) as { interviewer: ProgramInterviewer }
         if (data.interviewer.must_change_password) {
-          if (mounted) navigate('/admin/interviewer/login', { replace: true })
+          if (mounted) navigate('/interviewer/login', { replace: true })
           return
         }
-        if (mounted) setActorLabel(`${data.interviewer.full_name} (${data.interviewer.role_title})`)
+        if (mounted) setWelcomeName(data.interviewer.full_name)
       } else {
         const header = await resolveAuthHeader()
         if (!header) {
-          if (mounted) navigate('/admin/interviewer/login', { replace: true })
+          if (mounted) navigate('/interviewer/login', { replace: true })
           return
         }
-        if (mounted) setActorLabel('DYO Administrator')
+        if (mounted) setWelcomeName('DYO Staff')
       }
 
       const authHeader = await resolveAuthHeader()
@@ -114,8 +111,15 @@ export default function InterviewDeskPage() {
         }
       }
       if (batchRes.ok) {
-        const batchJson = (await batchRes.json()) as { latest_batch: number }
-        if (mounted) setLatestBatch(batchJson.latest_batch)
+        const batchJson = (await batchRes.json()) as {
+          latest_batch: number
+          batches?: ProgramBatchSummary[]
+        }
+        if (mounted) {
+          setLatestBatch(batchJson.latest_batch)
+          const match = batchJson.batches?.find((b) => b.batch_number === batchJson.latest_batch)
+          setLatestBatchCount(match?.count ?? 0)
+        }
       }
     }
     void verifySession()
@@ -137,7 +141,7 @@ export default function InterviewDeskPage() {
       try {
         const authHeader = await resolveAuthHeader()
         if (!authHeader) {
-          navigate('/admin/interviewer/login', { replace: true })
+          navigate('/interviewer/login', { replace: true })
           return
         }
         const params = new URLSearchParams({
@@ -156,7 +160,7 @@ export default function InterviewDeskPage() {
           code?: string
         }
         if (res.status === 403 && data.code === 'MUST_CHANGE_PASSWORD') {
-          navigate('/admin/interviewer/login', { replace: true })
+          navigate('/interviewer/login', { replace: true })
           return
         }
         if (!res.ok) throw new Error(data.error || 'Search failed')
@@ -291,42 +295,38 @@ export default function InterviewDeskPage() {
   function handleSignOut() {
     localStorage.removeItem(INTERVIEWER_TOKEN_KEY)
     localStorage.removeItem(INTERVIEWER_PROFILE_KEY)
-    navigate('/admin/interviewer/login', { replace: true })
+    navigate('/interviewer/login', { replace: true })
   }
 
-  const isDark = theme === 'dark'
   const totalScore = interviewStatus === 'Absent' ? 0 : commScore + techScore + commitScore
 
   return (
-    <div
-      className={`min-h-screen transition-colors ${
-        isDark ? 'bg-slate-950 text-slate-100' : 'bg-slate-50 text-slate-900'
-      }`}
-    >
-      {/* Top Bar: Left Sign Out | Center Title/Logo | Right Theme Toggle */}
-      <header
-        className={`sticky top-0 z-20 border-b px-4 py-3 backdrop-blur ${
-          isDark ? 'border-slate-800 bg-slate-900/90' : 'border-slate-200 bg-white/90'
-        }`}
-      >
+    <div className="min-h-screen bg-slate-50 text-slate-900">
+      {/* Top Bar: Left Sign out | Center DYO Logo + Title + Batch | Right Welcome, username */}
+      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white px-4 py-3">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3">
           <button
             type="button"
             onClick={handleSignOut}
-            className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold ${
-              isDark
-                ? 'border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700'
-                : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
-            }`}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
           >
-            <LogOut className="h-3.5 w-3.5" />
-            Sign Out
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Sign out
           </button>
 
-          <div className="text-center">
+          <div className="flex items-center gap-2.5 text-center">
+            <img
+              src="/assets/images/logo.png"
+              alt="DYO Swat"
+              className="h-8 w-8 rounded-lg object-contain"
+              onError={(e) => {
+                e.currentTarget.style.display = 'none'
+              }}
+            />
             <div className="flex flex-wrap items-center justify-center gap-2">
-              <ClipboardCheck className="h-5 w-5 text-emerald-500" />
-              <span className="text-sm font-bold sm:text-base">DYO Swat Interview Desk</span>
+              <span className="text-sm font-bold text-slate-900 sm:text-base">
+                DYO Swat Interview Desk
+              </span>
               {programs.length > 1 ? (
                 <select
                   aria-label="Select training program"
@@ -336,9 +336,7 @@ export default function InterviewDeskPage() {
                     setSelected(null)
                     setResults([])
                   }}
-                  className={`rounded-lg border px-2 py-0.5 text-xs font-semibold ${
-                    isDark ? 'border-slate-700 bg-slate-800 text-slate-100' : 'border-slate-300 bg-white text-slate-800'
-                  }`}
+                  className="rounded-lg border border-slate-300 bg-white px-2 py-0.5 text-xs font-semibold text-slate-800"
                 >
                   {programs.map((p) => (
                     <option key={p.slug} value={p.slug}>
@@ -347,82 +345,82 @@ export default function InterviewDeskPage() {
                   ))}
                 </select>
               ) : null}
-              <span className="rounded-full bg-emerald-600/20 px-2.5 py-0.5 text-xs font-semibold text-emerald-500">
+              <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
                 Batch {latestBatch}
               </span>
             </div>
-            <p className={`text-xs ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-              Signed in as {actorLabel}
-            </p>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
-            aria-label="Toggle theme"
-            className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold ${
-              isDark
-                ? 'border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700'
-                : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
-            }`}
-          >
-            {isDark ? <Sun className="h-3.5 w-3.5 text-amber-400" /> : <Moon className="h-3.5 w-3.5" />}
-            {isDark ? 'Light' : 'Dark'}
-          </button>
+          <div className="text-right text-xs font-semibold text-slate-700">
+            Welcome, <span className="text-emerald-700">{welcomeName}</span>
+          </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl p-4 sm:p-6">
+      <main className="mx-auto max-w-5xl p-4 sm:p-8">
         {error ? (
-          <div className="mb-4 flex items-center gap-2 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-400">
+          <div className="mb-4 flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
             <AlertTriangle className="h-4 w-4 shrink-0" />
             <span>{error}</span>
           </div>
         ) : null}
 
         {notice ? (
-          <div className="mb-4 flex items-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-400">
+          <div className="mb-4 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
             <CheckCircle2 className="h-4 w-4 shrink-0" />
             <span>{notice}</span>
           </div>
         ) : null}
 
         {!selected ? (
-          <div className="space-y-5">
-            <div
-              className={`rounded-2xl border p-5 ${
-                isDark ? 'border-slate-800 bg-slate-900' : 'border-slate-200 bg-white shadow-sm'
-              }`}
-            >
-              <label className="mb-2 block text-sm font-semibold">
-                Find Candidate in Batch {latestBatch}
-              </label>
-              <div className="relative">
-                <Search className="absolute top-3.5 left-3.5 h-4 w-4 text-slate-400" />
-                <input
-                  type="text"
-                  autoFocus
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Type at least 2 characters: Registration ID, Name, Father Name, CNIC, or WhatsApp..."
-                  className={`w-full rounded-xl border py-3 pr-4 pl-10 text-sm focus:border-emerald-500 focus:outline-none ${
-                    isDark
-                      ? 'border-slate-700 bg-slate-950 text-white'
-                      : 'border-slate-300 bg-slate-50 text-slate-900'
-                  }`}
-                />
-              </div>
-              <p className={`mt-2 text-xs ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-                {searching
-                  ? 'Searching...'
-                  : query.trim().length < 2
-                    ? 'Enter at least 2 characters to search.'
-                    : `Found ${results.length} matching candidate(s) in Batch ${latestBatch}.`}
+          <div className="space-y-6">
+            {/* Candidate Lookup Card (Reference Images 3 & 4) */}
+            <section className="rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-sm sm:p-8">
+              <p className="text-xs font-bold uppercase tracking-widest text-emerald-700">
+                CANDIDATE LOOKUP
               </p>
-            </div>
+              <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+                Find the applicant you are interviewing.
+              </h1>
+              <p className="mt-2 text-sm text-slate-600">
+                Search using a name, registration number, email, father name, CNIC, phone number or course.
+              </p>
 
+              <div className="mx-auto mt-6 flex max-w-3xl flex-col gap-3 sm:flex-row sm:items-center">
+                <div className="relative flex-1">
+                  <Search className="absolute top-3.5 left-3.5 h-4 w-4 text-slate-400" />
+                  <input
+                    type="text"
+                    autoFocus
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    placeholder="Search candidate records..."
+                    className="w-full rounded-xl border border-slate-300 bg-white py-2.5 pr-4 pl-10 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none"
+                  />
+                </div>
+                <div className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700">
+                  <Users className="h-4 w-4 text-slate-500" />
+                  Batch {latestBatch} · {latestBatchCount}
+                </div>
+              </div>
+
+              <div className="mx-auto mt-4 flex max-w-3xl items-center justify-between text-xs text-slate-500">
+                <span className="rounded-md bg-slate-100 px-2.5 py-1 font-semibold text-slate-700">
+                  Batch {latestBatch}
+                </span>
+                <span>
+                  {searching
+                    ? 'Searching...'
+                    : query.trim().length < 2
+                      ? 'Type at least 2 characters to search'
+                      : `${results.length} candidate${results.length === 1 ? '' : 's'} found`}
+                </span>
+              </div>
+            </section>
+
+            {/* Results 2-Column Grid (Reference Image 4) */}
             {results.length > 0 ? (
-              <div className="grid gap-3">
+              <div className="grid gap-3 md:grid-cols-2">
                 {results.map((app) => {
                   const completed = app.interview_status === 'Appeared' || app.interview_status === 'Absent'
                   return (
@@ -430,38 +428,39 @@ export default function InterviewDeskPage() {
                       key={app.id}
                       type="button"
                       onClick={() => void handleSelectApplicant(app)}
-                      className={`flex w-full items-center justify-between gap-4 rounded-2xl border p-4 text-left transition ${
-                        isDark
-                          ? 'border-slate-800 bg-slate-900 hover:border-emerald-500/60'
-                          : 'border-slate-200 bg-white hover:border-emerald-500 shadow-sm'
-                      }`}
+                      className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:border-emerald-500"
                     >
-                      <div>
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-mono text-xs font-bold text-emerald-500">
-                            {app.registration_id}
-                          </span>
-                          <span className="font-semibold">{app.full_name}</span>
-                          <span className={`text-xs ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-                            S/O {app.father_name}
-                          </span>
+                      <div className="flex min-w-0 items-center gap-3">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-xs font-bold text-emerald-700">
+                          {initialsOf(app.full_name)}
                         </div>
-                        <div className={`mt-1 text-xs ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
-                          {app.course_applied} • {app.cnic || app.whatsapp || '-'}
+                        <div className="min-w-0">
+                          <div className="truncate font-bold text-slate-900">{app.full_name}</div>
+                          <div className="truncate text-xs text-slate-500">
+                            {app.registration_id} · {app.course_applied}
+                          </div>
+                          <div className="truncate text-xs text-slate-500">
+                            Father: {app.father_name}
+                          </div>
                         </div>
                       </div>
-                      <div className="text-right text-xs">
+
+                      <div className="flex shrink-0 items-center gap-2">
                         <span
-                          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-semibold ${
+                          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${
                             completed
-                              ? 'bg-emerald-500/20 text-emerald-400'
-                              : 'bg-amber-500/20 text-amber-400'
+                              ? 'bg-emerald-50 text-emerald-700'
+                              : 'bg-amber-50 text-amber-700'
                           }`}
                         >
-                          {completed ? <UserCheck className="h-3.5 w-3.5" /> : <Lock className="h-3.5 w-3.5" />}
-                          {app.interview_status}
-                          {app.interview_score !== null ? ` (${app.interview_score}/30)` : ''}
+                          {completed ? (
+                            <CheckCircle2 className="h-3.5 w-3.5" />
+                          ) : (
+                            <Lock className="h-3.5 w-3.5" />
+                          )}
+                          {completed ? 'Interview completed' : 'Pending'}
                         </span>
+                        <ChevronRight className="h-4 w-4 text-slate-400" />
                       </div>
                     </button>
                   )
@@ -470,55 +469,51 @@ export default function InterviewDeskPage() {
             ) : null}
           </div>
         ) : (
-          <div
-            className={`rounded-2xl border p-6 ${
-              isDark ? 'border-slate-800 bg-slate-900' : 'border-slate-200 bg-white shadow-sm'
-            }`}
-          >
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-700/40 pb-4">
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
               <button
                 type="button"
                 onClick={() => void handleReleaseAndBack()}
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-500 hover:underline"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700 hover:underline"
               >
-                <ArrowLeft className="h-4 w-4" /> Back to Search
+                <ArrowLeft className="h-4 w-4" /> Back to Candidate Lookup
               </button>
               {readOnlyCompleted ? (
                 <button
                   type="button"
                   onClick={() => void claimAndOpen(selected)}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-amber-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-amber-500"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-amber-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-amber-700"
                 >
                   <RefreshCw className="h-3.5 w-3.5" /> Re-interview
                 </button>
               ) : (
-                <span className="rounded-full bg-emerald-500/20 px-3 py-1 text-xs font-semibold text-emerald-400">
+                <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
                   15-min Claim Lock Active
                 </span>
               )}
             </div>
 
-            <div className="mb-6 grid gap-4 rounded-xl border border-slate-700/40 p-4 sm:grid-cols-3">
+            <div className="mb-6 grid gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:grid-cols-3">
               <div>
-                <p className="text-xs text-slate-400">Registration ID</p>
-                <p className="font-mono font-bold text-emerald-500">{selected.registration_id}</p>
+                <p className="text-xs text-slate-500">Registration ID</p>
+                <p className="font-mono font-bold text-emerald-700">{selected.registration_id}</p>
               </div>
               <div>
-                <p className="text-xs text-slate-400">Applicant & Father</p>
-                <p className="font-semibold">
+                <p className="text-xs text-slate-500">Applicant &amp; Father</p>
+                <p className="font-semibold text-slate-900">
                   {selected.full_name} (S/O {selected.father_name})
                 </p>
               </div>
               <div>
-                <p className="text-xs text-slate-400">Course & Qualification</p>
-                <p className="text-sm">
-                  {selected.course_applied} • {selected.qualification || '-'}
+                <p className="text-xs text-slate-500">Course &amp; Qualification</p>
+                <p className="text-sm text-slate-700">
+                  {selected.course_applied} · {selected.qualification || '-'}
                 </p>
               </div>
             </div>
 
             {readOnlyCompleted ? (
-              <div className="space-y-3 text-sm">
+              <div className="space-y-3 text-sm text-slate-700">
                 <p>
                   <strong>Interview Status:</strong> {selected.interview_status}
                 </p>
@@ -539,7 +534,7 @@ export default function InterviewDeskPage() {
               <form onSubmit={handleSaveEvaluation} className="space-y-5">
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
-                    <label className="mb-1.5 block text-xs font-semibold uppercase text-slate-400">
+                    <label className="mb-1.5 block text-xs font-semibold uppercase text-slate-600">
                       Attendance
                     </label>
                     <select
@@ -554,9 +549,7 @@ export default function InterviewDeskPage() {
                           setDecisionStatus('Rejected')
                         }
                       }}
-                      className={`w-full rounded-xl border px-3.5 py-2.5 text-sm ${
-                        isDark ? 'border-slate-700 bg-slate-950 text-white' : 'border-slate-300 bg-white'
-                      }`}
+                      className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900"
                     >
                       {YNDSEDP_INTERVIEW_STATUSES.map((s) => (
                         <option key={s} value={s}>
@@ -567,16 +560,14 @@ export default function InterviewDeskPage() {
                   </div>
 
                   <div>
-                    <label className="mb-1.5 block text-xs font-semibold uppercase text-slate-400">
+                    <label className="mb-1.5 block text-xs font-semibold uppercase text-slate-600">
                       Final Decision
                     </label>
                     <select
                       disabled={interviewStatus === 'Absent'}
                       value={interviewStatus === 'Absent' ? 'Rejected' : decisionStatus}
                       onChange={(e) => setDecisionStatus(e.target.value)}
-                      className={`w-full rounded-xl border px-3.5 py-2.5 text-sm disabled:opacity-60 ${
-                        isDark ? 'border-slate-700 bg-slate-950 text-white' : 'border-slate-300 bg-white'
-                      }`}
+                      className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 disabled:opacity-60"
                     >
                       {YNDSEDP_STATUSES.map((s) => (
                         <option key={s} value={s}>
@@ -590,7 +581,7 @@ export default function InterviewDeskPage() {
                 {/* Rubric 0-30 */}
                 <div className="grid gap-4 sm:grid-cols-3">
                   <div>
-                    <label className="mb-1 flex justify-between text-xs font-semibold">
+                    <label className="mb-1 flex justify-between text-xs font-semibold text-slate-700">
                       <span>Communication (0–10)</span>
                       <span>{interviewStatus === 'Absent' ? 0 : commScore}</span>
                     </label>
@@ -601,11 +592,11 @@ export default function InterviewDeskPage() {
                       disabled={interviewStatus === 'Absent'}
                       value={interviewStatus === 'Absent' ? 0 : commScore}
                       onChange={(e) => setCommScore(Number(e.target.value))}
-                      className="w-full accent-emerald-500"
+                      className="w-full accent-emerald-700"
                     />
                   </div>
                   <div>
-                    <label className="mb-1 flex justify-between text-xs font-semibold">
+                    <label className="mb-1 flex justify-between text-xs font-semibold text-slate-700">
                       <span>Technical Readiness (0–10)</span>
                       <span>{interviewStatus === 'Absent' ? 0 : techScore}</span>
                     </label>
@@ -616,11 +607,11 @@ export default function InterviewDeskPage() {
                       disabled={interviewStatus === 'Absent'}
                       value={interviewStatus === 'Absent' ? 0 : techScore}
                       onChange={(e) => setTechScore(Number(e.target.value))}
-                      className="w-full accent-emerald-500"
+                      className="w-full accent-emerald-700"
                     />
                   </div>
                   <div>
-                    <label className="mb-1 flex justify-between text-xs font-semibold">
+                    <label className="mb-1 flex justify-between text-xs font-semibold text-slate-700">
                       <span>Commitment (0–10)</span>
                       <span>{interviewStatus === 'Absent' ? 0 : commitScore}</span>
                     </label>
@@ -631,17 +622,17 @@ export default function InterviewDeskPage() {
                       disabled={interviewStatus === 'Absent'}
                       value={interviewStatus === 'Absent' ? 0 : commitScore}
                       onChange={(e) => setCommitScore(Number(e.target.value))}
-                      className="w-full accent-emerald-500"
+                      className="w-full accent-emerald-700"
                     />
                   </div>
                 </div>
 
-                <div className="rounded-xl bg-emerald-600/15 px-4 py-3 text-sm font-semibold text-emerald-400">
+                <div className="rounded-xl bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">
                   Total Rubric Score: {totalScore} / 30
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-xs font-semibold uppercase text-slate-400">
+                  <label className="mb-1.5 block text-xs font-semibold uppercase text-slate-600">
                     Interviewer Remarks
                   </label>
                   <textarea
@@ -649,9 +640,7 @@ export default function InterviewDeskPage() {
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                     placeholder="Optional notes about candidate strengths, readiness, or remarks..."
-                    className={`w-full rounded-xl border p-3 text-sm ${
-                      isDark ? 'border-slate-700 bg-slate-950 text-white' : 'border-slate-300 bg-white'
-                    }`}
+                    className="w-full rounded-xl border border-slate-300 bg-white p-3 text-sm text-slate-900"
                   />
                 </div>
 
@@ -659,14 +648,14 @@ export default function InterviewDeskPage() {
                   <button
                     type="button"
                     onClick={() => void handleReleaseAndBack()}
-                    className="rounded-xl border border-slate-600 px-4 py-2.5 text-sm font-semibold"
+                    className="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700"
                   >
-                    Cancel & Release Claim
+                    Cancel &amp; Release Claim
                   </button>
                   <button
                     type="submit"
                     disabled={saving}
-                    className="rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-500 disabled:opacity-60"
+                    className="rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-60"
                   >
                     {saving ? 'Saving...' : 'Save Evaluation'}
                   </button>

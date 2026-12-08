@@ -155,6 +155,8 @@ export interface ProgramApplicationPublicStatus {
 export interface ProgramBatchSummary {
   batch_number: number
   count: number
+  deadline?: string | null
+  interview_date?: string | null
   created_at: string
 }
 

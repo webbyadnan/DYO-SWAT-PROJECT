@@ -3,16 +3,19 @@ import {
   AlertCircle,
   ArrowLeft,
   ArrowRight,
+  Calendar,
+  Check,
   CheckCircle2,
+  ChevronDown,
   Clock,
   ExternalLink,
   FileText,
   Lock,
+  MapPin,
   MessageCircle,
   Search,
-  Sparkles,
+  ShieldCheck,
   Upload,
-  Users,
 } from 'lucide-react'
 import ModalDialog from '../ui/ModalDialog'
 import type { Program } from '../../data/programsData'
@@ -46,21 +49,24 @@ export default function ProgramDetailApplyModal({
   onClose: () => void
 }) {
   const [mode, setMode] = useState<'detail' | 'apply' | 'admit'>('detail')
-  const [step, setStep] = useState<0 | 1 | 2>(0)
+  const [step, setStep] = useState<0 | 1>(0)
   const [loadingConfig, setLoadingConfig] = useState(false)
   const [formStatus, setFormStatus] = useState<YndsedpFormStatus>('closed')
   const [content, setContent] = useState<YndsedpProgramContent>(DEFAULT_YNDSEDP_CONTENT)
-  const [latestBatch, setLatestBatch] = useState<number>(1)
+  const [latestBatch, setLatestBatch] = useState<number>(4)
+  const [batchDeadline, setBatchDeadline] = useState<string | null>(null)
+  const [interviewDate, setInterviewDate] = useState<string | null>(null)
+  const [expandedCourse, setExpandedCourse] = useState<string | null>(null)
 
   // Form fields
   const [courseApplied, setCourseApplied] = useState('')
   const [fullName, setFullName] = useState('')
   const [fatherName, setFatherName] = useState('')
-  const [gender, setGender] = useState<(typeof YNDSEDP_GENDERS)[number]>('Male')
-  const [qualification, setQualification] = useState<(typeof YNDSEDP_QUALIFICATIONS)[number]>('Intermediate')
   const [cnic, setCnic] = useState('')
   const [whatsapp, setWhatsapp] = useState('')
   const [email, setEmail] = useState('')
+  const [gender, setGender] = useState<(typeof YNDSEDP_GENDERS)[number]>('Male')
+  const [qualification, setQualification] = useState<(typeof YNDSEDP_QUALIFICATIONS)[number]>('Intermediate')
   const [domicileFile, setDomicileFile] = useState<File | null>(null)
   const [domicileUrl, setDomicileUrl] = useState<string | null>(null)
   const [domicileFilename, setDomicileFilename] = useState<string | null>(null)
@@ -94,6 +100,8 @@ export default function ProgramDetailApplyModal({
           form_status: YndsedpFormStatus
           content: YndsedpProgramContent
           latest_batch: number
+          deadline?: string | null
+          interview_date?: string | null
         }>
       })
       .then((data) => {
@@ -101,6 +109,8 @@ export default function ProgramDetailApplyModal({
         setFormStatus(data.form_status)
         setContent(data.content)
         setLatestBatch(data.latest_batch)
+        setBatchDeadline(data.deadline ?? null)
+        setInterviewDate(data.interview_date ?? data.content.interviewDate ?? null)
         setCourseApplied(data.content.courses[0]?.title || program.title)
       })
       .catch(() => {
@@ -172,27 +182,23 @@ export default function ProgramDetailApplyModal({
     }
   }
 
-  function validateStep(currentStep: 0 | 1): boolean {
+  function validateStepOne(): boolean {
     setError(null)
-    if (currentStep === 0) {
-      if (!courseApplied.trim() || fullName.trim().length < 2 || fatherName.trim().length < 2) {
-        setError('Please select a course and enter your full name and father name.')
-        return false
-      }
+    if (fullName.trim().length < 2 || fatherName.trim().length < 2) {
+      setError('Full Name and Father Name are required.')
+      return false
     }
-    if (currentStep === 1) {
-      if (!/^\d{5}-\d{7}-\d{1}$/.test(cnic.trim())) {
-        setError('Please enter CNIC in XXXXX-XXXXXXX-X format.')
-        return false
-      }
-      if (whatsapp.replace(/\D/g, '').length < 10) {
-        setError('Please enter a valid active WhatsApp number.')
-        return false
-      }
-      if (!email.includes('@')) {
-        setError('Please enter a valid email address.')
-        return false
-      }
+    if (!/^\d{5}-\d{7}-\d{1}$/.test(cnic.trim())) {
+      setError('Please enter CNIC / B-Form in XXXXX-XXXXXXX-X format.')
+      return false
+    }
+    if (whatsapp.replace(/\D/g, '').length < 10) {
+      setError('Please enter a valid active WhatsApp number.')
+      return false
+    }
+    if (!email.includes('@')) {
+      setError('Please enter a valid email address.')
+      return false
     }
     return true
   }
@@ -272,164 +278,205 @@ export default function ProgramDetailApplyModal({
     window.open(content.whatsappGroupUrl || content.closedNotice.whatsappUrl, '_blank', 'noopener,noreferrer')
   }
 
+  const selectedCourseObj = content.courses.find((c) => c.title === courseApplied)
+
   return (
     <ModalDialog
       open={open}
       onClose={onClose}
       size="wide"
-      eyebrow={`Training Program • Batch ${latestBatch}`}
+      eyebrow={`District Administration & DYO Swat • Batch ${latestBatch}`}
       title={program.title}
       lead={program.summary}
       titleId={`program-modal-${program.id}`}
     >
       {mode === 'detail' ? (
-        <div className="space-y-5">
-          {program.summary ? (
-            <p className="text-sm leading-relaxed text-slate-700">{program.summary}</p>
-          ) : null}
+        <div className="space-y-4">
+          {/* Meta strip: Location, Batch, Deadline & Auto Interview Date */}
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-700">
+            <span className="inline-flex items-center gap-1.5 font-medium">
+              <MapPin className="h-3.5 w-3.5 text-emerald-700" /> District Swat
+            </span>
+            <span className="inline-flex items-center gap-1.5 font-medium">
+              <Calendar className="h-3.5 w-3.5 text-emerald-700" />
+              {batchDeadline ? `Deadline: ${batchDeadline} • ` : ''}
+              Interview: <strong>{interviewDate || 'TBA'}</strong>
+            </span>
+            <span
+              className={`rounded-full px-2.5 py-0.5 font-semibold ${
+                formStatus === 'open'
+                  ? 'bg-emerald-100 text-emerald-800'
+                  : 'bg-amber-100 text-amber-800'
+              }`}
+            >
+              {loadingConfig ? 'Checking...' : formStatus === 'open' ? 'Admissions Open' : 'Admissions Closed'}
+            </span>
+          </div>
 
-          <div className="grid gap-4 md:grid-cols-2">
-            {content.courses.map((course) => (
-              <div
-                key={course.title}
-                className="rounded-xl border border-slate-200 bg-slate-50 p-4"
-              >
-                <div className="mb-2 flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
-                    <Sparkles className="h-3 w-3" /> {course.code}
-                  </span>
-                  <span className="inline-flex items-center gap-1 text-xs text-slate-600">
-                    <Clock className="h-3 w-3 text-emerald-700" /> {course.timing}
-                  </span>
-                </div>
-                <h3 className="font-bold text-slate-900">{course.title}</h3>
-                <p className="mt-1 text-xs text-slate-600">{course.focus}</p>
-                <div className="mt-2 flex flex-wrap gap-1.5">
-                  {course.topics.map((topic) => (
-                    <span
-                      key={topic}
-                      className="rounded bg-white px-2 py-0.5 text-[11px] font-medium text-slate-700 border border-slate-200"
+          <div className="text-center">
+            <span className="inline-block rounded-full bg-emerald-700 px-3.5 py-1 text-[11px] font-bold uppercase tracking-wide text-white">
+              District Youth Office Swat Initiative
+            </span>
+            <p className="mt-1.5 text-xs text-slate-600">
+              Select a course track below to start your free application
+            </p>
+          </div>
+
+          {/* Course Cards Grid (Reference Image 2 layout) */}
+          <div className="grid gap-3 md:grid-cols-2">
+            {content.courses.map((course) => {
+              const isExpanded = expandedCourse === course.title
+              return (
+                <div
+                  key={course.title}
+                  className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-emerald-500"
+                >
+                  <div>
+                    <div className="mb-2 flex items-center justify-between gap-2">
+                      <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-bold uppercase text-emerald-800">
+                        {course.code}
+                      </span>
+                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700">
+                        <Check className="h-3.5 w-3.5" /> Free
+                      </span>
+                    </div>
+                    <h3 className="text-base font-bold text-slate-900">{course.title}</h3>
+                    <p className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-emerald-700">
+                      <Clock className="h-3.5 w-3.5" /> {course.timing}
+                    </p>
+                    <p className="mt-2 text-xs leading-relaxed text-slate-600">{course.focus}</p>
+
+                    <button
+                      type="button"
+                      onClick={() => setExpandedCourse(isExpanded ? null : course.title)}
+                      className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:underline"
                     >
-                      {topic}
-                    </span>
-                  ))}
+                      <ChevronDown
+                        className={`h-3.5 w-3.5 transition-transform ${isExpanded ? 'rotate-180' : ''}`}
+                      />
+                      Course Details
+                    </button>
+
+                    {isExpanded ? (
+                      <div className="mt-2 space-y-1.5 rounded-lg bg-slate-50 p-2.5 text-[11px] text-slate-700">
+                        <div>
+                          <strong>Topics:</strong> {course.topics.join(', ')}
+                        </div>
+                        <div>
+                          <strong>Eligibility:</strong> {course.eligibility}
+                        </div>
+                      </div>
+                    ) : null}
+                  </div>
+
+                  <button
+                    type="button"
+                    disabled={loadingConfig || formStatus !== 'open'}
+                    onClick={() => {
+                      setCourseApplied(course.title)
+                      setMode('apply')
+                      setStep(0)
+                      setError(null)
+                    }}
+                    className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-lg bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:bg-slate-300"
+                  >
+                    {formStatus === 'open' ? (
+                      <>
+                        Select &amp; Apply <ArrowRight className="h-3.5 w-3.5" />
+                      </>
+                    ) : (
+                      'Admissions Closed'
+                    )}
+                  </button>
                 </div>
-                <div className="mt-2 flex items-center gap-1.5 text-[11px] text-slate-600">
-                  <Users className="h-3.5 w-3.5 text-emerald-700" />
-                  <span>{course.eligibility}</span>
-                </div>
-              </div>
-            ))}
+              )
+            })}
           </div>
 
           {!loadingConfig && formStatus === 'closed' ? (
-            <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-              <div className="flex items-center gap-2 font-semibold">
-                <AlertCircle className="h-4 w-4" />
-                {content.closedNotice.title}
-              </div>
-              <p className="mt-1 text-xs text-amber-800">{content.closedNotice.message}</p>
-              <div className="mt-3 flex flex-wrap gap-2">
+            <div className="rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-900">
+              <strong>{content.closedNotice.title}:</strong> {content.closedNotice.message}
+              <div className="mt-2.5 flex flex-wrap gap-2">
                 <a
                   href={content.closedNotice.whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-800"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white"
                 >
-                  <MessageCircle className="h-3.5 w-3.5" />
-                  {content.closedNotice.whatsappLabel}
-                  <ExternalLink className="h-3 w-3" />
+                  <MessageCircle className="h-3.5 w-3.5" /> {content.closedNotice.whatsappLabel}
                 </a>
                 <button
                   type="button"
                   onClick={() => setShowStatusCheck((v) => !v)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800"
                 >
                   <Search className="h-3.5 w-3.5" /> Check Application Status
                 </button>
               </div>
             </div>
           ) : (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50/70 p-4">
-              <div className="text-sm text-emerald-950">
-                <strong>Admissions Open for Batch {latestBatch}</strong>
-                <p className="text-xs text-emerald-800">
-                  Complete your registration right here in 3 quick steps.
-                </p>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() => setShowStatusCheck((v) => !v)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800"
-                >
-                  <Search className="h-3.5 w-3.5" /> Check Status
-                </button>
-                <button
-                  type="button"
-                  disabled={loadingConfig}
-                  onClick={() => {
-                    setMode('apply')
-                    setStep(0)
-                    setError(null)
-                  }}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-60"
-                >
-                  Apply Now <ArrowRight className="h-3.5 w-3.5" />
-                </button>
-              </div>
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2 text-xs text-slate-600">
+              <span className="inline-flex items-center gap-1.5">
+                <ShieldCheck className="h-4 w-4 text-emerald-700" />
+                Govt. of Khyber Pakhtunkhwa &amp; DYO Swat • No Registration or Tuition Fee
+              </span>
+              <button
+                type="button"
+                onClick={() => setShowStatusCheck((v) => !v)}
+                className="inline-flex items-center gap-1 font-semibold text-emerald-700 hover:underline"
+              >
+                <Search className="h-3.5 w-3.5" /> Check Application Status
+              </button>
             </div>
           )}
 
           {showStatusCheck ? (
-            <div className="rounded-xl border border-slate-200 bg-white p-4">
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
               <form onSubmit={handleStatusCheck} className="flex flex-col gap-2 sm:flex-row">
                 <input
                   type="text"
                   value={statusQuery}
                   onChange={(e) => setStatusQuery(e.target.value)}
                   placeholder="Registration ID, CNIC, WhatsApp, or Email"
-                  className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-xs"
+                  className="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs"
                 />
                 <button
                   type="submit"
                   disabled={checkingStatus}
-                  className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white"
+                  className="rounded-lg bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-white"
                 >
                   {checkingStatus ? 'Checking...' : 'Lookup'}
                 </button>
               </form>
-              {statusError ? <p className="mt-2 text-xs text-rose-700">{statusError}</p> : null}
+              {statusError ? <p className="mt-1.5 text-xs text-rose-700">{statusError}</p> : null}
               {statusResult ? (
-                <div className="mt-3 grid gap-2 rounded-lg bg-slate-50 p-3 text-xs sm:grid-cols-2">
-                  <div>
-                    <strong>{statusResult.registration_id}</strong> — {statusResult.full_name}
-                  </div>
-                  <div>
-                    {statusResult.course_applied} (Batch {statusResult.batch_number}) •{' '}
-                    <strong className="text-emerald-700">{statusResult.status}</strong>
-                  </div>
+                <div className="mt-2 rounded-lg bg-white p-2.5 text-xs border border-slate-200">
+                  <strong>{statusResult.registration_id}</strong> — {statusResult.full_name} •{' '}
+                  {statusResult.course_applied} (Batch {statusResult.batch_number}) •{' '}
+                  <strong className="text-emerald-700">{statusResult.status}</strong>
+                  {statusResult.interview_date ? ` • Interview: ${statusResult.interview_date}` : ''}
                 </div>
               ) : null}
             </div>
           ) : null}
         </div>
       ) : mode === 'apply' ? (
-        <form onSubmit={handleSubmitApplication} className="space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+        <form onSubmit={handleSubmitApplication} className="space-y-3.5">
+          <div className="flex items-center justify-between border-b border-slate-200 pb-2.5">
             <button
               type="button"
               onClick={() => {
                 if (step === 0) setMode('detail')
-                else setStep((s) => (s - 1) as 0 | 1)
+                else setStep(0)
               }}
               className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 hover:text-slate-900"
             >
-              <ArrowLeft className="h-3.5 w-3.5" /> {step === 0 ? 'Back to details' : 'Previous step'}
+              <ArrowLeft className="h-3.5 w-3.5" /> {step === 0 ? 'Change course' : 'Back'}
             </button>
-            <span className="rounded-full bg-emerald-100 px-3 py-0.5 text-xs font-semibold text-emerald-800">
-              Step {step + 1} of 3
-            </span>
+            <div className="text-xs font-semibold text-emerald-800">
+              {selectedCourseObj ? `${selectedCourseObj.title} (${selectedCourseObj.timing})` : courseApplied} • Step{' '}
+              {step + 1} of 2
+            </div>
           </div>
 
           {error ? (
@@ -441,20 +488,6 @@ export default function ProgramDetailApplyModal({
 
           {step === 0 ? (
             <div className="grid gap-3 sm:grid-cols-2">
-              <div className="sm:col-span-2">
-                <label className="mb-1 block text-xs font-semibold text-slate-700">Course Track *</label>
-                <select
-                  value={courseApplied}
-                  onChange={(e) => setCourseApplied(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
-                >
-                  {content.courses.map((c) => (
-                    <option key={c.title} value={c.title}>
-                      {c.title} ({c.timing})
-                    </option>
-                  ))}
-                </select>
-              </div>
               <div>
                 <label className="mb-1 block text-xs font-semibold text-slate-700">Full Name *</label>
                 <input
@@ -476,42 +509,9 @@ export default function ProgramDetailApplyModal({
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">Gender *</label>
-                <select
-                  value={gender}
-                  onChange={(e) => setGender(e.target.value as (typeof YNDSEDP_GENDERS)[number])}
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
-                >
-                  {YNDSEDP_GENDERS.map((g) => (
-                    <option key={g} value={g}>
-                      {g}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">Highest Qualification *</label>
-                <select
-                  value={qualification}
-                  onChange={(e) =>
-                    setQualification(e.target.value as (typeof YNDSEDP_QUALIFICATIONS)[number])
-                  }
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
-                >
-                  {YNDSEDP_QUALIFICATIONS.map((q) => (
-                    <option key={q} value={q}>
-                      {q}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-          ) : null}
-
-          {step === 1 ? (
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">CNIC / B-Form *</label>
+                <label className="mb-1 block text-xs font-semibold text-slate-700">
+                  CNIC / B-Form Number *
+                </label>
                 <input
                   type="text"
                   required
@@ -524,7 +524,9 @@ export default function ProgramDetailApplyModal({
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">Active WhatsApp *</label>
+                <label className="mb-1 block text-xs font-semibold text-slate-700">
+                  Active WhatsApp Number *
+                </label>
                 <input
                   type="tel"
                   required
@@ -546,22 +548,52 @@ export default function ProgramDetailApplyModal({
                 />
               </div>
             </div>
-          ) : null}
-
-          {step === 2 ? (
-            <div className="space-y-4">
+          ) : (
+            <div className="grid gap-3 sm:grid-cols-2">
               <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-700">Gender *</label>
+                <select
+                  value={gender}
+                  onChange={(e) => setGender(e.target.value as (typeof YNDSEDP_GENDERS)[number])}
+                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                >
+                  {YNDSEDP_GENDERS.map((g) => (
+                    <option key={g} value={g}>
+                      {g}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-700">
+                  Highest Qualification *
+                </label>
+                <select
+                  value={qualification}
+                  onChange={(e) =>
+                    setQualification(e.target.value as (typeof YNDSEDP_QUALIFICATIONS)[number])
+                  }
+                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                >
+                  {YNDSEDP_QUALIFICATIONS.map((q) => (
+                    <option key={q} value={q}>
+                      {q}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="sm:col-span-2">
                 <label className="mb-1 block text-xs font-semibold text-slate-700">
                   Domicile Certificate / Residence Proof (Optional, PDF/DOC/Image ≤ 10 MB)
                 </label>
-                <label className="flex cursor-pointer items-center justify-between rounded-lg border border-dashed border-slate-300 bg-slate-50 px-4 py-3 text-xs text-slate-700">
+                <label className="flex cursor-pointer items-center justify-between rounded-lg border border-dashed border-slate-300 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-700">
                   <span className="inline-flex items-center gap-2">
                     <Upload className="h-4 w-4 text-emerald-700" />
                     {uploadingDomicile
                       ? 'Uploading...'
                       : domicileFile
                         ? `${domicileFile.name} (Uploaded)`
-                        : 'Click to upload domicile certificate'}
+                        : 'Click to upload domicile certificate (optional)'}
                   </span>
                   <input
                     type="file"
@@ -574,27 +606,29 @@ export default function ProgramDetailApplyModal({
                   />
                 </label>
               </div>
-              <label className="flex items-start gap-2 text-xs text-slate-700">
-                <input
-                  type="checkbox"
-                  required
-                  checked={confirmation}
-                  onChange={(e) => setConfirmation(e.target.checked)}
-                  className="mt-0.5 h-4 w-4 rounded border-slate-300 text-emerald-700"
-                />
-                <span>
-                  I confirm that all information provided above is accurate and I belong to District Swat.
-                </span>
-              </label>
+              <div className="sm:col-span-2">
+                <label className="flex items-start gap-2 text-xs text-slate-700">
+                  <input
+                    type="checkbox"
+                    required
+                    checked={confirmation}
+                    onChange={(e) => setConfirmation(e.target.checked)}
+                    className="mt-0.5 h-4 w-4 rounded border-slate-300 text-emerald-700"
+                  />
+                  <span>
+                    I verify that all details provided are accurate, this program is 100% free, and I submit a free application.
+                  </span>
+                </label>
+              </div>
             </div>
-          ) : null}
+          )}
 
           <div className="flex justify-end gap-2 border-t border-slate-200 pt-3">
-            {step < 2 ? (
+            {step === 0 ? (
               <button
                 type="button"
                 onClick={() => {
-                  if (validateStep(step as 0 | 1)) setStep((s) => (s + 1) as 1 | 2)
+                  if (validateStepOne()) setStep(1)
                 }}
                 className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800"
               >
@@ -613,7 +647,7 @@ export default function ProgramDetailApplyModal({
           </div>
         </form>
       ) : admitCard ? (
-        <div className="space-y-4 rounded-xl border border-emerald-500 bg-emerald-50/70 p-5">
+        <div className="space-y-3.5 rounded-xl border border-emerald-500 bg-emerald-50/70 p-4">
           <div className="flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-700 px-3 py-1 text-xs font-semibold text-white">
               <CheckCircle2 className="h-3.5 w-3.5" /> Batch {admitCard.batch_number} Confirmed
@@ -627,13 +661,21 @@ export default function ProgramDetailApplyModal({
               {!waJoined && <Lock className="h-3 w-3" />} Done
             </button>
           </div>
-          <h3 className="text-lg font-bold text-slate-900">Admit Card: {admitCard.registration_id}</h3>
-          <div className="grid gap-3 rounded-lg bg-white p-3 text-xs sm:grid-cols-2">
+          <h3 className="text-lg font-bold text-slate-900">
+            Registration Number: {admitCard.registration_id}
+          </h3>
+          <div className="grid gap-2 rounded-lg bg-white p-3 text-xs sm:grid-cols-2">
             <div>
               <strong>Applicant:</strong> {admitCard.full_name} (S/O {admitCard.father_name})
             </div>
             <div>
               <strong>Course:</strong> {admitCard.course_applied}
+            </div>
+            <div>
+              <strong>Batch:</strong> Batch {admitCard.batch_number}
+            </div>
+            <div>
+              <strong>Interview Date:</strong> {admitCard.interview_date || interviewDate || 'TBA'}
             </div>
           </div>
           <button

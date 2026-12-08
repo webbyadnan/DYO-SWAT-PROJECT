@@ -17,12 +17,14 @@ import {
   type YndsedpProgramContent,
 } from '../../shared/yndsedp.js'
 import {
+  addDaysIso,
   applyApplicationFilters,
   buildMeritListWorkbookBuffer,
   computeStatsFromRows,
   fetchAllFilteredApplications,
   getBatchesWithCounts,
   getFormStatus,
+  getLatestBatchMeta,
   getLatestBatchNumber,
   getNextRegistrationId,
   getProgramContent,
@@ -94,13 +96,19 @@ export function createProgramsRouter(): Router {
         ? request.query.program_slug.trim()
         : YNDSEDP_PROGRAM_SLUG
 
-      const [form_status, content, latest_batch] = await Promise.all([
+      const [form_status, content, batchMeta] = await Promise.all([
         getFormStatus(slug),
         getProgramContent(slug),
-        getLatestBatchNumber(slug),
+        getLatestBatchMeta(slug),
       ])
 
-      response.json({ form_status, content, latest_batch })
+      response.json({
+        form_status,
+        content,
+        latest_batch: batchMeta.batch_number,
+        deadline: batchMeta.deadline,
+        interview_date: batchMeta.interview_date || content.interviewDate,
+      })
     } catch (error) {
       next(error)
     }
@@ -200,10 +208,12 @@ export function createProgramsRouter(): Router {
         return
       }
 
-      const [latestBatch, content] = await Promise.all([
-        getLatestBatchNumber(programSlug),
+      const [batchMeta, content] = await Promise.all([
+        getLatestBatchMeta(programSlug),
         getProgramContent(programSlug),
       ])
+      const latestBatch = batchMeta.batch_number
+      const assignedInterviewDate = batchMeta.interview_date || content.interviewDate || '2026-09-29'
 
       let createdRow: ProgramApplication | null = null
       for (let attempt = 0; attempt < 5; attempt += 1) {
@@ -226,7 +236,7 @@ export function createProgramsRouter(): Router {
             domicile_filename: input.domicile_filename ?? null,
             status: 'Applied',
             batch_number: latestBatch,
-            interview_date: content.interviewDate || '2026-09-29',
+            interview_date: assignedInterviewDate,
             interview_status: 'Pending',
             interview_score: null,
             interview_rubric: {},
@@ -498,6 +508,14 @@ export function createProgramsRouter(): Router {
       const programSlug = typeof request.body?.program_slug === 'string' && request.body.program_slug.trim()
         ? request.body.program_slug.trim()
         : YNDSEDP_PROGRAM_SLUG
+      const deadline = typeof request.body?.deadline === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(request.body.deadline.trim())
+        ? request.body.deadline.trim()
+        : null
+      const requestedInterviewDate =
+        typeof request.body?.interview_date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(request.body.interview_date.trim())
+          ? request.body.interview_date.trim()
+          : null
+      const interviewDate = requestedInterviewDate || (deadline ? addDaysIso(deadline, 1) : null)
 
       const latest = await getLatestBatchNumber(programSlug)
       const nextBatch = latest + 1
@@ -505,7 +523,12 @@ export function createProgramsRouter(): Router {
 
       const { data, error } = await supabase
         .from('yndsedp_batches')
-        .insert({ program_slug: programSlug, batch_number: nextBatch })
+        .insert({
+          program_slug: programSlug,
+          batch_number: nextBatch,
+          deadline,
+          interview_date: interviewDate,
+        })
         .select('*')
         .single()
 
@@ -668,6 +691,7 @@ export function createProgramsRouter(): Router {
             .replace(/\{\{full_name\}\}/gi, r.full_name)
             .replace(/\{\{registration_id\}\}/gi, r.registration_id)
             .replace(/\{\{course_applied\}\}/gi, r.course_applied)
+            .replace(/\{\{interview_date\}\}/gi, r.interview_date || 'TBA')
           const digits = (r.whatsapp || '').replace(/\D/g, '')
           const intl = digits.startsWith('0') ? `92${digits.slice(1)}` : digits
           return {
@@ -696,6 +720,7 @@ export function createProgramsRouter(): Router {
           .replace(/\{\{full_name\}\}/gi, r.full_name)
           .replace(/\{\{registration_id\}\}/gi, r.registration_id)
           .replace(/\{\{course_applied\}\}/gi, r.course_applied)
+          .replace(/\{\{interview_date\}\}/gi, r.interview_date || 'TBA')
         try {
           await transport.send({
             from: fromEmail,

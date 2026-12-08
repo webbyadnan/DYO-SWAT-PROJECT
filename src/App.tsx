@@ -37,7 +37,6 @@ import EventsPage from './pages/EventsPage'
 import EventDetailPage from './pages/EventDetailPage'
 import GalleryPage from './pages/GalleryPage'
 import NewsPage from './pages/NewsPage'
-import YndsedpPage from './pages/YndsedpPage'
 
 const AdminAuthRoute = lazy(() => import('./admin/auth/AdminAuthRoute'))
 const AdminPasswordResetPage = lazy(() => import('./pages/AdminPasswordResetPage'))
@@ -48,7 +47,6 @@ const migratedRoutes: Record<string, ReactNode> = {
   opportunities: <OpportunitiesPage />,
   'opportunities/:opportunityId': <OpportunityDetailPage />,
   'programs/:programId': <ProgramDetailPage />,
-  'programs/:programSlug/apply': <YndsedpPage />,
   services: <ServicesPage />,
   'jawan-markaz': <JawanMarkazPage />,
   mentors: <MentorsPage />,
@@ -71,8 +69,6 @@ const migratedRoutes: Record<string, ReactNode> = {
   apply: <ApplyPage />,
   volunteer: <VolunteerPage />,
   'application-status': <ApplicationStatusPage />,
-  yndsedp: <YndsedpPage />,
-  freecourse: <YndsedpPage />,
 }
 
 function ScrollToTop() {
@@ -113,7 +109,7 @@ export default function App() {
               )}
             />
             <Route
-              path="/admin/interviewer/login"
+              path="/interviewer/login"
               element={(
                 <Suspense fallback={<AdminBootShell />}>
                   <InterviewerLoginPage />
@@ -121,7 +117,7 @@ export default function App() {
               )}
             />
             <Route
-              path="/admin/interview-desk"
+              path="/interview-desk"
               element={(
                 <Suspense fallback={<AdminBootShell />}>
                   <InterviewDeskPage />
