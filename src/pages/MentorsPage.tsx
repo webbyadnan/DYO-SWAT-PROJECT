@@ -1,9 +1,11 @@
 import ButtonLink from '../components/ui/ButtonLink'
+import HeroLeadersCarousel from '../components/home/HeroLeadersCarousel'
 import MentorCard from '../components/mentors/MentorCard'
 import { useAppointmentDialog } from '../components/appointments/AppointmentDialog'
 import type { PublicMentor } from '../../shared/publicContent'
 import type { PublicPage } from '../lib/publicContentAdapters'
 import { mentorFromApi } from '../lib/publicContentAdapters'
+import { featuredMentors } from '../data/mentorsData'
 import { usePublicContent } from '../lib/publicApi'
 import PublicDataState from '../components/content/PublicDataState'
 
@@ -27,6 +29,18 @@ export default function MentorsPage() {
           <p>Published names, specialties and availability are maintained by DYO administrators.</p>
         </aside>
       </section>
+
+      <HeroLeadersCarousel
+        profiles={featuredMentors}
+        labels={{
+          eyebrow: 'Mentor spotlight',
+          heading: 'Meet the mentors',
+          regionLabel: 'Featured mentor profiles',
+          rosterLabel: 'Other featured mentors',
+          dotPrefix: 'Show profile for',
+          statusPrefix: 'Showing a profile for',
+        }}
+      />
 
       <section className="content-shell">
         <PublicDataState error={request.error} isLoading={request.isLoading} />

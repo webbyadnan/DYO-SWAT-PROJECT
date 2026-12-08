@@ -8,7 +8,7 @@ export default function SiteFooter() {
       <div className="site-footer__branding">
         <div className="site-footer__brand">
           <img className="brand__logo brand__logo--footer" src="/assets/images/District Youth Affairs Swat Logo2.png" alt="DYO-SWAT-LOGO" />
-          <div><strong>District Youth Office Swat</strong><p>Youth opportunity, participation and public service.</p></div>
+          <div><strong>District Youth Affairs Swat</strong><p>Youth opportunity, participation and public service.</p></div>
         </div>
         <a className="site-footer__brand-link" href="https://www.gfixdigital.com/" target="_blank" rel="noopener noreferrer">
           <div className="site-footer__brand site-footer__brand--gfix">
