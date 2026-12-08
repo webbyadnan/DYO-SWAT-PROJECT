@@ -2,6 +2,19 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 2026-12-08 - Mentors page office-style carousel
+
+**Owner:** Big Pickle (OpenCode)
+**Branch:** `branch1`
+**Status:** in review
+
+- Reused the home-page `HeroLeadersCarousel` card/carousel design on `/mentors`, adding optional `profiles` and label props while keeping homepage behavior unchanged.
+- Added the five supplied mentor profiles to `src/data/mentorsData.ts`.
+- All upcoming profiles are shown as name/title preview cards in cyclic order (no two-preview cap); the roster uses flexible auto rows so four previews share the height cleanly.
+- Existing API-driven mentor directory and appointment booking are untouched.
+- `npx tsc -b tsconfig.app.json tsconfig.node.json tsconfig.api.json tsconfig.worker.json`, `npx vite build` and `git diff --check` pass. Browser review of `/mentors` remains for the user.
+- Changes remain uncommitted; no commit or push was requested.
+
 ## 2026-12-08 - YNDSEDP public registration, batch/applicant admin, interviewer accounts & Interview Desk
 
 **Owner:** AI agent
