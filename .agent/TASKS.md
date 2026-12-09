@@ -28,6 +28,7 @@ Update the status and owner before beginning work. Valid statuses: `available`, 
 | Talent Registry CV recovery, instant public-content refresh and scalable youth directories | complete locally; not pushed | Codex / Integration owner | `codex/public-visit-intro` |
 | Officials page contact-link font and SVG arrow | in review | Copilot CLI | `branch1` |
 | Public header dropdown hover freeze (Youth of Swat / Explore) | complete | Big Pickle | `branch1` |
+| Mentors page office-style carousel with supplied mentor profiles | in review | Big Pickle | `branch1` |
 | Grouped site settings, global toast feedback, homepage ordering controls and modal media management | complete | Codex / Integration owner | `main` |
 | Staff accounts, permissions, first-login password change, 30-min reset flow and admin UX polish | complete | Codex / AI agent | `main` |
 | YNDSEDP public registration, status tracker, Batch 1–4 seed, Admin batch/applicant ops, Interviewer portal & Interview Desk | complete | AI agent | `main` |

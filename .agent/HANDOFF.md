@@ -2,6 +2,18 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 2026-12-09 - Merged `main` into `feat/yndsedp-unified-programs`
+
+**Owner:** Big Pickle (OpenCode)
+**Branch:** `feat/yndsedp-unified-programs`
+**Status:** merge resolved; staged, not committed
+
+- Merged `9949e79` (PR #14 from `branch1`) into the feature branch. The only textual conflict was this handoff log; both sides' entries were kept newest-first (the Mentors carousel entry now sits with the other 2026-12-08 entries).
+- Incoming main changes auto-merged cleanly: `/mentors` office-style carousel with supplied profiles (`HeroLeadersCarousel` optional `profiles`/`labels`, `mentorsData.ts`, `MentorsPage.tsx`), roster grid rows, and the “District Youth Affairs Swat” header/footer label.
+- No feature-branch work was dropped; `.agent/TASKS.md` retains both the new Mentors row and the YNDSEDP/admin rows.
+- Verification on the merged tree: `npm run typecheck`, `npm run test:api` (76 passing) and `npm run build` all pass.
+- The merge is staged but not committed; `git commit` concludes it.
+
 ## 2026-12-09 - Admin notifications: clear-log action with confirmation
 
 **Owner:** Big Pickle (OpenCode)
@@ -106,6 +118,19 @@ Add new entries directly below this introduction, newest first. Keep notes factu
 - Added `deadline` and `interview_date` columns to `yndsedp_batches` (`supabase/migrations/202612080002_batch_deadline_interview_date.sql`), a `Create Batch` modal that auto-calculates `interview_date = deadline + 1 day`, and a pre-filled `Message Batch` interview invitation template supporting `{{full_name}}`, `{{registration_id}}`, `{{course_applied}}`, and `{{interview_date}}`.
 - Moved and redesigned the standalone Interview Desk to `/interview-desk` and `/interviewer/login` (`src/admin/yndsedp/InterviewDeskPage.tsx`, `InterviewerLoginPage.tsx`) in a clean light layout with DYO Swat branding, `Welcome, <username>`, centered `CANDIDATE LOOKUP` search, and 2-column candidate cards.
 - Verification passed: `npm run typecheck`, `npm run test:api` (`75/75`), `npm run db:check` (`18` migrations, `44` tables), and `npm run build`.
+
+## 2026-12-08 - Mentors page office-style carousel
+
+**Owner:** Big Pickle (OpenCode)
+**Branch:** `branch1`
+**Status:** in review
+
+- Reused the home-page `HeroLeadersCarousel` card/carousel design on `/mentors`, adding optional `profiles` and label props while keeping homepage behavior unchanged.
+- Added the five supplied mentor profiles to `src/data/mentorsData.ts`.
+- All upcoming profiles are shown as name/title preview cards in cyclic order (no two-preview cap); the roster uses flexible auto rows so four previews share the height cleanly.
+- Existing API-driven mentor directory and appointment booking are untouched.
+- `npx tsc -b tsconfig.app.json tsconfig.node.json tsconfig.api.json tsconfig.worker.json`, `npx vite build` and `git diff --check` pass. Browser review of `/mentors` remains for the user.
+- Changes remain uncommitted; no commit or push was requested.
 
 ## 2026-12-08 - YNDSEDP public registration, batch/applicant admin, interviewer accounts & Interview Desk
 

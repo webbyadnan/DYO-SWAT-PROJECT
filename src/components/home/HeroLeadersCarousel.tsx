@@ -13,6 +13,19 @@ interface HeroLeader {
   imagePosition?: string
 }
 
+export type CarouselProfile = HeroLeader
+
+const defaultLabels = {
+  eyebrow: 'From the office',
+  heading: 'Leadership messages',
+  regionLabel: 'Messages from District Youth Office Swat leadership',
+  rosterLabel: 'Other leadership messages',
+  dotPrefix: 'Show message from',
+  statusPrefix: 'Showing a message from',
+}
+
+type CarouselLabels = typeof defaultLabels
+
 // Temporary hero copy; replace with approved messages when available.
 const fallbackLeaders: HeroLeader[] = [
   {
@@ -48,18 +61,29 @@ const fallbackLeaders: HeroLeader[] = [
   },
 ]
 
-export default function HeroLeadersCarousel({ leaders: managedLeaders = [] }: { leaders?: PublicHomepageLeader[] }) {
-  const leaders: HeroLeader[] = managedLeaders.length === 3
-    ? managedLeaders.map((leader, index) => ({
-        id: leader.id || `managed-leader-${index}`,
-        name: leader.name,
-        title: leader.title,
-        message: leader.message,
-        image: leader.portrait?.url || fallbackLeaders[index]?.image || fallbackLeaders[0].image,
-        imageAlt: leader.portrait?.altText || `${leader.name}, ${leader.title}`,
-        imagePosition: leader.portrait?.objectPosition || fallbackLeaders[index]?.imagePosition,
-      }))
-    : fallbackLeaders
+export default function HeroLeadersCarousel({
+  leaders: managedLeaders = [],
+  profiles,
+  labels: labelOverrides,
+}: {
+  leaders?: PublicHomepageLeader[]
+  profiles?: CarouselProfile[]
+  labels?: Partial<CarouselLabels>
+}) {
+  const labels = { ...defaultLabels, ...labelOverrides }
+  const leaders: HeroLeader[] = profiles?.length
+    ? profiles
+    : managedLeaders.length === 3
+      ? managedLeaders.map((leader, index) => ({
+          id: leader.id || `managed-leader-${index}`,
+          name: leader.name,
+          title: leader.title,
+          message: leader.message,
+          image: leader.portrait?.url || fallbackLeaders[index]?.image || fallbackLeaders[0].image,
+          imageAlt: leader.portrait?.altText || `${leader.name}, ${leader.title}`,
+          imagePosition: leader.portrait?.objectPosition || fallbackLeaders[index]?.imagePosition,
+        }))
+      : fallbackLeaders
   const [active, setActive] = useState(0)
   const [paused, setPaused] = useState(false)
   const [reducedMotion, setReducedMotion] = useState(false)
@@ -87,14 +111,14 @@ export default function HeroLeadersCarousel({ leaders: managedLeaders = [] }: { 
     setActive((current) => (current + direction + leaders.length) % leaders.length)
   }
   const activeLeader = leaders[active] ?? leaders[0]
-  const otherLeaders = leaders.filter((_, index) => index !== active)
+  const otherLeaders = [...leaders.slice(active + 1), ...leaders.slice(0, active)]
 
   return (
     <section
       className="hero-carousel"
       role="region"
       aria-roledescription="carousel"
-      aria-label="Messages from District Youth Office Swat leadership"
+      aria-label={labels.regionLabel}
       onFocusCapture={() => setPaused(true)}
       onBlurCapture={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) setPaused(false)
@@ -102,8 +126,8 @@ export default function HeroLeadersCarousel({ leaders: managedLeaders = [] }: { 
     >
       <div className="hero-carousel__heading">
         <span aria-hidden="true" />
-        <p>From the office</p>
-        <h2>Leadership messages</h2>
+        <p>{labels.eyebrow}</p>
+        <h2>{labels.heading}</h2>
       </div>
       <div className="hero-carousel__viewport">
         <button
@@ -136,7 +160,7 @@ export default function HeroLeadersCarousel({ leaders: managedLeaders = [] }: { 
           </div>
         </article>
 
-        <div className="hero-carousel__roster" aria-label="Other leadership messages">
+        <div className="hero-carousel__roster" aria-label={labels.rosterLabel}>
           {otherLeaders.map((leader) => {
             const index = leaders.findIndex((candidate) => candidate.id === leader.id)
             return (
@@ -156,14 +180,14 @@ export default function HeroLeadersCarousel({ leaders: managedLeaders = [] }: { 
               className="hero-carousel__dot"
               key={leader.id}
               type="button"
-              aria-label={`Show message from ${leader.name}`}
+              aria-label={`${labels.dotPrefix} ${leader.name}`}
               aria-current={index === active ? 'true' : undefined}
               onClick={() => setActive(index)}
             />
           ))}
         </div>
         <span className="hero-carousel__status" aria-live="polite">
-          Showing a message from {leaders[active]?.name}
+          {labels.statusPrefix} {leaders[active]?.name}
         </span>
       </div>
     </section>
