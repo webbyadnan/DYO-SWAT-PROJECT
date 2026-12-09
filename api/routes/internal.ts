@@ -303,6 +303,10 @@ export function createInternalRouter(
     sendData(response, await dataGateway.listNotifications(listQuery(request)))
   }))
 
+  internalRouter.delete('/notifications', asyncRoute(async (_request, response) => {
+    sendData(response, await dataGateway.clearNotifications(adminContext(response)))
+  }))
+
   internalRouter.get('/notifications/:id', asyncRoute(async (request, response) => {
     sendData(response, await dataGateway.getNotification(routeParam(request, 'id')))
   }))

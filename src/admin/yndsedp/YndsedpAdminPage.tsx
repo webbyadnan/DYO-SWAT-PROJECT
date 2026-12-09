@@ -6,6 +6,7 @@ import {
   Download,
   ExternalLink,
   Eye,
+  EyeOff,
   FileSpreadsheet,
   KeyRound,
   Mail,
@@ -22,6 +23,10 @@ import {
   Users,
 } from 'lucide-react'
 import { getAdminAccessToken } from '../../lib/adminSession'
+import ProgramContentEditor, {
+  prepareProgramContent,
+  validateProgramContent,
+} from './ProgramContentEditor'
 import {
   DEFAULT_YNDSEDP_CONTENT,
   YNDSEDP_GENDERS,
@@ -122,10 +127,11 @@ export default function YndsedpAdminPage({
   const [newIntEmail, setNewIntEmail] = useState('')
   const [newIntRole, setNewIntRole] = useState('Interviewer')
   const [newIntPassword, setNewIntPassword] = useState('')
+  const [showNewIntPassword, setShowNewIntPassword] = useState(false)
 
   // Program Content
   const [programContent, setProgramContent] = useState<YndsedpProgramContent>(DEFAULT_YNDSEDP_CONTENT)
-  const [contentJsonText, setContentJsonText] = useState('')
+  const [savingContent, setSavingContent] = useState(false)
 
   const buildFilterParams = useCallback(() => {
     const params = new URLSearchParams()
@@ -158,7 +164,6 @@ export default function YndsedpAdminPage({
       ])
       setFormStatus(cfgRes.form_status)
       setProgramContent(cfgRes.content)
-      setContentJsonText(JSON.stringify(cfgRes.content, null, 2))
       setBatches(batchRes.batches)
       setLatestBatch(batchRes.latest_batch)
       setImportBatchNumber(batchRes.latest_batch + 1)
@@ -467,6 +472,7 @@ export default function YndsedpAdminPage({
       setNewIntName('')
       setNewIntEmail('')
       setNewIntPassword('')
+      setShowNewIntPassword(false)
       setBannerSuccess('Interviewer account created (temporary password active).')
       await loadInterviewers()
     } catch (err) {
@@ -502,19 +508,30 @@ export default function YndsedpAdminPage({
   }
 
   async function handleSaveContent() {
+    const prepared = prepareProgramContent(programContent)
+    const validationError = validateProgramContent(prepared)
+    if (validationError) {
+      setBannerSuccess(null)
+      setBannerError(validationError)
+      return
+    }
+
+    setSavingContent(true)
+    setBannerError(null)
     try {
-      const parsed = JSON.parse(contentJsonText) as YndsedpProgramContent
       const res = await adminJsonFetch<{ content: YndsedpProgramContent }>(
         `/api/programs/content?program_slug=${encodeURIComponent(programSlug)}`,
         {
           method: 'PUT',
-          body: JSON.stringify(parsed),
+          body: JSON.stringify(prepared),
         },
       )
       setProgramContent(res.content)
       setBannerSuccess('YNDSEDP program content & closed notice updated.')
     } catch (err) {
       setBannerError(err instanceof Error ? err.message : 'Failed to save program content.')
+    } finally {
+      setSavingContent(false)
     }
   }
 
@@ -986,15 +1003,34 @@ export default function YndsedpAdminPage({
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold">Temporary Password (min 8 chars)</label>
-              <input
-                type="password"
-                required
-                minLength={8}
-                value={newIntPassword}
-                onChange={(e) => setNewIntPassword(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-              />
+              <label className="mb-1 block text-xs font-semibold" htmlFor="new-interviewer-password">
+                Temporary Password (min 8 chars)
+              </label>
+              <div className="relative">
+                <input
+                  id="new-interviewer-password"
+                  type={showNewIntPassword ? 'text' : 'password'}
+                  required
+                  minLength={8}
+                  autoComplete="new-password"
+                  value={newIntPassword}
+                  onChange={(e) => setNewIntPassword(e.target.value)}
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 pr-11 text-sm"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowNewIntPassword((visible) => !visible)}
+                  aria-label={showNewIntPassword ? 'Hide temporary password' : 'Show temporary password'}
+                  aria-pressed={showNewIntPassword}
+                  className="absolute inset-y-0 right-0 grid w-10 place-items-center rounded-r-lg text-slate-500 transition-colors hover:text-slate-800"
+                >
+                  {showNewIntPassword ? (
+                    <EyeOff size={16} aria-hidden="true" />
+                  ) : (
+                    <Eye size={16} aria-hidden="true" />
+                  )}
+                </button>
+              </div>
             </div>
             <button type="submit" className="ops-button ops-button--primary w-full justify-center">
               Create Interviewer
@@ -1064,23 +1100,50 @@ export default function YndsedpAdminPage({
 
       {tab === 'content' ? (
         <section className="ops-panel space-y-4 p-5">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h2 className="text-lg font-bold">Program Content, Courses & Closed Notice</h2>
               <p className="text-xs text-slate-500">
-                Loaded dynamically on the public YNDSEDP page ({programContent.courses.length} active courses).
+                Edit the fields below and save. The public YNDSEDP page updates from this content
+                immediately ({programContent.courses.length} active course
+                {programContent.courses.length === 1 ? '' : 's'}).
               </p>
             </div>
-            <button type="button" onClick={() => void handleSaveContent()} className="ops-button ops-button--primary">
-              <CheckCircle2 size={15} /> Save Program Content
+            <div className="flex flex-wrap items-center gap-2">
+              <a
+                href={`/opportunities?program=${encodeURIComponent(programSlug)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="ops-button ops-button--secondary"
+              >
+                <Eye size={15} /> Preview public page
+              </a>
+              <button
+                type="button"
+                onClick={() => void handleSaveContent()}
+                disabled={savingContent}
+                className="ops-button ops-button--primary disabled:opacity-60"
+              >
+                <CheckCircle2 size={15} /> {savingContent ? 'Saving…' : 'Save Program Content'}
+              </button>
+            </div>
+          </div>
+
+          <ProgramContentEditor value={programContent} onChange={setProgramContent} />
+
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4">
+            <p className="text-xs text-slate-500">
+              Saving publishes these courses and the closed notice to the public YNDSEDP program.
+            </p>
+            <button
+              type="button"
+              onClick={() => void handleSaveContent()}
+              disabled={savingContent}
+              className="ops-button ops-button--primary disabled:opacity-60"
+            >
+              <CheckCircle2 size={15} /> {savingContent ? 'Saving…' : 'Save Changes'}
             </button>
           </div>
-          <textarea
-            rows={20}
-            value={contentJsonText}
-            onChange={(e) => setContentJsonText(e.target.value)}
-            className="w-full rounded-xl border border-slate-300 bg-slate-50 p-4 font-mono text-xs"
-          />
         </section>
       ) : null}
 

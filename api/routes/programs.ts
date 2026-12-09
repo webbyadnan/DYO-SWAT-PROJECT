@@ -408,6 +408,15 @@ export function createProgramsRouter(): Router {
           whatsappUrl: z.string().trim().min(1),
           whatsappLabel: z.string().trim().min(1),
         }),
+        duration: z.string().trim().optional(),
+        startDate: z.string().trim().optional(),
+        endDate: z.string().trim().optional(),
+        location: z.string().trim().optional(),
+        organizer: z.string().trim().optional(),
+        fee: z.string().trim().optional(),
+        classesSchedule: z.string().trim().optional(),
+        description: z.string().trim().optional(),
+        importantNotice: z.string().trim().optional(),
       })
 
       const parsed = contentSchema.safeParse(request.body)

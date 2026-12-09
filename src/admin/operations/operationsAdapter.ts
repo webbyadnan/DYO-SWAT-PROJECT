@@ -1,6 +1,7 @@
 import {
   adminAuditLogSchema,
   adminLogListDataSchema,
+  adminNotificationClearResultSchema,
   adminNotificationListDataSchema,
   adminNotificationRecordSchema,
   adminOperationListDataSchema,
@@ -457,6 +458,18 @@ export async function retryNotification(id: string): Promise<NotificationRecord>
     'The retry could not be queued. No data was changed.',
   )
   return mapNotification(record)
+}
+
+export async function clearNotifications(): Promise<number> {
+  const result = await guarded(
+    () => requestAdminApi(
+      '/notifications',
+      adminNotificationClearResultSchema,
+      { method: 'DELETE' },
+    ),
+    'The notification log could not be cleared. No data was changed.',
+  )
+  return result.cleared
 }
 
 async function listLogs<T>(

@@ -2,6 +2,98 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 2026-12-09 - Admin notifications: clear-log action with confirmation
+
+**Owner:** Big Pickle (OpenCode)
+**Branch:** `feat/yndsedp-unified-programs`
+**Status:** complete; uncommitted
+
+- Added a destructive **Clear notification log** button to the `/admin/notifications` header in `src/admin/operations/NotificationsPage.tsx`. It stays disabled until the log has loaded and contains at least one record.
+- Pressing it opens a danger-tone confirmation modal that states the total record count, explains that delivered, failed, queued and suppressed records will be permanently deleted, and offers **Cancel** / **Delete notifications**. The backdrop cannot dismiss the modal while the request is running.
+- Added `DELETE /api/internal/notifications` behind the existing `notifications` permission. The data gateway counts and deletes all `notification_deliveries` rows and writes a `notification.cleared` audit entry (`api/_lib/adminData.ts`, `api/routes/internal.ts`, `api/_lib/adminDataHelpers.ts`).
+- Added the `adminNotificationClearResultSchema` contract (`shared/adminApi.ts`), an adapter function (`src/admin/operations/operationsAdapter.ts`), and an API route test covering the authenticated context and returned count (`api/api.test.ts`).
+- Confirmation modals now hug their content: the shared `.action-modal__body` carried a 240px minimum height from the approved stylesheet, which left empty space below short confirm dialogs. A scoped admin rule removes that minimum only when the body contains `.ops-confirm` (`src/admin/AdminServiceDesk.css`).
+- Verification passed: `npm run typecheck`, `npm run test:api` (76 passing) and `npm run build`.
+
+## 2026-12-09 - Admin Applications: Interview Desk button + password reveal
+
+**Owner:** Big Pickle (OpenCode)
+**Branch:** `feat/yndsedp-unified-programs`
+**Status:** complete; uncommitted
+
+- Defined the previously missing `.ops-button--ghost` style in the shared admin stylesheet (`src/admin/AdminServiceDesk.css`), so the “Interview Desk” action on `/admin/applications` (YNDSEDP program tab) and the other ghost-class admin actions now render as outlined buttons instead of bare text. Anchor variants also get explicit colours and no underline.
+- Added a show/hide eye control to the “Temporary Password” field in the Interview Team → Add Interviewer Account form (`src/admin/yndsedp/YndsedpAdminPage.tsx`). It toggles `type="password"`/`type="text"`, exposes an accessible label and `aria-pressed`, and resets to hidden after an account is created.
+- No API, payload or authentication changes.
+- Verification passed: `npm run typecheck`, `npm run build` and `git diff --check`.
+
+## 2026-12-09 - Removed the clipped ring from the first-visit intro
+
+**Owner:** Big Pickle (OpenCode)
+**Branch:** `feat/yndsedp-unified-programs`
+**Status:** complete; uncommitted
+
+- Removed the `.public-visit-intro::before` decorative ring that appeared partly off-screen at the top-left of the first-visit splash, which read as a broken layout (`src/components/layout/PublicVisitIntro.css`). The intro logo, wordmark, tri-colour rule and progress line are unchanged.
+- Verification passed: `npm run build`.
+
+## 2026-12-09 - Removed decorative corner circle from program area tiles
+
+**Owner:** Big Pickle (OpenCode)
+**Branch:** `feat/yndsedp-unified-programs`
+**Status:** complete; uncommitted
+
+- Removed the `.prog-tile::after` decorative colored circle from the bottom-right of the “Explore Program areas” cards on `/opportunities` (`src/components/opportunities/ProgramCard.css`). The numbered badge, hover accent and footer action are unchanged.
+- Verification passed: `npm run build`.
+
+## 2026-12-09 - YNDSEDP detail/apply modal restyled to the public site UI
+
+**Owner:** Big Pickle (OpenCode)
+**Branch:** `feat/yndsedp-unified-programs`
+**Status:** complete; uncommitted
+
+- Replaced the modal's green/mint theme in `src/components/opportunities/ProgramDetailApplyModal.css` with the public site palette: paper surfaces, ink text, magenta accents, orange notices, lime only for the admit-card success edge.
+- The detail view now uses a magenta-edged meta bar, magenta status pills, paper fact tiles, Sora section/course headings, higher-contrast body copy, and soft rounded cards consistent with the homepage/opportunities UI.
+- The Apply flow keeps the same fields, validation, upload and API payload. Steps now sit on a soft paper panel, error messages use a readable rose treatment, and disabled controls stay legible.
+- Mobile keeps the program lead text visible, stacks the modal status/actions, and shows full-width action buttons. `prefers-reduced-motion` still disables course hover motion.
+- Verification passed: `npm run typecheck` and `npm run build`; nothing committed or pushed.
+
+## 2026-12-09 - `/interviewer/login` aligned with the public site UI
+
+**Owner:** Big Pickle (OpenCode)
+**Branch:** `feat/yndsedp-unified-programs`
+**Status:** complete; uncommitted
+
+- Rebuilt `src/admin/yndsedp/InterviewerLoginPage.tsx` around the public site's visual language: a sticky brand header with a “Public website” action, a Fraunces/magenta intro headline, rule-separated capability notes, an orange-offset programme facts strip, and a paper sign-in card with ink borders, squared fields and offset-shadow buttons.
+- The “Public website” and brand links now use React Router `Link` instead of raw anchors.
+- Authentication is unchanged: the same `/api/interviewer-auth/login` and `/change-password` calls, token/profile storage, first-time password change step and `/interview-desk` redirect.
+- Login styles were rewritten in `src/admin/yndsedp/InterviewDesk.css` under the existing `.interview-login` scope, with tablet/mobile rules and `prefers-reduced-motion` fallbacks.
+- Verification passed: `npm run typecheck` and `npm run build`; `git diff --check` reports CRLF warnings only. Nothing committed or pushed.
+
+## 2026-12-09 - YNDSEDP admin Courses & Closed Notice structured editor
+
+**Owner:** Big Pickle (OpenCode)
+**Branch:** `feat/yndsedp-unified-programs`
+**Status:** complete; uncommitted
+
+- Replaced the raw JSON textarea in Admin → Applications → YNDSEDP → **Courses & Closed Notice** with `src/admin/yndsedp/ProgramContentEditor.tsx`: labelled inputs for program identity and public facts, per-course add/remove plus topic add/remove, and a closed-notice editor with add/remove bullets.
+- Saving now validates required fields with plain-language messages, trims blanks, and sends the typed `YndsedpProgramContent` payload to the existing `PUT /api/programs/content`. The tab shows a live course count and a **Preview public page** link to `/opportunities?program=yndsedp-2026`.
+- Extended the `api/routes/programs.ts` content schema to keep the optional public detail fields (`duration`, `startDate`, `endDate`, `location`, `organizer`, `fee`, `classesSchedule`, `description`, `importantNotice`) instead of stripping them on save.
+- Verification re-run: `npm run typecheck`, `npm run test:api` (75/75) and `npm run build` passed; `git diff --check` reports CRLF warnings only.
+
+## 2026-12-09 - YNDSEDP opportunities/homepage, detail/apply modal and branded interview desk
+
+**Owner:** Big Pickle (OpenCode)
+**Branch:** `feat/yndsedp-unified-programs`
+**Status:** complete; uncommitted
+
+- Replaced the live NextGen opportunity row in place (same UUID) with `yndsedp-2026` via idempotent migration `supabase/migrations/202612090001_yndsedp_opportunity_switch.sql`, applied live with `@supabase/supabase-js` (no PostgreSQL client installed). The migration also normalises `programs.summary`/`description` and backfills `program_content` title/subtitle/WhatsApp fields.
+- Added `normalizeYndsedpContent()` in `shared/yndsedp.ts` for the legacy `time`/`target`/`summary`/`badge`/`points`/`buttonText`/`modalMessage` shape plus optional public detail fields (duration, dates, venue, organizer, fee, class schedule, description, important notice). `/api/programs/config` returns the normalised contract.
+- `/opportunities` renders YNDSEDP through `YndsedpProgramCard` with Eligibility, Gender, Location and Organizer only (no age/seats), keeps the six curated “Explore Program Areas”, and filters YNDSEDP out of that grid. Old and canonical detail URLs redirect to `/opportunities?program=yndsedp-2026`, which opens the detail modal.
+- `ProgramDetailApplyModal` now supports detail → course selection → applicant details → confirmation → admit card, reuses `FormStepper`/`FormControls`, gates Apply on `form_status`, and keeps the existing `/api/programs/apply` payload. The homepage uses `YndsedpRegistrationCard` with Details always visible and Apply only while admissions are open.
+- Interview Desk and Interviewer Login now use `District Youth Affairs Swat Logo.png`, a branded split sign-in layout, animated boot/loading state, candidate entrance animation and `prefers-reduced-motion` fallbacks (`src/admin/yndsedp/InterviewDesk.css`).
+- Deleted `public/assets/images/programs/youth-next-gen-digital-hub.jpg`; both cards use `digital-skills-in-practice.jpg`.
+- Card redesign draft (for review, no commit): `/opportunities` now uses wide `opp-row` record cards (image + body + action rail) in a single-column `opportunity-grid--records`; “Explore program areas” uses numbered `prog-tile` cards; homepage “Available now” uses matching `reg-row` rows in `registration-grid--rows`. Copy is line-clamped so a long summary cannot stretch neighbouring cards, and each row owns its own height. New `src/pages/OpportunitiesPage.css` holds the directory layout.
+- Verification passed: `npm run typecheck`, `npm run test:api` (75/75), `npm run build`, `npm run db:check` (19 migrations, 44 tables) and `git diff --check` (only CRLF conversion warnings).
+
 ## 2026-12-08 - Unified Training Programs, In-Modal 2-Step Apply, Batch Deadlines & /interview-desk
 
 **Owner:** AI agent

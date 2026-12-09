@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useState, type CSSProperties, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   AlertTriangle,
@@ -20,6 +20,7 @@ import {
   type ProgramInterviewer,
 } from '../../../shared/yndsedp'
 import { INTERVIEWER_PROFILE_KEY, INTERVIEWER_TOKEN_KEY } from './InterviewerLoginPage'
+import './InterviewDesk.css'
 
 async function resolveAuthHeader(): Promise<string | null> {
   const intToken = localStorage.getItem(INTERVIEWER_TOKEN_KEY)
@@ -41,6 +42,7 @@ function initialsOf(name: string): string {
 
 export default function InterviewDeskPage() {
   const navigate = useNavigate()
+  const [booting, setBooting] = useState(true)
   const [welcomeName, setWelcomeName] = useState<string>('Interviewer')
   const [programs, setPrograms] = useState<Array<{ slug: string; title: string }>>([
     { slug: YNDSEDP_PROGRAM_SLUG, title: 'YNDSEDP' },
@@ -70,56 +72,62 @@ export default function InterviewDeskPage() {
   useEffect(() => {
     let mounted = true
     async function verifySession() {
-      const intToken = localStorage.getItem(INTERVIEWER_TOKEN_KEY)
-      if (intToken) {
-        const res = await fetch('/api/interviewer-auth/me', {
-          headers: { Authorization: `Bearer ${intToken}` },
-        })
-        if (!res.ok) {
-          localStorage.removeItem(INTERVIEWER_TOKEN_KEY)
-          localStorage.removeItem(INTERVIEWER_PROFILE_KEY)
-          if (mounted) navigate('/interviewer/login', { replace: true })
-          return
+      try {
+        const intToken = localStorage.getItem(INTERVIEWER_TOKEN_KEY)
+        if (intToken) {
+          const res = await fetch('/api/interviewer-auth/me', {
+            headers: { Authorization: `Bearer ${intToken}` },
+          })
+          if (!res.ok) {
+            localStorage.removeItem(INTERVIEWER_TOKEN_KEY)
+            localStorage.removeItem(INTERVIEWER_PROFILE_KEY)
+            if (mounted) navigate('/interviewer/login', { replace: true })
+            return
+          }
+          const data = (await res.json()) as { interviewer: ProgramInterviewer }
+          if (data.interviewer.must_change_password) {
+            if (mounted) navigate('/interviewer/login', { replace: true })
+            return
+          }
+          if (mounted) setWelcomeName(data.interviewer.full_name)
+        } else {
+          const header = await resolveAuthHeader()
+          if (!header) {
+            if (mounted) navigate('/interviewer/login', { replace: true })
+            return
+          }
+          if (mounted) setWelcomeName('DYO Staff')
         }
-        const data = (await res.json()) as { interviewer: ProgramInterviewer }
-        if (data.interviewer.must_change_password) {
-          if (mounted) navigate('/interviewer/login', { replace: true })
-          return
-        }
-        if (mounted) setWelcomeName(data.interviewer.full_name)
-      } else {
-        const header = await resolveAuthHeader()
-        if (!header) {
-          if (mounted) navigate('/interviewer/login', { replace: true })
-          return
-        }
-        if (mounted) setWelcomeName('DYO Staff')
-      }
 
-      const authHeader = await resolveAuthHeader()
-      if (!authHeader) return
-      const [listRes, batchRes] = await Promise.all([
-        fetch('/api/programs/list-admin', { headers: { Authorization: authHeader } }),
-        fetch(`/api/programs/batches?program_slug=${encodeURIComponent(programSlug)}`, {
-          headers: { Authorization: authHeader },
-        }),
-      ])
-      if (listRes.ok) {
-        const listJson = (await listRes.json()) as { programs?: Array<{ slug: string; title: string }> }
-        if (mounted && Array.isArray(listJson.programs) && listJson.programs.length > 0) {
-          setPrograms(listJson.programs)
+        const authHeader = await resolveAuthHeader()
+        if (!authHeader) return
+        const [listRes, batchRes] = await Promise.all([
+          fetch('/api/programs/list-admin', { headers: { Authorization: authHeader } }),
+          fetch(`/api/programs/batches?program_slug=${encodeURIComponent(programSlug)}`, {
+            headers: { Authorization: authHeader },
+          }),
+        ])
+        if (listRes.ok) {
+          const listJson = (await listRes.json()) as { programs?: Array<{ slug: string; title: string }> }
+          if (mounted && Array.isArray(listJson.programs) && listJson.programs.length > 0) {
+            setPrograms(listJson.programs)
+          }
         }
-      }
-      if (batchRes.ok) {
-        const batchJson = (await batchRes.json()) as {
-          latest_batch: number
-          batches?: ProgramBatchSummary[]
+        if (batchRes.ok) {
+          const batchJson = (await batchRes.json()) as {
+            latest_batch: number
+            batches?: ProgramBatchSummary[]
+          }
+          if (mounted) {
+            setLatestBatch(batchJson.latest_batch)
+            const match = batchJson.batches?.find((b) => b.batch_number === batchJson.latest_batch)
+            setLatestBatchCount(match?.count ?? 0)
+          }
         }
-        if (mounted) {
-          setLatestBatch(batchJson.latest_batch)
-          const match = batchJson.batches?.find((b) => b.batch_number === batchJson.latest_batch)
-          setLatestBatchCount(match?.count ?? 0)
-        }
+      } catch {
+        if (mounted) setError('Unable to open the interview desk. Please refresh or sign in again.')
+      } finally {
+        if (mounted) setBooting(false)
       }
     }
     void verifySession()
@@ -300,33 +308,50 @@ export default function InterviewDeskPage() {
 
   const totalScore = interviewStatus === 'Absent' ? 0 : commScore + techScore + commitScore
 
+  if (booting) {
+    return (
+      <div className="interview-boot" role="status" aria-live="polite">
+        <div className="interview-boot__card">
+          <span className="interview-boot__ring">
+            <img
+              src="/assets/images/District Youth Affairs Swat Logo.png"
+              alt="District Youth Affairs Swat"
+            />
+          </span>
+          <h1>Opening the YNDSEDP Interview Desk</h1>
+          <p>Verifying your session and loading the current interview batch.</p>
+          <span className="interview-boot__bar" aria-hidden="true" />
+        </div>
+      </div>
+    )
+  }
+
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
-      {/* Top Bar: Left Sign out | Center DYO Logo + Title + Batch | Right Welcome, username */}
-      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white px-4 py-3">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3">
+    <div className="interview-desk text-slate-900">
+      {/* Branded top bar: sign out, DYO mark, current program and batch, user. */}
+      <header className="interview-desk__header">
+        <div className="interview-desk__header-inner">
           <button
             type="button"
             onClick={handleSignOut}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 btn"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Sign out
           </button>
 
-          <div className="flex items-center gap-2.5 text-center">
-            <img
-              src="/assets/images/logo.png"
-              alt="DYO Swat"
-              className="h-8 w-8 rounded-lg object-contain"
-              onError={(e) => {
-                e.currentTarget.style.display = 'none'
-              }}
-            />
+          <div className="interview-desk__brand">
+            <span className="interview-desk__mark">
+              <img
+                src="/assets/images/District Youth Affairs Swat Logo.png"
+                alt=""
+              />
+            </span>
+            <div className="interview-desk__brand-copy">
+              <small>District Youth Affairs Swat</small>
+              <strong>YNDSEDP Interview Desk</strong>
+            </div>
             <div className="flex flex-wrap items-center justify-center gap-2">
-              <span className="text-sm font-bold text-slate-900 sm:text-base">
-                DYO Swat Interview Desk
-              </span>
               {programs.length > 1 ? (
                 <select
                   aria-label="Select training program"
@@ -345,19 +370,16 @@ export default function InterviewDeskPage() {
                   ))}
                 </select>
               ) : null}
-              <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
-                Batch {latestBatch}
-              </span>
             </div>
           </div>
 
-          <div className="text-right text-xs font-semibold text-slate-700">
+          <div className="text-right text-xxs font-semibold text-slate-700 ">
             Welcome, <span className="text-emerald-700">{welcomeName}</span>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl p-4 sm:p-8">
+      <main className="interview-desk__main">
         {error ? (
           <div className="mb-4 flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
             <AlertTriangle className="h-4 w-4 shrink-0" />
@@ -375,9 +397,9 @@ export default function InterviewDeskPage() {
         {!selected ? (
           <div className="space-y-6">
             {/* Candidate Lookup Card (Reference Images 3 & 4) */}
-            <section className="rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-sm sm:p-8">
-              <p className="text-xs font-bold uppercase tracking-widest text-emerald-700">
-                CANDIDATE LOOKUP
+            <section className="interview-desk__lookup interview-desk__reveal p-6 text-center sm:p-8">
+              <p className="interview-desk__eyebrow">
+                <Search aria-hidden="true" /> Candidate lookup
               </p>
               <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
                 Find the applicant you are interviewing.
@@ -387,8 +409,8 @@ export default function InterviewDeskPage() {
               </p>
 
               <div className="mx-auto mt-6 flex max-w-3xl flex-col gap-3 sm:flex-row sm:items-center">
-                <div className="relative flex-1">
-                  <Search className="absolute top-3.5 left-3.5 h-4 w-4 text-slate-400" />
+                <div className="interview-desk__search flex-1">
+                  <Search aria-hidden="true" />
                   <input
                     type="text"
                     autoFocus
@@ -421,14 +443,15 @@ export default function InterviewDeskPage() {
             {/* Results 2-Column Grid (Reference Image 4) */}
             {results.length > 0 ? (
               <div className="grid gap-3 md:grid-cols-2">
-                {results.map((app) => {
+                {results.map((app, index) => {
                   const completed = app.interview_status === 'Appeared' || app.interview_status === 'Absent'
                   return (
                     <button
                       key={app.id}
                       type="button"
                       onClick={() => void handleSelectApplicant(app)}
-                      className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:border-emerald-500"
+                      className="interview-result flex items-center justify-between gap-3 p-4 text-left"
+                      style={{ '--i': index } as CSSProperties}
                     >
                       <div className="flex min-w-0 items-center gap-3">
                         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-xs font-bold text-emerald-700">
@@ -469,12 +492,12 @@ export default function InterviewDeskPage() {
             ) : null}
           </div>
         ) : (
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <div className="interview-desk__reveal rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
               <button
                 type="button"
                 onClick={() => void handleReleaseAndBack()}
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700 hover:underline"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700 hover:underline btn"
               >
                 <ArrowLeft className="h-4 w-4" /> Back to Candidate Lookup
               </button>
@@ -648,14 +671,14 @@ export default function InterviewDeskPage() {
                   <button
                     type="button"
                     onClick={() => void handleReleaseAndBack()}
-                    className="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700"
+                    className="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 btn"
                   >
                     Cancel &amp; Release Claim
                   </button>
                   <button
                     type="submit"
                     disabled={saving}
-                    className="rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-60"
+                    className="rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-60 btn"
                   >
                     {saving ? 'Saving...' : 'Save Evaluation'}
                   </button>

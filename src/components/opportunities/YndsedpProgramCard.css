@@ -1,0 +1,32 @@
+/* YNDSEDP additions on top of the shared opportunity record row. */
+.ynd-row .opp-row__description {
+  -webkit-line-clamp: 2;
+}
+
+.opp-row__chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.9rem;
+  margin: 0.85rem 0 0;
+  color: var(--muted);
+  font-size: 0.72rem;
+  line-height: 1.45;
+}
+
+.opp-row__chips span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.opp-row__chips svg {
+  width: 0.85rem;
+  height: 0.85rem;
+  flex: 0 0 auto;
+  color: var(--row-accent, var(--blue));
+}
+
+.ynd-row .status-label {
+  white-space: nowrap;
+}

@@ -1,7 +1,15 @@
 import { useState, type FormEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { KeyRound, Lock, LogIn } from 'lucide-react'
+import { Link, useNavigate } from 'react-router-dom'
+import {
+  ArrowRight,
+  ArrowUpRight,
+  BadgeCheck,
+  KeyRound,
+  Lock,
+  ShieldCheck,
+} from 'lucide-react'
 import type { ProgramInterviewer } from '../../../shared/yndsedp'
+import './InterviewDesk.css'
 
 export const INTERVIEWER_TOKEN_KEY = 'dyo_interviewer_token'
 export const INTERVIEWER_PROFILE_KEY = 'dyo_interviewer_profile'
@@ -100,114 +108,182 @@ export default function InterviewerLoginPage() {
     }
   }
 
+  const changingPassword = step === 'change-password'
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 p-4 text-slate-900">
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-7 shadow-lg">
-        <div className="mb-6 flex items-center gap-3">
+    <main className="interview-login">
+      <header className="interview-login__header">
+        <Link className="interview-login__brand" to="/">
           <img
-            src="/assets/images/logo.png"
-            alt="DYO Swat"
-            className="h-11 w-11 rounded-xl border border-slate-200 object-contain p-1"
-            onError={(e) => {
-              e.currentTarget.style.display = 'none'
-            }}
+            src="/assets/images/District Youth Affairs Swat Logo.png"
+            alt=""
+            className="interview-login__brand-mark"
           />
-          <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">
-              District Youth Office Swat
-            </p>
-            <h1 className="text-xl font-bold text-slate-900">DYO Swat Interview Desk</h1>
-          </div>
-        </div>
+          <span className="interview-login__brand-copy">
+            <small>District Youth Affairs Swat</small>
+            <strong>YNDSEDP Interview Desk</strong>
+          </span>
+        </Link>
+        <Link className="interview-login__site-link" to="/">
+          <span>Public website</span>
+          <ArrowUpRight aria-hidden="true" />
+        </Link>
+      </header>
 
-        {error ? (
-          <div className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
-            {error}
-          </div>
-        ) : null}
+      <div className="interview-login__body">
+        <section className="interview-login__intro" aria-labelledby="interview-login-title">
+          <p className="eyebrow">YNDSEDP · Interview panel</p>
+          <h1 id="interview-login-title">
+            Review candidates. <em>Shape the cohort.</em>
+          </h1>
+          <p className="interview-login__lead">
+            Youth NexGen Digital Skills &amp; Entrepreneurship Development Program interview
+            access for District Administration and District Youth Affairs Swat.
+          </p>
 
-        {step === 'login' ? (
-          <form onSubmit={handleLogin} className="space-y-4">
-            <div>
-              <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-600">
-                Interviewer Email
-              </label>
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="interviewer@dyoswat.pk"
-                className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none"
-              />
-            </div>
-            <div>
-              <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-600">
-                Password
-              </label>
-              <input
-                type="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none"
-              />
-            </div>
-            <button
-              type="submit"
-              disabled={submitting}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-60"
-            >
-              <LogIn className="h-4 w-4" />
-              {submitting ? 'Signing in...' : 'Sign In to Interview Desk'}
-            </button>
-          </form>
-        ) : (
-          <form onSubmit={handleChangePassword} className="space-y-4">
-            <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
-              <KeyRound className="mt-0.5 h-4 w-4 shrink-0" />
-              <span>
-                First-time sign-in requires changing your temporary password before opening the Interview Desk.
+          <ul className="interview-login__points">
+            <li>
+              <span className="interview-login__point-icon">
+                <BadgeCheck aria-hidden="true" />
               </span>
+              <span>
+                <strong>Candidate lookup</strong> by name, registration ID or CNIC.
+              </span>
+            </li>
+            <li>
+              <span className="interview-login__point-icon">
+                <ShieldCheck aria-hidden="true" />
+              </span>
+              <span>
+                <strong>One panel per candidate</strong> with a 15-minute claim lock.
+              </span>
+            </li>
+            <li>
+              <span className="interview-login__point-icon">
+                <KeyRound aria-hidden="true" />
+              </span>
+              <span>
+                <strong>Individual accounts</strong> with a clear audit trail.
+              </span>
+            </li>
+          </ul>
+
+          <div className="interview-login__facts" aria-label="Programme details">
+            <div>
+              <span>Cohort</span>
+              <strong>YNDSEDP 2026</strong>
             </div>
             <div>
-              <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-600">
-                New Password (min 8 chars)
-              </label>
-              <input
-                type="password"
-                required
-                minLength={8}
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none"
-              />
+              <span>District</span>
+              <strong>Swat</strong>
             </div>
             <div>
-              <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-600">
-                Confirm New Password
-              </label>
-              <input
-                type="password"
-                required
-                minLength={8}
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none"
-              />
+              <span>Access</span>
+              <strong>Interview panel</strong>
             </div>
-            <button
-              type="submit"
-              disabled={submitting}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-60"
-            >
-              <Lock className="h-4 w-4" />
-              {submitting ? 'Updating Password...' : 'Save Password & Enter Desk'}
-            </button>
-          </form>
-        )}
+          </div>
+        </section>
+
+        <section className="interview-login__panel" aria-labelledby="interview-login-card-title">
+          <div className="interview-login__card">
+            <div className="interview-login__card-head">
+              <span className="interview-login__badge">
+                {changingPassword ? (
+                  <KeyRound aria-hidden="true" />
+                ) : (
+                  <ShieldCheck aria-hidden="true" />
+                )}
+                {changingPassword ? 'First-time security step' : 'Interviewer sign in'}
+              </span>
+              <h2 id="interview-login-card-title">
+                {changingPassword ? 'Set a new password' : 'Open the Interview Desk'}
+              </h2>
+              <p>
+                {changingPassword
+                  ? 'Your temporary password must be replaced before the Interview Desk opens.'
+                  : 'Use the credentials issued by the District Youth Office Swat.'}
+              </p>
+            </div>
+
+            {error ? (
+              <div className="interview-login__error" role="alert">
+                {error}
+              </div>
+            ) : null}
+
+            {!changingPassword ? (
+              <form onSubmit={handleLogin} className="interview-login__form">
+                <label className="interview-login__field">
+                  <span>Interviewer email</span>
+                  <input
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="interviewer@dyoswat.pk"
+                    autoComplete="username"
+                  />
+                </label>
+                <label className="interview-login__field">
+                  <span>Password</span>
+                  <input
+                    type="password"
+                    required
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Enter your password"
+                    autoComplete="current-password"
+                  />
+                </label>
+                <button type="submit" disabled={submitting} className="interview-login__submit">
+                  {submitting ? 'Signing in…' : 'Sign in to Interview Desk'}
+                  <ArrowRight aria-hidden="true" />
+                </button>
+              </form>
+            ) : (
+              <form onSubmit={handleChangePassword} className="interview-login__form">
+                <div className="interview-login__note">
+                  <KeyRound aria-hidden="true" />
+                  <span>
+                    Your temporary password must be replaced before the Interview Desk opens.
+                  </span>
+                </div>
+                <label className="interview-login__field">
+                  <span>New password (min 8 characters)</span>
+                  <input
+                    type="password"
+                    required
+                    minLength={8}
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    autoComplete="new-password"
+                  />
+                </label>
+                <label className="interview-login__field">
+                  <span>Confirm new password</span>
+                  <input
+                    type="password"
+                    required
+                    minLength={8}
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    autoComplete="new-password"
+                  />
+                </label>
+                <button type="submit" disabled={submitting} className="interview-login__submit">
+                  <Lock aria-hidden="true" />
+                  {submitting ? 'Updating password…' : 'Save password & enter desk'}
+                  <ArrowRight aria-hidden="true" />
+                </button>
+              </form>
+            )}
+
+            <p className="interview-login__footnote">
+              Access is limited to authorised interviewers of the YNDSEDP programme.
+            </p>
+          </div>
+        </section>
       </div>
-    </div>
+    </main>
   )
 }

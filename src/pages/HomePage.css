@@ -25,14 +25,301 @@
   height: 1.2rem;
 }
 
-/* Available now cards: a slightly larger CTA so the icon and label stay
-   readable against the card artwork. The extra class outranks the shared
-   footer-link rules, which are declared after this file in the bundle. */
-.registration-card__footer a.registration-card__cta {
-  min-width: 115px;
-  min-height: 50px;
-  padding: 0.9rem 1rem;
+/* ------------------------------------------------------------------
+   Available now: wide record rows instead of a three-column card grid.
+   Each row is independent, so longer copy never stretches its neighbours.
+   ------------------------------------------------------------------ */
+
+.content-shell .registration-grid--rows {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.1rem;
+}
+
+.reg-row {
+  --reg-accent: var(--orange);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(220px, 320px) minmax(0, 1fr);
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid #e3e7e4;
+  border-radius: 22px;
+  box-shadow: 0 10px 30px rgba(55, 36, 85, 0.07);
+  transition:
+    transform 380ms var(--ease-silk),
+    box-shadow 380ms var(--ease-silk),
+    border-color 220ms ease;
+}
+
+.reg-row--talent { --reg-accent: var(--orange); }
+.reg-row--digital { --reg-accent: var(--blue); }
+.reg-row--women { --reg-accent: var(--lime); }
+
+.reg-row:hover {
+  transform: translateY(-4px);
+  border-color: color-mix(in srgb, var(--reg-accent) 45%, #e3e7e4);
+  box-shadow: 0 20px 44px rgba(55, 36, 85, 0.13);
+}
+
+.reg-row__media {
+  position: relative;
+  min-height: 260px;
+  margin: 0;
+  overflow: hidden;
+  background: #e9ece8;
+}
+
+.reg-row__media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 700ms var(--ease-silk);
+}
+
+.reg-row:hover .reg-row__media img {
+  transform: scale(1.045);
+}
+
+.reg-row__number {
+  position: absolute;
+  top: 0.85rem;
+  left: 0.85rem;
+  z-index: 1;
+  display: grid;
+  min-width: 2.3rem;
+  height: 2.3rem;
+  padding: 0 0.5rem;
+  place-items: center;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--ink);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  backdrop-filter: blur(6px);
+}
+
+.reg-row__status {
+  position: absolute;
+  top: 0.85rem;
+  right: 0.85rem;
+  z-index: 1;
+  max-width: calc(100% - 4.5rem);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+}
+
+.reg-row__body {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  padding: clamp(1.2rem, 2.2vw, 1.8rem);
+}
+
+.reg-row__category {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--muted);
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.reg-row__category::before {
+  content: "";
+  width: 0.45rem;
+  height: 0.45rem;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--reg-accent);
+}
+
+.reg-row__body h3 {
+  display: -webkit-box;
+  margin: 0.55rem 0 0.5rem;
+  overflow: hidden;
+  font-family: "Sora", "DM Sans", system-ui, sans-serif;
+  font-size: clamp(1.3rem, 1.9vw, 1.7rem);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.reg-row__description {
+  display: -webkit-box;
+  margin: 0 0 1.1rem;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.65;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.reg-row__facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem 1rem;
+  margin: 0 0 1.1rem;
+}
+
+.reg-row__facts div {
+  min-width: 0;
+  padding-top: 0.55rem;
+  border-top: 1px solid #edf0ee;
+}
+
+.reg-row__facts dt {
+  color: var(--muted);
+  font-size: 0.61rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.reg-row__facts dd {
+  display: -webkit-box;
+  margin: 0.16rem 0 0;
+  overflow: hidden;
+  color: var(--ink);
   font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.4;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.reg-row__chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.9rem;
+  margin: 0 0 1.1rem;
+  color: var(--muted);
+  font-size: 0.72rem;
+  line-height: 1.45;
+}
+
+.reg-row__chips span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.reg-row__chips svg {
+  width: 0.85rem;
+  height: 0.85rem;
+  flex: 0 0 auto;
+  color: var(--reg-accent);
+}
+
+.reg-row__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  margin-top: auto;
+  padding-top: 1rem;
+  border-top: 1px solid #edf0ee;
+}
+
+.reg-row__caption {
+  display: -webkit-box;
+  min-width: 0;
+  max-width: 52ch;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.7rem;
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.reg-row__actions {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.55rem;
+}
+
+.reg-row__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  min-width: 112px;
+  min-height: 44px;
+  padding: 0.65rem 0.9rem;
+  border: 0;
+  border-radius: 12px;
+  background: var(--brand-gradient);
+  color: var(--paper);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition:
+    filter 180ms ease,
+    transform 300ms var(--ease-silk);
+}
+
+.reg-row__cta:hover,
+.reg-row__cta:focus-visible {
+  filter: brightness(1.12);
+  transform: translateX(3px);
+}
+
+.reg-row__ghost {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 0.24rem;
+  cursor: pointer;
+}
+
+.reg-row__cta:focus-visible,
+.reg-row__ghost:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}
+
+@media (max-width: 900px) {
+  .reg-row {
+    grid-template-columns: minmax(200px, 260px) minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 650px) {
+  .reg-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .reg-row__media {
+    min-height: 0;
+    aspect-ratio: 16 / 9;
+  }
+
+  .reg-row__footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .reg-row__actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
 }
 
 /* Home hero carousel: keep the approved two-column layout on the copy/card
@@ -53,63 +340,4 @@ body .hero {
       "ticker"
       "card";
   }
-}
-
-/* Available now cards: keep long API summaries compact until the visitor
-   asks for the rest, without changing the approved shared card rule. */
-.registration-card > p.registration-card__description {
-  display: -webkit-box;
-  margin: 0 0 0.5rem;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-}
-
-.registration-card > p.registration-card__description.is-expanded {
-  display: block;
-  overflow: visible;
-}
-
-.registration-card__more {
-  align-self: flex-start;
-  margin: 0 0 1rem;
-  padding: 0;
-  color: var(--blue);
-  background: none;
-  border: 0;
-  font: inherit;
-  font-size: 0.74rem;
-  font-weight: 800;
-  cursor: pointer;
-}
-
-.registration-card__more:hover,
-.registration-card__more:focus-visible {
-  color: var(--orange);
-  text-decoration: underline;
-  text-underline-offset: 0.2rem;
-}
-
-.registration-card__more:focus-visible {
-  outline: 2px solid var(--orange);
-  outline-offset: 2px;
-}
-
-/* Available now facts: use the same equal block separators as the opportunity
-   cards, while keeping the card's paper surface and existing typography. */
-.registration-card .registration-card__facts {
-  gap: 1px;
-  overflow: hidden;
-  background: #9aa6a2;
-  border: 1px solid #9aa6a2;
-  border-radius: var(--radius-md);
-}
-
-.registration-card .registration-card__facts > div,
-.registration-card .registration-card__facts > div:nth-child(odd) {
-  min-height: 63px;
-  margin-right: 0;
-  padding: 0.72rem 0.85rem 0.65rem;
-  background: var(--paper);
-  border: 0;
 }

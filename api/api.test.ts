@@ -206,6 +206,7 @@ function createDataGateway(overrides: Partial<AdminDataGateway> = {}): AdminData
     listNotifications: unexpected,
     getNotification: unexpected,
     retryNotification: unexpected,
+    clearNotifications: unexpected,
     listLogs: unexpected,
     ...overrides,
   }
@@ -697,6 +698,28 @@ test('notification retry uses the authenticated context and returns safe history
   assert.equal(retry.id, 'notification-1')
   assert.equal(retry.context?.requestId, retryBody.meta.requestId)
   assert.equal(JSON.stringify(retryBody).includes('resend-api-key'), false)
+})
+
+test('clearing notifications uses the authenticated context and returns the deleted count', async () => {
+  const cleared: { context?: AdminRequestContext } = {}
+  const dataGateway = createDataGateway({
+    async clearNotifications(requestContext) {
+      cleared.context = requestContext
+      return { cleared: 4 }
+    },
+  })
+
+  const response = await requestApi(
+    activeAdminAuthGateway,
+    '/api/internal/notifications',
+    { method: 'DELETE', headers: adminHeaders },
+    dataGateway,
+  )
+  const body = await readData<{ cleared: number }>(response)
+
+  assert.equal(response.status, 200)
+  assert.equal(body.data.cleared, 4)
+  assert.equal(cleared.context?.requestId, body.meta.requestId)
 })
 
 test('log routes return paginated safe entries and validate the view', async () => {

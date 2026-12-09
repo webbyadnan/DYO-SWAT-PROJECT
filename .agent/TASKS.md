@@ -32,6 +32,13 @@ Update the status and owner before beginning work. Valid statuses: `available`, 
 | Staff accounts, permissions, first-login password change, 30-min reset flow and admin UX polish | complete | Codex / AI agent | `main` |
 | YNDSEDP public registration, status tracker, Batch 1–4 seed, Admin batch/applicant ops, Interviewer portal & Interview Desk | complete | AI agent | `main` |
 | Unified Training Programs modal, Applications grid tabs, Batch deadline/auto-interview date, in-modal 2-step Apply & /interview-desk redesign | complete | AI agent | `feat/yndsedp-unified-programs` |
+| YNDSEDP opportunities/homepage replacement, detail/apply modal redesign and branded interview desk/login | in review | Big Pickle | `feat/yndsedp-unified-programs` |
+| YNDSEDP admin Courses & Closed Notice structured editor (no raw JSON) | in review | Big Pickle | `feat/yndsedp-unified-programs` |
+| `/interviewer/login` aligned with the public site UI (auth unchanged) | in review | Big Pickle | `feat/yndsedp-unified-programs` |
+| YNDSEDP detail/apply modal restyled to the public site UI (green theme removed) | in review | Big Pickle | `feat/yndsedp-unified-programs` |
+| Public first-visit intro: removed the clipped top-left ring | in review | Big Pickle | `feat/yndsedp-unified-programs` |
+| Admin Applications: Interview Desk button styling + temporary-password reveal | in review | Big Pickle | `feat/yndsedp-unified-programs` |
+| Admin notifications: clear-log action with confirmation modal and audit | in review | Big Pickle | `feat/yndsedp-unified-programs` |
 
 ## Member 1 — public content and media
 

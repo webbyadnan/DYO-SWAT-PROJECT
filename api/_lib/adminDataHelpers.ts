@@ -220,6 +220,7 @@ export function safeAuditDetail(action: string): string {
     'operations.response_changed': 'The response state was updated.',
     'operations.note_added': 'An internal note was saved. Note text is not duplicated in the audit log.',
     'notification.retried': 'A failed delivery was confirmed and queued again.',
+    'notification.cleared': 'An administrator cleared the notification delivery log.',
   }
   return details[action] ?? 'An administrator action was recorded.'
 }
