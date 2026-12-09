@@ -3,6 +3,7 @@ import { getSupabaseServerClient } from './supabaseServer.js'
 import {
   DEFAULT_YNDSEDP_CONTENT,
   YNDSEDP_PROGRAM_SLUG,
+  normalizeYndsedpContent,
   type ProgramApplication,
   type ProgramBatchSummary,
   type ProgramStatsSummary,
@@ -252,16 +253,7 @@ export async function getProgramContent(programSlug = YNDSEDP_PROGRAM_SLUG): Pro
     return DEFAULT_YNDSEDP_CONTENT
   }
 
-  const stored = data.content as Partial<YndsedpProgramContent>
-  return {
-    ...DEFAULT_YNDSEDP_CONTENT,
-    ...stored,
-    courses: Array.isArray(stored.courses) && stored.courses.length > 0 ? stored.courses : DEFAULT_YNDSEDP_CONTENT.courses,
-    closedNotice: {
-      ...DEFAULT_YNDSEDP_CONTENT.closedNotice,
-      ...(stored.closedNotice ?? {}),
-    },
-  }
+  return normalizeYndsedpContent(data.content)
 }
 
 export async function saveProgramContent(

@@ -1,5 +1,5 @@
 import { ArrowRight } from 'lucide-react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, Navigate, useParams } from 'react-router-dom'
 import ButtonLink from '../components/ui/ButtonLink'
 import { opportunityStatusClassNames } from '../components/opportunities/opportunityStyles'
 import { opportunities } from '../data/opportunitiesData'
@@ -8,9 +8,26 @@ import type { PublicOpportunity } from '../../shared/publicContent'
 import PublicDataState from '../components/content/PublicDataState'
 import { opportunityFromApi } from '../lib/publicContentAdapters'
 import { usePublicContent } from '../lib/publicApi'
+import { YNDSEDP_PROGRAM_SLUG } from '../../shared/yndsedp'
+
+const legacyNextGenSlug = 'youth-next-gen-digital-skill-hub'
 
 export default function OpportunityDetailPage() {
   const { opportunityId } = useParams<{ opportunityId: string }>()
+
+  if (opportunityId === legacyNextGenSlug || opportunityId === YNDSEDP_PROGRAM_SLUG) {
+    return (
+      <Navigate
+        to={`/opportunities?program=${encodeURIComponent(YNDSEDP_PROGRAM_SLUG)}`}
+        replace
+      />
+    )
+  }
+
+  return <OpportunityDetailContent opportunityId={opportunityId} />
+}
+
+function OpportunityDetailContent({ opportunityId }: { opportunityId: string | undefined }) {
   const request = usePublicContent<PublicOpportunity | null>(
     opportunityId ? `/api/public/opportunities/${encodeURIComponent(opportunityId)}` : '/api/public/opportunities/invalid',
     null,

@@ -357,6 +357,10 @@ export const adminNotificationListDataSchema = adminPaginationSchema.extend({
   }),
 })
 
+export const adminNotificationClearResultSchema = z.object({
+  cleared: z.number().int().min(0),
+})
+
 export const adminLogListDataSchema = adminPaginationSchema.extend({
   items: z.array(z.union([adminStatusLogSchema, adminAuditLogSchema])),
   entityTypes: z.array(z.string()),
@@ -399,5 +403,6 @@ export type AdminAuditLogDTO = z.infer<typeof adminAuditLogSchema>
 export type AdminReviewListData = z.infer<typeof adminReviewListDataSchema>
 export type AdminOperationListData = z.infer<typeof adminOperationListDataSchema>
 export type AdminNotificationListData = z.infer<typeof adminNotificationListDataSchema>
+export type AdminNotificationClearResult = z.infer<typeof adminNotificationClearResultSchema>
 export type AdminLogListData = z.infer<typeof adminLogListDataSchema>
 export type AdminDocumentUrlDTO = z.infer<typeof adminDocumentUrlSchema>

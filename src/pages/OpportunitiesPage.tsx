@@ -1,25 +1,62 @@
 import { useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import OpportunityCard from '../components/opportunities/OpportunityCard'
 import ProgramCard from '../components/opportunities/ProgramCard'
+import YndsedpProgramCard from '../components/opportunities/YndsedpProgramCard'
 import DirectoryToolbar from '../components/content/DirectoryToolbar'
 import PublicDataState from '../components/content/PublicDataState'
 import {
   opportunities,
   opportunityCategoryOptions,
   opportunityStatusOptions,
+  type Opportunity,
   type OpportunityCategory,
   type OpportunityStatus,
 } from '../data/opportunitiesData'
 import { programs } from '../data/programsData'
+import { yndsedpProgram, yndsedpProgramSummary } from '../data/yndsedpProgram'
 import type { PublicOpportunity, PublicProgram } from '../../shared/publicContent'
 import type { PublicPage } from '../lib/publicContentAdapters'
 import { opportunityFromApi, programFromApi } from '../lib/publicContentAdapters'
 import { usePublicContent } from '../lib/publicApi'
+import { YNDSEDP_PROGRAM_SLUG } from '../../shared/yndsedp'
+import './OpportunitiesPage.css'
+
+const legacyNextGenSlug = 'youth-next-gen-digital-skill-hub'
+
+const yndsedpOpportunity: Opportunity = {
+  id: YNDSEDP_PROGRAM_SLUG,
+  category: 'training',
+  categoryLabel: 'Courses & training',
+  status: 'open',
+  statusLabel: 'Open',
+  tone: 'lime',
+  title: yndsedpProgram.title,
+  description: yndsedpProgramSummary,
+  facts: [
+    { label: 'Eligibility', value: 'Youth & entrepreneurs of District Swat' },
+    { label: 'Gender', value: 'Male & Female' },
+    { label: 'Location', value: 'Near Grassy Ground, DYO Office, Swat' },
+    { label: 'Organizer', value: 'District Administration & District Youth Affairs Swat' },
+  ],
+  actions: [],
+  detail: {
+    eyebrow: 'Courses & training',
+    lead: yndsedpProgramSummary,
+    about: yndsedpProgramSummary,
+    sidebarFacts: [
+      { label: 'Location', value: 'Near Grassy Ground, DYO Office, Swat' },
+      { label: 'Organizer', value: 'District Administration & District Youth Affairs Swat' },
+    ],
+  },
+}
 
 export default function OpportunitiesPage() {
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState<OpportunityCategory | 'all'>('all')
   const [status, setStatus] = useState<OpportunityStatus | 'all'>('all')
+  const [searchParams] = useSearchParams()
+  const autoOpenYndsedp = searchParams.get('program') === YNDSEDP_PROGRAM_SLUG
   const opportunityRequest = usePublicContent<PublicPage<PublicOpportunity> | null>(
     '/api/public/opportunities?pageSize=100',
     null,
@@ -28,14 +65,20 @@ export default function OpportunitiesPage() {
     '/api/public/programs?pageSize=100',
     null,
   )
-  const availableOpportunities = useMemo(
-    () => opportunityRequest.data?.items.map(opportunityFromApi) ?? opportunities,
-    [opportunityRequest.data],
-  )
-  const availablePrograms = useMemo(
-    () => programRequest.data?.items.map(programFromApi) ?? programs,
-    [programRequest.data],
-  )
+  const availableOpportunities = useMemo(() => {
+    const records = opportunityRequest.data?.items.map(opportunityFromApi) ?? opportunities
+    const withoutLegacy = records.filter((opportunity) => opportunity.id !== legacyNextGenSlug)
+    return withoutLegacy.some((opportunity) => opportunity.id === YNDSEDP_PROGRAM_SLUG)
+      ? withoutLegacy
+      : [yndsedpOpportunity, ...withoutLegacy]
+  }, [opportunityRequest.data])
+  const availablePrograms = useMemo(() => {
+    const apiPrograms =
+      programRequest.data?.items
+        .map((item, index) => programFromApi(item, index))
+        .filter((program) => program.id !== YNDSEDP_PROGRAM_SLUG) ?? []
+    return apiPrograms.length ? apiPrograms : programs
+  }, [programRequest.data])
 
   const filteredOpportunities = useMemo(() => {
     const search = query.trim().toLowerCase()
@@ -109,10 +152,14 @@ export default function OpportunitiesPage() {
           {filteredOpportunities.length} opportunities shown
         </p>
 
-        <div className="opportunity-grid">
-          {filteredOpportunities.map((opportunity) => (
-            <OpportunityCard key={opportunity.id} opportunity={opportunity} />
-          ))}
+        <div className="opportunity-grid opportunity-grid--records">
+          {filteredOpportunities.map((opportunity) =>
+            opportunity.id === YNDSEDP_PROGRAM_SLUG ? (
+              <YndsedpProgramCard key={opportunity.id} defaultOpen={autoOpenYndsedp} />
+            ) : (
+              <OpportunityCard key={opportunity.id} opportunity={opportunity} />
+            ),
+          )}
         </div>
 
         <div
@@ -136,7 +183,7 @@ export default function OpportunitiesPage() {
           </div>
           <p>Programs continue over time; open batches appear in the directory above.</p>
         </div>
-        <div className="program-grid program-grid--compact">
+        <div className="program-grid program-grid--compact program-grid--tiles">
           {availablePrograms.map((program) => (
             <ProgramCard key={program.id} program={program} />
           ))}

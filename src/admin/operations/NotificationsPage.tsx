@@ -10,9 +10,11 @@ import {
   RefreshCw,
   RotateCcw,
   Search,
+  Trash2,
 } from 'lucide-react'
 import { ListPagination } from '../reviews/ReviewParts'
 import {
+  clearNotifications,
   describeAdapterError,
   listNotifications,
   OPERATIONS_PAGE_SIZE,
@@ -58,6 +60,8 @@ export default function NotificationsPage({ onOpenRecord }: { onOpenRecord?: (re
     queued: 0,
   })
   const [confirmRecord, setConfirmRecord] = useState<NotificationRecord | null>(null)
+  const [clearConfirmOpen, setClearConfirmOpen] = useState(false)
+  const [clearing, setClearing] = useState(false)
   const [busy, setBusy] = useState(false)
   const [saveMessage, setSaveMessage] = useState('')
   const [actionError, setActionError] = useState('')
@@ -158,6 +162,29 @@ export default function NotificationsPage({ onOpenRecord }: { onOpenRecord?: (re
     }
   }
 
+  const runClearNotifications = async () => {
+    setClearing(true)
+    setActionError('')
+    setSaveMessage('')
+
+    try {
+      const cleared = await clearNotifications()
+      setSaveMessage(
+        cleared > 0
+          ? `Cleared ${cleared} notification delivery record${cleared === 1 ? '' : 's'}.`
+          : 'There were no notification delivery records to clear.',
+      )
+      setClearConfirmOpen(false)
+      setPage(1)
+      refresh()
+    } catch (error: unknown) {
+      const described = describeAdapterError(error, 'The notification log could not be cleared. No data was changed.')
+      setActionError(described.requestId ? `${described.message} Request ${described.requestId}.` : described.message)
+    } finally {
+      setClearing(false)
+    }
+  }
+
   return (
     <main className="ops-main ops-review ops-operations">
       <header className="ops-section-head">
@@ -166,10 +193,22 @@ export default function NotificationsPage({ onOpenRecord }: { onOpenRecord?: (re
           <h1>Notification delivery records</h1>
           <p>Inspect delivery state, failure reasons and recipient-safe summaries before confirming a retry.</p>
         </div>
-        <div className="ops-actions">
+        <div className="ops-actions flex-wrap">
           <button className="ops-button ops-button--secondary" type="button" onClick={refresh}>
             <RefreshCw size={15} aria-hidden="true" />
             Refresh
+          </button>
+          <button
+            className="ops-button ops-button--danger"
+            type="button"
+            onClick={() => {
+              setActionError('')
+              setClearConfirmOpen(true)
+            }}
+            disabled={loadState !== 'ready' || summary.total === 0}
+          >
+            <Trash2 size={15} aria-hidden="true" />
+            Clear notification log
           </button>
         </div>
       </header>
@@ -386,6 +425,24 @@ export default function NotificationsPage({ onOpenRecord }: { onOpenRecord?: (re
           </>
         ) : null}
       </section>
+
+      <ConfirmDialog
+        open={clearConfirmOpen}
+        title="Clear the notification log?"
+        lead="This permanently deletes every delivery record in this log."
+        body={`All ${summary.total} notification delivery record${summary.total === 1 ? '' : 's'} — delivered, failed, queued and suppressed — will be deleted. This cannot be undone.`}
+        confirmLabel="Delete notifications"
+        busyLabel="Clearing…"
+        tone="danger"
+        busy={clearing}
+        titleId="operations-clear-confirm-title"
+        onClose={() => {
+          if (!clearing) setClearConfirmOpen(false)
+        }}
+        onConfirm={() => {
+          void runClearNotifications()
+        }}
+      />
 
       <ConfirmDialog
         open={confirmRecord !== null}

@@ -7,6 +7,7 @@ import type {
   AdminAuditLogDTO,
   AdminDocumentUrlDTO,
   AdminLogListData,
+  AdminNotificationClearResult,
   AdminNotificationListData,
   AdminNotificationRecordDTO,
   AdminOperationListData,
@@ -111,6 +112,7 @@ export interface AdminDataGateway {
   listNotifications(query: AdminListQuery): Promise<AdminNotificationListData>
   getNotification(id: string): Promise<AdminNotificationRecordDTO | null>
   retryNotification(id: string, context: AdminRequestContext): Promise<AdminNotificationRecordDTO>
+  clearNotifications(context: AdminRequestContext): Promise<AdminNotificationClearResult>
   listLogs(view: 'status-history' | 'audit-log', query: AdminLogQuery): Promise<AdminLogListData>
 }
 
@@ -1323,6 +1325,28 @@ export const adminDataGateway: AdminDataGateway = {
       afterSummary: { deliveryState: 'queued', reference: current.reference, relatedKind: current.relatedKind },
     })
     return this.getNotification(id) as Promise<AdminNotificationRecordDTO>
+  },
+
+  async clearNotifications(context) {
+    const client = getSupabaseServerClient()
+    const { count, error: countError } = await client
+      .from('notification_deliveries')
+      .select('id', { count: 'exact', head: true })
+    if (countError) failData()
+    if (!count) return { cleared: 0 }
+    const { error } = await client
+      .from('notification_deliveries')
+      .delete()
+      .not('id', 'is', null)
+    if (error) failData()
+    await writeAdminAudit(client, context, {
+      action: 'notification.cleared',
+      entityType: 'notification_delivery',
+      entityId: 'all',
+      beforeSummary: { deliveryRecords: String(count) },
+      afterSummary: { deliveryRecords: '0' },
+    })
+    return { cleared: count }
   },
 
   async listLogs(view, query) {

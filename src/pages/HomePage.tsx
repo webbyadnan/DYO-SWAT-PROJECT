@@ -1,12 +1,13 @@
-import { useLayoutEffect, useRef, useState } from 'react'
 import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import ButtonLink from '../components/ui/ButtonLink'
 import HeroLeadersCarousel from '../components/home/HeroLeadersCarousel'
+import YndsedpRegistrationCard from '../components/home/YndsedpRegistrationCard'
 import { homeEvents, registrations, type Registration } from '../data/homeData'
 import type { PublicEvent, PublicGalleryAlbum, PublicHomepageSettings, PublicOpportunity } from '../../shared/publicContent'
 import type { PublicPage } from '../lib/publicContentAdapters'
 import { usePublicContent } from '../lib/publicApi'
+import { YNDSEDP_PROGRAM_SLUG } from '../../shared/yndsedp'
 import './HomePage.css'
 
 interface RegistrationCardProps {
@@ -44,54 +45,32 @@ const homepageDefaults: PublicHomepageSettings = {
 }
 
 function RegistrationCard({ item }: RegistrationCardProps) {
-  const [expanded, setExpanded] = useState(false)
-  const [canExpand, setCanExpand] = useState(false)
-  const descriptionRef = useRef<HTMLParagraphElement>(null)
-  const descriptionId = `registration-description-${item.id}`
-
-  useLayoutEffect(() => {
-    if (expanded) return
-
-    const element = descriptionRef.current
-    if (!element) return
-
-    const measure = () => setCanExpand(element.scrollHeight > element.clientHeight + 1)
-    measure()
-
-    const observer = new ResizeObserver(measure)
-    observer.observe(element)
-    return () => observer.disconnect()
-  }, [expanded, item.description])
-
   return (
-    <article className={`registration-card registration-card--${item.tone}`}>
-      <div className="registration-card__top"><span className="registration-card__number">{item.id}</span><span className="status-label">{item.status}</span></div>
-      <figure className="registration-card__media"><img src={item.image} alt={item.imageAlt} /><figcaption>{item.category} · DYO Swat</figcaption></figure>
-      <span className="registration-card__category">{item.category}</span>
-      <h3>{item.title}</h3>
-      <p
-        ref={descriptionRef}
-        id={descriptionId}
-        className={`registration-card__description${expanded ? ' is-expanded' : ''}`}
-      >
-        {item.description}
-      </p>
-      {canExpand && (
-        <button
-          className="registration-card__more"
-          type="button"
-          aria-expanded={expanded}
-          aria-controls={descriptionId}
-          aria-label={`${expanded ? 'Hide' : 'Show'} full description for ${item.title}`}
-          onClick={() => setExpanded((current) => !current)}
-        >
-          {expanded ? 'Less' : 'More'}
-        </button>
-      )}
-      <dl className="registration-card__facts">
-        {item.facts.map(([term, detail]) => <div key={term}><dt>{term}</dt><dd>{detail}</dd></div>)}
-      </dl>
-      <div className="registration-card__footer"><span>{item.caption}</span><Link className="registration-card__cta" to={item.to}>{item.action} <ArrowRight className="ui-icon" aria-hidden="true" /></Link></div>
+    <article className={`reg-row reg-row--${item.tone}`}>
+      <figure className="reg-row__media">
+        <img src={item.image} alt={item.imageAlt} loading="lazy" />
+        <span className="reg-row__number">{item.id}</span>
+        <span className="status-label reg-row__status">{item.status}</span>
+      </figure>
+      <div className="reg-row__body">
+        <span className="reg-row__category">{item.category}</span>
+        <h3>{item.title}</h3>
+        <p className="reg-row__description">{item.description}</p>
+        <dl className="reg-row__facts">
+          {item.facts.map(([term, detail]) => (
+            <div key={term}>
+              <dt>{term}</dt>
+              <dd>{detail}</dd>
+            </div>
+          ))}
+        </dl>
+        <div className="reg-row__footer">
+          <span className="reg-row__caption">{item.caption}</span>
+          <Link className="reg-row__cta" to={item.to}>
+            {item.action} <ArrowRight className="ui-icon" aria-hidden="true" />
+          </Link>
+        </div>
+      </div>
     </article>
   )
 }
@@ -102,23 +81,34 @@ function registrationFromApi(item: PublicOpportunity, index: number): Registrati
     : 'Contact DYO'
   const category = item.category.toLowerCase()
   const title = item.title.toLowerCase()
-  const image = item.cover?.url || (title.includes('talent registry')
-    ? '/assets/images/programs/youth-talent-registry.jpg'
-    : title.includes('digital') || category.includes('digital')
-      ? '/assets/images/programs/youth-next-gen-digital-hub.jpg'
-      : registrations[index % registrations.length]?.image ?? '/assets/images/gallery/dyo-activity-02.jpg')
-  const imageAlt = item.cover?.altText || (title.includes('talent registry')
-    ? 'Young men from Swat presenting talents in art, music, sport, writing and content creation'
-    : title.includes('digital') || category.includes('digital')
-      ? 'Young men learning practical digital skills with a trainer in Swat'
-      : `DYO Swat activity for ${item.title}`)
+  const isYndsedp = item.slug === YNDSEDP_PROGRAM_SLUG
+  const image = item.cover?.url || (isYndsedp
+    ? '/assets/images/programs/digital-skills-in-practice.jpg'
+    : title.includes('talent registry')
+      ? '/assets/images/programs/youth-talent-registry.jpg'
+      : title.includes('digital') || category.includes('digital')
+        ? '/assets/images/programs/digital-skills-in-practice.jpg'
+        : registrations[index % registrations.length]?.image ?? '/assets/images/gallery/dyo-activity-02.jpg')
+  const imageAlt = item.cover?.altText || (isYndsedp
+    ? 'Young people learning practical digital skills with a trainer in Swat'
+    : title.includes('talent registry')
+      ? 'Young men from Swat presenting talents in art, music, sport, writing and content creation'
+      : title.includes('digital') || category.includes('digital')
+        ? 'Young men learning practical digital skills with a trainer in Swat'
+        : `DYO Swat activity for ${item.title}`)
   return {
-    id: String(index + 1).padStart(2, '0'), tone: category.includes('talent') ? 'talent' : 'digital',
+    id: String(index + 1).padStart(2, '0'), tone: isYndsedp ? 'digital' : category.includes('talent') ? 'talent' : 'digital',
+    kind: isYndsedp ? 'yndsedp' : undefined,
+    programSlug: isYndsedp ? YNDSEDP_PROGRAM_SLUG : undefined,
     status: item.status === 'open' ? 'Open' : item.status, category: item.category, title: item.title,
     image, imageAlt, description: item.summary || item.description,
     facts: [['Age', item.minimumAge || item.maximumAge ? `${item.minimumAge ?? 'Any'} to ${item.maximumAge ?? 'Any'}` : 'See eligibility'], ['Location', item.location || 'District Swat'], ['Gender', item.genderRequirement === 'any' ? 'All' : item.genderRequirement], ['Deadline', deadline]],
     caption: item.organizer || 'District Youth Office Swat', action: category.includes('talent') ? 'Register' : 'Apply',
-    to: category.includes('talent') ? '/register' : `/apply?opportunity=${encodeURIComponent(item.slug)}`,
+    to: isYndsedp
+      ? `/opportunities?program=${YNDSEDP_PROGRAM_SLUG}`
+      : category.includes('talent')
+        ? '/register'
+        : `/apply?opportunity=${encodeURIComponent(item.slug)}`,
   }
 }
 
@@ -183,7 +173,11 @@ export default function HomePage() {
           <ButtonLink to="/opportunities">Browse all opportunities</ButtonLink>
         </div>
         <div className="prototype-note"><strong>Official DYO information</strong><span>Confirm current availability and deadlines before applying.</span></div>
-        <div className="registration-grid">{registrationItems.map((item) => <RegistrationCard key={item.id} item={item} />)}</div>
+        <div className="registration-grid registration-grid--rows">{registrationItems.map((item) => (
+          item.kind === 'yndsedp'
+            ? <YndsedpRegistrationCard key={item.id} item={item} />
+            : <RegistrationCard key={item.id} item={item} />
+        ))}</div>
       </section>
 
       <section className="updates-section page-section" id="events" aria-labelledby="updates-title">

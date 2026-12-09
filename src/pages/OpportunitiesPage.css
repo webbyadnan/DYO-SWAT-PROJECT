@@ -1,0 +1,26 @@
+/* Opportunities directory layout for the new record-row cards. The record
+   grid is a single column so each opportunity owns its height instead of
+   stretching to match a taller neighbour. Program areas stay as numbered
+   tiles in a responsive three-column grid. */
+
+.content-shell .opportunity-grid--records {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.1rem;
+}
+
+.content-shell .program-grid--tiles {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+@media (max-width: 1050px) {
+  .content-shell .program-grid--tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .content-shell .program-grid--tiles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

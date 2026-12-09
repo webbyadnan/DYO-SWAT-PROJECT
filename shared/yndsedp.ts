@@ -61,6 +61,16 @@ export interface YndsedpProgramContent {
   whatsappGroupUrl: string
   courses: YndsedpCourse[]
   closedNotice: YndsedpClosedNotice
+  /** Public detail fields managed in the admin application area. Optional so older stored content keeps working. */
+  duration?: string
+  startDate?: string
+  endDate?: string
+  location?: string
+  organizer?: string
+  fee?: string
+  classesSchedule?: string
+  description?: string
+  importantNotice?: string
 }
 
 export const DEFAULT_YNDSEDP_CONTENT: YndsedpProgramContent = {
@@ -106,6 +116,101 @@ export const DEFAULT_YNDSEDP_CONTENT: YndsedpProgramContent = {
     whatsappUrl: 'https://chat.whatsapp.com/',
     whatsappLabel: 'Join Official WhatsApp Group',
   },
+}
+
+type UnknownRecord = Record<string, unknown>
+
+function asRecord(value: unknown): UnknownRecord {
+  return value && typeof value === 'object' && !Array.isArray(value)
+    ? (value as UnknownRecord)
+    : {}
+}
+
+function asText(value: unknown, fallback: string): string {
+  return typeof value === 'string' && value.trim() ? value : fallback
+}
+
+function asOptionalText(value: unknown): string | undefined {
+  return typeof value === 'string' && value.trim() ? value : undefined
+}
+
+function asTextList(value: unknown): string[] {
+  return Array.isArray(value)
+    ? value.filter((item): item is string => typeof item === 'string' && item.trim().length > 0)
+    : []
+}
+
+/**
+ * Accepts both the current canonical YNDSEDP content shape and the older
+ * CMS shape stored in Supabase (`time`, `target`, `summary`, `points`,
+ * `buttonText`) and returns the typed contract used by the UI.
+ */
+export function normalizeYndsedpContent(raw: unknown): YndsedpProgramContent {
+  const value = asRecord(raw)
+  const fallback = DEFAULT_YNDSEDP_CONTENT
+
+  if (Object.keys(value).length === 0) {
+    return { ...fallback, courses: [...fallback.courses] }
+  }
+
+  const storedCourses = Array.isArray(value.courses) ? value.courses : []
+  const courses: YndsedpCourse[] = storedCourses.length
+    ? storedCourses.map((entry, index) => {
+        const course = asRecord(entry)
+        const base = fallback.courses[index] ?? fallback.courses[0]
+        return {
+          title: asText(course.title, base?.title ?? `Course ${index + 1}`),
+          code: asText(course.code, asText(course.badge, base?.code ?? `Course ${index + 1}`)),
+          timing: asText(course.timing, asText(course.time, base?.timing ?? 'Schedule to be confirmed')),
+          focus: asText(
+            course.focus,
+            asText(course.target, asText(course.summary, base?.focus ?? '')),
+          ),
+          topics: asTextList(course.topics).length ? asTextList(course.topics) : base?.topics ?? [],
+          eligibility: asText(course.eligibility, base?.eligibility ?? 'Youth of District Swat'),
+        }
+      })
+    : fallback.courses
+
+  const notice = asRecord(value.closedNotice)
+  const storedBullets = asTextList(notice.bullets)
+  const legacyPoints = asTextList(notice.points)
+
+  return {
+    badge: asText(value.badge, fallback.badge),
+    title: asText(value.title, fallback.title),
+    subtitle: asText(value.subtitle, asText(value.description, fallback.subtitle)),
+    interviewDate: asText(value.interviewDate, fallback.interviewDate),
+    whatsappGroupUrl: asText(
+      value.whatsappGroupUrl,
+      asText(notice.whatsappUrl, fallback.whatsappGroupUrl),
+    ),
+    courses,
+    closedNotice: {
+      badge: asText(notice.badge, fallback.closedNotice.badge),
+      title: asText(notice.title, fallback.closedNotice.title),
+      message: asText(notice.message, asText(notice.modalMessage, fallback.closedNotice.message)),
+      bullets: storedBullets.length
+        ? storedBullets
+        : legacyPoints.length
+          ? legacyPoints
+          : [...fallback.closedNotice.bullets],
+      whatsappUrl: asText(notice.whatsappUrl, fallback.closedNotice.whatsappUrl),
+      whatsappLabel: asText(
+        notice.whatsappLabel,
+        asText(notice.buttonText, fallback.closedNotice.whatsappLabel),
+      ),
+    },
+    duration: asOptionalText(value.duration),
+    startDate: asOptionalText(value.startDate),
+    endDate: asOptionalText(value.endDate),
+    location: asOptionalText(value.location),
+    organizer: asOptionalText(value.organizer),
+    fee: asOptionalText(value.fee),
+    classesSchedule: asOptionalText(value.classesSchedule),
+    description: asOptionalText(value.description),
+    importantNotice: asOptionalText(value.importantNotice),
+  }
 }
 
 export interface ProgramApplication {
