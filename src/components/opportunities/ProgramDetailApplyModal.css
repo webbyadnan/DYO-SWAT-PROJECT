@@ -403,6 +403,19 @@
   gap: 0.5rem;
 }
 
+.ynd-status-check__fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 0.7rem;
+  align-items: center;
+}
+
+@media (max-width: 680px) {
+  .ynd-status-check__fields {
+    grid-template-columns: 1fr;
+  }
+}
+
 .ynd-status-check__row .field-control {
   flex: 1 1 220px;
   background: #ffffff;

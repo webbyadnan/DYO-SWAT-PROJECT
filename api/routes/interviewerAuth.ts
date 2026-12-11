@@ -8,7 +8,13 @@ import {
   sanitizeInterviewerRow,
   requireInterviewerAuth,
   readAuthenticatedInterviewer,
+  INTERVIEWER_SESSION_COOKIE,
 } from '../_lib/interviewerAuth.js'
+import {
+  createPublicRateLimitHandler,
+  supabasePublicRateLimiter,
+  type PublicRateLimiter,
+} from '../_lib/publicRateLimit.js'
 import {
   createInterviewerSchema,
   updateInterviewerSchema,
@@ -17,28 +23,15 @@ import {
   interviewerChangePasswordSchema,
 } from '../../shared/yndsedp.js'
 
-const loginAttempts = new Map<string, { count: number; resetAt: number }>()
-const LOGIN_WINDOW_MS = 15 * 60 * 1000
-const LOGIN_MAX_ATTEMPTS = 10
+const INTERVIEWER_SESSION_TTL_MS = 12 * 60 * 60 * 1000
 
-function checkLoginRateLimit(key: string): boolean {
-  const now = Date.now()
-  const entry = loginAttempts.get(key)
-  if (!entry || entry.resetAt <= now) {
-    loginAttempts.set(key, { count: 1, resetAt: now + LOGIN_WINDOW_MS })
-    return true
-  }
-  if (entry.count >= LOGIN_MAX_ATTEMPTS) {
-    return false
-  }
-  entry.count += 1
-  return true
-}
-
-export function createInterviewerAuthRouter(): Router {
+export function createInterviewerAuthRouter(
+  rateLimiter: PublicRateLimiter = supabasePublicRateLimiter,
+): Router {
   const router = Router()
+  const loginRateLimit = createPublicRateLimitHandler(rateLimiter)
 
-  router.post('/login', async (request, response, next) => {
+  router.post('/login', loginRateLimit, async (request, response, next) => {
     try {
       const parsed = interviewerLoginSchema.safeParse(request.body)
       if (!parsed.success) {
@@ -47,12 +40,6 @@ export function createInterviewerAuthRouter(): Router {
       }
 
       const { email, password } = parsed.data
-      const clientIp = request.ip || 'unknown'
-      if (!checkLoginRateLimit(`${clientIp}:${email}`)) {
-        response.status(429).json({ error: 'Too many login attempts. Please try again in 15 minutes.' })
-        return
-      }
-
       const supabase = getSupabaseServerClient()
       const { data: row, error } = await supabase
         .from('program_interviewers')
@@ -79,7 +66,14 @@ export function createInterviewerAuthRouter(): Router {
 
       const interviewer = sanitizeInterviewerRow({ ...row, last_login_at: nowIso })
       const token = signInterviewerJwt(interviewer)
-      response.json({ token, interviewer })
+      response.cookie(INTERVIEWER_SESSION_COOKIE, token, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'lax',
+        path: '/',
+        maxAge: INTERVIEWER_SESSION_TTL_MS,
+      })
+      response.json({ interviewer })
     } catch (error) {
       next(error)
     }
@@ -89,6 +83,16 @@ export function createInterviewerAuthRouter(): Router {
     void request
     const interviewer = readAuthenticatedInterviewer(response.locals)
     response.json({ interviewer })
+  })
+
+  router.post('/logout', (_request, response) => {
+    response.clearCookie(INTERVIEWER_SESSION_COOKIE, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      path: '/',
+    })
+    response.status(204).end()
   })
 
   router.post('/change-password', requireInterviewerAuth, async (request, response, next) => {
@@ -135,7 +139,14 @@ export function createInterviewerAuthRouter(): Router {
       if (updateError) throw new Error(`Password update failed: ${updateError.code}`)
       const safeUser = sanitizeInterviewerRow(updated)
       const token = signInterviewerJwt(safeUser)
-      response.json({ token, interviewer: safeUser })
+      response.cookie(INTERVIEWER_SESSION_COOKIE, token, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'lax',
+        path: '/',
+        maxAge: INTERVIEWER_SESSION_TTL_MS,
+      })
+      response.json({ interviewer: safeUser })
     } catch (error) {
       next(error)
     }

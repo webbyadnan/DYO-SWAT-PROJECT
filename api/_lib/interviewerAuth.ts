@@ -1,5 +1,5 @@
 import { createHmac, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto'
-import type { RequestHandler } from 'express'
+import type { Request, RequestHandler } from 'express'
 import { getSupabaseServerClient } from './supabaseServer.js'
 import type { ProgramInterviewer } from '../../shared/yndsedp.js'
 
@@ -41,9 +41,9 @@ export function verifyInterviewerPassword(password: string, storedHash: string):
 }
 
 function getSigningSecret(): string {
-  const secret = process.env.INTERVIEWER_JWT_SECRET || process.env.SUPABASE_SECRET_KEY
-  if (!secret || secret.length < 16) {
-    throw new Error('INTERVIEWER_JWT_SECRET or SUPABASE_SECRET_KEY must be configured.')
+  const secret = process.env.INTERVIEWER_JWT_SECRET
+  if (!secret || secret.length < 32) {
+    throw new Error('INTERVIEWER_JWT_SECRET must be configured with at least 32 characters.')
   }
   return secret
 }
@@ -120,6 +120,30 @@ export function extractBearerToken(authorization: string | undefined): string | 
   return token && token.length <= 8192 ? token : null
 }
 
+export const INTERVIEWER_SESSION_COOKIE = 'dyo_interviewer_session'
+
+function readCookie(request: Request, name: string): string | null {
+  const cookieHeader = request.header('cookie')
+  if (!cookieHeader) return null
+  for (const item of cookieHeader.split(';')) {
+    const separator = item.indexOf('=')
+    if (separator < 0) continue
+    const key = item.slice(0, separator).trim()
+    if (key !== name) continue
+    try {
+      return decodeURIComponent(item.slice(separator + 1).trim())
+    } catch {
+      return null
+    }
+  }
+  return null
+}
+
+export function extractInterviewerToken(request: Request): string | null {
+  return readCookie(request, INTERVIEWER_SESSION_COOKIE)
+    ?? extractBearerToken(request.header('authorization'))
+}
+
 export function sanitizeInterviewerRow(row: {
   id: number
   full_name: string
@@ -148,7 +172,7 @@ export function sanitizeInterviewerRow(row: {
 
 export const requireInterviewerAuth: RequestHandler = async (request, response, next) => {
   try {
-    const token = extractBearerToken(request.header('authorization'))
+    const token = extractInterviewerToken(request)
     if (!token) {
       response.status(401).json({ error: 'Authentication required' })
       return
@@ -186,7 +210,8 @@ export const requireInterviewerAuth: RequestHandler = async (request, response, 
 
 export const requireInterviewAccess: RequestHandler = async (request, response, next) => {
   try {
-    const token = extractBearerToken(request.header('authorization'))
+    const bearerToken = extractBearerToken(request.header('authorization'))
+    const token = bearerToken ?? extractInterviewerToken(request)
     if (!token) {
       response.status(401).json({ error: 'Authentication required' })
       return
@@ -230,7 +255,12 @@ export const requireInterviewAccess: RequestHandler = async (request, response, 
       return
     }
 
-    const { data: authData, error: authError } = await supabase.auth.getUser(token)
+    if (!bearerToken) {
+      response.status(401).json({ error: 'Authentication required' })
+      return
+    }
+
+    const { data: authData, error: authError } = await supabase.auth.getUser(bearerToken)
     if (authError || !authData.user) {
       response.status(401).json({ error: 'Unauthorized' })
       return

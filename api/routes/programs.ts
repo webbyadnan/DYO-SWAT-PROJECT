@@ -4,7 +4,11 @@ import { z } from 'zod'
 import { requireActiveAdmin, readAuthenticatedAdmin } from '../_lib/auth.js'
 import { requireInterviewAccess, readInterviewActor } from '../_lib/interviewerAuth.js'
 import { getSupabaseServerClient } from '../_lib/supabaseServer.js'
-import { createResendTransport } from '../_lib/resend.js'
+import {
+  createPublicRateLimitHandler,
+  supabasePublicRateLimiter,
+  type PublicRateLimiter,
+} from '../_lib/publicRateLimit.js'
 import {
   YNDSEDP_PROGRAM_SLUG,
   YNDSEDP_PROGRAM_TITLE,
@@ -12,6 +16,7 @@ import {
   adminUpdateApplicationSchema,
   interviewSubmissionSchema,
   publicApplySchema,
+  publicProgramStatusSchema,
   sanitizeWhatsapp,
   type ProgramApplication,
   type YndsedpProgramContent,
@@ -54,6 +59,18 @@ const DOMICILE_MIME_EXT: Record<string, string> = {
 
 const CLAIM_TTL_MS = 15 * 60 * 1000
 
+export function normalizeProgramDate(value: string | null | undefined): string | null {
+  const trimmed = value?.trim()
+  if (!trimmed) return null
+  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return trimmed
+
+  const dateOnly = trimmed.split('|')[0]?.trim()
+  if (!dateOnly) return null
+  const parsed = new Date(`${dateOnly} 00:00:00 UTC`)
+  if (Number.isNaN(parsed.getTime())) return null
+  return parsed.toISOString().slice(0, 10)
+}
+
 function isClaimActive(row: { interview_claimed_by: string | null; interview_claimed_at: string | null }): boolean {
   if (!row.interview_claimed_by || !row.interview_claimed_at) return false
   const claimedAtMs = new Date(row.interview_claimed_at).getTime()
@@ -83,8 +100,27 @@ async function cleanupUnreferencedDomicileFiles(urls: Array<string | null>): Pro
   }
 }
 
-export function createProgramsRouter(): Router {
+async function verifyDomicileUpload(domicileUrl: string): Promise<boolean> {
+  const prefix = 'storage://application-documents/yndsedp/'
+  if (!domicileUrl.startsWith(prefix)) return false
+
+  const filename = domicileUrl.slice(prefix.length)
+  if (!/^[0-9a-f-]{36}\.(pdf|doc|docx|jpg|png|webp)$/i.test(filename)) return false
+
+  const supabase = getSupabaseServerClient()
+  const { data, error } = await supabase.storage
+    .from('application-documents')
+    .list('yndsedp', { search: filename, limit: 10 })
+
+  if (error) throw new Error('Could not verify the uploaded domicile document.')
+  return (data ?? []).some((entry) => entry.name === filename)
+}
+
+export function createProgramsRouter(
+  rateLimiter: PublicRateLimiter = supabasePublicRateLimiter,
+): Router {
   const router = Router()
+  const publicRateLimit = createPublicRateLimitHandler(rateLimiter)
 
   // =========================================================================
   // PUBLIC ENDPOINTS
@@ -114,7 +150,7 @@ export function createProgramsRouter(): Router {
     }
   })
 
-  router.post('/domicile-upload-auth', async (request, response, next) => {
+  router.post('/domicile-upload-auth', publicRateLimit, async (request, response, next) => {
     try {
       const schema = z.object({
         filename: z.string().trim().min(1).max(255),
@@ -155,7 +191,7 @@ export function createProgramsRouter(): Router {
     }
   })
 
-  router.post('/apply', async (request, response, next) => {
+  router.post('/apply', publicRateLimit, async (request, response, next) => {
     try {
       const parsed = publicApplySchema.safeParse(request.body)
       if (!parsed.success) {
@@ -171,6 +207,11 @@ export function createProgramsRouter(): Router {
         return
       }
       const supabase = getSupabaseServerClient()
+
+      if (input.domicile_url && !(await verifyDomicileUpload(input.domicile_url))) {
+        response.status(400).json({ error: 'The domicile upload could not be verified. Please upload it again.' })
+        return
+      }
 
       const [{ data: cnicMatch, error: cnicErr }, { data: waMatch, error: waErr }] = await Promise.all([
         supabase
@@ -213,7 +254,9 @@ export function createProgramsRouter(): Router {
         getProgramContent(programSlug),
       ])
       const latestBatch = batchMeta.batch_number
-      const assignedInterviewDate = batchMeta.interview_date || content.interviewDate || '2026-09-29'
+      const assignedInterviewDate = normalizeProgramDate(
+        batchMeta.interview_date || content.interviewDate,
+      )
 
       let createdRow: ProgramApplication | null = null
       for (let attempt = 0; attempt < 5; attempt += 1) {
@@ -272,36 +315,34 @@ export function createProgramsRouter(): Router {
     }
   })
 
-  router.get('/status-check/:query', async (request, response, next) => {
+  router.post('/status-check', publicRateLimit, async (request, response, next) => {
     try {
-      const raw = decodeURIComponent(request.params.query || '').trim()
-      if (raw.length < 3) {
-        response.status(400).json({ error: 'Please enter at least 3 characters (Registration ID, CNIC, WhatsApp, or Email).' })
+      const parsed = publicProgramStatusSchema.safeParse(request.body)
+      if (!parsed.success) {
+        response.status(400).json({ error: parsed.error.issues[0]?.message || 'Invalid status lookup.' })
         return
       }
 
-      const cleanTerm = raw.replace(/[,%()]/g, '')
-      const cleanWa = sanitizeWhatsapp(cleanTerm)
+      const registrationId = parsed.data.registration_id.replace(/[,%()]/g, '')
+      const verificationValue = parsed.data.verification_value.replace(/[,%()]/g, '')
+      const cleanWa = sanitizeWhatsapp(verificationValue)
       const supabase = getSupabaseServerClient()
 
       const orParts = [
-        `registration_id.ilike.${cleanTerm}`,
-        `cnic.eq.${cleanTerm}`,
-        `email.ilike.${cleanTerm}`,
-        `whatsapp.eq.${cleanTerm}`,
+        `cnic.eq.${verificationValue}`,
+        `whatsapp.eq.${verificationValue}`,
       ]
-      if (cleanWa && cleanWa !== cleanTerm) {
+      if (cleanWa && cleanWa !== verificationValue) {
         orParts.push(`whatsapp.eq.${cleanWa}`)
       }
 
-      const slug = typeof request.query.program_slug === 'string' && request.query.program_slug.trim()
-        ? request.query.program_slug.trim()
-        : YNDSEDP_PROGRAM_SLUG
+      const slug = parsed.data.program_slug || YNDSEDP_PROGRAM_SLUG
 
       const { data, error } = await supabase
         .from('program_applications')
         .select('registration_id, full_name, course_applied, status, batch_number, interview_date, interview_status, created_at')
         .eq('program_slug', slug)
+        .eq('registration_id', registrationId)
         .or(orParts.join(','))
         .order('id', { ascending: false })
         .limit(1)
@@ -309,7 +350,7 @@ export function createProgramsRouter(): Router {
 
       if (error) throw new Error(`Status check query failed: ${error.code}`)
       if (!data) {
-        response.status(404).json({ error: 'No matching application found.' })
+        response.status(404).json({ error: 'The application details could not be verified.' })
         return
       }
 
@@ -635,117 +676,6 @@ export function createProgramsRouter(): Router {
       }
 
       response.json({ imported, skipped, errors })
-    } catch (error) {
-      next(error)
-    }
-  })
-
-  router.post('/applications/batch-message', requireActiveAdmin, async (request, response, next) => {
-    try {
-      const schema = z.object({
-        program_slug: z.string().trim().min(1).optional(),
-        dry_run: z.boolean().default(true),
-        channel: z.enum(['email', 'whatsapp']).default('email'),
-        subject: z.string().trim().min(1).max(200),
-        message: z.string().trim().min(1).max(5000),
-        batch: z.number().int().min(1).nullable().optional(),
-        status: z.string().trim().optional(),
-        course: z.string().trim().optional(),
-        selected_ids: z.array(z.number().int().positive()).optional(),
-      })
-
-      const parsed = schema.safeParse(request.body)
-      if (!parsed.success) {
-        response.status(400).json({ error: parsed.error.issues[0]?.message || 'Invalid batch message payload' })
-        return
-      }
-
-      const { program_slug, dry_run, channel, subject, message, batch, status, course, selected_ids } = parsed.data
-      let recipients = await fetchAllFilteredApplications({
-        programSlug: program_slug || YNDSEDP_PROGRAM_SLUG,
-        batch: batch ?? null,
-        status,
-        course,
-      })
-
-      if (selected_ids && selected_ids.length > 0) {
-        const idSet = new Set(selected_ids)
-        recipients = recipients.filter((r) => idSet.has(r.id))
-      }
-
-      const eligible = recipients.filter((r) =>
-        channel === 'email' ? Boolean(r.email && r.email.includes('@')) : Boolean(r.whatsapp && r.whatsapp.replace(/\D/g, '').length >= 10),
-      )
-
-      if (dry_run) {
-        response.json({
-          dry_run: true,
-          channel,
-          total_matched: recipients.length,
-          eligible_count: eligible.length,
-          skipped_count: recipients.length - eligible.length,
-          sample: eligible.slice(0, 10).map((r) => ({
-            id: r.id,
-            registration_id: r.registration_id,
-            full_name: r.full_name,
-            target: channel === 'email' ? r.email : r.whatsapp,
-          })),
-        })
-        return
-      }
-
-      if (channel === 'whatsapp') {
-        const links = eligible.map((r) => {
-          const personalized = message
-            .replace(/\{\{full_name\}\}/gi, r.full_name)
-            .replace(/\{\{registration_id\}\}/gi, r.registration_id)
-            .replace(/\{\{course_applied\}\}/gi, r.course_applied)
-            .replace(/\{\{interview_date\}\}/gi, r.interview_date || 'TBA')
-          const digits = (r.whatsapp || '').replace(/\D/g, '')
-          const intl = digits.startsWith('0') ? `92${digits.slice(1)}` : digits
-          return {
-            id: r.id,
-            registration_id: r.registration_id,
-            full_name: r.full_name,
-            whatsapp: r.whatsapp,
-            url: `https://wa.me/${intl}?text=${encodeURIComponent(personalized)}`,
-          }
-        })
-        response.json({ dry_run: false, channel: 'whatsapp', sent_count: links.length, failed_count: 0, links })
-        return
-      }
-
-      let sent_count = 0
-      let failed_count = 0
-      const resendApiKey = process.env.RESEND_API_KEY
-      const fromEmail = process.env.RESEND_FROM_EMAIL || 'DYO Swat <no-reply@dyoswat.pk>'
-      const transport = resendApiKey ? createResendTransport(resendApiKey) : null
-      for (const r of eligible) {
-        if (!transport) {
-          failed_count += 1
-          continue
-        }
-        const personalized = message
-          .replace(/\{\{full_name\}\}/gi, r.full_name)
-          .replace(/\{\{registration_id\}\}/gi, r.registration_id)
-          .replace(/\{\{course_applied\}\}/gi, r.course_applied)
-          .replace(/\{\{interview_date\}\}/gi, r.interview_date || 'TBA')
-        try {
-          await transport.send({
-            from: fromEmail,
-            to: r.email!,
-            subject,
-            text: personalized,
-            html: `<div style="font-family:sans-serif;line-height:1.6">${personalized.replace(/\n/g, '<br/>')}</div>`,
-            idempotencyKey: `yndsedp-${r.id}-${Date.now()}`,
-          })
-          sent_count += 1
-        } catch {
-          failed_count += 1
-        }
-      }
-
-      response.json({ dry_run: false, channel: 'email', sent_count, failed_count })
     } catch (error) {
       next(error)
     }

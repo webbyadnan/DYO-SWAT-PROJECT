@@ -146,7 +146,8 @@ export default function ProgramDetailApplyModal({
   const [waJoined, setWaJoined] = useState(false)
 
   // Status check
-  const [statusQuery, setStatusQuery] = useState('')
+  const [statusRegistrationId, setStatusRegistrationId] = useState('')
+  const [statusVerification, setStatusVerification] = useState('')
   const [checkingStatus, setCheckingStatus] = useState(false)
   const [statusResult, setStatusResult] = useState<ProgramApplicationPublicStatus | null>(null)
   const [statusError, setStatusError] = useState<string | null>(null)
@@ -165,7 +166,8 @@ export default function ProgramDetailApplyModal({
     setError(null)
     setAdmitCard(null)
     setShowStatusCheck(false)
-    setStatusQuery('')
+    setStatusRegistrationId('')
+    setStatusVerification('')
     setStatusResult(null)
     setStatusError(null)
   }, [open, initialMode])
@@ -332,18 +334,25 @@ export default function ProgramDetailApplyModal({
 
   async function handleStatusCheck(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const query = statusQuery.trim()
-    if (query.length < 3) {
-      setStatusError('Enter at least 3 characters (registration ID, CNIC, WhatsApp or email).')
+    const registrationId = statusRegistrationId.trim()
+    const verificationValue = statusVerification.trim()
+    if (registrationId.length < 6 || verificationValue.length < 6) {
+      setStatusError('Enter your registration ID and the CNIC or WhatsApp number used to apply.')
       return
     }
     setStatusError(null)
     setStatusResult(null)
     setCheckingStatus(true)
     try {
-      const res = await fetch(
-        `/api/programs/status-check/${encodeURIComponent(query)}?program_slug=${encodeURIComponent(program.id)}`,
-      )
+      const res = await fetch('/api/programs/status-check', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          program_slug: program.id,
+          registration_id: registrationId,
+          verification_value: verificationValue,
+        }),
+      })
       const data = (await res.json().catch(() => ({}))) as {
         application?: ProgramApplicationPublicStatus
       }
@@ -382,18 +391,31 @@ export default function ProgramDetailApplyModal({
   const statusCheck = showStatusCheck ? (
     <div className="ynd-status-check">
       <form onSubmit={handleStatusCheck}>
-        <label className="field-label" htmlFor={`ynd-status-${program.id}`}>
-          Check application status
-        </label>
-        <div className="ynd-status-check__row">
-          <input
-            id={`ynd-status-${program.id}`}
-            className="field-control"
-            type="text"
-            value={statusQuery}
-            onChange={(event) => setStatusQuery(event.target.value)}
-            placeholder="Registration ID, CNIC, WhatsApp or email"
-          />
+        <p className="field-label">Check application status</p>
+        <div className="ynd-status-check__fields">
+          <label>
+            <span className="sr-only">Registration ID</span>
+            <input
+              id={`ynd-status-${program.id}`}
+              className="field-control"
+              type="text"
+              value={statusRegistrationId}
+              onChange={(event) => setStatusRegistrationId(event.target.value)}
+              placeholder="Registration ID"
+              autoComplete="off"
+            />
+          </label>
+          <label>
+            <span className="sr-only">CNIC or WhatsApp number</span>
+            <input
+              className="field-control"
+              type="text"
+              value={statusVerification}
+              onChange={(event) => setStatusVerification(event.target.value)}
+              placeholder="CNIC or WhatsApp number"
+              autoComplete="off"
+            />
+          </label>
           <button className="button" type="submit" disabled={checkingStatus}>
             {checkingStatus ? 'Checking…' : 'Lookup'}
           </button>

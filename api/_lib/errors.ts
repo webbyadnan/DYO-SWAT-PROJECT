@@ -41,6 +41,11 @@ export const errorHandler: ErrorRequestHandler = (error: unknown, _request, resp
     : undefined
 
   const status = malformedJson || validationError ? 400 : (httpError?.status ?? 500)
+  const requestId = getRequestId(response)
+  if (status >= 500) {
+    console.error(`[api:${requestId}]`, error)
+  }
+
   const body: ApiErrorBody = {
     error: {
       code: malformedJson ? 'invalid_json' : validationError ? 'validation_failed' : (httpError?.code ?? 'internal_error'),
@@ -51,7 +56,7 @@ export const errorHandler: ErrorRequestHandler = (error: unknown, _request, resp
           : (httpError?.message ?? 'An unexpected server error occurred.'),
       ...(validationDetails ? { details: validationDetails } : {}),
     },
-    meta: { requestId: getRequestId(response) },
+    meta: { requestId },
   }
 
   response.status(status).json(body)

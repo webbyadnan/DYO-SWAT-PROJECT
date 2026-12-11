@@ -8,7 +8,7 @@ The application, private uploads, durable rate limits, first administrator, veri
 - final production-domain browser/accessibility smoke checks;
 - editorial approval before any of the 56 draft Facebook media assets are published.
 
-All eight reviewed hosted migrations are applied. The hosted runtime check passes for schema access, Auth administration, private storage, public-content visibility and private-submission denial.
+All 19 reviewed hosted migrations are applied. The hosted runtime check passes for schema access, Auth administration, private storage, public-content visibility and private-submission denial.
 
 ## Automated checks
 
@@ -28,6 +28,47 @@ npm run db:runtime-check
 ```
 
 No automated check may print a secret, applicant record or private document URL.
+
+The real public-to-admin YNDSEDP walkthrough is deliberately opt-in because it creates a short-lived database and private-storage record. Run it only against the approved test environment, then remove its record:
+
+```bash
+RUN_LIVE_HUMAN_TEST=1 npx playwright test tests/e2e/live-human-release.spec.ts --project=chromium-desktop
+```
+
+## Vercel environment
+
+Configure the following in both Preview and Production as appropriate. Values remain in Vercel and must never be committed.
+
+### Browser/build values
+
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_PUBLISHABLE_KEY`
+- `VITE_IMAGEKIT_PUBLIC_KEY`
+- `VITE_IMAGEKIT_URL_ENDPOINT`
+- `VITE_ADMIN_BASE_PATH`
+- `VITE_GOOGLE_SITE_VERIFICATION` (optional until Search Console verification)
+
+### Server runtime values
+
+- `APP_URL` (the canonical HTTPS origin, with no trailing path)
+- `SUPABASE_URL`
+- `SUPABASE_PUBLISHABLE_KEY`
+- `SUPABASE_SECRET_KEY`
+- `PUBLIC_CONTENT_ENABLED=true`
+- `PUBLIC_SUBMISSIONS_ENABLED=true`
+- `PUBLIC_RATE_LIMIT_SECRET` (a unique random secret)
+- `INTERVIEWER_JWT_SECRET` (a different random secret of at least 32 characters)
+- `IMAGEKIT_PRIVATE_KEY`
+- `IMAGEKIT_PUBLIC_KEY`
+- `IMAGEKIT_URL_ENDPOINT`
+- `EMAIL_ENABLED=true`
+- `RESEND_API_KEY`
+- `EMAIL_FROM`
+- `EMAIL_REPLY_TO` (optional)
+- `EMAIL_LOGO_URL`
+- `ADMIN_RECOVERY_EMAIL` (optional bootstrap fallback)
+
+`SUPABASE_PROJECT_REF`, `SUPABASE_DB_PASSWORD`, `SUPABASE_DB_URL` and `SUPABASE_ACCESS_TOKEN` are migration/CI values and are not required by the Vercel application runtime. Never give a server-only value a `VITE_` prefix.
 
 ## Manual Preview checks for the owner
 

@@ -322,6 +322,9 @@ export function extractApiErrorMessage(payload: unknown, fallback: string): stri
 
 export const cnicRegex = /^\d{5}-\d{7}-\d{1}$/
 
+export const yndsedpDomicileUrlRegex =
+  /^storage:\/\/application-documents\/yndsedp\/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.(pdf|doc|docx|jpg|png|webp)$/i
+
 export const publicApplySchema = z.object({
   program_slug: z.string().trim().min(1).default(YNDSEDP_PROGRAM_SLUG).optional(),
   course_applied: z.string().trim().min(2, 'Please select a course').max(255),
@@ -338,7 +341,13 @@ export const publicApplySchema = z.object({
   email: z.string().trim().toLowerCase().email('Valid email address is required').max(200),
   gender: z.enum(YNDSEDP_GENDERS),
   qualification: z.string().trim().min(2, 'Qualification is required').max(100),
-  domicile_url: z.string().trim().url().max(2048).nullable().optional(),
+  domicile_url: z
+    .string()
+    .trim()
+    .max(2048)
+    .regex(yndsedpDomicileUrlRegex, 'The uploaded domicile document is invalid')
+    .nullable()
+    .optional(),
   domicile_filename: z.string().trim().max(255).nullable().optional(),
   confirmation: z.literal(true, {
     error: 'You must confirm that the provided information is accurate',
@@ -346,6 +355,16 @@ export const publicApplySchema = z.object({
 })
 
 export type PublicApplyInput = z.infer<typeof publicApplySchema>
+
+export const publicProgramStatusSchema = z.object({
+  program_slug: z.string().trim().min(1).default(YNDSEDP_PROGRAM_SLUG).optional(),
+  registration_id: z.string().trim().min(6, 'Registration ID is required').max(80),
+  verification_value: z
+    .string()
+    .trim()
+    .min(6, 'Enter the CNIC or WhatsApp number used in the application')
+    .max(200),
+})
 
 export const adminUpdateApplicationSchema = z.object({
   full_name: z.string().trim().min(2).max(200).optional(),

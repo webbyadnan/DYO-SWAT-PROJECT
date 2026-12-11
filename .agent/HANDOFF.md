@@ -2,6 +2,21 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 2026-12-11 - Final YNDSEDP release hardening and live walkthrough
+
+**Owner:** Codex / Integration owner
+**Branch:** `main`
+**Status:** complete; ready for Vercel environment configuration
+
+- Hardened YNDSEDP public status checks so a registration ID must be paired with the matching CNIC or WhatsApp value; private domicile references are validated and verified in Supabase Storage before submission.
+- Moved interviewer authentication from browser storage to an HttpOnly session cookie signed by a dedicated `INTERVIEWER_JWT_SECRET`; login and public program endpoints now share the durable Supabase-backed rate limiter.
+- Removed YNDSEDP batch email/message actions to prevent accidental high-volume Resend usage. Individual transactional email remains unchanged.
+- Fixed human-readable interview dates before database insertion, replaced the temporary-password prompt with a protected dialog, and moved shared dialogs to a document-level portal so nested dialogs close independently and remain centered.
+- Split large production dependencies into stable vendor chunks and excluded generated browser artifacts from Vite watching, removing the local reload/lag loop.
+- Added focused API security tests, desktop/mobile status-lookup coverage and an opt-in live walkthrough. The live walkthrough submitted an application, verified its two-factor status, signed into the admin workspace and found the same record; its two disposable records were deleted afterward.
+- Verification: 81 API tests passed, 19 migrations/44 tables passed the foundation check, 14 production browser tests passed across desktop/mobile with four intentional project/opt-in skips, the hosted runtime check passed, the production build passed and release configuration/diff checks passed.
+- Cropped local evidence is under `artifacts/predeployment-review/` and is intentionally not committed. Configure the Vercel values documented in `docs/RELEASE-TEST-PLAN.md`, deploy only after owner confirmation, then repeat the production-domain smoke checks.
+
 ## 2026-12-09 - Merged `main` into `feat/yndsedp-unified-programs`
 
 **Owner:** Big Pickle (OpenCode)

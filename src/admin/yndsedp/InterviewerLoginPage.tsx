@@ -11,9 +11,6 @@ import {
 import type { ProgramInterviewer } from '../../../shared/yndsedp'
 import './InterviewDesk.css'
 
-export const INTERVIEWER_TOKEN_KEY = 'dyo_interviewer_token'
-export const INTERVIEWER_PROFILE_KEY = 'dyo_interviewer_profile'
-
 export default function InterviewerLoginPage() {
   const navigate = useNavigate()
   const [step, setStep] = useState<'login' | 'change-password'>('login')
@@ -25,7 +22,6 @@ export default function InterviewerLoginPage() {
   const [error, setError] = useState<string | null>(null)
 
   // Step 2
-  const [tempToken, setTempToken] = useState('')
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
 
@@ -40,22 +36,18 @@ export default function InterviewerLoginPage() {
         body: JSON.stringify({ email: email.trim().toLowerCase(), password }),
       })
       const data = (await res.json()) as {
-        token?: string
         interviewer?: ProgramInterviewer
         error?: string
       }
-      if (!res.ok || !data.token || !data.interviewer) {
+      if (!res.ok || !data.interviewer) {
         throw new Error(data.error || 'Login failed')
       }
 
       if (data.interviewer.must_change_password) {
-        setTempToken(data.token)
         setStep('change-password')
         return
       }
 
-      localStorage.setItem(INTERVIEWER_TOKEN_KEY, data.token)
-      localStorage.setItem(INTERVIEWER_PROFILE_KEY, JSON.stringify(data.interviewer))
       navigate('/interview-desk', { replace: true })
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to sign in.')
@@ -82,7 +74,6 @@ export default function InterviewerLoginPage() {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${tempToken}`,
         },
         body: JSON.stringify({
           currentPassword: password,
@@ -90,16 +81,13 @@ export default function InterviewerLoginPage() {
         }),
       })
       const data = (await res.json()) as {
-        token?: string
         interviewer?: ProgramInterviewer
         error?: string
       }
-      if (!res.ok || !data.token || !data.interviewer) {
+      if (!res.ok || !data.interviewer) {
         throw new Error(data.error || 'Password update failed')
       }
 
-      localStorage.setItem(INTERVIEWER_TOKEN_KEY, data.token)
-      localStorage.setItem(INTERVIEWER_PROFILE_KEY, JSON.stringify(data.interviewer))
       navigate('/interview-desk', { replace: true })
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to update password.')

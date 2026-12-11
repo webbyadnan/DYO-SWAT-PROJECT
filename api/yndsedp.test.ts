@@ -3,16 +3,20 @@ import test from 'node:test'
 import {
   formatCnic,
   publicApplySchema,
+  publicProgramStatusSchema,
   sanitizeWhatsapp,
   type ProgramApplication,
 } from '../shared/yndsedp.js'
 import {
   hashInterviewerPassword,
+  extractInterviewerToken,
   signInterviewerJwt,
   verifyInterviewerJwt,
   verifyInterviewerPassword,
 } from './_lib/interviewerAuth.js'
+import type { Request } from 'express'
 import { buildMeritListWorkbookBuffer, computeStatsFromRows } from './_lib/yndsedp.js'
+import { normalizeProgramDate } from './routes/programs.js'
 
 test('formatCnic and sanitizeWhatsapp normalize inputs properly', () => {
   assert.equal(formatCnic('1560212345671'), '15602-1234567-1')
@@ -35,6 +39,47 @@ test('formatCnic and sanitizeWhatsapp normalize inputs properly', () => {
     assert.equal(valid.data.email, 'ali@example.com')
     assert.equal(valid.data.whatsapp, '03451234567')
   }
+})
+
+test('public program inputs reject external documents and require two-part status verification', () => {
+  const base = {
+    course_applied: 'Information Communication Technology',
+    full_name: 'Ali Khan',
+    father_name: 'Umer Khan',
+    cnic: '15602-1234567-1',
+    whatsapp: '0345-1234567',
+    email: 'ali@example.com',
+    gender: 'Male',
+    qualification: 'Intermediate',
+    confirmation: true,
+  }
+
+  assert.equal(publicApplySchema.safeParse({ ...base, domicile_url: 'https://example.com/private.pdf' }).success, false)
+  assert.equal(publicApplySchema.safeParse({
+    ...base,
+    domicile_url: 'storage://application-documents/yndsedp/9d3e6f67-7df1-4cf0-8dcb-79af788dfd54.pdf',
+  }).success, true)
+
+  assert.equal(publicProgramStatusSchema.safeParse({
+    registration_id: 'YNDS-2026-0001',
+    verification_value: '15602-1234567-1',
+  }).success, true)
+  assert.equal(publicProgramStatusSchema.safeParse({ registration_id: 'YNDS-2026-0001' }).success, false)
+})
+
+test('interviewer sessions can be read from an HttpOnly cookie request', () => {
+  const request = {
+    header(name: string) {
+      return name.toLowerCase() === 'cookie' ? 'theme=light; dyo_interviewer_session=signed.jwt.value' : undefined
+    },
+  } as Request
+  assert.equal(extractInterviewerToken(request), 'signed.jwt.value')
+})
+
+test('program display dates are normalized before database insertion', () => {
+  assert.equal(normalizeProgramDate('2026-11-30'), '2026-11-30')
+  assert.equal(normalizeProgramDate('30 November 2026 | 2:00 PM to 5:00 PM'), '2026-11-30')
+  assert.equal(normalizeProgramDate('To be announced'), null)
 })
 
 test('interviewer password hashing and JWT verification work', () => {

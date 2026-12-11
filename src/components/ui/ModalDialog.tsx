@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
 import './ModalDialog.css'
 
@@ -94,7 +95,7 @@ export default function ModalDialog({
     [],
   )
 
-  return (
+  return createPortal(
     <dialog
       ref={dialogRef}
       className={`action-modal${size === 'wide' ? ' action-modal--wide' : ''}`}
@@ -118,6 +119,7 @@ export default function ModalDialog({
         </button>
       </div>
       <div className="action-modal__body">{children}</div>
-    </dialog>
+    </dialog>,
+    document.body,
   )
 }

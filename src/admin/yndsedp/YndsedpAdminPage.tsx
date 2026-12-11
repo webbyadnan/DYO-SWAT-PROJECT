@@ -9,7 +9,6 @@ import {
   EyeOff,
   FileSpreadsheet,
   KeyRound,
-  Mail,
   MessageCircle,
   Pencil,
   Plus,
@@ -109,17 +108,6 @@ export default function YndsedpAdminPage({
   const [importModalOpen, setImportModalOpen] = useState(false)
   const [importText, setImportText] = useState('')
   const [importBatchNumber, setImportBatchNumber] = useState<number>(5)
-  const [messageModalOpen, setMessageModalOpen] = useState(false)
-  const [msgChannel, setMsgChannel] = useState<'email' | 'whatsapp'>('email')
-  const [msgSubject, setMsgSubject] = useState('Interview Invitation — District Youth Office Swat')
-  const [msgBody, setMsgBody] = useState(
-    'Dear {{full_name}} (Registration ID: {{registration_id}}),\n\nYour interview for {{course_applied}} is scheduled on {{interview_date}} at 10:00 AM at District Youth Office Swat (Jawan Markaz / DYO Swat Office).\n\nPlease bring your original Domicile Certificate and your last Degree / Marks Certificate.\n\nRegards,\nDistrict Youth Office Swat',
-  )
-  const [dryRunResult, setDryRunResult] = useState<{
-    eligible_count: number
-    skipped_count: number
-    total_matched: number
-  } | null>(null)
 
   // Interviewers
   const [interviewers, setInterviewers] = useState<ProgramInterviewer[]>([])
@@ -128,6 +116,10 @@ export default function YndsedpAdminPage({
   const [newIntRole, setNewIntRole] = useState('Interviewer')
   const [newIntPassword, setNewIntPassword] = useState('')
   const [showNewIntPassword, setShowNewIntPassword] = useState(false)
+  const [resetPasswordAccount, setResetPasswordAccount] = useState<ProgramInterviewer | null>(null)
+  const [resetPassword, setResetPassword] = useState('')
+  const [showResetPassword, setShowResetPassword] = useState(false)
+  const [resettingPassword, setResettingPassword] = useState(false)
 
   // Program Content
   const [programContent, setProgramContent] = useState<YndsedpProgramContent>(DEFAULT_YNDSEDP_CONTENT)
@@ -419,44 +411,6 @@ export default function YndsedpAdminPage({
     }
   }
 
-  async function handleBatchMessage(dryRun: boolean) {
-    try {
-      const res = await adminJsonFetch<{
-        dry_run: boolean
-        eligible_count?: number
-        skipped_count?: number
-        total_matched?: number
-        sent_count?: number
-      }>('/api/programs/applications/batch-message', {
-        method: 'POST',
-        body: JSON.stringify({
-          program_slug: programSlug,
-          dry_run: dryRun,
-          channel: msgChannel,
-          subject: msgSubject,
-          message: msgBody,
-          batch: selectedBatch !== 'All' ? Number(selectedBatch) : null,
-          status: statusFilter !== 'All' ? statusFilter : undefined,
-          course: courseFilter !== 'All' ? courseFilter : undefined,
-          selected_ids: selectedIds.length > 0 ? selectedIds : undefined,
-        }),
-      })
-      if (dryRun) {
-        setDryRunResult({
-          eligible_count: res.eligible_count ?? 0,
-          skipped_count: res.skipped_count ?? 0,
-          total_matched: res.total_matched ?? 0,
-        })
-      } else {
-        setMessageModalOpen(false)
-        setDryRunResult(null)
-        setBannerSuccess(`Batch message processed (${res.sent_count ?? 0} recipient(s)).`)
-      }
-    } catch (err) {
-      setBannerError(err instanceof Error ? err.message : 'Batch message failed.')
-    }
-  }
-
   async function handleCreateInterviewer(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     try {
@@ -492,18 +446,29 @@ export default function YndsedpAdminPage({
     }
   }
 
-  async function handleResetInterviewerPassword(account: ProgramInterviewer) {
-    const tempPassword = window.prompt(`Enter new temporary password (min 8 chars) for ${account.full_name}:`)
-    if (!tempPassword) return
+  function openResetInterviewerPassword(account: ProgramInterviewer) {
+    setResetPasswordAccount(account)
+    setResetPassword('')
+    setShowResetPassword(false)
+  }
+
+  async function handleResetInterviewerPassword(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!resetPasswordAccount || resetPassword.length < 8) return
+    setResettingPassword(true)
     try {
-      await adminJsonFetch(`/api/interviewer-auth/accounts/${account.id}/reset-password`, {
+      await adminJsonFetch(`/api/interviewer-auth/accounts/${resetPasswordAccount.id}/reset-password`, {
         method: 'POST',
-        body: JSON.stringify({ password: tempPassword }),
+        body: JSON.stringify({ password: resetPassword }),
       })
-      setBannerSuccess(`Password reset for ${account.full_name}.`)
+      setBannerSuccess(`Password reset for ${resetPasswordAccount.full_name}.`)
+      setResetPasswordAccount(null)
+      setResetPassword('')
       await loadInterviewers()
     } catch (err) {
       setBannerError(err instanceof Error ? err.message : 'Password reset failed.')
+    } finally {
+      setResettingPassword(false)
     }
   }
 
@@ -644,9 +609,6 @@ export default function YndsedpAdminPage({
                 </button>
                 <button type="button" onClick={() => setImportModalOpen(true)} className="ops-button ops-button--ghost">
                   <Upload size={15} /> Import Batch
-                </button>
-                <button type="button" onClick={() => setMessageModalOpen(true)} className="ops-button ops-button--ghost">
-                  <Mail size={15} /> Message Batch
                 </button>
                 <button type="button" onClick={() => void handleExportExcel()} className="ops-button ops-button--primary">
                   <FileSpreadsheet size={15} /> Export Merit List (.xlsx)
@@ -1082,7 +1044,7 @@ export default function YndsedpAdminPage({
                         </button>
                         <button
                           type="button"
-                          onClick={() => void handleResetInterviewerPassword(acc)}
+                          onClick={() => openResetInterviewerPassword(acc)}
                           className="rounded-md border border-slate-200 px-2.5 py-1 text-xs"
                         >
                           <RefreshCw size={12} className="mr-1 inline" />
@@ -1332,6 +1294,68 @@ export default function YndsedpAdminPage({
         </div>
       ) : null}
 
+      {resetPasswordAccount ? (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-sm">
+          <form
+            onSubmit={handleResetInterviewerPassword}
+            className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl"
+          >
+            <div className="mb-5 flex items-start gap-3">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-teal-50 text-teal-700">
+                <KeyRound size={20} aria-hidden="true" />
+              </span>
+              <div>
+                <h3 className="text-lg font-bold text-slate-950">Reset temporary password</h3>
+                <p className="mt-1 text-sm text-slate-600">
+                  {resetPasswordAccount.full_name} must change this password after signing in.
+                </p>
+              </div>
+            </div>
+            <label className="mb-1.5 block text-sm font-semibold" htmlFor="reset-interviewer-password">
+              New temporary password
+            </label>
+            <div className="relative">
+              <input
+                id="reset-interviewer-password"
+                type={showResetPassword ? 'text' : 'password'}
+                minLength={8}
+                required
+                autoComplete="new-password"
+                value={resetPassword}
+                onChange={(event) => setResetPassword(event.target.value)}
+                className="w-full rounded-xl border border-slate-300 px-3 py-2.5 pr-11 text-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
+              />
+              <button
+                type="button"
+                onClick={() => setShowResetPassword((visible) => !visible)}
+                className="absolute inset-y-0 right-0 grid w-11 place-items-center text-slate-500"
+                aria-label={showResetPassword ? 'Hide password' : 'Show password'}
+              >
+                {showResetPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+              </button>
+            </div>
+            <p className="mt-2 text-xs text-slate-500">Use at least 8 characters.</p>
+            <div className="mt-6 flex justify-end gap-2">
+              <button
+                type="button"
+                className="ops-button ops-button--ghost"
+                onClick={() => setResetPasswordAccount(null)}
+                disabled={resettingPassword}
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="ops-button ops-button--primary"
+                disabled={resettingPassword || resetPassword.length < 8}
+              >
+                {resettingPassword ? 'Resetting…' : 'Reset password'}
+              </button>
+            </div>
+          </form>
+        </div>
+      ) : null}
+
       {/* Import Batch Modal */}
       {importModalOpen ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
@@ -1370,74 +1394,6 @@ export default function YndsedpAdminPage({
         </div>
       ) : null}
 
-      {/* Batch Message Modal */}
-      {messageModalOpen ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-          <div className="w-full max-w-xl rounded-2xl bg-white p-6 shadow-xl">
-            <h3 className="text-lg font-bold">Message Batch (2-Step Dry Run & Send)</h3>
-            <div className="mt-3 grid gap-3">
-              <div className="flex gap-3">
-                <select
-                  value={msgChannel}
-                  onChange={(e) => {
-                    setMsgChannel(e.target.value as 'email' | 'whatsapp')
-                    setDryRunResult(null)
-                  }}
-                  className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                >
-                  <option value="email">Email (via Resend)</option>
-                  <option value="whatsapp">WhatsApp Broadcast Links</option>
-                </select>
-                <input
-                  type="text"
-                  value={msgSubject}
-                  onChange={(e) => setMsgSubject(e.target.value)}
-                  className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                  placeholder="Email subject"
-                />
-              </div>
-              <textarea
-                rows={5}
-                value={msgBody}
-                onChange={(e) => setMsgBody(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 p-3 text-sm"
-              />
-              {dryRunResult ? (
-                <div className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-900">
-                  Dry Run: {dryRunResult.eligible_count} eligible of {dryRunResult.total_matched} matched ({dryRunResult.skipped_count} skipped without valid contact).
-                </div>
-              ) : null}
-            </div>
-            <div className="mt-4 flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setMessageModalOpen(false)
-                  setDryRunResult(null)
-                }}
-                className="ops-button ops-button--ghost"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={() => void handleBatchMessage(true)}
-                className="ops-button ops-button--ghost"
-              >
-                Step 1: Dry Run
-              </button>
-              <button
-                type="button"
-                disabled={!dryRunResult}
-                onClick={() => void handleBatchMessage(false)}
-                className="ops-button ops-button--primary disabled:opacity-50"
-              >
-                Step 2: Send Now
-              </button>
-            </div>
-          </div>
-        </div>
-      ) : null}
     </main>
   )
 }

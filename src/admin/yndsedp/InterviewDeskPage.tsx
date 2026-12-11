@@ -19,12 +19,9 @@ import {
   type ProgramBatchSummary,
   type ProgramInterviewer,
 } from '../../../shared/yndsedp'
-import { INTERVIEWER_PROFILE_KEY, INTERVIEWER_TOKEN_KEY } from './InterviewerLoginPage'
 import './InterviewDesk.css'
 
-async function resolveAuthHeader(): Promise<string | null> {
-  const intToken = localStorage.getItem(INTERVIEWER_TOKEN_KEY)
-  if (intToken) return `Bearer ${intToken}`
+async function resolveAdminAuthHeader(): Promise<string | null> {
   try {
     const adminToken = await getAdminAccessToken()
     return adminToken ? `Bearer ${adminToken}` : null
@@ -73,17 +70,9 @@ export default function InterviewDeskPage() {
     let mounted = true
     async function verifySession() {
       try {
-        const intToken = localStorage.getItem(INTERVIEWER_TOKEN_KEY)
-        if (intToken) {
-          const res = await fetch('/api/interviewer-auth/me', {
-            headers: { Authorization: `Bearer ${intToken}` },
-          })
-          if (!res.ok) {
-            localStorage.removeItem(INTERVIEWER_TOKEN_KEY)
-            localStorage.removeItem(INTERVIEWER_PROFILE_KEY)
-            if (mounted) navigate('/interviewer/login', { replace: true })
-            return
-          }
+        const res = await fetch('/api/interviewer-auth/me')
+        let authHeader: string | null = null
+        if (res.ok) {
           const data = (await res.json()) as { interviewer: ProgramInterviewer }
           if (data.interviewer.must_change_password) {
             if (mounted) navigate('/interviewer/login', { replace: true })
@@ -91,20 +80,18 @@ export default function InterviewDeskPage() {
           }
           if (mounted) setWelcomeName(data.interviewer.full_name)
         } else {
-          const header = await resolveAuthHeader()
-          if (!header) {
+          authHeader = await resolveAdminAuthHeader()
+          if (!authHeader) {
             if (mounted) navigate('/interviewer/login', { replace: true })
             return
           }
           if (mounted) setWelcomeName('DYO Staff')
         }
-
-        const authHeader = await resolveAuthHeader()
-        if (!authHeader) return
+        const headers = authHeader ? { Authorization: authHeader } : undefined
         const [listRes, batchRes] = await Promise.all([
-          fetch('/api/programs/list-admin', { headers: { Authorization: authHeader } }),
+          fetch('/api/programs/list-admin', { headers }),
           fetch(`/api/programs/batches?program_slug=${encodeURIComponent(programSlug)}`, {
-            headers: { Authorization: authHeader },
+            headers,
           }),
         ])
         if (listRes.ok) {
@@ -147,11 +134,7 @@ export default function InterviewDeskPage() {
       setSearching(true)
       setError(null)
       try {
-        const authHeader = await resolveAuthHeader()
-        if (!authHeader) {
-          navigate('/interviewer/login', { replace: true })
-          return
-        }
+        const authHeader = await resolveAdminAuthHeader()
         const params = new URLSearchParams({
           program_slug: programSlug,
           search: trimmed,
@@ -159,7 +142,7 @@ export default function InterviewDeskPage() {
           page: '1',
         })
         const res = await fetch(`/api/programs/applications?${params.toString()}`, {
-          headers: { Authorization: authHeader },
+          headers: authHeader ? { Authorization: authHeader } : undefined,
         })
         const data = (await res.json()) as {
           applications?: ProgramApplication[]
@@ -218,11 +201,10 @@ export default function InterviewDeskPage() {
     setError(null)
     setNotice(null)
     try {
-      const authHeader = await resolveAuthHeader()
-      if (!authHeader) return
+      const authHeader = await resolveAdminAuthHeader()
       const res = await fetch(`/api/programs/applications/${app.id}/interview-claim`, {
         method: 'POST',
-        headers: { Authorization: authHeader },
+        headers: authHeader ? { Authorization: authHeader } : undefined,
       })
       const data = (await res.json()) as { application?: ProgramApplication; error?: string }
       if (!res.ok || !data.application) {
@@ -239,13 +221,11 @@ export default function InterviewDeskPage() {
   async function handleReleaseAndBack() {
     if (selected && !readOnlyCompleted) {
       try {
-        const authHeader = await resolveAuthHeader()
-        if (authHeader) {
-          await fetch(`/api/programs/applications/${selected.id}/interview-claim`, {
-            method: 'DELETE',
-            headers: { Authorization: authHeader },
-          })
-        }
+        const authHeader = await resolveAdminAuthHeader()
+        await fetch(`/api/programs/applications/${selected.id}/interview-claim`, {
+          method: 'DELETE',
+          headers: authHeader ? { Authorization: authHeader } : undefined,
+        })
       } catch {
         // Ignore release errors
       }
@@ -261,15 +241,14 @@ export default function InterviewDeskPage() {
     setError(null)
 
     try {
-      const authHeader = await resolveAuthHeader()
-      if (!authHeader) return
+      const authHeader = await resolveAdminAuthHeader()
 
       const isAbsent = interviewStatus === 'Absent'
       const res = await fetch(`/api/programs/applications/${selected.id}/interview`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: authHeader,
+          ...(authHeader ? { Authorization: authHeader } : {}),
         },
         body: JSON.stringify({
           interview_status: interviewStatus,
@@ -300,9 +279,8 @@ export default function InterviewDeskPage() {
     }
   }
 
-  function handleSignOut() {
-    localStorage.removeItem(INTERVIEWER_TOKEN_KEY)
-    localStorage.removeItem(INTERVIEWER_PROFILE_KEY)
+  async function handleSignOut() {
+    await fetch('/api/interviewer-auth/logout', { method: 'POST' }).catch(() => undefined)
     navigate('/interviewer/login', { replace: true })
   }
 
@@ -333,7 +311,7 @@ export default function InterviewDeskPage() {
         <div className="interview-desk__header-inner">
           <button
             type="button"
-            onClick={handleSignOut}
+            onClick={() => void handleSignOut()}
             className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 btn"
           >
             <ArrowLeft className="h-3.5 w-3.5" />

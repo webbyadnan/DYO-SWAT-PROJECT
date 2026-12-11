@@ -23,8 +23,8 @@ export default defineConfig({
     baseURL: 'http://127.0.0.1:4173',
     reducedMotion: 'reduce',
     screenshot: 'only-on-failure',
-    trace: 'retain-on-failure',
-    video: 'retain-on-failure',
+    trace: process.env.RUN_LIVE_HUMAN_TEST === '1' ? 'off' : 'retain-on-failure',
+    video: process.env.RUN_LIVE_HUMAN_TEST === '1' ? 'off' : 'retain-on-failure',
   },
   webServer: {
     command: 'npm run preview -- --host 127.0.0.1 --port 4173',

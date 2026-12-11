@@ -16,6 +16,10 @@ const limits: Record<string, { requests: number; windowSeconds: number }> = {
   '/appointments': { requests: 10, windowSeconds: 900 },
   '/contact': { requests: 10, windowSeconds: 900 },
   '/application-status': { requests: 30, windowSeconds: 900 },
+  '/domicile-upload-auth': { requests: 5, windowSeconds: 900 },
+  '/apply': { requests: 5, windowSeconds: 900 },
+  '/status-check': { requests: 20, windowSeconds: 900 },
+  '/login': { requests: 5, windowSeconds: 900 },
 }
 
 function clientAddress(request: Request): string {

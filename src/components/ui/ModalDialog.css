@@ -1,14 +1,49 @@
 /* Modal layout belongs to the shared dialog. Component CSS loads before the
    approved stylesheet, so keep these rules narrow and complementary. */
 .action-modal {
-  margin: auto;
+  position: fixed;
+  top: 50dvh;
+  right: auto;
+  bottom: auto;
+  left: 50vw;
+  margin: 0;
+  transform: translate(-50%, -50%);
+}
+
+dialog.action-modal[open] {
+  animation: shared-modal-in 320ms cubic-bezier(.22, 1, .36, 1) both;
+}
+
+@keyframes shared-modal-in {
+  from { opacity: 0; transform: translate(-50%, calc(-50% + 16px)) scale(.985); }
+  to { opacity: 1; transform: translate(-50%, -50%); }
 }
 
 .action-modal.action-modal--wide { width: min(1120px, calc(100vw - 2rem)); max-width: 1120px; }
-.action-modal.action-modal--wide .action-modal__body { max-height: min(72dvh, 820px); overflow-y: auto; }
+.action-modal.action-modal--wide .action-modal__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: min(72dvh, 820px);
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
 
 @media (max-width: 600px) {
   .action-modal {
-    margin: auto 0 0;
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    margin: 0;
+    transform: none;
   }
+
+  dialog.action-modal[open] {
+    animation-name: shared-modal-mobile-in;
+  }
+}
+
+@keyframes shared-modal-mobile-in {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: none; }
 }

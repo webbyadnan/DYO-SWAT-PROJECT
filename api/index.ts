@@ -51,6 +51,8 @@ export function createApiApp(options: ApiAppOptions = {}) {
   app.disable('x-powered-by')
   app.use(express.json({ limit: '100kb' }))
   app.use(requestContext)
+  const sharedPublicRateLimiter = options.publicRateLimiter
+    ?? (options.publicSubmissions ? allowAllPublicRateLimiter : supabasePublicRateLimiter)
 
   app.get('/api/health', (_request, response) => {
     const body: ApiSuccess<HealthData> = {
@@ -74,17 +76,15 @@ export function createApiApp(options: ApiAppOptions = {}) {
     app.use('/api/public', createPublicContentRouter(options.publicContent))
   }
   if (options.enablePublicSubmissions ?? arePublicSubmissionsEnabled()) {
-    const rateLimiter = options.publicRateLimiter
-      ?? (options.publicSubmissions ? allowAllPublicRateLimiter : supabasePublicRateLimiter)
-    app.use('/api/public', createPublicRouter(options.publicSubmissions, options.emailService, rateLimiter))
+    app.use('/api/public', createPublicRouter(options.publicSubmissions, options.emailService, sharedPublicRateLimiter))
   }
   app.use('/api/internal/content', createAdminContentRouter(
     options.internalAuthorization ?? requireActiveAdmin,
     options.adminContent,
   ))
   app.use('/api/internal', createInternalRouter(options.internalAuthorization ?? requireActiveAdmin, options.adminData))
-  app.use('/api/programs', createProgramsRouter())
-  app.use('/api/interviewer-auth', createInterviewerAuthRouter())
+  app.use('/api/programs', createProgramsRouter(sharedPublicRateLimiter))
+  app.use('/api/interviewer-auth', createInterviewerAuthRouter(sharedPublicRateLimiter))
   app.use((_request, response) => sendNotFound(response))
   app.use(errorHandler)
   return app

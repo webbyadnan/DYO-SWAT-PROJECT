@@ -40,6 +40,7 @@ Update the status and owner before beginning work. Valid statuses: `available`, 
 | Public first-visit intro: removed the clipped top-left ring | in review | Big Pickle | `feat/yndsedp-unified-programs` |
 | Admin Applications: Interview Desk button styling + temporary-password reveal | in review | Big Pickle | `feat/yndsedp-unified-programs` |
 | Admin notifications: clear-log action with confirmation modal and audit | in review | Big Pickle | `feat/yndsedp-unified-programs` |
+| Final YNDSEDP security hardening, live public-to-admin walkthrough and deployment verification | complete | Codex / Integration owner | `main` |
 
 ## Member 1 — public content and media
 

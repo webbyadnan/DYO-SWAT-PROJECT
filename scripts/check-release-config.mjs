@@ -8,6 +8,7 @@ const vercelConfiguration = JSON.parse(await readFile(path.join(root, 'vercel.js
 const requiredServerVariables = [
   'SUPABASE_SECRET_KEY',
   'PUBLIC_RATE_LIMIT_SECRET',
+  'INTERVIEWER_JWT_SECRET',
   'IMAGEKIT_PRIVATE_KEY',
   'RESEND_API_KEY',
   'SUPABASE_DB_PASSWORD',
