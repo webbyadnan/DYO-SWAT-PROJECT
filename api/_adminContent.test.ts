@@ -28,6 +28,7 @@ function gatewaySpy() {
   const removed: string[] = []
   const gateway: AdminContentGateway = {
     async remove(id) { removed.push(id) },
+    async removeContent(_kind, id) { removed.push(id) },
     async list(kind) { return kind === 'programs' ? [record] : [] },
     async save(input) {
       saved.push(input)
@@ -134,6 +135,13 @@ test('ImageKit upload authentication is short-lived server data behind admin aut
 test('authenticated administrators can request safe media deletion', async () => {
   const { gateway, removed } = gatewaySpy()
   const response = await requestApi(gateway, allowAdmin, `/api/internal/content/media/${record.id}`, { method: 'DELETE' })
+  assert.equal(response.status, 200)
+  assert.deepEqual(removed, [record.id])
+})
+
+test('authenticated administrators can delete supported content records', async () => {
+  const { gateway, removed } = gatewaySpy()
+  const response = await requestApi(gateway, allowAdmin, `/api/internal/content/events/${record.id}`, { method: 'DELETE' })
   assert.equal(response.status, 200)
   assert.deepEqual(removed, [record.id])
 })

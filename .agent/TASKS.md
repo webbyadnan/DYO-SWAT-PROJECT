@@ -246,6 +246,15 @@ The first real administrator invitation and matching active `admin_profiles` rec
 - Splits public pages into lazy route chunks with a shared skeleton while the persistent header/footer remain mounted.
 - Compacts mobile footer navigation into two columns with smaller headings and spacing.
 
+### R1-12 — Vercel build repair after content-delete merge
+
+**Status:** complete locally on 12 December 2026
+
+- Updates the typed admin-content test gateway for the newly required `removeContent` method.
+- Adds API coverage for deleting supported event/program/opportunity content.
+- Removes temporary administrator permission and CRUD debug logs from the production route.
+- Confirms the reported npm `cache-dir` and esbuild messages are advisory platform/npm warnings; the actual blocker was the TypeScript test mock mismatch.
+
 - Approved static page content and structure are represented in React.
 - Shared components are used instead of duplicated markup.
 - New application files use TypeScript and avoid `any`.

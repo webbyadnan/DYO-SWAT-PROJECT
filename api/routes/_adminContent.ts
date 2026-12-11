@@ -97,10 +97,6 @@ export function createAdminContentRouter(
   router.delete(
     '/media/:id',
     asyncRoute(async (request, response) => {
-      console.log('[DELETE MEDIA ROUTE REACHED]', {
-        id: parameter(request, 'id'),
-      })
-
       const requestId = response.locals.requestId
 
       if (typeof requestId !== 'string') {
@@ -151,21 +147,10 @@ export function createAdminContentRouter(
       admin.accessRole === 'administrator' ||
       admin.permissions?.includes(permission)
 
-    console.log('[ADMIN CONTENT PERMISSION CHECK]', {
-      method: request.method,
-      kind,
-      role: admin.accessRole,
-      permissions: admin.permissions,
-      requiredPermission: permission,
-      allowed,
-    })
-
     if (allowed) {
       next()
       return
     }
-
-    console.error('[ADMIN CONTENT] Permission denied')
 
     sendNotFound(response)
   })
@@ -181,8 +166,6 @@ export function createAdminContentRouter(
       const kind = adminContentKindSchema.parse(
         parameter(request, 'kind'),
       )
-
-      console.log('[ADMIN CONTENT LIST]', { kind })
 
       const items = await gateway.list(kind)
 
@@ -204,8 +187,6 @@ export function createAdminContentRouter(
       const kind = adminContentKindSchema.parse(
         parameter(request, 'kind'),
       )
-
-      console.log('[ADMIN CONTENT SAVE]', { kind })
 
       const input = adminContentSaveSchema.parse({
         ...request.body,
@@ -266,12 +247,6 @@ export function createAdminContentRouter(
 
       const id = parameter(request, 'id')
 
-      console.log('[DELETE CONTENT ROUTE REACHED]', {
-        method: request.method,
-        kind,
-        id,
-      })
-
       // Only supported content types can be deleted.
       if (
         kind !== 'opportunities' &&
@@ -299,19 +274,9 @@ export function createAdminContentRouter(
         throw new Error('Request context is missing.')
       }
 
-      console.log('[DELETE CONTENT] Calling gateway', {
-        kind,
-        id,
-      })
-
       await gateway.removeContent(kind, id, {
         admin: readAuthenticatedAdmin(response.locals),
         requestId,
-      })
-
-      console.log('[DELETE CONTENT] Successfully deleted', {
-        kind,
-        id,
       })
 
       sendData(response, { id })

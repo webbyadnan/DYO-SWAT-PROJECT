@@ -2044,6 +2044,37 @@ Task A2-1 is implemented on `branch1` in PR #6. It adds typed demo queues and de
 
 ---
 
+## 2026-12-12 — Vercel build repair after content-delete merge
+
+**Owner:** Integration owner / Codex
+**Branch/commit:** `main` working tree
+**Status:** complete locally; deployment repair ready to push
+
+### Completed
+
+- Pulled PR #17's content-delete changes and reproduced the Vercel TypeScript failure locally.
+- Added the missing `removeContent` implementation to the typed API test gateway.
+- Added a focused authenticated content-delete route test.
+- Removed temporary permission, list, save and delete debug logging from the production admin-content router.
+- Confirmed `cache-dir` is not configured in this repository and is injected by the Vercel environment.
+
+### Verification
+
+- `npm run typecheck`: passed.
+- `npm run test:api`: 163 passed.
+- `npm run build`: passed.
+- `git diff --check`: required before commit.
+
+### Remaining work
+
+- Push the repair and redeploy the latest `main` on Vercel.
+
+### Blockers or decisions needed
+
+- None.
+
+---
+
 ## Handoff entry template
 
 ```markdown
