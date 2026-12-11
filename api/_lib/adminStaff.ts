@@ -68,7 +68,7 @@ export async function listStaff(): Promise<AdminStaffRecord[]> {
   if (settingsError) throw new Error(`Staff access list failed: ${settingsError.code}`)
   if (authUsers.error) throw new Error(`Staff identity list failed: ${authUsers.error.code ?? 'unknown'}`)
   const settingMap = new Map((settings ?? []).map(row => [row.key.slice(6), settingFromValue(row.value)]))
-  const userMap = new Map(authUsers.data.users.map(user => [user.id, user]))
+  const userMap = new Map(authUsers.data.users.map(user => [user.id, user] as const))
   return (profiles ?? []).flatMap(profile => {
     const user = userMap.get(profile.user_id)
     if (!user?.email) return []

@@ -816,7 +816,7 @@ export function createProgramsRouter(
         .order(sortColumn, { ascending })
         .range((page - 1) * limit, page * limit - 1)
 
-      query = applyApplicationFilters(query, {
+      applyApplicationFilters(query, {
         programSlug: slug,
         batch,
         search: typeof request.query.search === 'string' ? request.query.search : undefined,

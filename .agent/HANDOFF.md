@@ -2,6 +2,17 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 2026-12-11 - Vercel NodeNext TypeScript compilation hotfix
+
+**Owner:** Codex / Integration owner
+**Branch:** `main`
+**Status:** complete
+
+- Replaced the recursively generic YNDSEDP Supabase filter helper with a bounded runtime-query interface so Vercel no longer reaches TypeScript's deep-instantiation limit in application list/export paths.
+- Preserved the Supabase Auth user tuple type when constructing the staff lookup map, removing the widened `unknown` record errors.
+- Made the shared admin-session import NodeNext-compatible and used explicit discriminant comparisons that narrow correctly under Vercel's compiler.
+- Verification passed under explicit NodeNext module resolution, normal project typechecking, all 81 API tests, the production build and `git diff --check`.
+
 ## 2026-12-11 - Final YNDSEDP release hardening and live walkthrough
 
 **Owner:** Codex / Integration owner

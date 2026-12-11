@@ -286,36 +286,37 @@ export interface ApplicationFilters {
   qualification?: string
 }
 
-export function applyApplicationFilters<
-  T extends {
-    eq(column: string, value: unknown): T
-    or(filters: string): T
-  },
->(query: T, filters: ApplicationFilters): T {
-  let q = query.eq('program_slug', filters.programSlug || YNDSEDP_PROGRAM_SLUG)
+interface ApplicationFilterQuery {
+  eq(column: string, value: unknown): unknown
+  or(filters: string): unknown
+}
+
+export function applyApplicationFilters(queryValue: unknown, filters: ApplicationFilters): void {
+  const query = queryValue as ApplicationFilterQuery
+  query.eq('program_slug', filters.programSlug || YNDSEDP_PROGRAM_SLUG)
 
   if (typeof filters.batch === 'number' && Number.isInteger(filters.batch) && filters.batch > 0) {
-    q = q.eq('batch_number', filters.batch)
+    query.eq('batch_number', filters.batch)
   }
   if (filters.course && filters.course !== 'All') {
-    q = q.eq('course_applied', filters.course)
+    query.eq('course_applied', filters.course)
   }
   if (filters.status && filters.status !== 'All') {
-    q = q.eq('status', filters.status)
+    query.eq('status', filters.status)
   }
   if (filters.interviewStatus && filters.interviewStatus !== 'All') {
-    q = q.eq('interview_status', filters.interviewStatus)
+    query.eq('interview_status', filters.interviewStatus)
   }
   if (filters.gender && filters.gender !== 'All') {
-    q = q.eq('gender', filters.gender)
+    query.eq('gender', filters.gender)
   }
   if (filters.qualification && filters.qualification !== 'All') {
-    q = q.eq('qualification', filters.qualification)
+    query.eq('qualification', filters.qualification)
   }
   if (filters.search && filters.search.trim()) {
     const term = filters.search.trim().replace(/[,%()]/g, '')
     if (term) {
-      q = q.or(
+      query.or(
         [
           `registration_id.ilike.%${term}%`,
           `full_name.ilike.%${term}%`,
@@ -328,7 +329,6 @@ export function applyApplicationFilters<
       )
     }
   }
-  return q
 }
 
 export async function fetchAllFilteredApplications(filters: ApplicationFilters): Promise<ProgramApplication[]> {
@@ -344,7 +344,7 @@ export async function fetchAllFilteredApplications(filters: ApplicationFilters):
       .order('id', { ascending: false })
       .range(from, from + pageSize - 1)
 
-    query = applyApplicationFilters(query, filters)
+    applyApplicationFilters(query, filters)
     const { data, error } = await query
     if (error) throw new Error(`Failed to fetch applications: ${error.code}`)
     if (!data || data.length === 0) break

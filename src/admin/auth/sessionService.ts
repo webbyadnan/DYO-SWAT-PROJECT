@@ -1,4 +1,4 @@
-import type { AdminSession } from '../../../shared/adminApi'
+import type { AdminSession } from '../../../shared/adminApi.js'
 import { createAdminAuthNotice, toAdminAuthNotice, type AdminAuthNotice } from './sessionNotice.js'
 
 export interface AdminSessionSnapshot {
@@ -65,13 +65,13 @@ export class AdminAuthService {
     }
 
     const current = await attempt(() => this.gateway.getSession())
-    if (!current.ok) return failure(current.notice)
+    if (current.ok === false) return failure(current.notice)
     if (!current.value) return failure(createAdminAuthNotice('no_session'))
 
     let snapshot = current.value
     if (this.isExpiring(snapshot)) {
       const refreshed = await attempt(() => this.gateway.refreshSession())
-      if (!refreshed.ok) return failure(refreshed.notice)
+      if (refreshed.ok === false) return failure(refreshed.notice)
       if (!refreshed.value) return failure(createAdminAuthNotice('expired'))
       snapshot = refreshed.value
     }
@@ -88,10 +88,10 @@ export class AdminAuthService {
     }
 
     const signedIn = await attempt(() => this.gateway.signIn(email.trim(), password))
-    if (!signedIn.ok) return failure(signedIn.notice)
+    if (signedIn.ok === false) return failure(signedIn.notice)
 
     const verified = await this.restore()
-    if (!verified.ok && verified.notice.code === 'denied') {
+    if (verified.ok === false && verified.notice.code === 'denied') {
       // An authenticated user without an active admin profile must not keep a browser session.
       await attempt(() => this.gateway.signOut())
     }
@@ -107,11 +107,11 @@ export class AdminAuthService {
     }
 
     const requested = await attempt(() => this.gateway.requestPasswordRecovery(email.trim()))
-    return requested.ok ? success(true) : failure(requested.notice)
+    return requested.ok === true ? success(true) : failure(requested.notice)
   }
 
   async signOut(): Promise<AdminSessionResult<true>> {
     const result = await attempt(() => this.gateway.signOut())
-    return result.ok ? success(true) : failure(result.notice)
+    return result.ok === true ? success(true) : failure(result.notice)
   }
 }

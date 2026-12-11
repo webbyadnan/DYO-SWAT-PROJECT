@@ -41,6 +41,7 @@ Update the status and owner before beginning work. Valid statuses: `available`, 
 | Admin Applications: Interview Desk button styling + temporary-password reveal | in review | Big Pickle | `feat/yndsedp-unified-programs` |
 | Admin notifications: clear-log action with confirmation modal and audit | in review | Big Pickle | `feat/yndsedp-unified-programs` |
 | Final YNDSEDP security hardening, live public-to-admin walkthrough and deployment verification | complete | Codex / Integration owner | `main` |
+| Vercel NodeNext TypeScript compilation hotfix | complete | Codex / Integration owner | `main` |
 
 ## Member 1 — public content and media
 
