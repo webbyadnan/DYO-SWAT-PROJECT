@@ -152,7 +152,7 @@ export default function SiteHeader() {
   return (
     <header className="site-header" data-menu-open={String(menuOpen)}>
       <Link className="brand" to="/" aria-label="District Youth Office Swat home">
-        <img className="brand__logo" src="/assets/images/District Youth Affairs Swat Logo.png" alt="DYO-SWAT-LOGO" />
+        <img className="brand__logo" src="/assets/images/dyo-swat-logo.png" alt="District Youth Affairs Swat logo" />
         <span className="brand__copy">District Youth Affairs Swat<small>Khyber Pakhtunkhwa</small></span>
       </Link>
 

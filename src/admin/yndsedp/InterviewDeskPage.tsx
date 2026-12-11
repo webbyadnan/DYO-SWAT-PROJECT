@@ -292,7 +292,7 @@ export default function InterviewDeskPage() {
         <div className="interview-boot__card">
           <span className="interview-boot__ring">
             <img
-              src="/assets/images/District Youth Affairs Swat Logo.png"
+              src="/assets/images/dyo-swat-logo.png"
               alt="District Youth Affairs Swat"
             />
           </span>
@@ -321,7 +321,7 @@ export default function InterviewDeskPage() {
           <div className="interview-desk__brand">
             <span className="interview-desk__mark">
               <img
-                src="/assets/images/District Youth Affairs Swat Logo.png"
+                src="/assets/images/dyo-swat-logo.png"
                 alt=""
               />
             </span>

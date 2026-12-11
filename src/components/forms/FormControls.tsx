@@ -205,23 +205,44 @@ export function SelectField({
 
 export interface TextareaFieldProps
   extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'className' | 'id' | 'name'>,
-    FieldShellProps {}
+    FieldShellProps {
+  showCharacterCount?: boolean
+}
 
 export function TextareaField({
   label,
   name,
   hint,
   fullWidth,
+  showCharacterCount = false,
+  onChange,
+  defaultValue,
   ...textareaProps
 }: TextareaFieldProps) {
   const fieldId = useId()
   const hintId = `${fieldId}-hint`
+  const textareaRef = useRef<HTMLTextAreaElement>(null)
+  const [characterCount, setCharacterCount] = useState(() => String(defaultValue ?? '').length)
+
+  useEffect(() => {
+    const form = textareaRef.current?.closest('form')
+    if (!form) return
+    const resetCount = () => setCharacterCount(0)
+    form.addEventListener('reset', resetCount)
+    return () => form.removeEventListener('reset', resetCount)
+  }, [])
 
   return (
     <label className={fieldLabelClassName(fullWidth)}>
       <FieldLabelText label={label} required={textareaProps.required} />
       <textarea
         {...textareaProps}
+        ref={textareaRef}
+        defaultValue={defaultValue}
+        onChange={(event) => {
+          setCharacterCount(event.target.value.length)
+          onChange?.(event)
+        }}
         className="field-textarea"
         id={fieldId}
         name={name}
@@ -231,6 +252,9 @@ export function TextareaField({
         <span className="field-help" id={hintId}>
           {hint}
         </span>
+      ) : null}
+      {showCharacterCount && textareaProps.maxLength ? (
+        <span className="field-character-count" aria-live="polite">{characterCount} / {textareaProps.maxLength} characters</span>
       ) : null}
     </label>
   )
@@ -295,6 +319,49 @@ export function CheckboxGroup({ name, options, ariaLabel, required, minimumOne }
         </label>
       ))}
     </div>
+  )
+}
+
+export function CheckboxDropdownGroup({ name, options, ariaLabel, required, minimumOne }: CheckboxGroupProps) {
+  const groupId = useId()
+  const groupRef = useRef<HTMLDivElement>(null)
+  const [selectedCount, setSelectedCount] = useState(0)
+
+  useEffect(() => {
+    const form = groupRef.current?.closest('form')
+    if (!form) return
+    const resetGroup = () => setSelectedCount(0)
+    form.addEventListener('reset', resetGroup)
+    return () => form.removeEventListener('reset', resetGroup)
+  }, [])
+
+  const updateSelectedCount = () => {
+    setSelectedCount(groupRef.current?.querySelectorAll<HTMLInputElement>('input[type="checkbox"]:checked').length ?? 0)
+  }
+
+  return (
+    <details className="choice-dropdown">
+      <summary>
+        <span>{ariaLabel}<span className="field-required" aria-hidden="true">*</span></span>
+        <strong>{selectedCount > 0 ? `${selectedCount} selected` : 'Choose categories'}</strong>
+        <ChevronDown aria-hidden="true" />
+      </summary>
+      <div className="choice-dropdown__menu choice-grid" role="group" aria-label={ariaLabel} ref={groupRef}>
+        {options.map((option, index) => (
+          <label className="choice-item" key={option.value}>
+            <input
+              type="checkbox"
+              id={`${groupId}-${option.value}`}
+              name={name}
+              value={option.value}
+              required={required || Boolean(minimumOne && selectedCount === 0 && index === 0)}
+              onChange={updateSelectedCount}
+            />
+            <span>{option.label}</span>
+          </label>
+        ))}
+      </div>
+    </details>
   )
 }
 

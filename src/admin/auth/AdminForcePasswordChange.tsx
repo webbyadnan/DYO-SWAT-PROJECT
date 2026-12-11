@@ -43,7 +43,7 @@ export default function AdminForcePasswordChange() {
         <header className="admin-auth__header">
           <div className="admin-auth__brand">
             <img
-              src="/assets/images/District Youth Affairs Swat Logo.png"
+              src="/assets/images/dyo-swat-logo.png"
               alt="District Youth Office Swat"
               width={48}
               height={48}

@@ -193,6 +193,18 @@ The first real administrator invitation and matching active `admin_profiles` rec
 
 ## Task completion checklist
 
+### R1-8 — Deployment-route, talent-form and test-data release cleanup
+
+**Status:** complete locally on 11 December 2026; awaiting owner review; not pushed
+
+- Fixed the production administrator entry route at `/dyo-admin` so Vercel no longer depends on a missing browser environment variable.
+- Added meaningful Step 2 talent-profile validation, compact talent-category selection, character guidance, flexible portfolio URL normalization, centered steps and reliable step-top scrolling.
+- Replaced homepage activity-detail actions with anchored event links and made deployed logo asset names Linux-safe.
+- Strengthened current and former office-holder names with the shared display-heading typography and bold weight.
+- Removed prior test submissions and their private documents while preserving every YNDSEDP `program_applications` record.
+- Added focused desktop/mobile browser coverage for the admin route, homepage logo/event links and talent-profile validation.
+- No GitHub push is authorized until the owner reviews the local result.
+
 - Approved static page content and structure are represented in React.
 - Shared components are used instead of duplicated markup.
 - New application files use TypeScript and avoid `any`.

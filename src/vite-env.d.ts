@@ -5,7 +5,6 @@ interface ImportMetaEnv {
   readonly VITE_SUPABASE_PUBLISHABLE_KEY?: string
   readonly VITE_IMAGEKIT_PUBLIC_KEY?: string
   readonly VITE_IMAGEKIT_URL_ENDPOINT?: string
-  readonly VITE_ADMIN_BASE_PATH?: string
 }
 
 interface ImportMeta {

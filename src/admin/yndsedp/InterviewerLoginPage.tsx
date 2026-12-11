@@ -103,7 +103,7 @@ export default function InterviewerLoginPage() {
       <header className="interview-login__header">
         <Link className="interview-login__brand" to="/">
           <img
-            src="/assets/images/District Youth Affairs Swat Logo.png"
+            src="/assets/images/dyo-swat-logo.png"
             alt=""
             className="interview-login__brand-mark"
           />

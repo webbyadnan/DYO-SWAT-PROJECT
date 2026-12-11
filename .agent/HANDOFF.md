@@ -1856,6 +1856,40 @@ Task A2-1 is implemented on `branch1` in PR #6. It adds typed demo queues and de
 
 ---
 
+## 2026-12-11 — Deployment route, talent form and release-data cleanup
+
+**Owner:** Integration owner / Codex
+
+**Branch/commit:** `main` working tree / uncommitted
+**Status:** complete; owner authorized push to `main`
+
+### Completed
+
+- Fixed administrator navigation at `/dyo-admin` without a Vercel browser environment variable.
+- Added Step 2 talent-profile validation, compact category selection, character feedback, portfolio URL normalization and consistent form-step positioning.
+- Pointed homepage activity actions to the upcoming and recent event sections and renamed logo files for reliable case-sensitive deployment.
+- Applied the shared bold display-heading treatment to current and former office-holder names.
+- Removed test applications, youth profiles, volunteer registrations, appointments and contact messages plus their related private documents and metadata.
+- Preserved all 641 YNDSEDP `program_applications` rows unchanged.
+
+### Verification
+
+- `npm run typecheck`: passed.
+- `npm run build`: passed.
+- Focused Playwright release checks: 6 passed across desktop and mobile.
+- `git diff --check`: passed (Git reports only its existing line-ending notice).
+- Live read-only count check: public test-submission tables are empty and `program_applications` remains at 641.
+
+### Remaining work
+
+- Complete the production deployment and smoke test after GitHub/Vercel finishes building this release.
+
+### Blockers or decisions needed
+
+- None.
+
+---
+
 ## Handoff entry template
 
 ```markdown

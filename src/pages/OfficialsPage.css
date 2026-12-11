@@ -4,6 +4,23 @@
   font-weight: 800;
 }
 
+.officer-feature .officer-name,
+.officer-timeline .officer-name {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.04em;
+}
+
+.officer-feature .officer-name {
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+}
+
+.officer-timeline .officer-name {
+  font-size: clamp(1.25rem, 2vw, 1.55rem);
+}
+
 .text-link.text-link--officials-contact .ui-icon {
   width: 1.15rem;
   height: 1.15rem;

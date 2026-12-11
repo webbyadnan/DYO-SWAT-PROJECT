@@ -24,7 +24,7 @@ export default function EventsPage() {
         asideText="Dates, venues and audience figures are shown only where an official public record confirms them."
       />
 
-      <section className="content-shell">
+      <section className="content-shell" id="upcoming-events">
         <PublicDataState error={request.error} isLoading={request.isLoading} />
         <SectionHeader eyebrow="Upcoming" title="Next confirmed activity" />
         <div className="deadline-list">
@@ -35,7 +35,7 @@ export default function EventsPage() {
         {!request.isLoading && upcoming.length === 0 && <p role="status">No upcoming events are published.</p>}
       </section>
 
-      <section className="content-shell content-shell--soft">
+      <section className="content-shell content-shell--soft" id="recent-activity">
         <SectionHeader
           eyebrow="Recent activity"
           title="Reports, learning and participation"

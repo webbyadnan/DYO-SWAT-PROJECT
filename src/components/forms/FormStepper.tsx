@@ -1,5 +1,5 @@
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react'
-import { useId, useState, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import './FormStepper.css'
 
 export interface FormStep {
@@ -16,27 +16,46 @@ interface FormStepperProps {
   onStepChange?: (step: number) => void
 }
 
-function validatePanel(panel: HTMLElement): boolean {
+function fieldName(control: HTMLElement): string {
+  const label = control.closest('label')?.querySelector(':scope > span')?.textContent?.replace('*', '').trim()
+  return label || control.getAttribute('aria-label') || 'the required field'
+}
+
+function validatePanel(panel: HTMLElement): { valid: boolean; message: string } {
   const controls = Array.from(panel.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>(
     'input:not([disabled]), select:not([disabled]), textarea:not([disabled])',
   ))
+  for (const control of controls) {
+    if ((control instanceof HTMLInputElement || control instanceof HTMLTextAreaElement) && control.minLength > 0) {
+      control.setCustomValidity(
+        control.value.trim().length < control.minLength
+          ? `Please enter at least ${control.minLength} meaningful characters.`
+          : '',
+      )
+    }
+  }
   const invalid = controls.find((control) => !control.checkValidity())
   if (invalid) {
+    const collapsedGroup = invalid.closest('details')
+    if (collapsedGroup instanceof HTMLDetailsElement) collapsedGroup.open = true
     invalid.focus({ preventScroll: true })
     invalid.reportValidity()
-    return false
+    return { valid: false, message: `Please complete ${fieldName(invalid)} before continuing.` }
   }
   const comboboxes = Array.from(panel.querySelectorAll<HTMLElement>('[role="combobox"][aria-required="true"]'))
   const invalidCombobox = comboboxes.find((control) => control.hasAttribute('data-placeholder') || control.querySelector('[data-placeholder]'))
   if (invalidCombobox) {
     invalidCombobox.focus({ preventScroll: true })
-    return false
+    return { valid: false, message: `Please select ${fieldName(invalidCombobox)} before continuing.` }
   }
-  return true
+  return { valid: true, message: '' }
 }
 
 export default function FormStepper({ steps, finalActions, step, onStepChange }: FormStepperProps) {
   const [internal, setInternal] = useState(0)
+  const [validationMessage, setValidationMessage] = useState('')
+  const stepperRef = useRef<HTMLDivElement>(null)
+  const initialStepRef = useRef(true)
   const controlled = step !== undefined
   const current = controlled ? (step as number) : internal
   const setCurrent = (value: number | ((prev: number) => number)) => {
@@ -46,15 +65,32 @@ export default function FormStepper({ steps, finalActions, step, onStepChange }:
   }
   const id = useId()
 
+  useEffect(() => {
+    setValidationMessage('')
+    if (initialStepRef.current) {
+      initialStepRef.current = false
+      return
+    }
+    const stepper = stepperRef.current
+    const modalBody = stepper?.closest<HTMLElement>('.action-modal__body')
+    if (modalBody) modalBody.scrollTo({ top: 0, behavior: 'smooth' })
+    else stepper?.scrollIntoView({ block: 'start', behavior: 'smooth' })
+  }, [current])
+
   const moveNext = (event: React.MouseEvent<HTMLButtonElement>) => {
     const form = event.currentTarget.closest('form')
     const panel = form?.querySelector<HTMLElement>(`[data-form-step="${current}"]`)
-    if (!panel || !validatePanel(panel)) return
+    if (!panel) return
+    const validation = validatePanel(panel)
+    if (!validation.valid) {
+      setValidationMessage(validation.message)
+      return
+    }
     setCurrent(Math.min(current + 1, steps.length - 1))
   }
 
   return (
-    <div className="form-stepper">
+    <div className="form-stepper" ref={stepperRef}>
       <ol className="form-stepper__progress" aria-label="Form progress">
         {steps.map((step, index) => (
           <li key={step.shortTitle} data-state={index < current ? 'complete' : index === current ? 'current' : 'upcoming'}>
@@ -80,6 +116,8 @@ export default function FormStepper({ steps, finalActions, step, onStepChange }:
           {step.content}
         </section>
       ))}
+
+      {validationMessage ? <p className="form-stepper__validation" role="alert">{validationMessage}</p> : null}
 
       <div className="form-stepper__actions">
         {current > 0 ? (

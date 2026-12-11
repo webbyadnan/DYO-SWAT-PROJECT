@@ -27,6 +27,7 @@ import AdminRecordModal from './components/AdminRecordModal'
 import ApplicationsWorkspace from './yndsedp/ApplicationsWorkspace'
 import { prefetchAdminSection, prefetchAdminWorkspace } from './prefetchAdminWorkspace'
 import './AdminServiceDesk.css'
+import { getAdminBasePath } from './adminPaths'
 
 interface NavItem { label: string; icon: LucideIcon; path: AdminSectionSlug; permission: AdminPermission }
 
@@ -88,7 +89,7 @@ function Navigation({ active, admin, collapsed, onCollapse, onNavigate }: { acti
   const logItems = logNav.filter(item => hasPermission(admin, item.permission))
   const showSettings = sectionPermission('settings', admin)
   return <>
-    <div className="ops-brand"><span className="ops-brand__mark"><img src="/assets/images/District Youth Affairs Swat Logo.png" alt="" /></span><span><strong>DYO Swat</strong></span></div>
+    <div className="ops-brand"><span className="ops-brand__mark"><img src="/assets/images/dyo-swat-logo.png" alt="" /></span><span><strong>DYO Swat</strong></span></div>
     <div className="ops-service-title"><span>Service Desk</span><button type="button" aria-label={collapsed ? 'Expand navigation' : 'Collapse navigation'} onClick={onCollapse}>{collapsed ? <PanelLeftOpen size={19} /> : <PanelLeftClose size={19} />}</button></div>
     <nav className="ops-nav" aria-label="Operations sections">
       {workspaceItems.length > 0 && <span className="ops-eyebrow">Workspace</span>}
@@ -111,7 +112,7 @@ function AdminShell() {
   const location = useLocation()
   const navigate = useNavigate()
   const { admin, signOut } = useAdminAuth()
-  const configuredBase = import.meta.env.VITE_ADMIN_BASE_PATH?.trim() ?? ''
+  const configuredBase = getAdminBasePath()
   const segments = location.pathname.slice(configuredBase.length).replace(/^\//, '').split('/').filter(Boolean)
   const sectionSegment = segments[0] ?? 'overview'
   const recordId = segments[1]

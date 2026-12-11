@@ -3,7 +3,7 @@ import { AlertTriangle, CheckCircle2, FileText, Trash2 } from 'lucide-react'
 import ButtonLink from '../ui/ButtonLink'
 import {
   CheckboxField,
-  CheckboxGroup,
+  CheckboxDropdownGroup,
   FormActions,
   FormSubmitButton,
   SelectField,
@@ -20,6 +20,12 @@ import './RegistrationForm.css'
 
 const cvAllowedTypes = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document']
 const cvMaxBytes = 5 * 1024 * 1024
+
+function normalizePortfolioUrl(value: string): string {
+  const trimmed = value.trim()
+  if (!trimmed) return ''
+  return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`
+}
 
 export default function RegistrationForm() {
   const [reference, setReference] = useState<string | null>(null)
@@ -109,7 +115,7 @@ export default function RegistrationForm() {
         }
       }
       const biography = String(data.get('profile') ?? '').trim()
-      const portfolio = String(data.get('portfolio') ?? '').trim()
+      const portfolio = normalizePortfolioUrl(String(data.get('portfolio') ?? ''))
       const receipt = await createYouthRegistration({
         fullName: String(data.get('fullName') ?? ''),
         phone: String(data.get('phone') ?? ''),
@@ -188,11 +194,11 @@ export default function RegistrationForm() {
             shortTitle: 'Talent',
             title: 'Talent, work and achievements',
             content: <>
-              <CheckboxGroup name="talent" options={talentCategoryOptions} ariaLabel="Talent categories" minimumOne />
+              <CheckboxDropdownGroup name="talent" options={talentCategoryOptions} ariaLabel="Talent categories" minimumOne />
               <div className="form-grid">
-                <TextareaField label="Short profile" name="profile" fullWidth required placeholder="Tell us about your skills, work, achievements or goals." />
-                <TextareaField label="Talent, work and achievements" name="achievements" fullWidth required placeholder="Describe your strongest work, achievements, awards or community contribution." />
-                <TextField label="Portfolio or social link (Optional)" name="portfolio" type="url" placeholder="https://" />
+                <TextareaField label="Short profile" name="profile" fullWidth required minLength={10} maxLength={3000} showCharacterCount hint="Write at least 10 characters. This profile remains private until DYO review and consent." placeholder="Tell us about your skills, work, achievements or goals." />
+                <TextareaField label="Talent, work and achievements" name="achievements" fullWidth required minLength={10} maxLength={3000} showCharacterCount hint="Write at least 10 characters about your strongest work, award or contribution." placeholder="Describe your strongest work, achievements, awards or community contribution." />
+                <TextField label="Portfolio or social link (Optional)" name="portfolio" type="text" inputMode="url" pattern="(https?://.*|www\..*)" hint="Use https://example.com or www.example.com." placeholder="www.example.com" />
                 <label className="field-label field-label--full">
                   <span>CV (Optional)</span>
                   <input
@@ -234,7 +240,7 @@ export default function RegistrationForm() {
           {
             shortTitle: 'Consent',
             title: 'Privacy and submission',
-            content: <div className="choice-grid">
+            content: <div className="choice-grid registration-consent">
               <CheckboxField name="agreeAll" checked={agreeAll} onChange={(event) => handleAgreeAll(event.target.checked)}>Agree to all</CheckboxField>
               <CheckboxField name="accuracyConsent" checked={accuracyConsent} onChange={(event) => handleAccuracy(event.target.checked)} required>I confirm that this information is accurate and DYO Swat may review it for youth program planning.</CheckboxField>
               <CheckboxField name="publishConsent" checked={publishConsent} onChange={(event) => handlePublish(event.target.checked)}>DYO may contact me separately to request permission before publishing my profile.</CheckboxField>

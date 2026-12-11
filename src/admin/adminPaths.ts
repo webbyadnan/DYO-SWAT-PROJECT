@@ -1,11 +1,7 @@
+export const ADMIN_BASE_PATH = '/dyo-admin'
+
 export function getAdminBasePath(): string {
-  const configured = import.meta.env.VITE_ADMIN_BASE_PATH?.trim()
-
-  if (!configured || !/^\/[a-z0-9-]+$/i.test(configured)) {
-    return ''
-  }
-
-  return configured
+  return ADMIN_BASE_PATH
 }
 
 export function adminSectionPath(section: string, recordId?: string): string {

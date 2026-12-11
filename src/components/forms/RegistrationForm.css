@@ -31,6 +31,9 @@
 .submission-result p:last-child { margin-bottom: 0; }
 .submission-result__reference { display: block; margin: .2rem 0 .8rem; font-family: var(--font-display); font-size: clamp(1.45rem, 4vw, 2rem); letter-spacing: .04em; }
 .submission-result__actions { display: flex; justify-content: flex-end; gap: .65rem; margin-top: 1rem; flex-wrap: wrap; }
+.registration-consent { gap: .55rem; }
+.registration-consent .choice-item { min-height: 0; padding: .65rem .75rem; border-radius: 10px; }
+.registration-consent .choice-item span { font-size: .82rem; line-height: 1.45; }
 
 @media (max-width: 540px) {
   .cv-file-summary { align-items: stretch; flex-direction: column; }

@@ -5,7 +5,7 @@ import { loadEnv } from 'vite'
 
 const environment = loadEnv('development', process.cwd(), '')
 const enabled = process.env.RUN_LIVE_HUMAN_TEST === '1'
-const adminBasePath = environment.VITE_ADMIN_BASE_PATH?.trim()
+const adminBasePath = '/dyo-admin'
 const adminEmail = environment.INITIAL_ADMIN_EMAIL?.trim()
 const adminPassword = environment.INITIAL_ADMIN_PASSWORD
 const screenshotDirectory = path.resolve('artifacts/predeployment-review')

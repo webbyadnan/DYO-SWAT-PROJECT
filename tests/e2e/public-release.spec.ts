@@ -72,6 +72,54 @@ test('youth registration opens in place, validates step one and restores focus o
   await expect(trigger).toBeFocused()
 })
 
+test('talent registry validates meaningful profile text before consent', async ({ page }, testInfo) => {
+  await page.goto('/')
+  const trigger = testInfo.project.name === 'chromium-mobile'
+    ? page.getByRole('link', { name: 'Register talent' })
+    : page.getByRole('link', { name: 'Youth Register' })
+  await trigger.click()
+  const dialog = page.getByRole('dialog', { name: 'Youth Talent Registry' })
+
+  await dialog.getByLabel('Full name').fill('Local Form Test')
+  await dialog.getByLabel('Phone number').fill('03001234567')
+  await dialog.getByLabel('Email address').fill('local-form-test@example.com')
+  await dialog.getByRole('button', { name: 'Choose date' }).click()
+  const calendar = dialog.getByRole('dialog', { name: 'Date of birth calendar' })
+  await calendar.getByLabel('Select year').selectOption('2005')
+  await calendar.getByLabel('Select month').selectOption('0')
+  await calendar.getByRole('button', { name: '15', exact: true }).click()
+
+  await dialog.getByLabel('Gender').click()
+  await dialog.getByRole('option', { name: 'Male', exact: true }).click()
+  await dialog.getByRole('combobox', { name: 'Tehsil', exact: true }).click()
+  await dialog.getByRole('option').first().click()
+  await dialog.getByRole('combobox', { name: 'Village / city', exact: true }).click()
+  await dialog.getByRole('option').first().click()
+  await dialog.getByRole('button', { name: /Continue/i }).click()
+
+  await dialog.locator('summary').filter({ hasText: 'Talent categories' }).click()
+  await dialog.getByRole('group', { name: 'Talent categories' }).getByRole('checkbox').first().check()
+  await dialog.getByLabel('Short profile').fill('short')
+  await dialog.locator('textarea[name="achievements"]').fill('also short')
+  await dialog.getByLabel('Portfolio or social link (Optional)').fill('www.example.com')
+  await dialog.getByRole('button', { name: /Continue/i }).click()
+  await expect(dialog.getByRole('alert')).toContainText('Short profile')
+
+  await dialog.getByLabel('Short profile').fill('A meaningful short profile about youth skills.')
+  await dialog.locator('textarea[name="achievements"]').fill('A verified community achievement description.')
+  await dialog.getByRole('button', { name: /Continue/i }).click()
+  await expect(dialog.getByRole('heading', { name: 'Privacy and submission' })).toBeVisible()
+})
+
+test('homepage logo and activity actions use deployed assets and event anchors', async ({ page }) => {
+  await page.goto('/')
+  const logo = page.locator('.site-header .brand__logo')
+  await expect(logo).toHaveAttribute('src', '/assets/images/dyo-swat-logo.png')
+  await expect.poll(() => logo.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
+  const activity = page.locator('.home-event-card').first()
+  await expect(activity.getByRole('link', { name: 'Show more' })).toHaveAttribute('href', /\/events#(?:upcoming-events|recent-activity)$/)
+})
+
 test('application status opens as a modal instead of navigating away', async ({ page }) => {
   await page.goto('/')
   const statusLink = page.getByRole('link', { name: 'Check status' })

@@ -1,12 +1,6 @@
 import { defineConfig, devices } from '@playwright/test'
-import { loadEnv } from 'vite'
 
-const localEnvironment = loadEnv('development', process.cwd(), '')
-const configuredAdminPath = localEnvironment.VITE_ADMIN_BASE_PATH?.trim()
-
-if (configuredAdminPath && /^\/[a-z0-9-]+$/i.test(configuredAdminPath)) {
-  process.env.E2E_ADMIN_BASE_PATH = configuredAdminPath
-}
+process.env.E2E_ADMIN_BASE_PATH = '/dyo-admin'
 
 export default defineConfig({
   testDir: './tests/e2e',

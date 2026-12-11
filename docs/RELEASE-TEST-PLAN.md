@@ -45,7 +45,6 @@ Configure the following in both Preview and Production as appropriate. Values re
 - `VITE_SUPABASE_PUBLISHABLE_KEY`
 - `VITE_IMAGEKIT_PUBLIC_KEY`
 - `VITE_IMAGEKIT_URL_ENDPOINT`
-- `VITE_ADMIN_BASE_PATH`
 - `VITE_GOOGLE_SITE_VERIFICATION` (optional until Search Console verification)
 
 ### Server runtime values

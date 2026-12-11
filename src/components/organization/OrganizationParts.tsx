@@ -71,7 +71,7 @@ export function OfficerFeature({ officer }: { officer: Officer }) {
       )}
       <div>
         <span className="status-label">Currently serving</span>
-        <h3>{officer.name}</h3>
+        <h3 className="officer-name">{officer.name}</h3>
         <p>{officer.summary}</p>
         <dl className="record-facts">
           <div>
@@ -107,7 +107,7 @@ export function OfficerTimelineItem({ entry }: { entry: FormerOfficerEntry }) {
       <span className="timeline-marker">{entry.number}</span>
       <div>
         <p className="eyebrow">{entry.eyebrow}</p>
-        <h3>{entry.name}</h3>
+        <h3 className="officer-name">{entry.name}</h3>
         <p>{entry.text}</p>
         {entry.link && (
           <ExternalLink className="text-link" href={entry.link.url}>
