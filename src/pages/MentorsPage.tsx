@@ -31,6 +31,7 @@ export default function MentorsPage() {
       </section>
 
       <HeroLeadersCarousel
+        className="hero-carousel--mentors"
         profiles={featuredMentors}
         labels={{
           eyebrow: 'Mentor spotlight',

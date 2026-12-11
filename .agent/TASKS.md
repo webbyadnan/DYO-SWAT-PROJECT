@@ -43,6 +43,11 @@ Update the status and owner before beginning work. Valid statuses: `available`, 
 | Final YNDSEDP security hardening, live public-to-admin walkthrough and deployment verification | complete | Codex / Integration owner | `main` |
 | Vercel NodeNext TypeScript compilation hotfix | complete | Codex / Integration owner | `main` |
 | Consolidate API into one Hobby-compatible Vercel Function | complete | Codex / Integration owner | `main` |
+| Home “What is happening now” event links: detail CTA + single View all | in review | Big Pickle | `branch1` |
+| Form-modal stepper centering + YNDSEDP modal mobile responsiveness | in review | Big Pickle | `branch1` |
+| Full-screen public modals on mobile | in review | Big Pickle | `branch1` |
+| Remove coloured left-border accents from the YNDSEDP modal | complete | Big Pickle | `branch1` |
+| Mentors desktop carousel: compact featured card to keep portraits sharp | complete | Big Pickle | `branch1` |
 
 ## Member 1 — public content and media
 

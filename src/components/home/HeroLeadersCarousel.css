@@ -32,6 +32,39 @@
 .hero-carousel__dot[aria-current='true'] { background: var(--blue); transform: scale(1.16); }
 .hero-carousel__status { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 @keyframes leadership-enter { from { opacity: .25; transform: translateX(18px); } to { opacity: 1; transform: none; } }
+/* Mentors spotlight: the profile photos are 400x400, so keep the featured card
+   near that height and make the preview queue compact. Otherwise four stacked
+   previews force the card to ~750px and the portrait is upscaled and blurred. */
+@media (min-width: 1121px) {
+  .hero-carousel--mentors .hero-carousel__card { min-height: 400px; }
+  .hero-carousel--mentors .hero-carousel__active-copy { gap: .9rem; padding: clamp(1.4rem, 2vw, 2rem); }
+  .hero-carousel--mentors .hero-carousel__identity { gap: .5rem; }
+  .hero-carousel--mentors .hero-carousel__identity h3 { font-size: clamp(1.4rem, 2.2vw, 1.95rem); }
+  .hero-carousel--mentors .hero-carousel__title { font-size: clamp(.68rem, .8vw, .78rem); line-height: 1.5; }
+  .hero-carousel--mentors .hero-carousel__message { font-size: clamp(.95rem, 1vw, 1.02rem); line-height: 1.55; }
+  .hero-carousel--mentors .hero-carousel__roster { gap: .5rem; }
+  .hero-carousel--mentors .hero-carousel__preview { grid-template-columns: 96px 1fr; }
+  .hero-carousel--mentors .hero-carousel__preview img { min-height: 0; }
+  .hero-carousel--mentors .hero-carousel__preview span { gap: .3rem; padding: .7rem .85rem; }
+  .hero-carousel--mentors .hero-carousel__preview strong {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: clamp(.95rem, 1.05vw, 1.1rem);
+    line-height: 1.15;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
+  }
+  .hero-carousel--mentors .hero-carousel__preview small {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: clamp(.6rem, .7vw, .68rem);
+    line-height: 1.45;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+}
 @media (max-width: 1120px) {
   .hero-carousel__viewport { grid-template-columns: minmax(0, 1fr); }
   .hero-carousel__roster { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto; }

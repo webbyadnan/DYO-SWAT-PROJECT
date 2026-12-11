@@ -2,6 +2,61 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 2026-12-11 - Mentors spotlight: compact desktop card keeps portraits sharp
+
+**Owner:** Big Pickle (OpenCode)
+**Branch:** `branch1`
+**Status:** approved by user; uncommitted
+
+- The four stacked preview cards shared the featured card's grid row and forced it to ~750 px, upscaling the 400×400 mentor portraits ~1.9× and making them look blurred.
+- `HeroLeadersCarousel` now accepts an optional `className`; `MentorsPage` passes `hero-carousel--mentors`.
+- Above 1120 px, the modifier keeps the featured card at a 400 px minimum, tightens the copy type scale, and turns the queue into four compact rows with 96 px thumbnails, one-line names and two-line roles. The portrait now renders at close to native size.
+- The homepage “From the office” carousel and the ≤1120 px single-column (mobile/tablet) layouts are unchanged.
+- Verification passed: `npm run typecheck` and `npm run build`.
+
+## 2026-12-11 - YNDSEDP modal: coloured left borders removed
+
+**Owner:** Big Pickle (OpenCode)
+**Branch:** `branch1`
+**Status:** approved by user; uncommitted
+
+- Removed the three coloured `border-left` stripes from `src/components/opportunities/ProgramDetailApplyModal.css`: the blue accent on the status/meta bar, the blue accent on the “Applications are open” panel, and the orange accent on the closed notice.
+- Kept each panel's background, spacing, radius and shadow so the surfaces stay distinct; no other modal or site card was changed (scope confirmed with the user).
+- Verification passed: `npm run typecheck` and `npm run build`.
+
+## 2026-12-11 - Full-screen public modals on mobile
+
+**Owner:** Big Pickle (OpenCode)
+**Branch:** `branch1`
+**Status:** complete; uncommitted
+
+- Public dialogs now open as a true full-screen sheet at ≤600 px instead of a content-height bottom sheet, removing the empty page space above the modal.
+- `src/components/ui/ModalDialog.css` pins the dialog to all viewport edges with `100dvh` (and a `100vh` fallback), removes the mobile border/shadow, and gives the body `flex: 1 1 auto; min-height: 0; max-height: none` so long forms scroll inside the sheet.
+- The rule is scoped with `body:not(:has(.ops-shell))`, so admin dialogs keep their existing `body:has(.ops-shell)` sizing; desktop layout is unchanged.
+- Verification passed: `npm run typecheck` and `npm run build`.
+
+## 2026-12-11 - Form-modal stepper centering and YNDSEDP modal mobile layout
+
+**Owner:** Big Pickle (OpenCode)
+**Branch:** `branch1`
+**Status:** complete; uncommitted
+
+- Centred the shared three-step progress indicator on desktop. The connector line previously used `flex: 1` inside each step, so it consumed the free space and pushed the numbered circles against the left edge of every column. The line is now absolutely positioned between circle centres and each step stacks its label under the circle, giving equal spacing in `src/components/forms/FormStepper.css`.
+- Made the wide YNDSEDP detail/apply dialog responsive on phones. `action-modal--wide` kept its desktop `calc(100vw - 2rem)` width in the mobile bottom-sheet mode, leaving a gap on the right; it now uses the same full-width layout as the Youth Talent Registry dialog in `src/components/ui/ModalDialog.css`.
+- Added small-screen refinements in `src/components/opportunities/ProgramDetailApplyModal.css`: single-column course/fact lists, compact meta spacing, full-width action and status-lookup buttons, and wrapping form navigation.
+- Verification passed: `npm run typecheck` and `npm run build`.
+
+## 2026-12-11 - Home “What is happening now” cards: link and CTA cleanup
+
+**Owner:** Big Pickle (OpenCode)
+**Branch:** `branch1`
+**Status:** complete; uncommitted
+
+- Fixed the “Show more” link inside the home-page event cards: the approved `.home-event-card__body > a` rule (magenta) out-ranked the `ButtonLink` dark variant, leaving dark-magenta text on the dark button. Added `color: var(--paper)` to the scoped `.home-event-card__body > .button` override in `src/pages/HomePage.css`.
+- Card media and button now open the specific event detail (`/events/{slug}`) when the item comes from the public API, falling back to the `/events` section anchors for static placeholder events. Button label is now “View details”.
+- Replaced the duplicated footer pair (“Upcoming events” + “Recent activities”) with a single **View all events** action to `/events`, since both card links already covered those anchors and the Events page shows both sections.
+- Verification passed: `npm run typecheck` and `npm run build`.
+
 ## 2026-12-11 - Hobby-plan Vercel Function consolidation
 
 **Owner:** Codex / Integration owner
