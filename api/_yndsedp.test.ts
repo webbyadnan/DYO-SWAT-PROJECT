@@ -16,7 +16,7 @@ import {
 } from './_lib/interviewerAuth.js'
 import type { Request } from 'express'
 import { buildMeritListWorkbookBuffer, computeStatsFromRows } from './_lib/yndsedp.js'
-import { normalizeProgramDate } from './routes/programs.js'
+import { normalizeProgramDate } from './routes/_programs.js'
 
 test('formatCnic and sanitizeWhatsapp normalize inputs properly', () => {
   assert.equal(formatCnic('1560212345671'), '15602-1234567-1')

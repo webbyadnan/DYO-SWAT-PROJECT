@@ -2,6 +2,16 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 2026-12-11 - Hobby-plan Vercel Function consolidation
+
+**Owner:** Codex / Integration owner
+**Branch:** `main`
+**Status:** complete
+
+- Kept `api/index.ts` as the single public Vercel Function and renamed route modules and test files with Vercel's documented `_` private-file convention. All existing Express API URLs continue through the `/api/(.*)` rewrite into the same app.
+- Added a release-config regression check that fails unless exactly one deployable source file remains under `api/`.
+- This removes the Hobby-plan deployment failure caused by more than 12 detected Serverless Functions without requiring a Pro subscription.
+
 ## 2026-12-11 - Vercel NodeNext TypeScript compilation hotfix
 
 **Owner:** Codex / Integration owner

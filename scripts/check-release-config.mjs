@@ -82,4 +82,25 @@ for (const forbiddenName of forbiddenServerNames) {
   }
 }
 
-console.log(`Release configuration check passed (${browserFiles.length} browser scripts inspected).`)
+async function listVercelFunctionEntries(directory) {
+  const entries = await readdir(directory, { withFileTypes: true })
+  const functions = []
+  for (const entry of entries) {
+    if (entry.name.startsWith('_') || entry.name.startsWith('.')) continue
+    const absolutePath = path.join(directory, entry.name)
+    if (entry.isDirectory()) {
+      functions.push(...await listVercelFunctionEntries(absolutePath))
+    } else if (entry.isFile() && /\.(?:js|mjs|cjs|ts)$/.test(entry.name) && !entry.name.endsWith('.d.ts')) {
+      functions.push(absolutePath)
+    }
+  }
+  return functions
+}
+
+const vercelFunctions = await listVercelFunctionEntries(path.join(root, 'api'))
+const expectedApiEntry = path.join(root, 'api', 'index.ts')
+if (vercelFunctions.length !== 1 || vercelFunctions[0] !== expectedApiEntry) {
+  throw new Error(`Expected one consolidated Vercel Function at api/index.ts; found ${vercelFunctions.length}.`)
+}
+
+console.log(`Release configuration check passed (${browserFiles.length} browser scripts inspected; 1 Vercel Function).`)

@@ -1,5 +1,7 @@
 # DYO Swat API foundation
 
+`index.ts` is the only deployable Vercel Function. Route modules, helpers and tests intentionally begin with `_`; Vercel bundles them into the entry function without counting them as separate Hobby-plan functions. Keep new non-entry TypeScript files private by following the same naming rule.
+
 The Vercel serverless entry point is `api/index.ts`. It exposes:
 
 - `GET /api/health` — public process-health response with a request ID.
