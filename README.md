@@ -4,7 +4,7 @@ Official web application project for the District Youth Office (DYO), Swat. The 
 
 The approved frontend prototype has been migrated from static HTML into the production React application. The protected admin workspace, hosted Supabase schema, media integration, private application uploads, durable anti-abuse controls, transactional email and public forms are implemented and live-runtime verified.
 
-## Current project status
+## Current project status.
 
 - Approved static prototype: complete and retained in `static-site/`
 - React/TypeScript/Vite/Tailwind foundation: complete
