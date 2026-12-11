@@ -1,4 +1,4 @@
-import { listAdminContent, saveAdminContent } from '../contentApi'
+import { listAdminContent, saveAdminContent ,deleteAdminContent} from '../contentApi'
 
 export type DeliveryKind = 'opportunities' | 'programs' | 'batches' | 'events'
 export type Publication = 'draft' | 'published' | 'archived'
@@ -26,6 +26,7 @@ export type DeliveryRecord<K extends DeliveryKind> = {
 export interface DeliveryAdapter<K extends DeliveryKind> {
   list(): Promise<DeliveryRecord<K>[]>
   save(record: DeliveryRecord<K>): Promise<DeliveryRecord<K>>
+  delete(id: string): Promise<void>
 }
 
 type Field<K extends DeliveryKind> = {
@@ -128,6 +129,9 @@ function apiAdapter<K extends DeliveryKind>(kind: K): DeliveryAdapter<K> {
         fields: fields as DeliveryRecord<K>['fields'],
       }
     },
+    async delete(id: string) {
+  await deleteAdminContent(kind, id)
+},
   }
 }
 

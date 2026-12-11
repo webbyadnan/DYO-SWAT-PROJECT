@@ -28,6 +28,21 @@ export async function saveAdminContent(input: AdminContentSave): Promise<AdminCo
   return saved
 }
 
+
+export async function deleteAdminContent(
+  kind: AdminContentKind,
+  id: string,
+): Promise<{ id: string }> {
+  const deleted = await requestAdminApi(
+    `/content/${kind}/${encodeURIComponent(id)}`,
+    adminContentDeleteResultSchema,
+    { method: 'DELETE', feedback: false },
+  )
+
+  clearPublicContentCache(true)
+  return deleted
+}
+
 export function deleteAdminMedia(id: string): Promise<{ id: string }> {
   return requestAdminApi(`/content/media/${encodeURIComponent(id)}`, adminContentDeleteResultSchema, { method: 'DELETE', feedback: false })
 }

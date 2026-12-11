@@ -324,6 +324,11 @@ async function audit(input: AdminContentSave, saved: AdminContentRecord, context
 
 export interface AdminContentGateway {
   remove(id: string, context: Context): Promise<void>
+  removeContent(
+    kind: 'opportunities' | 'programs' | 'events',
+    id: string,
+    context: Context,
+  ): Promise<void>
   list(kind: AdminContentKind): Promise<AdminContentRecord[]>
   save(input: AdminContentSave, context: Context): Promise<AdminContentRecord>
   createUploadAuth(): ImageKitUploadAuth
@@ -643,6 +648,193 @@ export const adminContentGateway: AdminContentGateway = {
 
     await audit(input, saved, context)
     return saved
+  },
+
+    async removeContent(kind, id, context) {
+    const client = getSupabaseServerClient()
+
+    if (!id.trim()) {
+      throw new HttpError(400, 'validation_failed', 'A valid content record ID is required.')
+    }
+
+    let title = ''
+
+    switch (kind) {
+      case 'opportunities': {
+        const existing = await client
+          .from('opportunities')
+          .select('id, title')
+          .eq('id', id)
+          .maybeSingle()
+
+        if (existing.error) {
+          throw new Error('Unable to retrieve the opportunity.')
+        }
+
+        if (!existing.data) {
+          throw new HttpError(404, 'not_found', 'This opportunity no longer exists.')
+        }
+
+        title = existing.data.title
+
+        // Do not delete an opportunity that has received applications.
+        const applications = await client
+          .from('applications')
+          .select('id')
+          .eq('opportunity_id', id)
+          .limit(1)
+
+        if (applications.error) {
+          throw new Error('Unable to verify whether this opportunity has applications.')
+        }
+
+        if (dbRows(applications).length > 0) {
+          throw new HttpError(
+            409,
+            'conflict',
+            'This opportunity has applications and cannot be deleted. Close or archive it instead.',
+          )
+        }
+
+        const deletion = await client
+          .from('opportunities')
+          .delete()
+          .eq('id', id)
+          .select('id')
+          .maybeSingle()
+
+        if (deletion.error?.code === '23503') {
+          throw new HttpError(
+            409,
+            'conflict',
+            'This opportunity is linked to other records and cannot be deleted.',
+          )
+        }
+
+        if (deletion.error) {
+          throw new Error('The opportunity could not be deleted.')
+        }
+
+        if (!deletion.data) {
+          throw new HttpError(404, 'not_found', 'This opportunity no longer exists.')
+        }
+
+        break
+      }
+
+      case 'programs': {
+        const existing = await client
+          .from('programs')
+          .select('id, title')
+          .eq('id', id)
+          .maybeSingle()
+
+        if (existing.error) {
+          throw new Error('Unable to retrieve the program.')
+        }
+
+        if (!existing.data) {
+          throw new HttpError(404, 'not_found', 'This program no longer exists.')
+        }
+
+        title = existing.data.title
+
+        // A program cannot be deleted while it has associated batches.
+        const batches = await client
+          .from('program_batches')
+          .select('id')
+          .eq('program_id', id)
+          .limit(1)
+
+        if (batches.error) {
+          throw new Error('Unable to verify whether this program has batches.')
+        }
+
+        if (dbRows(batches).length > 0) {
+          throw new HttpError(
+            409,
+            'conflict',
+            'This program has associated batches. Remove or resolve those batches before deleting the program.',
+          )
+        }
+
+        const deletion = await client
+          .from('programs')
+          .delete()
+          .eq('id', id)
+          .select('id')
+          .maybeSingle()
+
+        if (deletion.error?.code === '23503') {
+          throw new HttpError(
+            409,
+            'conflict',
+            'This program is linked to other records and cannot be deleted.',
+          )
+        }
+
+        if (deletion.error) {
+          throw new Error('The program could not be deleted.')
+        }
+
+        if (!deletion.data) {
+          throw new HttpError(404, 'not_found', 'This program no longer exists.')
+        }
+
+        break
+      }
+
+      case 'events': {
+        const existing = await client
+          .from('events')
+          .select('id, title')
+          .eq('id', id)
+          .maybeSingle()
+
+        if (existing.error) {
+          throw new Error('Unable to retrieve the event.')
+        }
+
+        if (!existing.data) {
+          throw new HttpError(404, 'not_found', 'This event no longer exists.')
+        }
+
+        title = existing.data.title
+
+        const deletion = await client
+          .from('events')
+          .delete()
+          .eq('id', id)
+          .select('id')
+          .maybeSingle()
+
+        if (deletion.error?.code === '23503') {
+          throw new HttpError(
+            409,
+            'conflict',
+            'This event is linked to other records and cannot be deleted.',
+          )
+        }
+
+        if (deletion.error) {
+          throw new Error('The event could not be deleted.')
+        }
+
+        if (!deletion.data) {
+          throw new HttpError(404, 'not_found', 'This event no longer exists.')
+        }
+
+        break
+      }
+    }
+
+    await writeAuditEvent(context.admin.userId, {
+      action: 'admin_content.deleted',
+      entityType: kind,
+      entityId: id,
+      requestId: context.requestId,
+      beforeSummary: { title },
+    })
   },
 
   async remove(id, context) {

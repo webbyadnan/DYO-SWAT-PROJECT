@@ -1,3 +1,12 @@
+.delivery-delete-button {
+  color: #b42318;
+  margin-left: 8px;
+}
+
+.delivery-delete-button:hover {
+  color: #8f1710;
+  text-decoration: underline;
+}
 @media (max-width: 680px) {
   .delivery.ops-main {
     padding-inline: 1rem;
@@ -182,6 +191,12 @@
 .delivery .ops-table { font-size: .875rem; }
 .delivery .ops-table th, .delivery .delivery-status { font-size: .75rem; }
 
+.delivery-record-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  white-space: nowrap;
+}
 .delivery-record-link,
 .delivery-cancel {
   border: 0;
