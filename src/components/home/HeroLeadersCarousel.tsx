@@ -149,7 +149,7 @@ export default function HeroLeadersCarousel({
 
         <article className="hero-carousel__card" key={activeLeader.id}>
           <figure className="hero-carousel__media">
-            <img src={activeLeader.image} alt={activeLeader.imageAlt} loading="lazy" style={activeLeader.imagePosition ? { objectPosition: activeLeader.imagePosition } : undefined} />
+            <img src={activeLeader.image} alt={activeLeader.imageAlt} loading="eager" style={activeLeader.imagePosition ? { objectPosition: activeLeader.imagePosition } : undefined} />
           </figure>
           <div className="hero-carousel__active-copy">
             <div className="hero-carousel__identity">

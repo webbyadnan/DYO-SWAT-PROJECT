@@ -1890,6 +1890,40 @@ Task A2-1 is implemented on `branch1` in PR #6. It adds typed demo queues and de
 
 ---
 
+## 2026-12-11 — Image cache and managed-content first-paint repair
+
+**Owner:** Integration owner / Codex
+
+**Branch/commit:** `main` working tree
+
+**Status:** complete; owner authorized push to `main`
+
+### Completed
+
+- Fixed every initial-shell reference to the renamed DYO logo, including favicon, Apple icon and administrator preboot markup.
+- Upgraded the production image worker to cache v2 with network-first delivery, MIME validation and offline-only cache fallback.
+- Added eager loading for the public/onboarding/admin logo, homepage registration images and the active leadership portrait.
+- Prevented homepage and officer database fallbacks from flashing before the current API response by showing stable loading placeholders.
+- Made the current officer's database-backed name the primary card heading, with “Currently serving” retained only as its status label.
+- Added browser coverage for first and repeat visits, public/admin images and delayed database-backed content.
+
+### Verification
+
+- `npm run typecheck`: passed through the production build.
+- `npm run build`: passed.
+- Full public desktop/mobile browser suite: 20 passed, 2 intentional device-specific skips.
+- Release configuration check: passed.
+
+### Remaining work
+
+- Confirm the new worker activates on the deployed domain after the release reaches production.
+
+### Blockers or decisions needed
+
+- None.
+
+---
+
 ## Handoff entry template
 
 ```markdown

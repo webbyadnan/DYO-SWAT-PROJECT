@@ -112,12 +112,54 @@ test('talent registry validates meaningful profile text before consent', async (
 })
 
 test('homepage logo and activity actions use deployed assets and event anchors', async ({ page }) => {
+  const documentResponse = await page.request.get('/')
+  const documentHtml = await documentResponse.text()
+  expect(documentHtml).toContain('/assets/images/dyo-swat-logo.png')
+  expect(documentHtml).not.toContain('District Youth Affairs Swat Logo.png')
+
   await page.goto('/')
   const logo = page.locator('.site-header .brand__logo')
   await expect(logo).toHaveAttribute('src', '/assets/images/dyo-swat-logo.png')
   await expect.poll(() => logo.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
+  const featuredImage = page.locator('.featured-opportunity__media img')
+  const registrationImage = page.locator('.reg-row__media img').first()
+  await expect.poll(() => featuredImage.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
+  await expect.poll(() => registrationImage.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
   const activity = page.locator('.home-event-card').first()
   await expect(activity.getByRole('link', { name: 'Show more' })).toHaveAttribute('href', /\/events#(?:upcoming-events|recent-activity)$/)
+
+  await page.reload({ waitUntil: 'domcontentloaded' })
+  await expect.poll(() => page.locator('.site-header .brand__logo').evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
+  await expect.poll(() => page.locator('.featured-opportunity__media img').evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
+})
+
+test('managed homepage and officer records do not flash fallback content while loading', async ({ page }) => {
+  let releaseHomepage: (() => void) | undefined
+  const homepageGate = new Promise<void>((resolve) => { releaseHomepage = resolve })
+  await page.route('**/api/public/homepage', async (route) => {
+    await homepageGate
+    await route.continue()
+  })
+
+  await page.goto('/')
+  await expect(page.locator('.home-content-loading')).toBeVisible()
+  await expect(page.getByRole('heading', { name: /Move your idea forward/i })).toHaveCount(0)
+  releaseHomepage?.()
+  await expect(page.locator('.home-content-loading')).toBeHidden()
+  await expect(page.getByRole('heading', { name: /Move your idea forward/i })).toBeVisible()
+
+  let releaseOfficers: (() => void) | undefined
+  const officersGate = new Promise<void>((resolve) => { releaseOfficers = resolve })
+  await page.route('**/api/public/officers?**', async (route) => {
+    await officersGate
+    await route.continue()
+  })
+
+  await page.goto('/officials')
+  await expect(page.getByText('Checking the latest published records…')).toBeVisible()
+  await expect(page.locator('.officer-feature')).toHaveCount(0)
+  releaseOfficers?.()
+  await expect(page.locator('.officer-feature')).toBeVisible()
 })
 
 test('application status opens as a modal instead of navigating away', async ({ page }) => {
@@ -212,5 +254,6 @@ test('configured administrator route requires sign-in before workspace access', 
   await page.goto(adminBasePath as string)
   await expect(page).toHaveURL(new RegExp(`${adminBasePath}/sign-in$`))
   await expect(page.getByRole('heading', { level: 1, name: 'Welcome to the Service Desk' })).toBeVisible()
+  await expect.poll(() => page.locator('.admin-auth__mark img').evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
   await expect(page.getByText('Welcome Administrator')).toHaveCount(0)
 })

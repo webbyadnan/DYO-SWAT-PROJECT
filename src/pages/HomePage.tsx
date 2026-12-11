@@ -44,11 +44,28 @@ const homepageDefaults: PublicHomepageSettings = {
   leaders: [],
 }
 
+function HomePageLoading() {
+  return (
+    <div className="home-content-loading" aria-busy="true" aria-label="Loading the latest DYO Swat homepage">
+      <section className="home-content-loading__hero">
+        <span className="home-content-loading__line home-content-loading__line--short" />
+        <span className="home-content-loading__line home-content-loading__line--title" />
+        <span className="home-content-loading__line" />
+        <span className="home-content-loading__line home-content-loading__line--medium" />
+      </section>
+      <section className="content-shell home-content-loading__cards">
+        <span /><span /><span />
+      </section>
+      <span className="sr-only" role="status">Loading the latest published content…</span>
+    </div>
+  )
+}
+
 function RegistrationCard({ item }: RegistrationCardProps) {
   return (
     <article className={`reg-row reg-row--${item.tone}`}>
       <figure className="reg-row__media">
-        <img src={item.image} alt={item.imageAlt} loading="lazy" />
+        <img src={item.image} alt={item.imageAlt} loading="eager" />
         <span className="reg-row__number">{item.id}</span>
         <span className="status-label reg-row__status">{item.status}</span>
       </figure>
@@ -113,15 +130,21 @@ function registrationFromApi(item: PublicOpportunity, index: number): Registrati
 }
 
 export default function HomePage() {
-  const homepageRequest = usePublicContent<PublicHomepageSettings>('/api/public/homepage', homepageDefaults)
+  const homepageRequest = usePublicContent<PublicHomepageSettings | null>('/api/public/homepage', null)
   const opportunityRequest = usePublicContent<PublicPage<PublicOpportunity> | null>('/api/public/opportunities?pageSize=100&status=open', null)
   const eventRequest = usePublicContent<PublicPage<PublicEvent> | null>('/api/public/events?pageSize=3&timing=all', null)
   const galleryRequest = usePublicContent<PublicPage<PublicGalleryAlbum> | null>('/api/public/galleries?pageSize=4', null)
+  const initialContentLoading = [homepageRequest, opportunityRequest, eventRequest, galleryRequest]
+    .some((request) => request.isLoading && !request.isLive)
+
+  if (initialContentLoading) return <HomePageLoading />
+
   const eventItems = eventRequest.data?.items.length ? eventRequest.data.items : null
   const galleryItems = galleryRequest.data?.items.flatMap((album) => album.items).slice(0, 4) ?? []
+  const homepageSource = homepageRequest.data ?? homepageDefaults
   const homepage = Object.fromEntries(Object.entries(homepageDefaults).map(([key, value]) => [
     key,
-    homepageRequest.data[key as keyof PublicHomepageSettings] || value,
+    homepageSource[key as keyof PublicHomepageSettings] || value,
   ])) as unknown as PublicHomepageSettings
   const openOpportunities = opportunityRequest.data?.items ?? []
   const selectedOpportunities = homepage.registrationOpportunityIds

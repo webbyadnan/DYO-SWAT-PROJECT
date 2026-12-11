@@ -55,7 +55,7 @@ export default function YndsedpRegistrationCard({ item }: YndsedpRegistrationCar
     <>
       <article className={`reg-row reg-row--${item.tone} reg-row--ynd`}>
         <figure className="reg-row__media">
-          <img src={item.image} alt={item.imageAlt} loading="lazy" />
+          <img src={item.image} alt={item.imageAlt} loading="eager" />
           <span className="reg-row__number">{item.id}</span>
           <span className={`${statusClass} reg-row__status`}>{statusLabel}</span>
         </figure>

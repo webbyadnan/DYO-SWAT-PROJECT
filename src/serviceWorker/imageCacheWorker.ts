@@ -2,7 +2,7 @@
 
 const worker = globalThis as unknown as ServiceWorkerGlobalScope
 
-const cacheName = 'dyo-public-images-v1'
+const cacheName = 'dyo-public-images-v2'
 const cachePrefix = 'dyo-public-images-'
 const maximumEntries = 240
 
@@ -17,8 +17,12 @@ function shouldCache(request: Request): boolean {
   return publicSiteAsset || isImageKitHost(url.hostname)
 }
 
-function accepted(response: Response): boolean {
-  return response.ok || response.type === 'opaque'
+function accepted(request: Request, response: Response): boolean {
+  if (response.type === 'opaque') return true
+  if (!response.ok) return false
+  const url = new URL(request.url)
+  if (url.origin !== worker.location.origin) return true
+  return response.headers.get('content-type')?.toLowerCase().startsWith('image/') === true
 }
 
 async function trimCache(cache: Cache): Promise<void> {
@@ -30,7 +34,7 @@ async function trimCache(cache: Cache): Promise<void> {
 
 async function fetchAndStore(request: Request, cache: Cache): Promise<Response> {
   const response = await fetch(new Request(request, { cache: 'no-cache' }))
-  if (accepted(response)) {
+  if (accepted(request, response)) {
     await cache.put(request, response.clone())
     await trimCache(cache)
   }
@@ -56,11 +60,12 @@ worker.addEventListener('fetch', event => {
 
   event.respondWith((async () => {
     const cache = await caches.open(cacheName)
-    const cached = await cache.match(event.request)
-    if (cached) {
-      event.waitUntil(fetchAndStore(event.request, cache).catch(() => undefined))
-      return cached
+    try {
+      return await fetchAndStore(event.request, cache)
+    } catch (error) {
+      const cached = await cache.match(event.request)
+      if (cached) return cached
+      throw error
     }
-    return fetchAndStore(event.request, cache)
   })())
 })

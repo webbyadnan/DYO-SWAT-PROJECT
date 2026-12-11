@@ -17,8 +17,9 @@
     <meta name="twitter:description" content="Official youth opportunities, training, events and services for District Swat." />
     <meta name="twitter:image" content="https://ik.imagekit.io/DYOSWAT/email/dyo-swat-logo.png" />
     <link rel="canonical" href="https://youthaffairsswat.com/" />
-    <link rel="icon" type="image/png" href="/assets/images/District Youth Affairs Swat Logo.png" />
-    <link rel="apple-touch-icon" href="/assets/images/District Youth Affairs Swat Logo.png" />
+    <link rel="preload" as="image" href="/assets/images/dyo-swat-logo.png" fetchpriority="high" />
+    <link rel="icon" type="image/png" href="/assets/images/dyo-swat-logo.png" />
+    <link rel="apple-touch-icon" href="/assets/images/dyo-swat-logo.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -42,7 +43,7 @@
     <div id="root"></div>
     <script>
       if (/^\/dyo-control-[^/]+\/?/.test(location.pathname) && !/\/sign-in\/?$/.test(location.pathname)) {
-        document.getElementById('root').innerHTML = '<div class="admin-preboot"><aside class="admin-preboot__side"><div class="admin-preboot__brand"><span><img src="/assets/images/District Youth Affairs Swat Logo.png" alt=""></span><strong>DYO Swat</strong></div><div class="admin-preboot__service">Service Desk</div></aside><header class="admin-preboot__top"></header><section class="admin-preboot__canvas"></section></div>'
+        document.getElementById('root').innerHTML = '<div class="admin-preboot"><aside class="admin-preboot__side"><div class="admin-preboot__brand"><span><img src="/assets/images/dyo-swat-logo.png" alt=""></span><strong>DYO Swat</strong></div><div class="admin-preboot__service">Service Desk</div></aside><header class="admin-preboot__top"></header><section class="admin-preboot__canvas"></section></div>'
       }
     </script>
     <script type="module" src="/src/main.tsx"></script>

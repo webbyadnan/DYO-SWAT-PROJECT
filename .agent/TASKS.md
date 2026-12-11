@@ -205,6 +205,18 @@ The first real administrator invitation and matching active `admin_profiles` rec
 - Added focused desktop/mobile browser coverage for the admin route, homepage logo/event links and talent-profile validation.
 - No GitHub push is authorized until the owner reviews the local result.
 
+### R1-9 — Fresh-image delivery and managed-content first-paint consistency
+
+**Status:** complete on 11 December 2026
+
+- Corrected the initial HTML, favicon, Apple icon and administrator preboot shell to use the deployed logo filename.
+- Replaced stale-first image delivery with network-first loading and safe offline cache fallback; the v2 worker removes the prior v1 cache.
+- Rejects same-origin HTML/error fallbacks from the image cache so missing files cannot be stored as successful images.
+- Preloads the public logo and eagerly loads the key homepage registration and active leadership images.
+- Shows a stable loading skeleton instead of briefly painting old homepage and officer fallback records before live database content arrives.
+- Added desktop/mobile coverage for first load, repeat load, key public/admin images and delayed managed-content responses.
+- Made Haider Ali's database-backed name the primary current-officer heading, with “Currently serving” presented only as status metadata.
+
 - Approved static page content and structure are represented in React.
 - Shared components are used instead of duplicated markup.
 - New application files use TypeScript and avoid `any`.

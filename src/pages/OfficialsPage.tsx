@@ -24,8 +24,10 @@ export default function OfficialsPage() {
           portraitAlt: mapped.current.portraitAlt ?? CURRENT_OFFICER.portraitAlt,
         }
       : null
-    : CURRENT_OFFICER;
-  const formerOfficers = request.data ? mapped.former : FORMER_OFFICERS;
+    : request.error
+      ? CURRENT_OFFICER
+      : null;
+  const formerOfficers = request.data ? mapped.former : request.error ? FORMER_OFFICERS : [];
 
   return (
     <>
@@ -47,7 +49,7 @@ export default function OfficialsPage() {
           </div>
           <span className="record-status">Official directory record</span>
         </div>
-        {currentOfficer ? <OfficerFeature officer={currentOfficer} /> : <p role="status">No current officer record is published.</p>}
+        {!request.isLoading && (currentOfficer ? <OfficerFeature officer={currentOfficer} /> : <p role="status">No current officer record is published.</p>)}
       </section>
 
       <section className="content-shell content-shell--soft">

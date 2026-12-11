@@ -70,8 +70,8 @@ export function OfficerFeature({ officer }: { officer: Officer }) {
         </div>
       )}
       <div>
-        <span className="status-label">Currently serving</span>
         <h3 className="officer-name">{officer.name}</h3>
+        <span className="status-label">Currently serving</span>
         <p>{officer.summary}</p>
         <dl className="record-facts">
           <div>

@@ -30,7 +30,7 @@ export default function PublicVisitIntro() {
     <div className="public-visit-intro" data-phase={phase} role="status" aria-label="Opening District Youth Office Swat website">
       <div className="public-visit-intro__brand">
         <span className="public-visit-intro__rule" aria-hidden="true" />
-        <img src="/assets/images/dyo-swat-logo.png" alt="" />
+        <img src="/assets/images/dyo-swat-logo.png" alt="" loading="eager" fetchPriority="high" />
         <div>
           <p>District Youth Office</p>
           <strong>Swat</strong>
