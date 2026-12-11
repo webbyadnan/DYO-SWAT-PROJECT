@@ -13,8 +13,8 @@ export default function SiteLayout() {
   const website = usePublicContent<PublicWebsiteSettings>('/api/public/website', {
     siteName: 'District Youth Office Swat', metaTitle: '', metaDescription: '', keywords: '', socialImage: '',
     googleSiteVerification: '', facebookUrl: 'https://www.facebook.com/dyoswat', instagramUrl: '',
-    banner: 'Confirm dates and seats before applying.', bannerState: 'Visible',
-    bannerActionLabel: 'View current openings', bannerActionUrl: '/opportunities',
+    banner: 'Explore current opportunities, registrations and event updates across DYO Swat.', bannerState: 'Visible',
+    bannerActionLabel: 'See current opportunities', bannerActionUrl: '/opportunities',
     popupState: 'Hidden', popupTitle: '', popupDescription: '', popupActionLabel: '', popupActionUrl: '', popupImage: null,
   }).data
   return (

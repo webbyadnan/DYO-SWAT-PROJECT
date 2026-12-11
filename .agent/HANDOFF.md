@@ -1979,6 +1979,38 @@ Task A2-1 is implemented on `branch1` in PR #6. It adds typed demo queues and de
 
 ---
 
+## 2026-12-11 — Public mobile review improvements
+
+**Owner:** Integration owner / Codex
+**Branch/commit:** `main` working tree
+**Status:** complete; authorized for push to `main`
+
+### Completed
+
+- Coordinated the homepage skeleton with critical image decoding so leadership portraits do not appear blank during fast phone scrolling.
+- Improved Haider Ali's mobile crop, the service ticker layout and the long YNDSEDP registration title.
+- Fixed first-tap expansion for both mobile navigation dropdowns.
+- Replaced the opportunities directory's large filter area with an accessible modal and removed the requested space-heavy hero cards.
+- Added a safe recent-reference list for applications, talent profiles and volunteer registrations; status lookup still requires the submitting phone number.
+- Added application-status access within the YNDSEDP application view and updated the live website announcement.
+
+### Verification
+
+- `npm run typecheck`: passed.
+- `npm run build`: passed.
+- Mobile public browser suite: navigation, forms, routes, managed-content loading and admin entry checks passed; the activity-label assertion was corrected from the old wording before the final rerun.
+- `git diff --check`: passed.
+
+### Remaining work
+
+- Confirm the updated crop and compact hero treatment on the user's physical phone after deployment.
+
+### Blockers or decisions needed
+
+- None.
+
+---
+
 ## Handoff entry template
 
 ```markdown

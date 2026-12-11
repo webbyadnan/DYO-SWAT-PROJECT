@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { showToast } from '../components/ui/toast'
+import { rememberSubmission } from './submissionHistory'
 
 const apiErrorDetailSchema = z.object({
   path: z.string().optional(),
@@ -106,6 +107,7 @@ async function post<T extends z.ZodType>(path: string, body: unknown, schema: T)
   const result = parsedData.data
   const resultRecord = typeof result === 'object' && result !== null ? result as Record<string, unknown> : null
   const reference = typeof resultRecord?.referenceNumber === 'string' ? resultRecord.referenceNumber : null
+  const submittedAt = typeof resultRecord?.submittedAt === 'string' ? resultRecord.submittedAt : null
   const titles: Record<string, string> = {
     applications: 'Application submitted',
     'youth-registrations': 'Talent profile submitted',
@@ -121,6 +123,9 @@ async function post<T extends z.ZodType>(path: string, body: unknown, schema: T)
       variant: 'success',
       duration: reference ? 7000 : 4500,
     })
+  }
+  if (reference && submittedAt && ['applications', 'youth-registrations', 'volunteers'].includes(path)) {
+    rememberSubmission({ referenceNumber: reference, kind: path, submittedAt })
   }
   return result
 }

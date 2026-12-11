@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from 'react'
 import {
   Award,
   BookOpenText,
@@ -116,6 +116,21 @@ export default function SiteHeader() {
     }, HOVER_CLOSE_DELAY)
   }
 
+  const toggleMobileDropdown = (
+    event: ReactMouseEvent<HTMLElement>,
+    target: 'youth' | 'explore',
+  ) => {
+    if (!window.matchMedia('(max-width: 760px)').matches) return
+
+    event.preventDefault()
+    const targetRef = target === 'youth' ? youthDropdownRef : exploreDropdownRef
+    const otherRef = target === 'youth' ? exploreDropdownRef : youthDropdownRef
+    const nextOpen = !targetRef.current?.open
+
+    if (otherRef.current) otherRef.current.open = false
+    if (targetRef.current) targetRef.current.open = nextOpen
+  }
+
   useEffect(() => {
     clearAllCloseTimers()
     setMenuOpen(false)
@@ -183,7 +198,7 @@ export default function SiteHeader() {
             }
           }}
         >
-          <summary>
+          <summary onClick={(event) => toggleMobileDropdown(event, 'youth')}>
             Youth of Swat <ChevronDown className="ui-icon" aria-hidden="true" />
           </summary>
           <div className="nav-dropdown__menu">
@@ -205,7 +220,7 @@ export default function SiteHeader() {
             }
           }}
         >
-          <summary>
+          <summary onClick={(event) => toggleMobileDropdown(event, 'explore')}>
             Explore <ChevronDown className="ui-icon" aria-hidden="true" />
           </summary>
           <div className="nav-dropdown__menu nav-dropdown__menu--explore">

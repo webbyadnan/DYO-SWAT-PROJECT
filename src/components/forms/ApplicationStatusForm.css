@@ -1,0 +1,36 @@
+.recent-submissions {
+  display: grid;
+  gap: .75rem;
+  margin-bottom: 1rem;
+  padding: .9rem;
+  border: 1px solid color-mix(in srgb, var(--blue) 18%, white);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--aqua) 10%, white);
+}
+
+.recent-submissions__heading,
+.recent-submissions__heading > div,
+.recent-submissions__heading button {
+  display: flex;
+  align-items: center;
+}
+
+.recent-submissions__heading { justify-content: space-between; gap: .75rem; }
+.recent-submissions__heading > div { gap: .55rem; }
+.recent-submissions__heading svg { width: 1rem; height: 1rem; flex: 0 0 auto; color: var(--blue); }
+.recent-submissions__heading span { display: grid; gap: .1rem; }
+.recent-submissions__heading strong { font-size: .82rem; }
+.recent-submissions__heading small { color: var(--muted); font-size: .68rem; line-height: 1.35; }
+.recent-submissions__heading button { gap: .3rem; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: .7rem; font-weight: 800; cursor: pointer; }
+
+.recent-submissions__list { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .5rem; }
+.recent-submissions__list button { display: grid; gap: .15rem; padding: .65rem .75rem; border: 1px solid var(--rule); border-radius: 10px; background: white; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.recent-submissions__list button:hover,
+.recent-submissions__list button:focus-visible { border-color: var(--blue); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--blue) 16%, transparent); }
+.recent-submissions__list strong { font-size: .75rem; }
+.recent-submissions__list span { color: var(--muted); font-size: .65rem; }
+
+@media (max-width: 600px) {
+  .recent-submissions__heading { align-items: flex-start; }
+  .recent-submissions__list { grid-template-columns: 1fr; }
+}

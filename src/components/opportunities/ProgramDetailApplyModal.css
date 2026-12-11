@@ -12,6 +12,23 @@
   color: var(--ink);
 }
 
+.ynd-apply-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  padding: .9rem 1rem;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--aqua) 12%, white);
+}
+
+.ynd-apply-status p { margin: 0; color: var(--muted); font-size: .82rem; }
+
+@media (max-width: 600px) {
+  .ynd-apply-status { align-items: stretch; flex-direction: column; }
+  .ynd-apply-status .ynd-link { justify-content: center; min-height: 44px; }
+}
+
 .ynd-modal__meta {
   display: flex;
   flex-wrap: wrap;

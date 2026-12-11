@@ -222,6 +222,19 @@ The first real administrator invitation and matching active `admin_profiles` rec
 - Added desktop/mobile coverage for first load, repeat load, key public/admin images and delayed managed-content responses.
 - Made Haider Ali's database-backed name the primary current-officer heading, with “Currently serving” presented only as status metadata.
 
+### R1-10 — Public mobile navigation and content-density polish
+
+**Status:** complete locally on 11 December 2026; authorized for `main`
+
+- Keeps the homepage skeleton visible until the featured, leadership and registration images have decoded or safely failed.
+- Corrects mobile leadership cropping, service-ticker alignment and long YNDSEDP registration titles.
+- Opens both mobile navigation dropdowns on the first tap.
+- Replaces the large opportunities filter toolbar with a compact filter modal and removes the unnecessary Opportunities and Jawan Markaz hero cards.
+- Hides comparable hero-aside cards on phone layouts to reduce vertical scrolling.
+- Keeps YNDSEDP application status available from both program-detail and application views.
+- Saves trackable application, youth-profile and volunteer reference numbers locally on the submitting device without storing phone numbers or emails.
+- Updates the managed announcement to direct visitors to current opportunities.
+
 - Approved static page content and structure are represented in React.
 - Shared components are used instead of duplicated markup.
 - New application files use TypeScript and avoid `any`.

@@ -149,7 +149,7 @@ export default function HeroLeadersCarousel({
           <ChevronRight className="ui-icon" aria-hidden="true" />
         </button>
 
-        <article className="hero-carousel__card" key={activeLeader.id}>
+        <article className="hero-carousel__card" key={activeLeader.id} data-profile-id={activeLeader.id}>
           <figure className="hero-carousel__media">
             <img src={activeLeader.image} alt={activeLeader.imageAlt} loading="eager" style={activeLeader.imagePosition ? { objectPosition: activeLeader.imagePosition } : undefined} />
           </figure>

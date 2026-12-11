@@ -81,6 +81,9 @@
   .hero-carousel__preview { grid-template-columns: 110px 1fr; min-height: 112px; }
   .hero-carousel__preview img { min-height: 112px; }
   .hero-carousel__arrow { top: 270px; width: 42px; height: 42px; }
+  .hero-carousel__card[data-profile-id*="haider"] .hero-carousel__media img {
+    object-position: center 10% !important;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .hero-carousel__card { animation: none; }

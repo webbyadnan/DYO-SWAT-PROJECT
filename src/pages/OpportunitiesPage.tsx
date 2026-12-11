@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { RotateCcw, SlidersHorizontal } from 'lucide-react'
 import OpportunityCard from '../components/opportunities/OpportunityCard'
 import ProgramCard from '../components/opportunities/ProgramCard'
 import YndsedpProgramCard from '../components/opportunities/YndsedpProgramCard'
@@ -20,6 +21,7 @@ import type { PublicPage } from '../lib/publicContentAdapters'
 import { opportunityFromApi, programFromApi } from '../lib/publicContentAdapters'
 import { usePublicContent } from '../lib/publicApi'
 import { YNDSEDP_PROGRAM_SLUG } from '../../shared/yndsedp'
+import ModalDialog from '../components/ui/ModalDialog'
 import './OpportunitiesPage.css'
 
 const legacyNextGenSlug = 'youth-next-gen-digital-skill-hub'
@@ -55,6 +57,7 @@ export default function OpportunitiesPage() {
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState<OpportunityCategory | 'all'>('all')
   const [status, setStatus] = useState<OpportunityStatus | 'all'>('all')
+  const [filtersOpen, setFiltersOpen] = useState(false)
   const [searchParams] = useSearchParams()
   const autoOpenYndsedp = searchParams.get('program') === YNDSEDP_PROGRAM_SLUG
   const opportunityRequest = usePublicContent<PublicPage<PublicOpportunity> | null>(
@@ -103,7 +106,7 @@ export default function OpportunitiesPage() {
 
   return (
     <>
-      <section className="inner-hero inner-hero--split">
+      <section className="inner-hero">
         <div>
           <p className="eyebrow">Registrations and program areas</p>
           <h1>Opportunities &amp; programs</h1>
@@ -111,13 +114,6 @@ export default function OpportunitiesPage() {
             Search current registrations first, then explore the longer DYO program areas behind them.
           </p>
         </div>
-        <aside className="inner-hero__aside">
-          <strong>No account required</strong>
-          <p>
-            Check eligibility, apply through a mobile-friendly form and use your reference number to
-            track the application.
-          </p>
-        </aside>
       </section>
 
       <section className="content-shell">
@@ -126,31 +122,56 @@ export default function OpportunitiesPage() {
           isLoading={opportunityRequest.isLoading || programRequest.isLoading}
         />
 
-        <DirectoryToolbar
-          ariaLabel="Opportunity filters"
-          searchLabel="Search opportunities"
-          searchPlaceholder="Search by title, organizer or location"
-          searchValue={query}
-          onSearchChange={setQuery}
-          filters={[
-            {
-              label: 'Category',
-              value: category,
-              options: opportunityCategoryOptions.map(({ value, label }) => ({ value, label })),
-              onChange: (next) => setCategory(next as OpportunityCategory | 'all'),
-            },
-            {
-              label: 'Status',
-              value: status,
-              options: opportunityStatusOptions.map(({ value, label }) => ({ value, label })),
-              onChange: (next) => setStatus(next as OpportunityStatus | 'all'),
-            },
-          ]}
-        />
+        <div className="opportunity-filter-bar">
+          <p className="result-summary" aria-live="polite">
+            {filteredOpportunities.length} opportunities shown
+          </p>
+          <button className="button opportunity-filter-button" type="button" onClick={() => setFiltersOpen(true)}>
+            <SlidersHorizontal className="ui-icon" aria-hidden="true" /> Filters
+            {(query || category !== 'all' || status !== 'all') ? <span aria-label="Active filters">•</span> : null}
+          </button>
+        </div>
 
-        <p className="result-summary" aria-live="polite">
-          {filteredOpportunities.length} opportunities shown
-        </p>
+        <ModalDialog
+          open={filtersOpen}
+          onClose={() => setFiltersOpen(false)}
+          eyebrow="Opportunity directory"
+          title="Search and filter"
+          lead="Narrow the current opportunities by keyword, category or status."
+          titleId="opportunity-filters-title"
+        >
+          <div className="opportunity-filter-modal">
+            <DirectoryToolbar
+              ariaLabel="Opportunity filters"
+              searchLabel="Search opportunities"
+              searchPlaceholder="Search by title, organizer or location"
+              searchValue={query}
+              onSearchChange={setQuery}
+              filters={[
+                {
+                  label: 'Category',
+                  value: category,
+                  options: opportunityCategoryOptions.map(({ value, label }) => ({ value, label })),
+                  onChange: (next) => setCategory(next as OpportunityCategory | 'all'),
+                },
+                {
+                  label: 'Status',
+                  value: status,
+                  options: opportunityStatusOptions.map(({ value, label }) => ({ value, label })),
+                  onChange: (next) => setStatus(next as OpportunityStatus | 'all'),
+                },
+              ]}
+            />
+            <div className="opportunity-filter-modal__actions">
+              <button className="button" type="button" onClick={() => { setQuery(''); setCategory('all'); setStatus('all') }}>
+                <RotateCcw className="ui-icon" aria-hidden="true" /> Reset
+              </button>
+              <button className="button button--dark" type="button" onClick={() => setFiltersOpen(false)}>
+                View {filteredOpportunities.length} results
+              </button>
+            </div>
+          </div>
+        </ModalDialog>
 
         <div className="opportunity-grid opportunity-grid--records">
           {filteredOpportunities.map((opportunity) =>

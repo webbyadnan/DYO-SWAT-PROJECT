@@ -1,3 +1,4 @@
+import { useEffect, useMemo, useState } from 'react'
 import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import ButtonLink from '../components/ui/ButtonLink'
@@ -42,6 +43,43 @@ const homepageDefaults: PublicHomepageSettings = {
   storySecondaryActionUrl: '/emerging-youth',
   registrationOpportunityIds: [],
   leaders: [],
+}
+
+const fallbackLeaderImages = [
+  'https://ik.imagekit.io/DYOSWAT/dyo-swat/home/hero-leaders/dc-swat-adnan-ibrar.png',
+  'https://ik.imagekit.io/DYOSWAT/dyo-swat/home/hero-leaders/dyo-swat-haider-ali.png',
+  'https://ik.imagekit.io/DYOSWAT/dyo-swat/home/hero-leaders/dyo-director-dr-noman.png',
+]
+
+function useImagesReady(urls: string[]) {
+  const key = useMemo(() => [...new Set(urls.filter(Boolean))].join('|'), [urls])
+  const [readyKey, setReadyKey] = useState('')
+
+  useEffect(() => {
+    let active = true
+    const sources = key ? key.split('|') : []
+
+    if (!sources.length) {
+      setReadyKey(key)
+      return () => { active = false }
+    }
+
+    void Promise.all(sources.map((source) => new Promise<void>((resolve) => {
+      const image = new Image()
+      const timeout = window.setTimeout(resolve, 8000)
+      const finish = () => { window.clearTimeout(timeout); resolve() }
+      image.onload = finish
+      image.onerror = finish
+      image.src = source
+      if (image.complete) finish()
+    }))).then(() => {
+      if (active) setReadyKey(key)
+    })
+
+    return () => { active = false }
+  }, [key])
+
+  return readyKey === key
 }
 
 function HomePageLoading() {
@@ -136,11 +174,6 @@ export default function HomePage() {
   const galleryRequest = usePublicContent<PublicPage<PublicGalleryAlbum> | null>('/api/public/galleries?pageSize=4', null)
   const initialContentLoading = [homepageRequest, opportunityRequest, eventRequest, galleryRequest]
     .some((request) => request.isLoading && !request.isLive)
-
-  if (initialContentLoading) return <HomePageLoading />
-
-  const eventItems = eventRequest.data?.items.length ? eventRequest.data.items : null
-  const galleryItems = galleryRequest.data?.items.flatMap((album) => album.items).slice(0, 4) ?? []
   const homepageSource = homepageRequest.data ?? homepageDefaults
   const homepage = Object.fromEntries(Object.entries(homepageDefaults).map(([key, value]) => [
     key,
@@ -155,6 +188,18 @@ export default function HomePage() {
   const registrationItems = orderedOpportunities.length
     ? orderedOpportunities.map(registrationFromApi)
     : registrations
+  const eventItems = eventRequest.data?.items.length ? eventRequest.data.items : null
+  const galleryItems = galleryRequest.data?.items.flatMap((album) => album.items).slice(0, 4) ?? []
+  const criticalImageUrls = useMemo(() => [
+    homepage.featuredImage?.url || '/assets/images/programs/digital-skills-in-practice.jpg',
+    ...(homepage.leaders.length
+      ? homepage.leaders.map((leader, index) => leader.portrait?.url || fallbackLeaderImages[index] || fallbackLeaderImages[0])
+      : fallbackLeaderImages),
+    ...registrationItems.map((item) => item.image),
+  ], [homepage.featuredImage?.url, homepage.leaders, registrationItems])
+  const criticalImagesReady = useImagesReady(criticalImageUrls)
+
+  if (initialContentLoading || !criticalImagesReady) return <HomePageLoading />
 
   return (
     <>
@@ -215,7 +260,7 @@ export default function HomePage() {
             return (
               <article className="home-event-card" key={event.title}>
                 <Link className="home-event-card__media" to={target}><img src={'cover' in event && event.cover?.url ? event.cover.url : `/assets/images/gallery/${'image' in event ? event.image : 'dyo-activity-04.jpg'}`} alt={'cover' in event ? event.cover?.altText || event.title : 'DYO Swat youth activity'} /><span className="event-state">{state}</span></Link>
-                <div className="home-event-card__body"><p className="home-event-card__date">{'date' in event ? event.date : new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date(event.startsAt))}</p><h3>{event.title}</h3><p>{'text' in event ? event.text : event.summary}</p><ButtonLink to={target}>View details</ButtonLink></div>
+                <div className="home-event-card__body"><p className="home-event-card__date">{'date' in event ? event.date : new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date(event.startsAt))}</p><h3>{event.title}</h3><p>{'text' in event ? event.text : event.summary}</p><ButtonLink to={target}>Show more</ButtonLink></div>
               </article>
             )
           })}

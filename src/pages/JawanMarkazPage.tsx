@@ -32,7 +32,7 @@ export default function JawanMarkazPage() {
 
   return (
     <>
-      <section className="inner-hero inner-hero--split">
+      <section className="inner-hero">
         <div>
           <p className="eyebrow">A place to learn, work and connect</p>
           <h1>Jawan Markaz</h1>
@@ -41,13 +41,6 @@ export default function JawanMarkazPage() {
             careers and community work forward.
           </p>
         </div>
-        <aside className="inner-hero__aside">
-          <strong>Plan your visit</strong>
-          <p>
-            Office timings, facility availability and appointment slots will be maintained by DYO
-            administrators.
-          </p>
-        </aside>
       </section>
 
       <section className="content-shell">

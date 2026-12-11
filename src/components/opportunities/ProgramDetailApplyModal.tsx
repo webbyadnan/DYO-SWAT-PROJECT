@@ -758,6 +758,17 @@ export default function ProgramDetailApplyModal({
                 }
               />
             </form>
+            <div className="ynd-apply-status">
+              <p>Already submitted an application?</p>
+              <button
+                type="button"
+                className="ynd-link"
+                onClick={() => setShowStatusCheck((current) => !current)}
+              >
+                <Search aria-hidden="true" /> Check application status
+              </button>
+            </div>
+            {statusCheck}
           </>
         ) : admitCard ? (
           <div className="ynd-admit">

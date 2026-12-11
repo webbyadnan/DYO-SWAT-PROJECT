@@ -13,6 +13,30 @@
   gap: 1rem;
 }
 
+.opportunity-filter-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.opportunity-filter-bar .result-summary { margin: 0; }
+
+.opportunity-filter-button span {
+  color: var(--orange);
+  font-size: 1.25rem;
+  line-height: 0;
+}
+
+.opportunity-filter-modal { display: grid; gap: 1rem; }
+
+.opportunity-filter-modal__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
 @media (max-width: 1050px) {
   .content-shell .program-grid--tiles {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -23,4 +47,9 @@
   .content-shell .program-grid--tiles {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  .opportunity-filter-bar { align-items: center; }
+  .opportunity-filter-button { min-height: 44px; padding: 0.7rem 0.9rem; }
+  .opportunity-filter-modal__actions { flex-direction: column-reverse; }
+  .opportunity-filter-modal__actions .button { width: 100%; }
 }

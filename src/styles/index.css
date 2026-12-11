@@ -71,6 +71,15 @@ html.modal-open body[data-scroll-locked] {
 }
 
 @media (max-width: 600px) {
+  .inner-hero--split {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .inner-hero__aside {
+    display: none;
+  }
+
   .content-shell .opportunity-grid,
   .content-shell .program-grid,
   .content-shell .directory-toolbar {
