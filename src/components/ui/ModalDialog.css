@@ -29,13 +29,30 @@ dialog.action-modal[open] {
 }
 
 @media (max-width: 600px) {
-  .action-modal {
-    top: auto;
+  /* Public dialogs open as a full-screen sheet so no page content shows above
+     them. Admin dialogs (inside .ops-shell) keep their own layout. */
+  body:not(:has(.ops-shell)) dialog.action-modal {
+    top: 0;
     right: 0;
     bottom: 0;
     left: 0;
+    width: 100%;
+    max-width: none;
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100vh;
+    max-height: 100dvh;
     margin: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
     transform: none;
+  }
+
+  body:not(:has(.ops-shell)) dialog.action-modal .action-modal__body {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none;
   }
 
   dialog.action-modal[open] {

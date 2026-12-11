@@ -21,7 +21,6 @@
   color: var(--ink);
   background: var(--paper);
   border: 0;
-  border-left: 4px solid var(--blue);
   border-radius: var(--radius-md);
   font-size: 0.8rem;
   line-height: 1.4;
@@ -335,7 +334,6 @@
   padding: 1rem 1.1rem;
   background: var(--paper);
   border: 0;
-  border-left: 4px solid var(--blue);
   border-radius: var(--radius-md);
   box-shadow: 0 10px 26px rgba(55, 36, 85, 0.06);
 }
@@ -360,7 +358,6 @@
   color: #6b4a12;
   background: color-mix(in srgb, var(--orange) 13%, white);
   border: 0;
-  border-left: 4px solid var(--orange);
   border-radius: var(--radius-md);
 }
 
@@ -663,7 +660,17 @@
     font-size: 0.78rem;
   }
 
+  .ynd-modal {
+    gap: 0.9rem;
+  }
+
+  .ynd-modal > * {
+    min-width: 0;
+  }
+
   .ynd-modal__meta {
+    gap: 0.4rem 0.7rem;
+    padding: 0.65rem 0.75rem;
     font-size: 0.76rem;
   }
 
@@ -671,14 +678,37 @@
     margin-left: 0;
   }
 
+  .ynd-overview p {
+    font-size: 0.88rem;
+    line-height: 1.6;
+  }
+
+  .ynd-courses,
+  .ynd-facts {
+    grid-template-columns: 1fr;
+  }
+
+  .ynd-course {
+    padding: 0.85rem;
+  }
+
   .ynd-actions {
     align-items: flex-start;
   }
 
   .ynd-actions .button,
-  .ynd-closed__actions .button {
+  .ynd-closed__actions .button,
+  .ynd-status-check__fields .button {
     width: 100%;
     justify-content: center;
+  }
+
+  .ynd-form-nav > span {
+    flex-basis: 100%;
+  }
+
+  .ynd-admit {
+    padding: 0.9rem;
   }
 
   .action-modal .ynd-modal .form-stepper__actions .button {

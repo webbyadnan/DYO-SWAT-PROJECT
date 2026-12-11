@@ -65,10 +65,12 @@ export default function HeroLeadersCarousel({
   leaders: managedLeaders = [],
   profiles,
   labels: labelOverrides,
+  className,
 }: {
   leaders?: PublicHomepageLeader[]
   profiles?: CarouselProfile[]
   labels?: Partial<CarouselLabels>
+  className?: string
 }) {
   const labels = { ...defaultLabels, ...labelOverrides }
   const leaders: HeroLeader[] = profiles?.length
@@ -115,7 +117,7 @@ export default function HeroLeadersCarousel({
 
   return (
     <section
-      className="hero-carousel"
+      className={className ? `hero-carousel ${className}` : 'hero-carousel'}
       role="region"
       aria-roledescription="carousel"
       aria-label={labels.regionLabel}

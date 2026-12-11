@@ -343,6 +343,7 @@ body .hero {
   width: fit-content;
   min-height: 38px;
   padding: .55rem .8rem;
+  color: var(--paper);
   font-size: .75rem;
 }
 
