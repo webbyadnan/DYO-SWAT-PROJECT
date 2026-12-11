@@ -101,9 +101,22 @@
    pages. This override intentionally comes after the approved mobile rule that
    previously changed the header back to position:relative. */
 .site-header {
-  position: sticky;
+  position: sticky !important;
   top: 0;
   z-index: 45;
-  backdrop-filter: blur(16px);
-  box-shadow: 0 8px 24px rgba(53, 33, 63, .06);
+  background: rgba(250, 248, 244, .84) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  backdrop-filter: blur(18px) saturate(145%);
+  box-shadow: 0 8px 28px rgba(53, 33, 63, .09);
+}
+
+@media (max-width: 760px) {
+  .site-header {
+    top: 0;
+    background: rgba(250, 248, 244, .9) !important;
+  }
+
+  .site-header[data-menu-open="true"] {
+    background: rgba(250, 248, 244, .98) !important;
+  }
 }

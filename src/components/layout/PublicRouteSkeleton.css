@@ -1,0 +1,53 @@
+.public-route-skeleton {
+  min-height: 68vh;
+  background: var(--paper);
+}
+
+.public-route-skeleton__hero {
+  display: grid;
+  gap: .85rem;
+  min-height: 285px;
+  padding: clamp(2.5rem, 7vw, 5rem) var(--shell-inset);
+  align-content: center;
+  border-bottom: 1px solid var(--rule);
+  background: var(--canvas);
+}
+
+.public-route-skeleton__line,
+.public-route-skeleton__card {
+  display: block;
+  border-radius: .45rem;
+  background: linear-gradient(100deg, #e9e2e3 20%, #f8f5f1 42%, #e9e2e3 64%);
+  background-size: 220% 100%;
+  animation: public-route-shimmer 1.25s ease-in-out infinite;
+}
+
+.public-route-skeleton__line { width: min(620px, 90%); height: .9rem; }
+.public-route-skeleton__line--eyebrow { width: min(190px, 45%); height: .68rem; }
+.public-route-skeleton__line--title { width: min(720px, 92%); height: clamp(2.6rem, 6vw, 4.4rem); }
+.public-route-skeleton__line--short { width: min(410px, 68%); }
+
+.public-route-skeleton__content {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  padding: 2rem var(--shell-inset) 3rem;
+}
+
+.public-route-skeleton__card { min-height: 190px; }
+
+@keyframes public-route-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+
+@media (max-width: 700px) {
+  .public-route-skeleton__hero { min-height: 230px; }
+  .public-route-skeleton__content { grid-template-columns: 1fr; padding-block: 1.25rem 2rem; }
+  .public-route-skeleton__card { min-height: 135px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .public-route-skeleton__line,
+  .public-route-skeleton__card { animation: none; }
+}

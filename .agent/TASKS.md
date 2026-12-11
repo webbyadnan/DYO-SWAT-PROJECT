@@ -235,6 +235,17 @@ The first real administrator invitation and matching active `admin_profiles` rec
 - Saves trackable application, youth-profile and volunteer reference numbers locally on the submitting device without storing phone numbers or emails.
 - Updates the managed announcement to direct visitors to current opportunities.
 
+### R1-11 — Sticky glass navigation and public route loading polish
+
+**Status:** complete locally on 12 December 2026
+
+- Makes the public header reliably sticky on phone and desktop with a translucent glass-blur background.
+- Replaces mixed native/imperative dropdown behavior with a single controlled state so Youth of Swat and Explore open on the first tap.
+- Shows more of leadership portraits on phone screens and applies the requested Haider Ali crop.
+- Reworks the homepage service strip into a compact, readable two-column layout without the previous pill-card colors.
+- Splits public pages into lazy route chunks with a shared skeleton while the persistent header/footer remain mounted.
+- Compacts mobile footer navigation into two columns with smaller headings and spacing.
+
 - Approved static page content and structure are represented in React.
 - Shared components are used instead of duplicated markup.
 - New application files use TypeScript and avoid `any`.

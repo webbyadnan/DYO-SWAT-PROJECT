@@ -2011,6 +2011,39 @@ Task A2-1 is implemented on `branch1` in PR #6. It adds typed demo queues and de
 
 ---
 
+## 2026-12-12 — Sticky public navigation and route skeletons
+
+**Owner:** Integration owner / Codex
+**Branch/commit:** `main` working tree
+**Status:** complete locally
+
+### Completed
+
+- Added a persistent glass-blur public header and verified its top position after phone scrolling.
+- Converted the Youth of Swat and Explore dropdowns to controlled state; both reveal their links on the first phone tap.
+- Improved phone leadership portrait framing and redesigned the service-category strip.
+- Lazy-loaded every public route behind one shared skeleton, reducing the initial public JavaScript bundle while keeping layout chrome stable.
+- Compacted the mobile footer into two-column link groups.
+- Added browser coverage for both first-tap dropdowns and the sticky glass header.
+
+### Verification
+
+- `npm run typecheck`: passed.
+- `npm run build`: passed.
+- Mobile public browser suite: 11 passed, 1 intentional desktop-only skip.
+- Desktop public browser suite: 10 passed, 1 intentional mobile-only skip.
+- Manual phone viewport: header top remained `0`, computed position was `sticky`, blur was active and both dropdown link groups were visible after one tap.
+
+### Remaining work
+
+- Confirm the deployed appearance on the user's physical phone after the release is pushed and built.
+
+### Blockers or decisions needed
+
+- None.
+
+---
+
 ## Handoff entry template
 
 ```markdown

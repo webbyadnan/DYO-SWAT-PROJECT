@@ -51,6 +51,7 @@ const HOVER_CLOSE_DELAY = 160
 
 export default function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const [openDropdown, setOpenDropdown] = useState<'youth' | 'explore' | null>(null)
   const youthDropdownRef = useRef<HTMLDetailsElement | null>(null)
   const exploreDropdownRef = useRef<HTMLDetailsElement | null>(null)
   const youthCloseTimer = useRef<number | null>(null)
@@ -80,15 +81,13 @@ export default function SiteHeader() {
   // native element state so the summary click/keyboard toggle and the panel can
   // never desync and leave the dropdown stuck open.
   const closeAllDropdowns = useCallback(() => {
-    if (youthDropdownRef.current) youthDropdownRef.current.open = false
-    if (exploreDropdownRef.current) exploreDropdownRef.current.open = false
+    setOpenDropdown(null)
   }, [])
 
   const openYouthDropdown = (event: ReactPointerEvent<HTMLDetailsElement>) => {
     if (event.pointerType !== 'mouse' || !canHoverOpen()) return
     clearAllCloseTimers()
-    if (exploreDropdownRef.current) exploreDropdownRef.current.open = false
-    if (youthDropdownRef.current) youthDropdownRef.current.open = true
+    setOpenDropdown('youth')
   }
 
   const closeYouthDropdown = (event: ReactPointerEvent<HTMLDetailsElement>) => {
@@ -96,15 +95,14 @@ export default function SiteHeader() {
     clearYouthClose()
     youthCloseTimer.current = window.setTimeout(() => {
       youthCloseTimer.current = null
-      if (youthDropdownRef.current) youthDropdownRef.current.open = false
+      setOpenDropdown((current) => current === 'youth' ? null : current)
     }, HOVER_CLOSE_DELAY)
   }
 
   const openExploreDropdown = (event: ReactPointerEvent<HTMLDetailsElement>) => {
     if (event.pointerType !== 'mouse' || !canHoverOpen()) return
     clearAllCloseTimers()
-    if (youthDropdownRef.current) youthDropdownRef.current.open = false
-    if (exploreDropdownRef.current) exploreDropdownRef.current.open = true
+    setOpenDropdown('explore')
   }
 
   const closeExploreDropdown = (event: ReactPointerEvent<HTMLDetailsElement>) => {
@@ -112,23 +110,17 @@ export default function SiteHeader() {
     clearExploreClose()
     exploreCloseTimer.current = window.setTimeout(() => {
       exploreCloseTimer.current = null
-      if (exploreDropdownRef.current) exploreDropdownRef.current.open = false
+      setOpenDropdown((current) => current === 'explore' ? null : current)
     }, HOVER_CLOSE_DELAY)
   }
 
-  const toggleMobileDropdown = (
+  const toggleDropdown = (
     event: ReactMouseEvent<HTMLElement>,
     target: 'youth' | 'explore',
   ) => {
-    if (!window.matchMedia('(max-width: 760px)').matches) return
-
     event.preventDefault()
-    const targetRef = target === 'youth' ? youthDropdownRef : exploreDropdownRef
-    const otherRef = target === 'youth' ? exploreDropdownRef : youthDropdownRef
-    const nextOpen = !targetRef.current?.open
-
-    if (otherRef.current) otherRef.current.open = false
-    if (targetRef.current) targetRef.current.open = nextOpen
+    clearAllCloseTimers()
+    setOpenDropdown((current) => current === target ? null : target)
   }
 
   useEffect(() => {
@@ -186,6 +178,7 @@ export default function SiteHeader() {
         <NavLink to="/" end><House className="ui-icon" aria-hidden="true" />Home</NavLink>
         <details
           ref={youthDropdownRef}
+          open={openDropdown === 'youth'}
           className="nav-dropdown"
           data-current={String(youthPaths.some((path) => pathname.startsWith(path)))}
           onPointerEnter={openYouthDropdown}
@@ -193,12 +186,12 @@ export default function SiteHeader() {
           onKeyDown={(event) => {
             if (event.key === 'Escape') {
               clearYouthClose()
-              if (youthDropdownRef.current) youthDropdownRef.current.open = false
+              setOpenDropdown(null)
               event.currentTarget.querySelector('summary')?.focus()
             }
           }}
         >
-          <summary onClick={(event) => toggleMobileDropdown(event, 'youth')}>
+          <summary onClick={(event) => toggleDropdown(event, 'youth')}>
             Youth of Swat <ChevronDown className="ui-icon" aria-hidden="true" />
           </summary>
           <div className="nav-dropdown__menu">
@@ -208,6 +201,7 @@ export default function SiteHeader() {
         </details>
         <details
           ref={exploreDropdownRef}
+          open={openDropdown === 'explore'}
           className="nav-dropdown nav-dropdown--explore"
           data-current={String(explorePaths.some((path) => pathname.startsWith(path)))}
           onPointerEnter={openExploreDropdown}
@@ -215,12 +209,12 @@ export default function SiteHeader() {
           onKeyDown={(event) => {
             if (event.key === 'Escape') {
               clearExploreClose()
-              if (exploreDropdownRef.current) exploreDropdownRef.current.open = false
+              setOpenDropdown(null)
               event.currentTarget.querySelector('summary')?.focus()
             }
           }}
         >
-          <summary onClick={(event) => toggleMobileDropdown(event, 'explore')}>
+          <summary onClick={(event) => toggleDropdown(event, 'explore')}>
             Explore <ChevronDown className="ui-icon" aria-hidden="true" />
           </summary>
           <div className="nav-dropdown__menu nav-dropdown__menu--explore">

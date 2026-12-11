@@ -222,14 +222,32 @@ test('mobile navigation exposes dropdown destinations and closes after navigatio
   await expect(menuButton).toHaveAttribute('aria-expanded', 'true')
   await expect(menuButton).toHaveAccessibleName('Close')
 
+  const youthSummary = page.locator('summary').filter({ hasText: /^Youth of Swat/ })
+  await youthSummary.click()
+  const emergingYouthLink = page.getByRole('navigation', { name: 'Primary navigation' })
+    .getByRole('link', { name: 'Emerging Youth', exact: true })
+  await expect(emergingYouthLink).toBeVisible()
+
   const exploreSummary = page.locator('summary').filter({ hasText: /^Explore/ })
   await exploreSummary.click()
+  await expect(emergingYouthLink).toBeHidden()
   const opportunitiesLink = page.getByRole('link', { name: 'Opportunities & Training' })
   await expect(opportunitiesLink).toBeVisible()
   await opportunitiesLink.click()
 
   await expect(page).toHaveURL(/\/opportunities$/)
   await expect(page.locator('.site-header')).toHaveAttribute('data-menu-open', 'false')
+})
+
+test('mobile public header remains sticky with the glass treatment', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium-mobile', 'Mobile header behavior is covered by the mobile project.')
+  await page.goto('/')
+  await page.evaluate(() => window.scrollTo(0, 1400))
+
+  const header = page.locator('.site-header')
+  await expect.poll(() => header.evaluate((element) => Math.round(element.getBoundingClientRect().top))).toBe(0)
+  await expect.poll(() => header.evaluate((element) => getComputedStyle(element).position)).toBe('sticky')
+  await expect.poll(() => header.evaluate((element) => getComputedStyle(element).backdropFilter)).toContain('blur')
 })
 
 test('desktop dropdown supports Escape and restores focus', async ({ page }, testInfo) => {

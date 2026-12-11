@@ -75,15 +75,16 @@
 @media (max-width: 700px) {
   .hero-carousel { padding: 2.2rem 1rem; }
   .hero-carousel__card { min-height: 0; grid-template-columns: 1fr; border-left-width: 6px; }
-  .hero-carousel__media { height: 290px; }
+  .hero-carousel__media { height: min(102vw, 390px); }
+  .hero-carousel__card .hero-carousel__media img {
+    object-position: center top !important;
+  }
   .hero-carousel__active-copy { gap: 1.1rem; padding: 1.35rem; }
   .hero-carousel__roster { grid-template-columns: 1fr; }
   .hero-carousel__preview { grid-template-columns: 110px 1fr; min-height: 112px; }
   .hero-carousel__preview img { min-height: 112px; }
   .hero-carousel__arrow { top: 270px; width: 42px; height: 42px; }
-  .hero-carousel__card[data-profile-id*="haider"] .hero-carousel__media img {
-    object-position: center 10% !important;
-  }
+  .hero-carousel__card[data-profile-id*="haider"] .hero-carousel__media img { object-position: center 6% !important; }
 }
 @media (prefers-reduced-motion: reduce) {
   .hero-carousel__card { animation: none; }
