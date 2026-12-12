@@ -9,7 +9,9 @@ import {
 import AdminPageSkeleton from '../components/AdminPageSkeleton'
 import AdminMediaPicker from '../components/AdminMediaPicker'
 import AdminRecordModal from '../components/AdminRecordModal'
+import { useAdminConfirm } from '../components/useAdminConfirm'
 import { listAdminContent, saveAdminContent, uploadImageKitFile } from '../contentApi'
+import { OpsStatePanel } from '../operations/OperationsParts'
 import './DeliveryPage.css'
 
 type RecordData = DeliveryRecord<DeliveryKind>
@@ -68,6 +70,13 @@ function RecordList({
   const [publication, setPublication] = useState('')
   const [filter, setFilter] = useState('')
   const [sort, setSort] = useState('recent')
+
+  function resetFilters() {
+    setQuery('')
+    setPublication('')
+    setFilter('')
+    setSort('recent')
+  }
 
   const filterKey = {
     opportunities: 'category',
@@ -316,11 +325,12 @@ function RecordList({
             </table>
           </div>
         ) : (
-          <p>
-            {data.records.length
-              ? 'No records match your search or filters.'
-              : 'No records yet. Create a record to get started.'}
-          </p>
+          <OpsStatePanel
+            variant="empty"
+            title="No records match these filters"
+            message="Adjust or clear the search and filters to see more records."
+            onReset={resetFilters}
+          />
         )}
       </section>
     </>
@@ -693,6 +703,7 @@ function Editor({
     description: record?.description ?? '',
     ...record?.fields,
   })
+  const { confirm: confirmAction, confirmDialog } = useAdminConfirm()
 
   const config = deliveryConfig[kind]
   const [searchParams] = useSearchParams()
@@ -752,12 +763,16 @@ function Editor({
 
     if (
       next.publication === 'archived' &&
-      record?.publication !== 'archived' &&
-      !window.confirm(
-        'Archive this record? It will no longer be available for publication.',
-      )
+      record?.publication !== 'archived'
     ) {
-      return
+      const confirmed = await confirmAction({
+        title: 'Archive this record?',
+        lead: 'Archiving removes the record from publication.',
+        body: 'It will no longer be available for publication on the website.',
+        confirmLabel: 'Archive record',
+      })
+
+      if (!confirmed) return
     }
 
     setSaving(true)
@@ -1154,6 +1169,7 @@ function Editor({
           <Link to={record ? `${root}/${record.id}` : root}>Cancel</Link>
         )}
       </div>
+      {confirmDialog}
     </form>
   )
 }
@@ -1315,6 +1331,7 @@ function Workspace({ kind, base }: { kind: DeliveryKind; base: string }) {
   const navigate = useNavigate()
   const root = `${base}/${kind}`
   const usesModal = modalKinds.includes(kind)
+  const { confirm: confirmAction, confirmDialog } = useAdminConfirm()
 
   useEffect(() => {
     let active = true
@@ -1400,9 +1417,12 @@ function Workspace({ kind, base }: { kind: DeliveryKind; base: string }) {
   async function handleDelete(record: RecordData) {
     if (deletingId || kind === 'batches') return
 
-    const confirmed = window.confirm(
-      `Are you sure you want to delete "${record.title}"?\n\nThis action cannot be undone.`,
-    )
+    const confirmed = await confirmAction({
+      title: `Delete “${record.title}”?`,
+      lead: 'This action cannot be undone.',
+      body: `The ${deliveryConfig[kind].singular} will be removed from the website.`,
+      confirmLabel: 'Delete record',
+    })
 
     if (!confirmed) return
 
@@ -1605,6 +1625,7 @@ function Workspace({ kind, base }: { kind: DeliveryKind; base: string }) {
             />
           </Routes>
         ))}
+      {confirmDialog}
     </>
   )
 }

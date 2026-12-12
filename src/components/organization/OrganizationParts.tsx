@@ -78,11 +78,11 @@ export function OfficerFeature({ officer }: { officer: Officer }) {
             <dt>Office</dt>
             <dd>{officer.office}</dd>
           </div>
-          {officer.phone ? (
+          {officer.email ? (
             <div>
-              <dt>Phone</dt>
+              <dt>Email</dt>
               <dd>
-                <a href={officer.phoneHref}>{officer.phone}</a>
+                <a href={`mailto:${officer.email}`}>{officer.email}</a>
               </dd>
             </div>
           ) : null}

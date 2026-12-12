@@ -1,0 +1,43 @@
+/* The approved stylesheet gives every modal body a 240 px minimum. Short
+   confirmations should fit their copy and action row instead, matching the
+   existing .ops-confirm dialog sizing. */
+body:has(.ops-shell) .action-modal__body:has(> .admin-confirm) {
+  min-height: 0;
+}
+
+.admin-confirm p {
+  margin: 0 0 16px;
+  color: #4d5752;
+  font-size: .84rem;
+  line-height: 1.6;
+}
+
+.admin-confirm__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 9px;
+}
+
+.admin-confirm__actions .ops-button {
+  min-height: 39px;
+}
+
+.admin-confirm__actions .admin-confirm__danger {
+  border: 1px solid #e6b6b6;
+  background: linear-gradient(135deg, #c04444, #a83434);
+  color: #fff;
+  box-shadow: 0 6px 16px #b23e3e2b;
+}
+
+.admin-confirm__actions .admin-confirm__danger:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 9px 20px #b23e3e3b;
+}
+
+.admin-confirm__actions .admin-confirm__danger:disabled {
+  cursor: not-allowed;
+  opacity: .55;
+  transform: none;
+  box-shadow: none;
+}

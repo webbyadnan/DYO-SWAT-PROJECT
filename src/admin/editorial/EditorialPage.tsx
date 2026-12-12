@@ -5,10 +5,12 @@ import { deleteAdminMedia, listAdminContent, saveAdminContent, uploadImageKitFil
 import AdminMediaPicker, { type AdminMediaPickerAsset, type AdminMediaUploadInput } from '../components/AdminMediaPicker'
 import AdminPageSkeleton from '../components/AdminPageSkeleton'
 import { ListPagination } from '../reviews/ReviewParts'
+import { OpsStatePanel } from '../operations/OperationsParts'
 import { showToast } from '../../components/ui/toast'
 import ModalDialog from '../../components/ui/ModalDialog'
 import AdminStaffPage from '../settings/AdminStaffPage'
 import { useAdminAuth } from '../auth/AdminAuthProvider'
+import { useAdminConfirm } from '../components/useAdminConfirm'
 import './EditorialPage.css'
 
 export type EditorialSection = 'content' | 'media' | 'settings'
@@ -405,22 +407,29 @@ function SettingsEditorShell({ singleton, title, activeLabel, onClose, children 
   if (!singleton) return <>{children}</>
   if (!activeLabel) return null
   return <ModalDialog open onClose={onClose} eyebrow={title} title={activeLabel} titleId="settings-group-modal-title" size="wide">
-    <div className="editorial-record-modal editorial-record-modal--settings-group">{children}</div>
+    <div className="editorial editorial-record-modal editorial-record-modal--settings-group">{children}</div>
   </ModalDialog>
 }
 
-function EntryList({ kind, all, root, onDelete, onBulkDelete }: {
+function EntryList({ kind, all, root, onDelete, onBulkDelete, search, setSearch, status, setStatus, album, setAlbum, sort, setSort, page, setPage, resetFilters }: {
   kind: Kind
   all: Entry[]
   root: string
   onDelete: (entry: Entry) => Promise<void>
   onBulkDelete: (entries: Entry[]) => Promise<string[]>
+  search: string
+  setSearch: (value: string) => void
+  status: string
+  setStatus: (value: string) => void
+  album: string
+  setAlbum: (value: string) => void
+  sort: string
+  setSort: (value: string) => void
+  page: number
+  setPage: (value: number) => void
+  resetFilters: () => void
 }) {
-  const [search, setSearch] = useState('')
-  const [status, setStatus] = useState('')
-  const [album, setAlbum] = useState('')
-  const [sort, setSort] = useState('order')
-  const [page, setPage] = useState(1)
+  const navigate = useNavigate()
   const [selectionMode, setSelectionMode] = useState(false)
   const [selectedIds, setSelectedIds] = useState<string[]>([])
   const [bulkDeleting, setBulkDeleting] = useState(false)
@@ -528,7 +537,7 @@ function EntryList({ kind, all, root, onDelete, onBulkDelete }: {
           <div><Status value={entry.publication} /><small>{kind === 'assets' ? mediaFileName(entry) : `${galleryAssets.length} ${galleryAssets.length === 1 ? 'asset' : 'assets'}`}</small></div>
           <h3><Link to={`${root}/${entry.id}`}>{entry.title}</Link></h3>
           <p>{kind === 'assets' ? entry.values.caption || 'No caption saved.' : entry.values.description || 'No description saved.'}</p>
-          <div className="editorial-media-card__actions"><Link className="editorial-media-card__edit" to={`${root}/${entry.id}/edit`} aria-label={`Edit ${entry.title}`}>Edit details or rename</Link>
+          <div className="editorial-media-card__actions"><button className="editorial-media-card__edit" type="button" onClick={() => navigate(`${root}/${entry.id}/edit`)}>Edit details</button>
             {kind === 'assets' && <button className="editorial-media-card__delete" type="button" disabled={bulkDeleting} onClick={() => void onDelete(entry)}>Delete media</button>}
           </div>
         </div>
@@ -540,8 +549,15 @@ function EntryList({ kind, all, root, onDelete, onBulkDelete }: {
         <td data-label="Publication"><Status value={entry.publication} /></td>
         <td data-label="Actions"><Link to={`${root}/${entry.id}/edit`} aria-label={`Edit ${entry.title}`}>Edit</Link></td>
       </tr>)}</tbody>
-    </table></div> : <p>{query || status || album ? 'No records match these filters.' : 'No records yet.'}</p>}
-    {entries.length && <ListPagination page={currentPage} pageSize={pageSize} total={entries.length} onPageChange={setPage} />}
+    </table></div> : (
+      <OpsStatePanel
+        variant="empty"
+        title="No records match these filters"
+        message="Adjust or clear the search and filters to see more records."
+        onReset={resetFilters}
+      />
+    )}
+    {entries.length > 0 && <ListPagination page={currentPage} pageSize={pageSize} total={entries.length} onPageChange={setPage} />}
     </section>
   </>
 }
@@ -572,6 +588,7 @@ function EntryForm({ kind, entry, all, root, onSave }: {
       return [positionField, entry?.values[positionField] || '50% 50%']
     }),
   ))
+  const { confirm: confirmAction, confirmDialog } = useAdminConfirm()
   const groups = settingsGroups[kind] ?? []
   const [activeSettingsGroup, setActiveSettingsGroup] = useState(config.singleton ? '' : 'details')
 
@@ -658,8 +675,16 @@ function EntryForm({ kind, entry, all, root, onSave }: {
       return
     }
 
-    if (publication === 'archived' && entry?.publication !== 'archived'
-      && !window.confirm('Archive this record? It cannot be republished.')) return
+    if (publication === 'archived' && entry?.publication !== 'archived') {
+      const confirmed = await confirmAction({
+        title: 'Archive this record?',
+        lead: 'Archived records are removed from the published website.',
+        body: 'This record cannot be republished after it is archived.',
+        confirmLabel: 'Archive record',
+      })
+
+      if (!confirmed) return
+    }
 
     setSaving(true)
     try {
@@ -733,7 +758,6 @@ function EntryForm({ kind, entry, all, root, onSave }: {
   }
 
   return <form className="ops-panel editorial-panel" onSubmit={submit} noValidate>
-    <h2>{config.singleton ? config.label : entry ? 'Edit record' : 'Create record'}</h2>
     {Object.keys(errors).length > 0 && <p role="alert" className="editorial-error">Correct the highlighted fields.</p>}
     {failed && <p role="alert" className="editorial-error">The record could not be saved. Try again.</p>}
     {config.singleton && <>
@@ -859,6 +883,7 @@ function EntryForm({ kind, entry, all, root, onSave }: {
       </button>
       {!config.singleton && <Link to={entry ? `${root}/${entry.id}` : root}>Cancel</Link>}
     </div>
+    {confirmDialog}
     </SettingsEditorShell>
   </form>
 }
@@ -907,7 +932,7 @@ function EntryDetail({ kind, all, root, edit, onSave }: {
 
 type LoadState = { status: 'loading' | 'error' } | { status: 'ready'; entries: Entry[] }
 
-function EditorialRecordModal({ kind, all, root, mode, onSave, onDelete, onBulkDelete }: {
+function EditorialRecordModal({ kind, all, root, mode, onSave, onDelete, onBulkDelete, search, setSearch, status, setStatus, album, setAlbum, sort, setSort, page, setPage, resetFilters }: {
   kind: Kind
   all: Entry[]
   root: string
@@ -915,6 +940,17 @@ function EditorialRecordModal({ kind, all, root, mode, onSave, onDelete, onBulkD
   onSave: (entry: Entry) => void
   onDelete: (entry: Entry) => Promise<void>
   onBulkDelete: (entries: Entry[]) => Promise<string[]>
+  search: string
+  setSearch: (value: string) => void
+  status: string
+  setStatus: (value: string) => void
+  album: string
+  setAlbum: (value: string) => void
+  sort: string
+  setSort: (value: string) => void
+  page: number
+  setPage: (value: number) => void
+  resetFilters: () => void
 }) {
   const navigate = useNavigate()
   const { id } = useParams()
@@ -928,9 +964,9 @@ function EditorialRecordModal({ kind, all, root, mode, onSave, onDelete, onBulkD
     : mode === 'edit' ? `Edit ${recordLabel}` : `${recordLabel[0].toUpperCase()}${recordLabel.slice(1)} details`
 
   return <>
-    <EntryList kind={kind} all={all} root={root} onDelete={onDelete} onBulkDelete={onBulkDelete} />
+    <EntryList kind={kind} all={all} root={root} onDelete={onDelete} onBulkDelete={onBulkDelete} search={search} setSearch={setSearch} status={status} setStatus={setStatus} album={album} setAlbum={setAlbum} sort={sort} setSort={setSort} page={page} setPage={setPage} resetFilters={resetFilters} />
     <ModalDialog open onClose={() => void navigate(root)} eyebrow={sectionConfig(kind).label} title={title} titleId="editorial-record-modal-title" size="wide">
-      <div className={`editorial-record-modal editorial-record-modal--${kind}`}>
+      <div className={`editorial editorial-record-modal editorial-record-modal--${kind}`}>
         {mode === 'create' ? <EntryForm kind={kind} all={all} root={root} onSave={onSave} />
           : mode === 'edit' ? <EntryForm key={entry?.id} kind={kind} entry={entry} all={all} root={root} onSave={onSave} />
             : <EntryDetail kind={kind} all={all} root={root} onSave={onSave} />}
@@ -942,10 +978,23 @@ function EditorialRecordModal({ kind, all, root, mode, onSave, onDelete, onBulkD
 function Category({ kind, base }: { kind: Kind; base: string }) {
   const [load, setLoad] = useState<LoadState>({ status: 'loading' })
   const [attempt, setAttempt] = useState(0)
-  const [notice, setNotice] = useState('')
   const navigate = useNavigate()
   const config = sectionConfig(kind)
   const root = `${base}/${kind}`
+  const { confirm: confirmAction, confirmDialog } = useAdminConfirm()
+  const [search, setSearch] = useState('')
+  const [status, setStatus] = useState('')
+  const [album, setAlbum] = useState('')
+  const [sort, setSort] = useState('order')
+  const [page, setPage] = useState(1)
+
+  function resetFilters() {
+    setSearch('')
+    setStatus('')
+    setAlbum('')
+    setSort('order')
+    setPage(1)
+  }
 
   useEffect(() => {
     let active = true
@@ -966,28 +1015,45 @@ function Category({ kind, base }: { kind: Kind; base: string }) {
     setLoad(previous => previous.status === 'ready'
       ? { status: 'ready', entries: [...previous.entries.filter(item => item.id !== entry.id), entry] }
       : previous)
-    setNotice('Changes were saved.')
     showToast({ title: 'Changes saved', message: `${config.label} is up to date.`, variant: 'success' })
     if (!config.singleton) void navigate(root, { replace: true })
   }
 
   async function onDelete(entry: Entry) {
-    if (kind !== 'assets' || !window.confirm(`Delete "${entry.title}" permanently? This is allowed only when the image is not used anywhere on the website.`)) return
+    if (kind !== 'assets') return
+
+    const confirmed = await confirmAction({
+      title: 'Delete media permanently?',
+      lead: `“${entry.title}” will be removed from Media Assets.`,
+      body: 'Deletion is allowed only when the image is not used anywhere on the website.',
+      confirmLabel: 'Delete media',
+    })
+
+    if (!confirmed) return
+
     try {
       await editorialAdapter.deleteMedia(entry.id)
       setLoad(previous => previous.status === 'ready'
         ? { status: 'ready', entries: previous.entries.filter(item => item.id !== entry.id) }
         : previous)
-      setNotice(`${entry.title} was deleted.`)
       showToast({ title: 'Media deleted', message: `${entry.title} was removed.`, variant: 'success' })
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : 'The media could not be deleted.')
       showToast({ title: 'Media was not deleted', message: error instanceof Error ? error.message : 'The media could not be deleted.', variant: 'error' })
     }
   }
 
   async function onBulkDelete(entries: Entry[]): Promise<string[]> {
-    if (kind !== 'assets' || !window.confirm(`Delete ${entries.length} selected media files permanently? Images currently used by website content will be kept.`)) return []
+    if (kind !== 'assets') return []
+
+    const confirmed = await confirmAction({
+      title: `Delete ${entries.length} selected media ${entries.length === 1 ? 'file' : 'files'}?`,
+      lead: 'The selected files will be removed from Media Assets.',
+      body: 'Images currently used by website content will be kept.',
+      confirmLabel: 'Delete files',
+    })
+
+    if (!confirmed) return []
+
     const deletedIds: string[] = []
     const failures: string[] = []
     for (const entry of entries) {
@@ -1001,9 +1067,6 @@ function Category({ kind, base }: { kind: Kind; base: string }) {
     setLoad(previous => previous.status === 'ready'
       ? { status: 'ready', entries: previous.entries.filter(item => !deletedIds.includes(item.id)) }
       : previous)
-    setNotice(failures.length
-      ? `${deletedIds.length} file(s) deleted. ${failures.length} file(s) were kept because they are in use or could not be removed.`
-      : `${deletedIds.length} media file(s) deleted.`)
     showToast({
       title: failures.length ? 'Bulk deletion partially completed' : 'Media deleted',
       message: failures.length
@@ -1017,9 +1080,8 @@ function Category({ kind, base }: { kind: Kind; base: string }) {
   return <>
     <header className="editorial-header">
       <div><h1>{config.label}</h1><p>Manage current DYO records.</p></div>
-      {!config.singleton && load.status === 'ready' && <Link className="ops-button ops-button--primary" to={`${root}/new`} onClick={() => setNotice('')}>Add record</Link>}
+      {!config.singleton && load.status === 'ready' && <Link className="ops-button ops-button--primary" to={`${root}/new`}>Add record</Link>}
     </header>
-    {notice && <p role="status" className="editorial-notice">{notice}</p>}
     {load.status === 'loading' && <AdminPageSkeleton variant={kind === 'assets' || kind === 'galleries' ? 'media' : 'list'} />}
     {load.status === 'error' && <p role="alert">Couldn’t load records. <button type="button" onClick={() => {
       setLoad({ status: 'loading' })
@@ -1028,12 +1090,13 @@ function Category({ kind, base }: { kind: Kind; base: string }) {
     {load.status === 'ready' && (config.singleton
       ? <EntryForm kind={kind} entry={load.entries.find(entry => entry.kind === kind)} all={load.entries} root={root} onSave={onSave} />
       : <Routes>
-        <Route index element={<EntryList kind={kind} all={load.entries} root={root} onDelete={onDelete} onBulkDelete={onBulkDelete} />} />
-        <Route path="new" element={<EditorialRecordModal kind={kind} all={load.entries} root={root} mode="create" onSave={onSave} onDelete={onDelete} onBulkDelete={onBulkDelete} />} />
-        <Route path=":id" element={<EditorialRecordModal kind={kind} all={load.entries} root={root} mode="view" onSave={onSave} onDelete={onDelete} onBulkDelete={onBulkDelete} />} />
-        <Route path=":id/edit" element={<EditorialRecordModal kind={kind} all={load.entries} root={root} mode="edit" onSave={onSave} onDelete={onDelete} onBulkDelete={onBulkDelete} />} />
+        <Route index element={<EntryList kind={kind} all={load.entries} root={root} onDelete={onDelete} onBulkDelete={onBulkDelete} search={search} setSearch={setSearch} status={status} setStatus={setStatus} album={album} setAlbum={setAlbum} sort={sort} setSort={setSort} page={page} setPage={setPage} resetFilters={resetFilters} />} />
+        <Route path="new" element={<EditorialRecordModal kind={kind} all={load.entries} root={root} mode="create" onSave={onSave} onDelete={onDelete} onBulkDelete={onBulkDelete} search={search} setSearch={setSearch} status={status} setStatus={setStatus} album={album} setAlbum={setAlbum} sort={sort} setSort={setSort} page={page} setPage={setPage} resetFilters={resetFilters} />} />
+        <Route path=":id" element={<EditorialRecordModal kind={kind} all={load.entries} root={root} mode="view" onSave={onSave} onDelete={onDelete} onBulkDelete={onBulkDelete} search={search} setSearch={setSearch} status={status} setStatus={setStatus} album={album} setAlbum={setAlbum} sort={sort} setSort={setSort} page={page} setPage={setPage} resetFilters={resetFilters} />} />
+        <Route path=":id/edit" element={<EditorialRecordModal kind={kind} all={load.entries} root={root} mode="edit" onSave={onSave} onDelete={onDelete} onBulkDelete={onBulkDelete} search={search} setSearch={setSearch} status={status} setStatus={setStatus} album={album} setAlbum={setAlbum} sort={sort} setSort={setSort} page={page} setPage={setPage} resetFilters={resetFilters} />} />
         <Route path="*" element={<Navigate to={root} replace />} />
       </Routes>)}
+    {confirmDialog}
   </>
 }
 
