@@ -2,6 +2,17 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 2026-12-13 — Public review cleanup and mobile drawer correction
+
+**Owner:** Codex / integration owner
+**Branch:** `main`
+**Status:** complete
+
+- Fixed mobile drawer vertical centering, active-link contrast and immediate label/icon visibility.
+- Removed redundant hero information cards from Services, Mentors, Events, News, Gallery, Active Youth, Leaders and Projects, plus the project verification note and Facebook highlight cards.
+- Simplified Contact, made office hours consistent, added restrained orange contact accents, centred desktop service labels, aligned homepage gallery images, strengthened event status badges and standardized the Jawan Markaz CTA.
+- TypeScript, production build and desktop/mobile public-route regressions passed.
+
 ## 2026-12-13 — Public recovery actions and mobile menu contrast
 
 **Owner:** Codex / integration owner

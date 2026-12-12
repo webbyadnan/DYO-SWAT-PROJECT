@@ -8,8 +8,6 @@ export default function ActiveYouthPage() {
         eyebrow="Youth of Swat"
         title="Active youth"
         lead="A simple view of youth participation across Swat—from emerging potential and recognised talent to practical training."
-        asideTitle="Ages 15–29"
-        asideText="Profiles remain private until DYO review and consent. Training availability is published through the current opportunity record."
       />
       <section className="content-shell" aria-labelledby="active-paths-title">
         <SectionHeader eyebrow="Explore active youth" title="Choose the area you need." titleId="active-paths-title" />

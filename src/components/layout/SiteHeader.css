@@ -335,6 +335,7 @@
     background: #fbfaf7;
     opacity: 1;
     isolation: isolate;
+    justify-content: flex-start;
   }
 
   .site-header[data-menu-open="true"] .primary-nav > a,
@@ -357,7 +358,7 @@
   .site-header[data-menu-open="true"] .primary-nav > a[aria-current="page"] {
     border-color: var(--ink);
     background: var(--ink);
-    color: var(--paper);
+    color: var(--paper) !important;
   }
 
   .site-header[data-menu-open="true"] .nav-dropdown[data-open="true"] > .nav-dropdown__trigger {

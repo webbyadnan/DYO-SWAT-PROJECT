@@ -207,7 +207,7 @@ export default function HomePage() {
           <p className="hero__lead">{homepage.intro}</p>
           <div className="hero__actions">
             <ButtonLink to={homepage.primaryActionUrl}>{homepage.primaryActionLabel}</ButtonLink>
-            <ButtonLink to={homepage.secondaryActionUrl} variant="lime">{homepage.secondaryActionLabel}</ButtonLink>
+            <ButtonLink to={homepage.secondaryActionUrl}>{homepage.secondaryActionLabel}</ButtonLink>
             <ButtonLink to={homepage.tertiaryActionUrl}>{homepage.tertiaryActionLabel}</ButtonLink>
           </div>
         </div>
@@ -237,7 +237,6 @@ export default function HomePage() {
           <div><p className="eyebrow">Open registrations</p><h2 id="open-title">Available now</h2></div>
           <ButtonLink to="/opportunities">Browse all opportunities</ButtonLink>
         </div>
-        <div className="prototype-note"><strong>Official DYO information</strong><span>Confirm current availability and deadlines before applying.</span></div>
         <div className="registration-grid registration-grid--rows">{registrationItems.map((item) => (
           item.kind === 'yndsedp'
             ? <YndsedpRegistrationCard key={item.id} item={item} />
@@ -248,7 +247,7 @@ export default function HomePage() {
       <section className="updates-section page-section" id="events" aria-labelledby="updates-title">
         <div className="section-heading section-heading--split">
           <div><p className="eyebrow">Current activity</p><h2 id="updates-title">What is happening now.</h2></div>
-          <p>Official DYO announcements and recently documented public activity.</p>
+          <p>Current opportunities, events and activity updates from DYO Swat.</p>
         </div>
         <div className="home-event-grid">
           {(eventItems ?? homeEvents).map((event) => {

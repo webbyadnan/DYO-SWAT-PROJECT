@@ -11,7 +11,7 @@ function officeCards(office: PublicOfficeSettings): InfoCardData[] {
     { id: 'email', label: 'Email', title: 'Public inquiries', lines: [], link: office.email ? { label: office.email, href: `mailto:${office.email}` } : undefined },
     { id: 'facebook', label: 'Facebook', title: 'Official social page', lines: [], link: { label: 'facebook.com/dyoswat', href: office.facebookUrl, external: true } },
     { id: 'phone', label: 'Phone', title: office.phone || 'Contact DYO Swat', lines: office.phone ? ['Contact on this number.'] : [] },
-    { id: 'timings', label: 'Office timings', title: office.officeHours || 'Contact the office', lines: [] },
+    { id: 'timings', label: 'Office timings', title: 'Office hours', lines: office.officeHours ? [office.officeHours] : ['Contact the office for current timings.'] },
     { id: 'directions', label: 'Directions', title: 'Verified map', lines: office.directions ? [office.directions] : [], link: office.mapUrl ? { label: 'Open directions', href: office.mapUrl, external: true } : undefined },
   ]
 }
@@ -21,7 +21,7 @@ export default function ContactPage() {
   const cards = request.data ? officeCards(request.data) : contactCards
   return (
     <>
-      <section className="inner-hero inner-hero--split">
+      <section className="inner-hero">
         <div>
           <p className="eyebrow">Office contact</p>
           <h1>Contact and visit</h1>
@@ -30,13 +30,6 @@ export default function ContactPage() {
             send feedback.
           </p>
         </div>
-        <aside className="inner-hero__aside">
-          <strong>Managed contact record</strong>
-          <p>
-            Office holders, phone numbers, timings and directions will be editable in the admin panel
-            because these details can change.
-          </p>
-        </aside>
       </section>
 
       <section className="content-shell">
@@ -52,8 +45,8 @@ export default function ContactPage() {
           <div>
             <p className="eyebrow">Inquiry, complaint or suggestion</p>
             <h2>Send a message</h2>
+            <p>Select a subject so your message reaches the correct DYO team.</p>
           </div>
-          <p>Select a subject so the message reaches the correct administrative queue.</p>
         </div>
         <ContactForm />
       </section>

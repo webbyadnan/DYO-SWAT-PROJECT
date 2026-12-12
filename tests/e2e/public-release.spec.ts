@@ -221,8 +221,16 @@ test('mobile navigation exposes dropdown destinations and closes after navigatio
   await menuButton.tap()
   await expect(menuButton).toHaveAttribute('aria-expanded', 'true')
   await expect(menuButton).toHaveAccessibleName('Close')
+  const mobileNavigation = page.getByRole('navigation', { name: 'Primary navigation' })
+  const homeLink = mobileNavigation.getByRole('link', { name: 'Home', exact: true })
+  await expect.poll(() => homeLink.evaluate((element) => getComputedStyle(element).color)).toBe('rgb(246, 244, 241)')
+  await expect.poll(async () => {
+    const navigationBox = await mobileNavigation.boundingBox()
+    const homeBox = await homeLink.boundingBox()
+    return navigationBox && homeBox ? Math.round(homeBox.y - navigationBox.y) : 999
+  }).toBeLessThan(40)
   for (const label of ['Leaders', 'Projects', 'Events', 'About']) {
-    const link = page.getByRole('navigation', { name: 'Primary navigation' }).getByRole('link', { name: label, exact: true })
+    const link = mobileNavigation.getByRole('link', { name: label, exact: true })
     await expect(link).toBeVisible()
     await expect.poll(() => link.evaluate((element) => ({ color: getComputedStyle(element).color, opacity: getComputedStyle(element).opacity }))).toEqual({ color: 'rgb(53, 33, 63)', opacity: '1' })
   }
