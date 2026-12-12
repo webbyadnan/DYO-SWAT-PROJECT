@@ -1,0 +1,70 @@
+.route-error-page {
+  display: grid;
+  min-height: clamp(420px, 68vh, 720px);
+  place-items: center;
+  padding-block: clamp(2rem, 7vw, 5rem);
+}
+
+.route-error-card {
+  display: grid;
+  width: min(720px, 100%);
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 1rem 1.15rem;
+  border: 1px solid color-mix(in srgb, var(--orange) 42%, var(--rule));
+  border-radius: 1rem;
+  background: var(--paper);
+  padding: clamp(1.35rem, 4vw, 2.25rem);
+  box-shadow: 0 20px 55px rgba(53, 33, 63, .1);
+}
+
+.route-error-card__icon {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border-radius: .8rem;
+  background: color-mix(in srgb, var(--orange) 18%, white);
+  color: #8a4c00;
+}
+
+.route-error-card__icon svg { width: 23px; height: 23px; }
+.route-error-card__copy > span { color: #9a5400; font-size: .72rem; font-weight: 850; letter-spacing: .1em; text-transform: uppercase; }
+.route-error-card__copy h1 { margin: .35rem 0 .55rem; color: var(--ink); font-size: clamp(1.45rem, 4vw, 2.2rem); line-height: 1.1; }
+.route-error-card__copy p { max-width: 56ch; margin: 0; color: var(--muted); line-height: 1.65; }
+
+.route-error-card__actions {
+  display: flex;
+  grid-column: 2;
+  flex-wrap: wrap;
+  gap: .65rem;
+  margin-top: .35rem;
+}
+
+.route-error-action {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  border: 1px solid color-mix(in srgb, var(--ink) 20%, transparent);
+  border-radius: .72rem;
+  background: white;
+  color: var(--ink);
+  padding: .65rem .9rem;
+  font: inherit;
+  font-size: .82rem;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.route-error-action svg { width: 17px; height: 17px; }
+.route-error-action--primary { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+.route-error-action:hover { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(53, 33, 63, .11); }
+.route-error-action:focus-visible { outline: 3px solid var(--aqua); outline-offset: 3px; }
+
+@media (max-width: 560px) {
+  .route-error-card { grid-template-columns: 1fr; }
+  .route-error-card__actions { grid-column: 1; }
+  .route-error-action { width: 100%; }
+}

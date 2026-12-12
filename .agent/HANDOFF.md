@@ -2,6 +2,16 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 2026-12-13 — Public recovery actions and mobile menu contrast
+
+**Owner:** Codex / integration owner
+**Branch:** `main`
+**Status:** complete
+
+- Made every mobile primary-navigation label and icon immediately readable by overriding the inherited white animation colour and delayed opacity.
+- Replaced the passive public render-error notice with a responsive recovery panel containing Try again, Homepage and context-aware Opportunities/Events/News links.
+- TypeScript, production build and the phone navigation regression test passed.
+
 ## 2026-12-12 — Remove repeated admin page introduction blocks
 
 **Owner:** Codex / integration owner

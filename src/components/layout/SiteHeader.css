@@ -341,8 +341,17 @@
   .site-header[data-menu-open="true"] .nav-dropdown__trigger {
     border-color: rgba(55, 36, 85, .12);
     background: #fff;
-    color: var(--ink);
+    color: var(--ink) !important;
     box-shadow: 0 6px 18px rgba(53, 33, 63, .06);
+    opacity: 1 !important;
+    transition-delay: 0s !important;
+  }
+
+  .site-header[data-menu-open="true"] .primary-nav > a .ui-icon,
+  .site-header[data-menu-open="true"] .nav-dropdown__trigger .ui-icon {
+    color: currentColor !important;
+    stroke: currentColor !important;
+    opacity: 1 !important;
   }
 
   .site-header[data-menu-open="true"] .primary-nav > a[aria-current="page"] {

@@ -221,6 +221,11 @@ test('mobile navigation exposes dropdown destinations and closes after navigatio
   await menuButton.tap()
   await expect(menuButton).toHaveAttribute('aria-expanded', 'true')
   await expect(menuButton).toHaveAccessibleName('Close')
+  for (const label of ['Leaders', 'Projects', 'Events', 'About']) {
+    const link = page.getByRole('navigation', { name: 'Primary navigation' }).getByRole('link', { name: label, exact: true })
+    await expect(link).toBeVisible()
+    await expect.poll(() => link.evaluate((element) => ({ color: getComputedStyle(element).color, opacity: getComputedStyle(element).opacity }))).toEqual({ color: 'rgb(53, 33, 63)', opacity: '1' })
+  }
 
   const youthSummary = page.getByRole('button', { name: /^Youth of Swat/ })
   await youthSummary.tap()
