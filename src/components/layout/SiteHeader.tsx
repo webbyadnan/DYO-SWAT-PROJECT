@@ -151,11 +151,6 @@ export default function SiteHeader() {
     return () => mobileNav.removeEventListener('change', closeDropdownOnMobile)
   }, [closeAllDropdowns])
 
-  useEffect(() => {
-    document.body.classList.toggle('menu-open', menuOpen)
-    return () => document.body.classList.remove('menu-open')
-  }, [menuOpen])
-
   return (
     <header className="site-header" data-menu-open={String(menuOpen)}>
       <Link className="brand" to="/" aria-label="District Youth Office Swat home">

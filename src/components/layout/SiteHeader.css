@@ -119,4 +119,14 @@
   .site-header[data-menu-open="true"] {
     background: rgba(250, 248, 244, .98) !important;
   }
+
+  .site-header .primary-nav {
+    position: fixed;
+    top: 68px;
+    left: 0;
+    right: 0;
+    max-height: calc(100dvh - 68px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
 }

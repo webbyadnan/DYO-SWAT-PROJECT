@@ -124,6 +124,18 @@ type EventRow = {
   updated_at: string
 }
 
+type EventReportRow = {
+  id: string
+  event_id: string
+  report_text: string
+  attendance_count: number | null
+  audience_count: number | null
+  publication_status: PublicationStatus
+  updated_by: string | null
+  created_at: string
+  updated_at: string
+}
+
 type NewsPostRow = {
   id: string
   slug: string
@@ -618,6 +630,12 @@ export type Database = {
         Row: EventRow
         Insert: Partial<EventRow> & Pick<EventRow, 'slug' | 'title' | 'starts_at'>
         Update: Partial<EventRow>
+        Relationships: []
+      }
+      event_reports: {
+        Row: EventReportRow
+        Insert: Partial<EventReportRow> & Pick<EventReportRow, 'event_id'>
+        Update: Partial<EventReportRow>
         Relationships: []
       }
       news_posts: {

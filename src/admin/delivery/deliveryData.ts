@@ -80,17 +80,17 @@ export const deliveryConfig: {
     { name: 'completionReport', label: 'Batch completion report', type: 'textarea' },
   ] },
   events: { label: 'Events', singular: 'event', fields: [
-    { name: 'venue', label: 'Venue', required: true },
+    { name: 'venue', label: 'Venue' },
     { name: 'map', label: 'Venue map URL', type: 'url' },
     { name: 'start', label: 'Event starts', type: 'datetime-local', required: true },
-    { name: 'end', label: 'Event ends', type: 'datetime-local', required: true },
-    { name: 'capacity', label: 'Capacity', type: 'number', required: true },
+    { name: 'end', label: 'Event ends', type: 'datetime-local' },
+    { name: 'capacity', label: 'Capacity', type: 'number' },
     { name: 'registration', label: 'Registration status', options: ['Planned', 'Open', 'Closed'], required: true },
     { name: 'partners', label: 'Partners' },
     { name: 'attendance', label: 'Attendance', type: 'number' },
-    { name: 'report', label: 'Post-event report', type: 'textarea' },
+    { name: 'report', label: 'Post-event report', type: 'textarea', required: true },
     { name: 'gallery', label: 'Gallery album', options: ['Youth dialogue', 'Training activities', 'Community events'] },
-    { name: 'coverMediaId', label: 'Cover image', type: 'asset' },
+    { name: 'coverMediaId', label: 'Public cover image', type: 'asset', required: true },
   ] },
 }
 

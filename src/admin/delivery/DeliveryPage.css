@@ -172,6 +172,9 @@
 }
 .delivery input[type='datetime-local'] { color-scheme: light; background-color: #fffef9; cursor: pointer; }
 .delivery-field-hint { color: #73817d; font-size: .65rem; font-weight: 500; line-height: 1.4; }
+.delivery-required { color: #b42318; font-weight: 850; }
+.delivery-required-note { display: inline-flex; align-items: center; gap: .3rem; margin-top: .45rem; color: #687773; font-size: .72rem; font-weight: 650; }
+.delivery-required-note span { color: #b42318; font-size: .9rem; }
 .delivery-capacity-badge { display: inline-flex; border: 1px solid #b8d3cd; border-radius: 999px; background: #edf7f4; color: #0a6761; padding: 4px 8px; font-size: .68rem; font-weight: 800; white-space: nowrap; }
 .delivery textarea { min-height: 6rem; resize: vertical; }
 .delivery :focus-visible { outline: 2px solid #03645c; outline-offset: 3px; }

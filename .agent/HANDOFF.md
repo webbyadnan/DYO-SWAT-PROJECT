@@ -2075,6 +2075,38 @@ Task A2-1 is implemented on `branch1` in PR #6. It adds typed demo queues and de
 
 ---
 
+## 2026-12-12 — Event editor and mobile media/menu improvements
+
+**Owner:** Integration owner / Codex
+**Branch/commit:** `main` working tree
+**Status:** complete locally
+
+### Completed
+
+- Added visible required markers and matching frontend/server validation to the event editor.
+- Kept the database-required event start time mandatory; made venue, end time and capacity optional as requested.
+- Connected the post-event report control to `event_reports` for durable save and edit behavior.
+- Enlarged the media browser to 12 full image cards per page with search and Previous/Next pagination.
+- Added a live focal-point indicator so horizontal and vertical crop adjustments are both immediately visible.
+- Fixed the phone menu to open below the sticky header at the visitor's current scroll position.
+
+### Verification
+
+- `npm run typecheck`: passed.
+- `npm run test:api`: 156 passed.
+- `npm run build`: passed.
+- Mobile browser suite: 11 passed, 1 intentional desktop-only skip.
+
+### Remaining work
+
+- Commit and push after owner confirmation.
+
+### Blockers or decisions needed
+
+- None.
+
+---
+
 ## Handoff entry template
 
 ```markdown

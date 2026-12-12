@@ -405,6 +405,7 @@ function MediaPicker({
   onChange,
   onPositionChange,
   onCreated,
+  required = false,
 }: {
   assets: DeliveryAsset[]
   selectedId: string
@@ -412,6 +413,7 @@ function MediaPicker({
   onChange: (id: string) => void
   onPositionChange: (value: string) => void
   onCreated: (asset: DeliveryAsset) => void
+  required?: boolean
 }) {
   const [showUpload, setShowUpload] = useState(false)
   const [uploading, setUploading] = useState(false)
@@ -500,7 +502,7 @@ function MediaPicker({
     <section className="delivery-media-picker" aria-label="Public card cover image">
       <div className="delivery-media-picker__head">
         <div>
-          <strong>Public card cover image</strong>
+          <strong>Public card cover image{required ? <span className="delivery-required" aria-hidden="true"> *</span> : null}</strong>
           <small>Select from Media Library or upload a new image.</small>
         </div>
 
@@ -843,6 +845,7 @@ function Editor({
           onChange={onChange}
           onPositionChange={setCoverPosition}
           onCreated={asset => onAssetCreated?.(asset)}
+          required={field.required}
         />
       ) : (
         <AdminMediaPicker
@@ -854,6 +857,7 @@ function Editor({
           positionName="coverPosition"
           positionValue={coverPosition}
           onPositionChange={setCoverPosition}
+          required={field.required}
         />
       )
     }
@@ -871,7 +875,7 @@ function Editor({
       return (
         <div key={field.name}>
           <label>
-            {field.label}
+            {field.label}{field.required ? <span className="delivery-required" aria-hidden="true"> *</span> : null}
             <input
               {...props}
               list="opportunity-category-options"
@@ -901,7 +905,7 @@ function Editor({
         className={field.type === 'textarea' ? 'delivery-wide' : undefined}
       >
         <label>
-          {field.label}
+          {field.label}{field.required ? <span className="delivery-required" aria-hidden="true"> *</span> : null}
 
           {options ? (
             <select {...props} onChange={props.onChange}>
@@ -948,6 +952,7 @@ function Editor({
           <h2>
             {record ? 'Edit' : 'Create'} {config.singular}
           </h2>
+          <small className="delivery-required-note"><span aria-hidden="true">*</span> Required information</small>
         </div>
 
         {isStepped && <span>Step {step + 1} of 3</span>}
@@ -1010,17 +1015,18 @@ function Editor({
         >
           <div>
             <label>
-              Title
+              Title<span className="delivery-required" aria-hidden="true"> *</span>
               <input {...inputProps('title', record?.title, true)} />
             </label>
             {issue('title')}
           </div>
 
           <label>
-            Publication
+            Publication<span className="delivery-required" aria-hidden="true"> *</span>
             <select
               name="publication"
               defaultValue={record?.publication ?? 'draft'}
+              required
             >
               {Object.entries(publicationLabels).map(([value, label]) => (
                 <option key={value} value={value}>
@@ -1032,7 +1038,7 @@ function Editor({
 
           <div className="delivery-wide">
             <label>
-              Description
+              Description<span className="delivery-required" aria-hidden="true"> *</span>
               <textarea
                 {...inputProps('description', record?.description, true)}
               />

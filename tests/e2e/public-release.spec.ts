@@ -248,6 +248,17 @@ test('mobile public header remains sticky with the glass treatment', async ({ pa
   await expect.poll(() => header.evaluate((element) => Math.round(element.getBoundingClientRect().top))).toBe(0)
   await expect.poll(() => header.evaluate((element) => getComputedStyle(element).position)).toBe('sticky')
   await expect.poll(() => header.evaluate((element) => getComputedStyle(element).backdropFilter)).toContain('blur')
+
+  await page.locator('.menu-button').click()
+  const navigation = page.getByRole('navigation', { name: 'Primary navigation' })
+  await expect(navigation).toBeVisible()
+  await expect.poll(async () => {
+    const [navigationTop, headerBottom] = await Promise.all([
+      navigation.evaluate((element) => Math.round(element.getBoundingClientRect().top)),
+      header.evaluate((element) => Math.round(element.getBoundingClientRect().bottom)),
+    ])
+    return Math.abs(navigationTop - headerBottom)
+  }).toBeLessThanOrEqual(4)
 })
 
 test('desktop dropdown supports Escape and restores focus', async ({ page }, testInfo) => {

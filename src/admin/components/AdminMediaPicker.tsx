@@ -28,7 +28,10 @@ interface AdminMediaPickerProps {
   positionValue?: string
   onPositionChange?: (value: string) => void
   onUpload?: (input: AdminMediaUploadInput, onProgress: (percentage: number) => void) => Promise<AdminMediaPickerAsset>
+  required?: boolean
 }
+
+const MEDIA_PAGE_SIZE = 12
 
 function parsePosition(value = '50% 50%'): [number, number] {
   const values = value.match(/\d+/g)?.map(Number) ?? []
@@ -53,10 +56,12 @@ export default function AdminMediaPicker({
   positionValue = '50% 50%',
   onPositionChange,
   onUpload,
+  required = false,
 }: AdminMediaPickerProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
+  const [page, setPage] = useState(0)
   const [showUpload, setShowUpload] = useState(false)
   const [uploading, setUploading] = useState(false)
   const [uploadProgress, setUploadProgress] = useState<number | null>(null)
@@ -73,6 +78,8 @@ export default function AdminMediaPicker({
   const filtered = normalizedQuery
     ? sorted.filter(asset => asset.title.toLowerCase().includes(normalizedQuery))
     : sorted
+  const pageCount = Math.max(1, Math.ceil(filtered.length / MEDIA_PAGE_SIZE))
+  const visible = filtered.slice(page * MEDIA_PAGE_SIZE, (page + 1) * MEDIA_PAGE_SIZE)
   const selected = selectedIds.map(id => assets.find(asset => asset.id === id)).filter((asset): asset is AdminMediaPickerAsset => Boolean(asset))
   const [positionX, positionY] = parsePosition(positionValue)
   const changePosition = (x: number, y: number) => onPositionChange?.(`${x}% ${y}%`)
@@ -137,6 +144,14 @@ export default function AdminMediaPicker({
     if (!open && dialog.open) dialog.close()
   }, [open])
 
+  useEffect(() => {
+    setPage(0)
+  }, [query, open])
+
+  useEffect(() => {
+    setPage(current => Math.min(current, pageCount - 1))
+  }, [pageCount])
+
   function toggle(id: string) {
     if (!multiple) {
       onSelectionChange(selectedIds.includes(id) ? [] : [id])
@@ -153,7 +168,7 @@ export default function AdminMediaPicker({
     {multiple && selectedIds.slice(1).map(id => <input key={id} type="hidden" name={name} value={id} />)}
 
     <div className="admin-media-picker__heading">
-      <div><strong>{label}</strong><small>{multiple ? 'Select one or more published images.' : 'Select one published image.'}</small></div>
+      <div><strong>{label}{required ? <span className="admin-media-picker__required" aria-hidden="true"> *</span> : null}</strong><small>{multiple ? 'Select one or more published images.' : 'Select one published image.'}</small></div>
       <div><button type="button" onClick={() => setOpen(true)}><Images size={16} />Browse all media</button>{onUpload ? <button type="button" onClick={toggleUpload}><Upload size={16} />{showUpload ? 'Close upload' : 'Upload new'}</button> : null}</div>
     </div>
 
@@ -182,6 +197,7 @@ export default function AdminMediaPicker({
     {selected.length && positionName && onPositionChange ? <div className="admin-media-picker__position">
       <div className="admin-media-picker__position-preview">
         <img src={selected[0].url} alt={`Crop preview for ${selected[0].title}`} style={{ objectPosition: positionValue }} />
+        <i className="admin-media-picker__focus" aria-hidden="true" style={{ left: `${positionX}%`, top: `${positionY}%` }} />
         <span>Live website preview</span>
       </div>
       <div className="admin-media-picker__position-controls">
@@ -204,12 +220,12 @@ export default function AdminMediaPicker({
         <header><div><span>Media Library</span><h2>Choose {label.toLowerCase()}</h2><p>{multiple ? 'Select every image you need, then confirm.' : 'Select an image, then confirm.'}</p></div><button type="button" aria-label="Close media library" onClick={() => setOpen(false)}><X size={20} /></button></header>
         <label className="admin-media-library__search"><Search size={17} /><input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search image name" autoFocus /></label>
         <div className="admin-media-library__grid">
-          {filtered.map(asset => <button key={asset.id} type="button" data-selected={selectedIds.includes(asset.id) || undefined} aria-pressed={selectedIds.includes(asset.id)} onClick={() => toggle(asset.id)}>
+          {visible.map(asset => <button key={asset.id} type="button" data-selected={selectedIds.includes(asset.id) || undefined} aria-pressed={selectedIds.includes(asset.id)} onClick={() => toggle(asset.id)}>
             <span><img src={asset.url} alt="" loading="lazy" />{selectedIds.includes(asset.id) ? <Check aria-hidden="true" /> : null}</span><strong>{asset.title}</strong>
           </button>)}
           {!filtered.length ? <div className="admin-media-library__empty"><Images size={28} /><strong>No matching images</strong><span>Try another image name.</span></div> : null}
         </div>
-        <footer><span>{selectedIds.length ? `${selectedIds.length} selected` : 'Nothing selected'}</span><button className="ops-button ops-button--secondary" type="button" disabled={!selectedIds.length} onClick={() => onSelectionChange([])}>Clear selection</button><button className="ops-button ops-button--primary" type="button" onClick={() => setOpen(false)}>Use selected media</button></footer>
+        <footer><span>{filtered.length ? `Page ${page + 1} of ${pageCount} · ${filtered.length} images` : 'No images'}</span><div className="admin-media-library__pagination"><button type="button" disabled={page === 0} onClick={() => setPage(current => current - 1)}>Previous</button><button type="button" disabled={page + 1 >= pageCount} onClick={() => setPage(current => current + 1)}>Next</button></div><button className="ops-button ops-button--secondary" type="button" disabled={!selectedIds.length} onClick={() => onSelectionChange([])}>Clear selection</button><button className="ops-button ops-button--primary" type="button" onClick={() => setOpen(false)}>Use selected media</button></footer>
       </div>
     </dialog>
   </section>

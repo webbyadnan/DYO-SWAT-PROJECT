@@ -152,8 +152,25 @@ test('content rules reject invalid dates, incomplete publishable media and archi
     values: {
       description: 'Event', venue: 'Jawan Markaz', start: '2026-12-02T12:00:00Z',
       end: '2026-12-01T12:00:00Z', capacity: '20', registration: 'Open',
+      report: 'Event completion report', coverMediaId: 'media-id',
     },
   }), /end must be after start/i)
+
+  assert.doesNotThrow(() => validateAdminContentSave({
+    kind: 'events', title: 'Complete event', publication: 'draft', order: 0,
+    values: {
+      description: 'Event details', start: '2026-12-02T12:00:00Z',
+      registration: 'Open', report: 'Event completion report', coverMediaId: 'media-id',
+    },
+  }))
+
+  assert.throws(() => validateAdminContentSave({
+    kind: 'events', title: 'Missing cover', publication: 'draft', order: 0,
+    values: {
+      description: 'Event details', start: '2026-12-02T12:00:00Z',
+      registration: 'Open', report: 'Event completion report',
+    },
+  }), /coverMediaId is required/i)
 
   assert.doesNotThrow(() => validateAdminContentSave({
     kind: 'assets', title: 'Published image without optional metadata', publication: 'published', order: 0,

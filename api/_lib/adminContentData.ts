@@ -138,7 +138,7 @@ function batchRecord(row: Tables['program_batches']['Row']): AdminContentRecord 
   })
 }
 
-function eventRecord(row: Tables['events']['Row']): AdminContentRecord {
+function eventRecord(row: Tables['events']['Row'], reportText = ''): AdminContentRecord {
   return baseRecord('events', row.id, row.title, publicationFromDatabase(row.publication_status), row.updated_at, {
     description: row.description,
     venue: row.venue ?? '',
@@ -149,7 +149,7 @@ function eventRecord(row: Tables['events']['Row']): AdminContentRecord {
     registration: row.registration_enabled ? 'Open' : 'Closed',
     partners: '',
     attendance: row.attendance_count?.toString() ?? '',
-    report: '',
+    report: reportText,
     gallery: '',
     coverMediaId: row.cover_media_id ?? '',
     coverPosition: row.cover_object_position ?? '50% 50%',
@@ -262,7 +262,7 @@ export function validateAdminContentSave(input: AdminContentSave): void {
     opportunities: ['description', 'category', 'organizer', 'eligibility', 'location', 'seats', 'deadline', 'applicationState'],
     programs: ['description', 'category', 'organizer'],
     batches: ['programId', 'trainer', 'venue', 'start', 'end', 'opens', 'closes', 'capacity'],
-    events: ['description', 'venue', 'start', 'end', 'capacity', 'registration'],
+    events: ['description', 'start', 'registration', 'report', 'coverMediaId'],
     news: ['type', 'summary', 'body'],
     projects: ['summary', 'description'],
     officers: ['position', 'term'],
@@ -386,7 +386,14 @@ export const adminContentGateway: AdminContentGateway = {
       }
       case 'programs': return dbRows(await client.from('programs').select('*').order('updated_at', { ascending: false })).map(programRecord)
       case 'batches': return dbRows(await client.from('program_batches').select('*').order('updated_at', { ascending: false })).map(batchRecord)
-      case 'events': return dbRows(await client.from('events').select('*').order('updated_at', { ascending: false })).map(eventRecord)
+      case 'events': {
+        const [events, reports] = await Promise.all([
+          client.from('events').select('*').order('updated_at', { ascending: false }),
+          client.from('event_reports').select('*'),
+        ])
+        const reportByEvent = new Map(dbRows(reports).map(report => [report.event_id, report.report_text]))
+        return dbRows(events).map(row => eventRecord(row, reportByEvent.get(row.id) ?? ''))
+      }
       case 'news': {
         const [news, notices] = await Promise.all([
           client.from('news_posts').select('*').order('updated_at', { ascending: false }),
@@ -503,10 +510,19 @@ export const adminContentGateway: AdminContentGateway = {
           publication_status: publicationToDatabase(input.publication), published_at: publishedAt(input.publication),
           created_by: context.admin.userId, updated_by: context.admin.userId,
         }
-        const row = input.id
+        const row: Tables['events']['Row'] = input.id
           ? dbRow(await client.from('events').update(payload).eq('id', input.id).select('*').maybeSingle())
           : dbRow(await client.from('events').insert(payload).select('*').single())
-        saved = eventRecord(row)
+        const report = text(values, 'report')
+        const reportResult = await client.from('event_reports').upsert({
+          event_id: row.id,
+          report_text: report,
+          attendance_count: integer(values, 'attendance'),
+          publication_status: publicationToDatabase(input.publication),
+          updated_by: context.admin.userId,
+        }, { onConflict: 'event_id' })
+        if (reportResult.error) throw new Error('The event report could not be saved.')
+        saved = eventRecord(row, report)
         break
       }
       case 'news': {

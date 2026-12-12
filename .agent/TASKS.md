@@ -255,6 +255,18 @@ The first real administrator invitation and matching active `admin_profiles` rec
 - Removes temporary administrator permission and CRUD debug logs from the production route.
 - Confirms the reported npm `cache-dir` and esbuild messages are advisory platform/npm warnings; the actual blocker was the TypeScript test mock mismatch.
 
+### R1-13 — Event editor, media browser and mobile menu reliability
+
+**Status:** complete locally on 12 December 2026
+
+- Marks required event fields clearly and enforces title, publication, description, start time, registration status, post-event report and public cover image.
+- Keeps venue, end time, capacity, partners, attendance and gallery optional.
+- Persists post-event reports in `event_reports` and restores them when an administrator reopens an event.
+- Makes both image-focus controls visibly responsive with a live focal marker and larger crop preview.
+- Replaces the narrow all-media grid with 12 large recent image cards per page, search and Previous/Next pagination.
+- Anchors the open phone menu to the current viewport below the sticky header instead of the document top.
+- Adds API validation coverage and a mobile scrolled-menu regression check.
+
 - Approved static page content and structure are represented in React.
 - Shared components are used instead of duplicated markup.
 - New application files use TypeScript and avoid `any`.
