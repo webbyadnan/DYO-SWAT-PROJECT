@@ -6,6 +6,7 @@ export interface Officer {
   office?: string;
   phone?: string;
   phoneHref?: string;
+  email?: string;
   focus?: string;
   sourceLabel: string;
   sourceUrl: string;
@@ -18,8 +19,7 @@ export const CURRENT_OFFICER: Officer = {
   summary:
     "The official KP Youth Affairs directory lists Haider as District Youth Officer for Swat. The office leads youth skills, participation, guidance, entrepreneurship support and district activities.",
   office: "District Youth Officer, Swat",
-  phone: "0336-5842012",
-  phoneHref: "tel:03365842012",
+  email: "youthofficeswat@gmail.com",
   focus: "Youth empowerment, skills and participation",
   sourceLabel: "View official KP directory source",
   sourceUrl: "https://kpyouthaffairs.gov.pk/contact-us",

@@ -231,6 +231,7 @@ export function officersFromApi(items: PublicOfficer[]): { current: Officer | nu
       name: asText(currentRecord.name, 'District Youth Officer'),
       summary: asText(currentRecord.biography),
       office: asText(currentRecord.title, 'District Youth Officer'),
+      email: 'youthofficeswat@gmail.com',
       focus: 'Youth empowerment, skills and participation',
       sourceLabel: 'Contact District Youth Office Swat',
       sourceUrl: '/contact',

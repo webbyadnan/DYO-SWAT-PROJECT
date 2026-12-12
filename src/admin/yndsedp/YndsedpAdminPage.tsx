@@ -41,6 +41,7 @@ import {
   type YndsedpFormStatus,
   type YndsedpProgramContent,
 } from '../../../shared/yndsedp'
+import { useAdminConfirm } from '../components/useAdminConfirm'
 
 type ActiveTab = 'applicants' | 'interviewers' | 'content'
 
@@ -71,6 +72,7 @@ export default function YndsedpAdminPage({
   const [tab, setTab] = useState<ActiveTab>('applicants')
   const [bannerError, setBannerError] = useState<string | null>(null)
   const [bannerSuccess, setBannerSuccess] = useState<string | null>(null)
+  const { confirm: confirmAction, confirmDialog } = useAdminConfirm()
 
   // Config & Batches
   const [formStatus, setFormStatus] = useState<YndsedpFormStatus>('closed')
@@ -314,9 +316,16 @@ export default function YndsedpAdminPage({
 
   async function handleBulkDelete() {
     if (selectedIds.length === 0) return
-    if (!window.confirm(`Delete ${selectedIds.length} selected applicant(s)? This cannot be undone.`)) {
-      return
-    }
+
+    const confirmed = await confirmAction({
+      title: `Delete ${selectedIds.length} selected ${selectedIds.length === 1 ? 'applicant' : 'applicants'}?`,
+      lead: 'Applicant records and their uploaded documents will be removed.',
+      body: 'This action cannot be undone.',
+      confirmLabel: 'Delete applicants',
+    })
+
+    if (!confirmed) return
+
     try {
       await adminJsonFetch('/api/programs/applications/bulk-delete', {
         method: 'POST',
@@ -1393,6 +1402,8 @@ export default function YndsedpAdminPage({
           </div>
         </div>
       ) : null}
+
+      {confirmDialog}
 
     </main>
   )

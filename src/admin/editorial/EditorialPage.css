@@ -58,7 +58,6 @@
 .editorial-error { color: #a52222; }
 .editorial-details dt { font-weight: 700; }
 .editorial-details dd { margin: .25rem 0; white-space: pre-wrap; }
-.editorial-notice { background: #dff3e8; color: #174c3c; padding: .75rem; }
 
 .editorial-status {
   display: inline-block;
@@ -83,7 +82,9 @@
 .editorial-media-card__body small { overflow: hidden; color: #78868c; font-size: .58rem; text-overflow: ellipsis; white-space: nowrap; }
 .editorial-media-card h3 { margin: 0; font-size: .82rem; }
 .editorial-media-card p { display: -webkit-box; overflow: hidden; margin: 0; color: #65757d; font-size: .65rem; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-.editorial-media-card__edit { justify-self: start; font-size: .66rem; font-weight: 750; }
+.editorial-media-card__edit { border: 1px solid #075c57; color: #075c57; border-radius: .55rem; padding: .48rem .7rem; background: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.editorial-media-card__edit:hover { background: #f1f6f5; }
+.editorial-media-card__edit:disabled { cursor: not-allowed; opacity: .55; }
 .editorial-fields .editorial-media-preview { max-width: 520px; margin-bottom: .75rem; }
 
 .editorial-bulk-toolbar {
@@ -204,11 +205,18 @@
 .editorial-record-modal,
 .editorial-record-modal > .editorial-panel { width: 100%; min-width: 0; box-sizing: border-box; }
 .editorial-record-modal > .editorial-panel { margin: 0; border: 0; border-radius: 0; background: transparent; padding: 0; box-shadow: none; }
+/* The edit form dropped its duplicate "Edit record" heading (the dialog header
+   already shows it); the view panel still renders the record title here. */
 .editorial-record-modal > .editorial-panel > h2 { margin: 0 0 1rem; font-size: 1.05rem; }
-.editorial-record-modal--assets .editorial-fields { grid-template-columns: minmax(220px, 2fr) minmax(110px, .55fr) minmax(155px, .75fr); }
+/* The record dialogs are portaled outside the page, so they carry the
+   .editorial class themselves. Keep the modal form simple: two columns of
+   stacked label/control pairs instead of the list page's four-column grid;
+   .editorial-wide items (textareas, file inputs, pickers) still span both. */
+.editorial-record-modal .editorial-fields,
+.editorial-record-modal .editorial-details { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .editorial-record-modal--assets .editorial-media-preview { max-width: 100%; max-height: 300px; }
 .editorial-record-modal--assets .editorial-media-preview img { object-fit: contain; background: #eef2ef; }
-.editorial-record-modal .editorial-actions { position: sticky; z-index: 2; bottom: -26px; margin: 1rem -25px -26px; border-top: 1px solid #ddd7cc; background: rgb(255 254 249 / 97%); padding: .9rem 25px; box-shadow: 0 -9px 22px rgb(35 42 38 / 7%); }
+.editorial-record-modal .editorial-actions { position: sticky; z-index: 2; bottom: -26px; margin: 1rem -25px -26px; border-top: 1px solid #ddd7cc; background: #fffef9; padding: .9rem 25px; box-shadow: 0 -9px 22px rgb(35 42 38 / 7%); }
 
 @media (max-width: 560px) {
   .editorial-grid { grid-template-columns: minmax(0, 1fr); }
@@ -221,6 +229,7 @@
   .settings-landing__grid { grid-template-columns: minmax(0, 1fr); }
   .homepage-editor-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .homepage-editor-tabs button small { display: none; }
-  .editorial-record-modal--assets .editorial-fields { grid-template-columns: minmax(0, 1fr); }
+  .editorial-record-modal .editorial-fields,
+  .editorial-record-modal .editorial-details { grid-template-columns: minmax(0, 1fr); }
   .editorial-record-modal .editorial-actions { bottom: -26px; }
 }

@@ -1,4 +1,4 @@
-# AI Agent Context — DYO Swat Web Application
+# AI Agent Context â€” DYO Swat Web Application
 
 > Shared short-term working memory for AI agents. Keep only the current state, active/pending work, blockers, and the exact next action. Do not turn this into a completed-task history.
 
@@ -11,13 +11,13 @@
 
 - **Project Name:** DYO Swat Web Application
 - **Project Directory:** `E:\DYO-SWAT-PROJECT`
-- **Canonical remote:** `origin` → `https://github.com/webbyadnan/DYO-SWAT-PROJECT.git`
+- **Canonical remote:** `origin` â†’ `https://github.com/webbyadnan/DYO-SWAT-PROJECT.git`
 - **Current branch:** `branch1`, aligned with `origin/branch1`
-- **Local branch note:** the latest commit is `a033277` (`Fix stale image cache and first-paint content`); the working tree contains the uncommitted 2026-12-11 UI polish (home event cards, form stepper, YNDSEDP and shared modals, mentors spotlight) plus its `.agent/` notes.
+- **Local branch note:** the latest commit is `a22adc6` (`Improve media selection and mobile event navigation`); the working tree holds the uncommitted admin confirmation-dialog changes plus doc edits. The gallery duplicate fix changed hosted data only.
 - **Technology Stack:** React 19, TypeScript, Vite, Tailwind CSS 4, React Router, Lucide React, Supabase, ImageKit, Resend, Vercel serverless Express-style API
 - **Development Stage:** Production-ready React build with final deployment/domain work pending owner confirmation
-- **Last Updated:** 2026-12-11
-- **Last Updated By:** Big Pickle (OpenCode)
+- **Last Updated:** 2026-12-12
+- **Last Updated By:** AI assistant
 
 ## 2. Project Objective
 
@@ -25,116 +25,29 @@ Maintain the official DYO Swat public youth platform: opportunities, programs, e
 
 ## 3. Current Status
 
--   **Overall Status:** IN_PROGRESS
--   **Current Focus:** Awaiting the next user instruction
--   **Active Agent:** Big Pickle (OpenCode)
--   **Current Priority:** LOW
+-   **Overall Status:** IDLE
+-   **Active Task:** None
+-   **Pending Tasks:** None
+-   **Current Focus:** Awaiting user instructions
+-   **Blockers:** None
+-   **Next Action:** Await the next user instruction.
 
 ### Current Project State
 
-The React migration and integration foundation are complete. Public routes, runtime-validated submission flows, protected admin Service Desk workflows, Supabase-authenticated APIs, private applicant documents, ImageKit media management, transactional email and hosted migrations are implemented and live-runtime verified. The remaining work is final production/deployment review and owner-controlled domain, environment and release decisions. The 2026-12-11 UI polish remains uncommitted in the working tree.
+The React migration and integration foundation are complete. Public routes, runtime-validated submission flows, protected admin Service Desk workflows, Supabase-authenticated APIs, private applicant documents, ImageKit media management, transactional email and hosted migrations are implemented and live-runtime verified. The remaining work is final production/deployment review and owner-controlled domain, environment and release decisions.
 
 ------------------------------------------------------------------------
-
 ## 4. Active Task
 
-Only maintain the task or coordinated tasks currently being worked on.
-
-**Task ID:** T-2026-12-11-04
-
-**Title:** Remove coloured left-border accents from the YNDSEDP modal
-
--   **Status:** COMPLETE
--   **Priority:** LOW
--   **Assigned Agent:** Big Pickle (OpenCode)
--   **Started At:** 2026-12-11
--   **Branch:** `branch1`
-
-### Requested Changes
-
-“Now in the details modal on top where admission open is written in that card uses a colored left border same in that modal below the Application are open card also uses the colored left border remove it also if there is another colored left border on the website card or anywhere remove it also it should look simple.”
-
-Clarified scope: YNDSEDP modal only; the rest of the site stays unchanged.
-
-### Task Description
-
-Remove the coloured left-border accents from the YNDSEDP detail/apply modal so the meta bar, open-applications panel and closed notice look flat and simple.
-
-### Expected Outcome
-
--   The “Admissions open” meta bar has no blue left border.
--   The “Applications are open” panel has no blue left border.
--   The closed-notice panel has no orange left border.
--   No other modal or site card changes.
-
-### Acceptance Criteria
-
--   [x] All coloured `border-left` accents are removed from `ProgramDetailApplyModal.css`
--   [x] Panels keep their background, radius, spacing and readability
--   [x] No changes outside the YNDSEDP modal
--   [x] Typecheck and build pass
-
-### Implementation Details
-
-Removed the three `border-left` declarations in `ProgramDetailApplyModal.css`: the blue accent on `.ynd-modal__meta` (status/meta bar), the blue accent on `.ynd-actions` (“Applications are open”), and the orange accent on `.ynd-closed` (closed notice). The existing `border: 0`, background, radius, padding and shadow remain, so the panels still read as distinct surfaces without the coloured stripe. No other modal or site card was touched.
-
-### Files Changed
-
-  -----------------------------------------------------------------------
-  File Path                     Changes Made                                  Current State
-  ----------------------------- --------------------------------------------- -------------
-  `src/components/opportunities/ProgramDetailApplyModal.css`  Removed 3 coloured left borders   Modified
-  -----------------------------------------------------------------------
-
-### Verification
-
--   **Type Checking:** Passed — `npm run typecheck`
--   **Build:** Passed — `npm run build`
--   **Tests:** Not Run (CSS-only change)
--   **Additional Checks:** `rg "border-left" src/components/opportunities/ProgramDetailApplyModal.css` returns no matches
-
-### Commit and Push Status
-
--   **Commit:** Not Created
--   **Push:** Not Pushed
--   **Commit Hash:** None
-
-**Important:** Never commit or push unless the user explicitly requests
-it.
-
-------------------------------------------------------------------------
+None.
 
 ## 5. Pending Tasks Queue
 
-Maintain all tasks that have not yet started.
-
-  Task ID           Task Description                                     Priority   Status
-  ----------------- ---------------------------------------------------- ---------- -------------
-  T-2026-12-11-04   Remove coloured left-border accents from the YNDSEDP modal   LOW   COMPLETE
-
-### Queue Rules
-
--   Add new tasks only when requested by the user.
--   Assign a unique Task ID to every task.
--   Keep tasks in their original order unless the user changes priority.
--   Move a task into Active Task when work begins.
--   Update the queue whenever task status changes.
--   Never delete unfinished or blocked tasks.
-
-If there are no pending tasks, state `None`.
-
-------------------------------------------------------------------------
+None.
 
 ## 6. Current Progress Notes
 
-T-2026-12-11-04 (`COMPLETE`): the YNDSEDP detail/apply modal no longer uses coloured left-border stripes — removed from the meta/status bar, the open-applications panel and the closed notice. Backgrounds, radii and spacing are unchanged, and no other site card was touched. Approved by the user; uncommitted in `src/components/opportunities/ProgramDetailApplyModal.css`.
-
-Only include information relevant to unfinished work.
-
-Do not duplicate the entire task description or permanent project
-documentation.
-
-------------------------------------------------------------------------
+None.
 
 ## 7. Technical Context
 
@@ -189,8 +102,11 @@ Preserve decisions that affect current or future development.
   Require server-verified active-admin sessions for internal APIs | The non-obvious admin path is an affordance, not an authorization boundary | 2026-11-20
   Keep youth profiles private until consent and approval | Protects minors and unpublished applicant information | 2026-11-20
   Let the native `<details>` element own its `open` state in `SiteHeader` | React cannot reliably control `<details open>`; hover handlers set `element.open` via refs so native toggles cannot desync and freeze the dropdown | 2026-12-07
-  Keep the mentors spotlight card near the 400×400 portrait size (`hero-carousel--mentors`, >1120 px) | The source mentor portraits are 400×400; stretching the card to the preview queue height upscales and blurs the featured photo | 2026-12-11
+  Keep the mentors spotlight card near the 400Ã—400 portrait size (`hero-carousel--mentors`, >1120 px) | The source mentor portraits are 400Ã—400; stretching the card to the preview queue height upscales and blurs the featured photo | 2026-12-11
   Use flat surfaces, not coloured left-border stripes, in the YNDSEDP detail/apply modal | The user approved the simpler look; panels stay distinct through background, radius and shadow | 2026-12-11
+  Use the promise-based `useAdminConfirm` hook for admin confirmations | Keeps destructive action guards readable (`if (!(await confirm(...))) return`) while rendering the shared accessible `ModalDialog` instead of native browser prompts | 2026-12-12
+  Let nested admin confirms opt out of `ModalDialog`'s scroll lock (`lockScroll`) | Closing a confirmation inside an open record modal must not remove the parent modal's `modal-open` state or restore the page scroll underneath it | 2026-12-12
+  Fix duplicate gallery cards in the live `gallery_items` data, keeping the original published item | The cards came from two distinct gallery items with byte-identical media files; removing one item resolves the duplication without changing rendering code | 2026-12-12
 
 ### Decision Rules
 
@@ -206,7 +122,6 @@ Preserve decisions that affect current or future development.
 
 ### Known Issues
 
--   The `/mentors` carousel preview-card solution is awaiting user confirmation; `npm run typecheck` and `npm run build` pass.
 -   Production deployment/domain work remains owner-gated after local and hosted runtime verification.
 
 ### Blockers
@@ -232,23 +147,7 @@ Preserve decisions that affect current or future development.
 
 **The exact next action the next AI agent should perform:**
 
-T-2026-12-11-04 has been approved by the user and marked COMPLETE. No task is active; wait for the next user instruction. The 2026-12-11 UI polish (home event cards, form stepper, YNDSEDP and shared modals, mentors spotlight) remains uncommitted. Do not commit or push unless the user explicitly requests it.
-
-### Instructions for Continuing
-
-1.  Read this entire `AI AGENT CONTEXT.md` file.
-2.  Read the relevant permanent project documentation.
-3.  Inspect the actual repository and working-tree state.
-4.  Verify the current branch and existing implementation.
-5.  Review the Active Task and Pending Tasks Queue.
-6.  Continue from the last confirmed implementation point.
-7.  Do not repeat completed implementation work.
-8.  Preserve established architectural and technical decisions.
-9.  Resolve existing blockers only when relevant to the current task.
-10. Update this file after meaningful progress.
-11. Update the Next Action whenever the next step changes.
-
-------------------------------------------------------------------------
+Await the next user instruction. Do not start, invent, or claim any pending task until the user requests it. Do not commit or push unless explicitly requested.
 
 ## 11. AI Agent Rules and Responsibilities
 
@@ -414,3 +313,4 @@ Every AI agent must follow these principles:
 ------------------------------------------------------------------------
 
 **END OF AI AGENT CONTEXT**
+
