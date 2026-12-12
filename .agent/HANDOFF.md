@@ -2,6 +2,17 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 2026-12-12 — Mobile navigation contrast and same-page behavior
+
+**Owner:** Codex / integration owner
+**Branch:** `main`
+**Status:** complete
+
+- Made the mobile navigation drawer fully opaque, viewport-height and internally scrollable so page content cannot bleed through it.
+- Gave top-level and dropdown links consistent solid surfaces and readable contrast.
+- Every navigation selection now closes the drawer; selecting the current page also scrolls smoothly to the top.
+- Verified with TypeScript, production build and the mobile navigation Playwright regression test.
+
 ## 2026-12-12 — R1-14 SEO, review integration and public loading
 
 **Owner:** Codex / integration owner

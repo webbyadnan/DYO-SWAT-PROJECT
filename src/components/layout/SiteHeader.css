@@ -327,8 +327,44 @@
     top: 100%;
     left: 0;
     right: 0;
-    max-height: calc(100dvh - 68px);
+    height: calc(100dvh - 78px);
+    min-height: calc(100dvh - 78px);
+    max-height: calc(100dvh - 78px);
     overflow-y: auto;
     overscroll-behavior: contain;
+    background: #fbfaf7;
+    opacity: 1;
+    isolation: isolate;
+  }
+
+  .site-header[data-menu-open="true"] .primary-nav > a,
+  .site-header[data-menu-open="true"] .nav-dropdown__trigger {
+    border-color: rgba(55, 36, 85, .12);
+    background: #fff;
+    color: var(--ink);
+    box-shadow: 0 6px 18px rgba(53, 33, 63, .06);
+  }
+
+  .site-header[data-menu-open="true"] .primary-nav > a[aria-current="page"] {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .site-header[data-menu-open="true"] .nav-dropdown[data-open="true"] > .nav-dropdown__trigger {
+    border-color: color-mix(in srgb, var(--aqua) 58%, var(--ink));
+    background: color-mix(in srgb, var(--aqua) 22%, white);
+    color: var(--ink);
+  }
+
+  .site-header .nav-dropdown__menu {
+    background: #f1eeea;
+    border-radius: .8rem;
+  }
+
+  .site-header .nav-dropdown__menu a {
+    border: 1px solid rgba(55, 36, 85, .1);
+    background: #fff;
+    color: var(--ink);
   }
 }

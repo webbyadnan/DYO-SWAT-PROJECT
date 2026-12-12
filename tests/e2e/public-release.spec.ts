@@ -237,6 +237,14 @@ test('mobile navigation exposes dropdown destinations and closes after navigatio
 
   await expect(page).toHaveURL(/\/opportunities$/)
   await expect(page.locator('.site-header')).toHaveAttribute('data-menu-open', 'false')
+
+  await page.evaluate(() => window.scrollTo(0, 900))
+  await menuButton.tap()
+  await expect.poll(() => page.locator('.primary-nav').evaluate((element) => getComputedStyle(element).backgroundColor)).not.toBe('rgba(0, 0, 0, 0)')
+  await exploreSummary.tap()
+  await opportunitiesLink.click()
+  await expect(page.locator('.site-header')).toHaveAttribute('data-menu-open', 'false')
+  await expect.poll(() => page.evaluate(() => Math.round(window.scrollY))).toBeLessThan(10)
 })
 
 test('mobile public header remains sticky with the glass treatment', async ({ page }, testInfo) => {
