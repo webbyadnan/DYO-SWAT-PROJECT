@@ -2,6 +2,17 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 2026-12-12 — Remove repeated admin page introduction blocks
+
+**Owner:** Codex / integration owner
+**Branch:** `main`
+**Status:** complete
+
+- Removed the repeated visible page-introduction heading/description blocks across admin queue, content, delivery, settings and staff pages on desktop and mobile.
+- Preserved section identity in the breadcrumb/sidebar and retained all operational actions such as Create, Add record, Refresh, Export and Clear log.
+- Individual record/detail headings remain visible.
+- TypeScript and production build passed.
+
 ## 2026-12-12 — Mobile navigation contrast and same-page behavior
 
 **Owner:** Codex / integration owner

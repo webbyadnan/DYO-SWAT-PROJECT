@@ -930,3 +930,49 @@ body:has(.ops-shell) .ops-confirm p { color: #4d5752; font-size: .84rem; }
   .ops-skeleton::after,
   .ops-notification-progress > span { animation: none; }
 }
+
+/* The workspace breadcrumb and active sidebar item already identify each
+   section. Keep page-level actions, but remove the repeated introductory
+   heading card/copy on both desktop and mobile. Detail dialogs keep their own
+   headings because those identify the individual record being reviewed. */
+.ops-review > .ops-section-head:not(.ops-detail-head),
+.ops-section-page > .ops-section-head:not(.ops-detail-head),
+.delivery-heading,
+.editorial-header,
+.settings-workspace-heading,
+.staff-access__head {
+  min-height: 0;
+  justify-content: flex-end;
+  margin-bottom: 16px;
+  padding: 0;
+  border: 0;
+}
+
+.ops-review > .ops-section-head:not(.ops-detail-head)::after,
+.ops-section-page > .ops-section-head:not(.ops-detail-head)::after,
+.delivery-heading::after,
+.editorial-header::after { display: none; }
+
+.ops-review > .ops-section-head:not(.ops-detail-head) > div:first-child,
+.ops-section-page > .ops-section-head:not(.ops-detail-head) > div:first-child,
+.delivery-heading > div:first-child,
+.editorial-header > div:first-child,
+.settings-workspace-heading > :not(.ops-actions),
+.staff-access__head > div:first-child {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.ops-review > .ops-section-head:not(.ops-detail-head):not(:has(button, a)),
+.ops-section-page > .ops-section-head:not(.ops-detail-head):not(:has(button, a)),
+.delivery-heading:not(:has(button, a)),
+.editorial-header:not(:has(button, a)),
+.settings-workspace-heading:not(:has(button, a)),
+.staff-access__head:not(:has(button, a)) { display: none; }

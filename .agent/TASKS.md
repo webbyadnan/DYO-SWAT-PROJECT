@@ -6,6 +6,7 @@ Update the status and owner before beginning work. Valid statuses: `available`, 
 
 | Task | Status | Owner | Branch |
 | --- | --- | --- | --- |
+| Remove redundant admin page-introduction cards while preserving actions | complete | Codex / Integration owner | `main` |
 | Mobile drawer opacity, link contrast and same-page close/scroll behavior | complete | Codex / Integration owner | `main` |
 | React/TypeScript/Vite/Tailwind foundation | complete | Integration owner | `main` |
 | Shared header, footer, router and homepage | complete | Integration owner | `main` |
