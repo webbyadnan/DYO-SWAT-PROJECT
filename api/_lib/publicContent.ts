@@ -193,7 +193,7 @@ function mapBatch(row: {
 }
 
 function mapEvent(row: {
-  id: string; slug: string; title: string; summary: string; description: string; starts_at: string
+  id: string; slug: string; title: string; summary: string; description: string; starts_at: string | null
   ends_at: string | null; venue: string | null; map_url: string | null; capacity: number | null
   registration_enabled: boolean; registration_deadline: string | null; attendance_count: number | null
   audience_count: number | null; cover_media_id: string | null; cover_object_position: string; published_at: string | null

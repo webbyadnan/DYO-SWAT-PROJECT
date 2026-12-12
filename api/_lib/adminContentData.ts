@@ -143,7 +143,7 @@ function eventRecord(row: Tables['events']['Row'], reportText = ''): AdminConten
     description: row.description,
     venue: row.venue ?? '',
     map: row.map_url ?? '',
-    start: row.starts_at,
+    start: row.starts_at ?? '',
     end: row.ends_at ?? '',
     capacity: row.capacity?.toString() ?? '',
     registration: row.registration_enabled ? 'Open' : 'Closed',
@@ -262,7 +262,7 @@ export function validateAdminContentSave(input: AdminContentSave): void {
     opportunities: ['description', 'category', 'organizer', 'eligibility', 'location', 'seats', 'deadline', 'applicationState'],
     programs: ['description', 'category', 'organizer'],
     batches: ['programId', 'trainer', 'venue', 'start', 'end', 'opens', 'closes', 'capacity'],
-    events: ['description', 'start', 'registration', 'report', 'coverMediaId'],
+    events: ['description', 'registration', 'report', 'coverMediaId'],
     news: ['type', 'summary', 'body'],
     projects: ['summary', 'description'],
     officers: ['position', 'term'],
@@ -502,7 +502,7 @@ export const adminContentGateway: AdminContentGateway = {
       case 'events': {
         const payload: Tables['events']['Insert'] = {
           slug: slugify(input.title), title: input.title, summary: text(values, 'description').slice(0, 500),
-          description: text(values, 'description'), starts_at: text(values, 'start'), ends_at: optional(values, 'end'),
+          description: text(values, 'description'), starts_at: optional(values, 'start'), ends_at: optional(values, 'end'),
           venue: optional(values, 'venue'), map_url: optional(values, 'map'), capacity: integer(values, 'capacity'),
           registration_enabled: text(values, 'registration') === 'Open', attendance_count: integer(values, 'attendance'),
           cover_media_id: optional(values, 'coverMediaId'),

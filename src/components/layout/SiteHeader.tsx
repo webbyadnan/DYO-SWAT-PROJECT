@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import {
   Award,
   BookOpenText,
@@ -52,8 +52,8 @@ const HOVER_CLOSE_DELAY = 160
 export default function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [openDropdown, setOpenDropdown] = useState<'youth' | 'explore' | null>(null)
-  const youthDropdownRef = useRef<HTMLDetailsElement | null>(null)
-  const exploreDropdownRef = useRef<HTMLDetailsElement | null>(null)
+  const youthDropdownRef = useRef<HTMLDivElement | null>(null)
+  const exploreDropdownRef = useRef<HTMLDivElement | null>(null)
   const youthCloseTimer = useRef<number | null>(null)
   const exploreCloseTimer = useRef<number | null>(null)
   const { pathname } = useLocation()
@@ -77,20 +77,19 @@ export default function SiteHeader() {
     clearExploreClose()
   }, [clearYouthClose, clearExploreClose])
 
-  // React does not support controlling <details open>. Hover only sets the
-  // native element state so the summary click/keyboard toggle and the panel can
-  // never desync and leave the dropdown stuck open.
+  // Keep one explicit menu state for touch, keyboard and desktop hover so the
+  // trigger and panel cannot desync or require a second tap.
   const closeAllDropdowns = useCallback(() => {
     setOpenDropdown(null)
   }, [])
 
-  const openYouthDropdown = (event: ReactPointerEvent<HTMLDetailsElement>) => {
+  const openYouthDropdown = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (event.pointerType !== 'mouse' || !canHoverOpen()) return
     clearAllCloseTimers()
     setOpenDropdown('youth')
   }
 
-  const closeYouthDropdown = (event: ReactPointerEvent<HTMLDetailsElement>) => {
+  const closeYouthDropdown = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (event.pointerType !== 'mouse' || !canHoverOpen()) return
     clearYouthClose()
     youthCloseTimer.current = window.setTimeout(() => {
@@ -99,13 +98,13 @@ export default function SiteHeader() {
     }, HOVER_CLOSE_DELAY)
   }
 
-  const openExploreDropdown = (event: ReactPointerEvent<HTMLDetailsElement>) => {
+  const openExploreDropdown = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (event.pointerType !== 'mouse' || !canHoverOpen()) return
     clearAllCloseTimers()
     setOpenDropdown('explore')
   }
 
-  const closeExploreDropdown = (event: ReactPointerEvent<HTMLDetailsElement>) => {
+  const closeExploreDropdown = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (event.pointerType !== 'mouse' || !canHoverOpen()) return
     clearExploreClose()
     exploreCloseTimer.current = window.setTimeout(() => {
@@ -114,13 +113,9 @@ export default function SiteHeader() {
     }, HOVER_CLOSE_DELAY)
   }
 
-  const toggleDropdown = (
-    event: ReactMouseEvent<HTMLElement>,
-    target: 'youth' | 'explore',
-  ) => {
-    event.preventDefault()
+  const toggleDropdown = (target: 'youth' | 'explore') => {
     clearAllCloseTimers()
-    setOpenDropdown((current) => current === target ? null : target)
+    setOpenDropdown(current => current === target ? null : target)
   }
 
   useEffect(() => {
@@ -171,10 +166,10 @@ export default function SiteHeader() {
 
       <nav className="primary-nav" id="primary-navigation" aria-label="Primary navigation">
         <NavLink to="/" end><House className="ui-icon" aria-hidden="true" />Home</NavLink>
-        <details
+        <div
           ref={youthDropdownRef}
-          open={openDropdown === 'youth'}
           className="nav-dropdown"
+          data-open={String(openDropdown === 'youth')}
           data-current={String(youthPaths.some((path) => pathname.startsWith(path)))}
           onPointerEnter={openYouthDropdown}
           onPointerLeave={closeYouthDropdown}
@@ -182,22 +177,22 @@ export default function SiteHeader() {
             if (event.key === 'Escape') {
               clearYouthClose()
               setOpenDropdown(null)
-              event.currentTarget.querySelector('summary')?.focus()
+              event.currentTarget.querySelector<HTMLButtonElement>('.nav-dropdown__trigger')?.focus()
             }
           }}
         >
-          <summary onClick={(event) => toggleDropdown(event, 'youth')}>
+          <button className="nav-dropdown__trigger" type="button" aria-expanded={openDropdown === 'youth'} aria-controls="youth-navigation-menu" onClick={() => toggleDropdown('youth')}>
             Youth of Swat <ChevronDown className="ui-icon" aria-hidden="true" />
-          </summary>
-          <div className="nav-dropdown__menu">
+          </button>
+          <div className="nav-dropdown__menu" id="youth-navigation-menu">
             <NavLink to="/emerging-youth"><Sprout className="ui-icon" aria-hidden="true" />Emerging Youth</NavLink>
             <NavLink to="/talented-youth"><Award className="ui-icon" aria-hidden="true" />Talented Youth</NavLink>
           </div>
-        </details>
-        <details
+        </div>
+        <div
           ref={exploreDropdownRef}
-          open={openDropdown === 'explore'}
           className="nav-dropdown nav-dropdown--explore"
+          data-open={String(openDropdown === 'explore')}
           data-current={String(explorePaths.some((path) => pathname.startsWith(path)))}
           onPointerEnter={openExploreDropdown}
           onPointerLeave={closeExploreDropdown}
@@ -205,14 +200,14 @@ export default function SiteHeader() {
             if (event.key === 'Escape') {
               clearExploreClose()
               setOpenDropdown(null)
-              event.currentTarget.querySelector('summary')?.focus()
+              event.currentTarget.querySelector<HTMLButtonElement>('.nav-dropdown__trigger')?.focus()
             }
           }}
         >
-          <summary onClick={(event) => toggleDropdown(event, 'explore')}>
+          <button className="nav-dropdown__trigger" type="button" aria-expanded={openDropdown === 'explore'} aria-controls="explore-navigation-menu" onClick={() => toggleDropdown('explore')}>
             Explore <ChevronDown className="ui-icon" aria-hidden="true" />
-          </summary>
-          <div className="nav-dropdown__menu nav-dropdown__menu--explore">
+          </button>
+          <div className="nav-dropdown__menu nav-dropdown__menu--explore" id="explore-navigation-menu">
             <NavLink to="/opportunities"><BriefcaseBusiness className="ui-icon" aria-hidden="true" />Opportunities &amp; Training</NavLink>
             <NavLink to="/services"><HandHeart className="ui-icon" aria-hidden="true" />Youth Services</NavLink>
             <NavLink to="/jawan-markaz"><Building2 className="ui-icon" aria-hidden="true" />Jawan Markaz</NavLink>
@@ -225,7 +220,7 @@ export default function SiteHeader() {
             <NavLink to="/archive"><BookOpenText className="ui-icon" aria-hidden="true" />Reports &amp; Archive</NavLink>
             <NavLink to="/contact"><MessageSquareText className="ui-icon" aria-hidden="true" />Contact DYO</NavLink>
           </div>
-        </details>
+        </div>
         {navItems.slice(1).map(({ to, label, icon: Icon }) => (
           <NavLink key={to} to={to} className={({ isActive }) => (isActive ? 'active' : undefined)}>
             <Icon className="ui-icon" aria-hidden="true" />{label}

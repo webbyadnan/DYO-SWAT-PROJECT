@@ -105,7 +105,7 @@ type EventRow = {
   title: string
   summary: string
   description: string
-  starts_at: string
+  starts_at: string | null
   ends_at: string | null
   venue: string | null
   map_url: string | null
@@ -628,7 +628,7 @@ export type Database = {
       }
       events: {
         Row: EventRow
-        Insert: Partial<EventRow> & Pick<EventRow, 'slug' | 'title' | 'starts_at'>
+        Insert: Partial<EventRow> & Pick<EventRow, 'slug' | 'title'>
         Update: Partial<EventRow>
         Relationships: []
       }

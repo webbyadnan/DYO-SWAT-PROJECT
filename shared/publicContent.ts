@@ -161,7 +161,7 @@ export interface PublicEvent {
   title: string
   summary: string
   description: string
-  startsAt: string
+  startsAt: string | null
   endsAt: string | null
   venue: string | null
   mapUrl: string | null

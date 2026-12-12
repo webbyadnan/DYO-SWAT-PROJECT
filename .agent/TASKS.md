@@ -263,8 +263,10 @@ The first real administrator invitation and matching active `admin_profiles` rec
 - Keeps venue, end time, capacity, partners, attendance and gallery optional.
 - Persists post-event reports in `event_reports` and restores them when an administrator reopens an event.
 - Makes both image-focus controls visibly responsive with a live focal marker and larger crop preview.
-- Replaces the narrow all-media grid with 12 large recent image cards per page, search and Previous/Next pagination.
+- Replaces the narrow all-media grid with 6 large full-image cards per page, search and Previous/Next pagination.
 - Anchors the open phone menu to the current viewport below the sticky header instead of the document top.
+- Uses the native disclosure toggle as the source of truth so Youth of Swat and Explore open on the first phone tap.
+- Makes event start and end dates optional through the editor, API contract, public content types and database migration.
 - Adds API validation coverage and a mobile scrolled-menu regression check.
 
 - Approved static page content and structure are represented in React.

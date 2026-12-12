@@ -5,10 +5,10 @@
 .primary-nav > a[aria-current="page"]:hover,
 .primary-nav > a[aria-current="page"]:focus-visible,
 .primary-nav > a[aria-current="page"]:active,
-.nav-dropdown[data-current="true"] > summary:hover,
-.nav-dropdown[data-current="true"] > summary:focus-visible,
-.nav-dropdown[data-current="true"] > summary:active,
-.nav-dropdown[data-current="true"][open] > summary,
+.nav-dropdown[data-current="true"] > .nav-dropdown__trigger:hover,
+.nav-dropdown[data-current="true"] > .nav-dropdown__trigger:focus-visible,
+.nav-dropdown[data-current="true"] > .nav-dropdown__trigger:active,
+.nav-dropdown[data-current="true"][data-open="true"] > .nav-dropdown__trigger,
 .nav-dropdown__menu a[aria-current="page"]:hover,
 .nav-dropdown__menu a[aria-current="page"]:focus-visible,
 .nav-dropdown__menu a[aria-current="page"]:active {
@@ -19,15 +19,54 @@
    summary keeps pointer or keyboard focus must not stay visually open through
    the prototype's :focus-within rules, which previously left the panel and the
    chevron stuck until the pointer re-entered the dropdown. */
-.site-header .nav-dropdown:not([open]):focus-within > summary .ui-icon {
+.site-header .nav-dropdown[data-open="false"]:focus-within > .nav-dropdown__trigger .ui-icon {
   transform: none;
 }
 
-.site-header .nav-dropdown:not([open]):focus-within > .nav-dropdown__menu {
+.site-header .nav-dropdown[data-open="false"]:focus-within > .nav-dropdown__menu {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
 }
+
+.site-header .nav-dropdown__trigger {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: .42rem;
+  border: 0;
+  background: transparent;
+  padding: .62rem .68rem;
+  color: inherit;
+  font: inherit;
+  font-weight: inherit;
+  cursor: pointer;
+  transition: color 200ms ease, transform 350ms var(--ease-silk);
+}
+
+.site-header .nav-dropdown__trigger::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--blue);
+  opacity: 0;
+  transform: scale(.8);
+  transition: transform 350ms var(--ease-silk), opacity 200ms ease;
+}
+
+.site-header .nav-dropdown__trigger .ui-icon { transition: transform 300ms var(--ease-silk); }
+.site-header .nav-dropdown:hover > .nav-dropdown__trigger,
+.site-header .nav-dropdown__trigger:hover,
+.site-header .nav-dropdown[data-open="true"] > .nav-dropdown__trigger { color: var(--paper); transform: translateY(-2px); }
+.site-header .nav-dropdown:hover > .nav-dropdown__trigger::before,
+.site-header .nav-dropdown__trigger:hover::before,
+.site-header .nav-dropdown[data-open="true"] > .nav-dropdown__trigger::before { opacity: 1; transform: scale(1); }
+.site-header .nav-dropdown:hover > .nav-dropdown__trigger .ui-icon,
+.site-header .nav-dropdown:focus-within > .nav-dropdown__trigger .ui-icon,
+.site-header .nav-dropdown[data-open="true"] > .nav-dropdown__trigger .ui-icon { transform: rotate(180deg); }
+.site-header .nav-dropdown[data-open="true"] > .nav-dropdown__menu { opacity: 1; visibility: visible; pointer-events: auto; transform: translate3d(-50%, 0, 0); transition-delay: 0s; }
 
 /* The added Contact link makes the compact desktop nav wider than its
    single-row column can hold near the 761px breakpoint. Below 901px the
@@ -55,7 +94,7 @@
 
   .nav-dropdown--explore:hover .nav-dropdown__menu--explore,
   .nav-dropdown--explore:focus-within .nav-dropdown__menu--explore,
-  .nav-dropdown--explore[open] .nav-dropdown__menu--explore {
+  .nav-dropdown--explore[data-open="true"] .nav-dropdown__menu--explore {
     transform: translate3d(0, 0, 0);
   }
 
@@ -69,19 +108,51 @@
    summary look permanently active, so the collapsed hover style is reset here.
    The expanded [open] state keeps its indicator and submenu. */
 @media (max-width: 760px) {
-  .primary-nav .nav-dropdown:not([open]) > summary:hover {
+  .primary-nav .nav-dropdown[data-open="false"] > .nav-dropdown__trigger:hover {
     background-size: 0 100%;
     box-shadow: none;
     transform: translate3d(0, 0, 0) !important;
   }
 
-  .primary-nav .nav-dropdown:not([open]) > summary:hover::before {
+  .primary-nav .nav-dropdown[data-open="false"] > .nav-dropdown__trigger:hover::before {
     transform: scaleY(0);
   }
 
   .nav-dropdown__menu--explore {
     grid-template-columns: 1fr;
   }
+
+  .site-header .nav-dropdown__trigger {
+    display: flex;
+    width: 100%;
+    min-height: 54px;
+    align-items: center;
+    justify-content: flex-start;
+    padding: .95rem 3.2rem .95rem 1rem;
+    border-bottom: 1px solid var(--rule);
+    background-color: var(--blue);
+    background-size: 0 100%;
+    opacity: 0;
+    overflow: hidden;
+    touch-action: manipulation;
+    transform: translate3d(-12px, 0, 0);
+    transition: opacity 220ms ease, transform 360ms var(--ease-silk), color 180ms ease, background-size 420ms var(--ease-silk), box-shadow 300ms var(--ease-silk);
+  }
+
+  .site-header .nav-dropdown__trigger::before {
+    inset: 0 auto 0 0;
+    width: 5px;
+    background: var(--orange);
+    opacity: 1;
+    transform: scaleY(0);
+    transform-origin: bottom;
+  }
+
+  .site-header[data-menu-open="true"] .nav-dropdown__trigger { opacity: 1; transform: none; color: var(--paper); }
+  .site-header .nav-dropdown[data-open="true"] > .nav-dropdown__trigger { background-size: 100% 100%; box-shadow: 6px 6px 0 var(--ink); transform: translate3d(6px, 0, 0) !important; }
+  .site-header .nav-dropdown[data-open="true"] > .nav-dropdown__trigger::before { transform: scaleY(1); }
+  .site-header .nav-dropdown[data-open="false"] > .nav-dropdown__menu { display: none; }
+  .site-header .nav-dropdown[data-open="true"] > .nav-dropdown__menu { display: grid; transform: none; }
 }
 
 /* The replacement logo is a transparent PNG. The shared brand rule forces a
@@ -121,8 +192,8 @@
   }
 
   .site-header .primary-nav {
-    position: fixed;
-    top: 68px;
+    position: absolute;
+    top: 100%;
     left: 0;
     right: 0;
     max-height: calc(100dvh - 68px);

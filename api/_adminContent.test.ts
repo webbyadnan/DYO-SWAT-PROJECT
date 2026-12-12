@@ -159,7 +159,7 @@ test('content rules reject invalid dates, incomplete publishable media and archi
   assert.doesNotThrow(() => validateAdminContentSave({
     kind: 'events', title: 'Complete event', publication: 'draft', order: 0,
     values: {
-      description: 'Event details', start: '2026-12-02T12:00:00Z',
+      description: 'Event details',
       registration: 'Open', report: 'Event completion report', coverMediaId: 'media-id',
     },
   }))

@@ -31,7 +31,7 @@ interface AdminMediaPickerProps {
   required?: boolean
 }
 
-const MEDIA_PAGE_SIZE = 12
+const MEDIA_PAGE_SIZE = 6
 
 function parsePosition(value = '50% 50%'): [number, number] {
   const values = value.match(/\d+/g)?.map(Number) ?? []

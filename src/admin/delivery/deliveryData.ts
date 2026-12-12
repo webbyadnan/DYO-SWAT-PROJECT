@@ -82,7 +82,7 @@ export const deliveryConfig: {
   events: { label: 'Events', singular: 'event', fields: [
     { name: 'venue', label: 'Venue' },
     { name: 'map', label: 'Venue map URL', type: 'url' },
-    { name: 'start', label: 'Event starts', type: 'datetime-local', required: true },
+    { name: 'start', label: 'Event starts', type: 'datetime-local' },
     { name: 'end', label: 'Event ends', type: 'datetime-local' },
     { name: 'capacity', label: 'Capacity', type: 'number' },
     { name: 'registration', label: 'Registration status', options: ['Planned', 'Open', 'Closed'], required: true },

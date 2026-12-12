@@ -2086,9 +2086,11 @@ Task A2-1 is implemented on `branch1` in PR #6. It adds typed demo queues and de
 - Added visible required markers and matching frontend/server validation to the event editor.
 - Kept the database-required event start time mandatory; made venue, end time and capacity optional as requested.
 - Connected the post-event report control to `event_reports` for durable save and edit behavior.
-- Enlarged the media browser to 12 full image cards per page with search and Previous/Next pagination.
+- Enlarged the media browser to 6 full-image cards per page with search and Previous/Next pagination so each asset can be inspected before selection.
 - Added a live focal-point indicator so horizontal and vertical crop adjustments are both immediately visible.
 - Fixed the phone menu to open below the sticky header at the visitor's current scroll position.
+- Made the native disclosure toggle drive both phone dropdowns so the first tap reliably opens Youth of Swat or Explore on real touch browsers.
+- Made event start/end dates optional end to end and added `202612120001_event_optional_dates.sql` for the live schema.
 
 ### Verification
 

@@ -255,12 +255,12 @@ export default function HomePage() {
         </div>
         <div className="home-event-grid">
           {(eventItems ?? homeEvents).map((event) => {
-            const state = 'state' in event ? event.state : new Date(event.startsAt).getTime() >= Date.now() ? 'Upcoming' : 'Completed'
+            const state = 'state' in event ? event.state : event.startsAt && new Date(event.startsAt).getTime() >= Date.now() ? 'Upcoming' : 'Completed'
             const target = 'slug' in event && event.slug ? `/events/${event.slug}` : state.toLowerCase() === 'upcoming' ? '/events#upcoming-events' : '/events#recent-activity'
             return (
               <article className="home-event-card" key={event.title}>
                 <Link className="home-event-card__media" to={target}><img src={'cover' in event && event.cover?.url ? event.cover.url : `/assets/images/gallery/${'image' in event ? event.image : 'dyo-activity-04.jpg'}`} alt={'cover' in event ? event.cover?.altText || event.title : 'DYO Swat youth activity'} /><span className="event-state">{state}</span></Link>
-                <div className="home-event-card__body"><p className="home-event-card__date">{'date' in event ? event.date : new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date(event.startsAt))}</p><h3>{event.title}</h3><p>{'text' in event ? event.text : event.summary}</p><ButtonLink to={target}>Show more</ButtonLink></div>
+                <div className="home-event-card__body"><p className="home-event-card__date">{'date' in event ? event.date : event.startsAt ? new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date(event.startsAt)) : 'Date to be announced'}</p><h3>{event.title}</h3><p>{'text' in event ? event.text : event.summary}</p><ButtonLink to={target}>Show more</ButtonLink></div>
               </article>
             )
           })}

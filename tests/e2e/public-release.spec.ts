@@ -218,18 +218,18 @@ test('mobile navigation exposes dropdown destinations and closes after navigatio
 
   const menuButton = page.locator('.menu-button')
   await expect(menuButton).toHaveAccessibleName('Menu')
-  await menuButton.click()
+  await menuButton.tap()
   await expect(menuButton).toHaveAttribute('aria-expanded', 'true')
   await expect(menuButton).toHaveAccessibleName('Close')
 
-  const youthSummary = page.locator('summary').filter({ hasText: /^Youth of Swat/ })
-  await youthSummary.click()
+  const youthSummary = page.getByRole('button', { name: /^Youth of Swat/ })
+  await youthSummary.tap()
   const emergingYouthLink = page.getByRole('navigation', { name: 'Primary navigation' })
     .getByRole('link', { name: 'Emerging Youth', exact: true })
   await expect(emergingYouthLink).toBeVisible()
 
-  const exploreSummary = page.locator('summary').filter({ hasText: /^Explore/ })
-  await exploreSummary.click()
+  const exploreSummary = page.getByRole('button', { name: /^Explore/ })
+  await exploreSummary.tap()
   await expect(emergingYouthLink).toBeHidden()
   const opportunitiesLink = page.getByRole('link', { name: 'Opportunities & Training' })
   await expect(opportunitiesLink).toBeVisible()
@@ -265,7 +265,7 @@ test('desktop dropdown supports Escape and restores focus', async ({ page }, tes
   test.skip(testInfo.project.name !== 'chromium-desktop', 'Desktop keyboard behavior is covered by the desktop project.')
   await page.goto('/')
 
-  const youthSummary = page.locator('summary').filter({ hasText: /^Youth of Swat/ })
+  const youthSummary = page.getByRole('button', { name: /^Youth of Swat/ })
   await youthSummary.focus()
   await page.keyboard.press('Enter')
   const emergingYouthLink = page.getByRole('navigation', { name: 'Primary navigation' })
