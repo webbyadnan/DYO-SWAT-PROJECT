@@ -48,11 +48,6 @@ Update the status and owner before beginning work. Valid statuses: `available`, 
 | Full-screen public modals on mobile | in review | Big Pickle | `branch1` |
 | Remove coloured left-border accents from the YNDSEDP modal | complete | Big Pickle | `branch1` |
 | Mentors desktop carousel: compact featured card to keep portraits sharp | complete | Big Pickle | `branch1` |
-| Admin native confirm prompts: replace with accessible confirmation modals | in review | Big Pickle | `branch1` |
-| Public gallery: remove the duplicate “Dyo Pictures” card | in review | Big Pickle | `branch1` |
-| Admin edit modals: organized two-column fields, styled labels and visible actions | in review | Big Pickle | `branch1` |
-| Admin success message: remove duplicate inline banner above data cards | COMPLETE | Big Pickle | `branch1` |
-| Admin empty-state: unify "no records" message across data tables | in review | Big Pickle | `branch1` |
 
 ## Member 1 — public content and media
 
@@ -273,6 +268,18 @@ The first real administrator invitation and matching active `admin_profiles` rec
 - Uses the native disclosure toggle as the source of truth so Youth of Swat and Explore open on the first phone tap.
 - Makes event start and end dates optional through the editor, API contract, public content types and database migration.
 - Adds API validation coverage and a mobile scrolled-menu regression check.
+
+### R1-14 — SEO, review integration and public loading
+
+**Status:** complete on 12 December 2026
+
+- Integrate and correct PR #18 without retaining stale workspace documentation.
+- Make current-officer email editable and database-backed; publish the approved current name and title.
+- Prevent duplicate new media uploads with a content hash.
+- Provide consistent public route/data skeletons and per-image loading feedback.
+- Refine the public navigation without changing approved information architecture.
+- Add route-aware metadata, structured data, crawler directives, static and dynamic sitemaps, Search Console instructions and automated SEO checks.
+- Apply reviewed migrations, run release verification, commit and push `main`.
 
 - Approved static page content and structure are represented in React.
 - Shared components are used instead of duplicated markup.

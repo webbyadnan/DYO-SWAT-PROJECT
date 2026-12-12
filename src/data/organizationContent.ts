@@ -15,10 +15,10 @@ export interface Officer {
 }
 
 export const CURRENT_OFFICER: Officer = {
-  name: "Haider Ali",
+  name: "Mr. Haider Ali",
   summary:
     "The official KP Youth Affairs directory lists Haider as District Youth Officer for Swat. The office leads youth skills, participation, guidance, entrepreneurship support and district activities.",
-  office: "District Youth Officer, Swat",
+  office: "District Youth Officer Swat",
   email: "youthofficeswat@gmail.com",
   focus: "Youth empowerment, skills and participation",
   sourceLabel: "View official KP directory source",

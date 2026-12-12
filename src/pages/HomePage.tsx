@@ -192,11 +192,8 @@ export default function HomePage() {
   const galleryItems = galleryRequest.data?.items.flatMap((album) => album.items).slice(0, 4) ?? []
   const criticalImageUrls = useMemo(() => [
     homepage.featuredImage?.url || '/assets/images/programs/digital-skills-in-practice.jpg',
-    ...(homepage.leaders.length
-      ? homepage.leaders.map((leader, index) => leader.portrait?.url || fallbackLeaderImages[index] || fallbackLeaderImages[0])
-      : fallbackLeaderImages),
-    ...registrationItems.map((item) => item.image),
-  ], [homepage.featuredImage?.url, homepage.leaders, registrationItems])
+    homepage.leaders[0]?.portrait?.url || fallbackLeaderImages[0],
+  ], [homepage.featuredImage?.url, homepage.leaders])
   const criticalImagesReady = useImagesReady(criticalImageUrls)
 
   if (initialContentLoading || !criticalImagesReady) return <HomePageLoading />

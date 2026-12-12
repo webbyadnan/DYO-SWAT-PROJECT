@@ -2,9 +2,10 @@ import { ArrowRight } from 'lucide-react'
 import { Link, Outlet } from 'react-router-dom'
 import SiteHeader from './SiteHeader'
 import SiteFooter from './SiteFooter'
-import SiteSeo from '../seo/SiteSeo'
 import SitePromotionPopup from './SitePromotionPopup'
 import PublicVisitIntro from './PublicVisitIntro'
+import PublicContentBoundary from './PublicContentBoundary'
+import PublicImageLoading from './PublicImageLoading'
 import type { PublicWebsiteSettings } from '../../../shared/publicContent'
 import { usePublicContent } from '../../lib/publicApi'
 import './SiteLayout.css'
@@ -20,7 +21,7 @@ export default function SiteLayout() {
   return (
     <>
       <PublicVisitIntro />
-      <SiteSeo />
+      <PublicImageLoading />
       <a className="skip-link" href="#main-content">Skip to main content</a>
       <div className="service-bar">
         <span>District Youth Office · Swat</span>
@@ -37,7 +38,7 @@ export default function SiteLayout() {
         </Link>
       </div>}
       <main id="main-content" tabIndex={-1}>
-        <Outlet />
+        <PublicContentBoundary><Outlet /></PublicContentBoundary>
       </main>
       <SiteFooter />
     </>

@@ -189,6 +189,7 @@ export interface PublicOfficer {
   id: string
   name: string
   title: string
+  email: string | null
   biography: string
   termStartedOn: string | null
   termEndedOn: string | null

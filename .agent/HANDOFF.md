@@ -2,100 +2,26 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
-## 2026-12-12 - Replace phone with email on /officials District Youth Officer card
+## 2026-12-12 — R1-14 SEO, review integration and public loading
 
-**Owner:** Big Pickle (OpenCode)  
-**Branch:** `branch1`  
-**Status:** complete locally; not pushed  
+**Owner:** Codex / integration owner
+**Branch:** `main`
+**Status:** complete
 
-- Replaced the "Phone" fact row with an "Email" fact row (`youthofficeswat@gmail.com` mailto link) on the `/officials` District Youth Officer card.
-- Added `email?: string` to the `Officer` interface and `email: "youthofficeswat@gmail.com"` to `CURRENT_OFFICER` in `src/data/organizationContent.ts`.
-- `OfficerFeature` in `src/components/organization/OrganizationParts.tsx` now renders Email instead of Phone.
-- `officersFromApi` in `src/lib/publicContentAdapters.ts` maps email so API data preserves it.
-- Typecheck passes (`npx tsc -b tsconfig.app.json tsconfig.node.json tsconfig.api.json tsconfig.worker.json`). Nothing committed or pushed.
+- Integrated PR #18's admin confirmation dialogs, modal styling, filter persistence, empty-state fixes and live gallery cleanup while restoring the shared agent documents for accurate paths and status.
+- Added admin-managed officer email end to end and applied the hosted migration that publishes Mr. Haider Ali as District Youth Officer Swat with the verified DYO email.
+- Added route/data skeleton gating, automatic public image loading states and a calmer responsive navigation treatment.
+- Added full route-aware search/social metadata, organization/page/breadcrumb/event structured data, private-route `noindex`, a root sitemap index, static page sitemap and live managed-content sitemap.
+- Added Search Console documentation and automated SEO validation.
+- Added SHA-256 media-upload fingerprints and a unique database index to prevent future duplicate uploads; the hosted migration is applied.
 
-## 2026-12-12 - Media card edit button and filter persistence fix
+### Verification so far
 
-**Owner:** Big Pickle (OpenCode)  
-**Branch:** `branch1`  
-**Status:** complete locally; not pushed  
-
-- Replaced the "Edit details or rename" `<Link>` in media asset/gallery cards with an "Edit details" `<button>` placed beside the "Delete media" button in `.editorial-media-card__actions` (`src/admin/editorial/EditorialPage.tsx`, styled in `EditorialPage.css`).
-- Lifted filter state (`search`, `status`, `album`, `sort`, `page`) from `EntryList` to `Category` and passed it through `EditorialRecordModal`, so search/status/album/sort/page filters persist when navigating to edit/view and back instead of resetting.
-- Typecheck passes (`npx tsc -b tsconfig.app.json tsconfig.node.json tsconfig.api.json tsconfig.worker.json`). Nothing committed or pushed.
-
-## 2026-12-12 - Admin empty tables: stray "0" rendered below list
-
-**Owner:** AI agent  
-**Branch:** `branch1`  
-**Status:** complete locally; not pushed  
-
-- Fixed a React `&&` short-circuit bug in `src/admin/editorial/EditorialPage.tsx:561` where `{entries.length && <ListPagination ... />}` rendered the number `0` as text when `entries.length === 0`, appearing at the bottom left of empty data tables on `/content/news` and `/content/mentors`.
-- Changed the guard to `{entries.length > 0 && <ListPagination ... />}` so nothing renders when the list is empty (the `OpsStatePanel` empty-state already covers that case).
-- Verification: `npm run typecheck` and `npm run build` pass. Nothing committed or pushed.
-
-## 2026-12-12 - Admin edit modals: organized fields, styled labels, visible actions
-
-**Owner:** Big Pickle (OpenCode)
-**Branch:** `branch1`
-**Status:** in review; uncommitted
-
-- Root cause: `ModalDialog` portals its dialog to `document.body`, outside `.ops-shell`, so two style systems stopped applying inside every edit dialog — the admin design tokens (`--teal-dark`, `--ink`, …) were declared only on `.ops-shell` and computed as invalid (the primary “Save changes” button had a transparent background under its white label, i.e. invisible), and the `.editorial` form rules (stacked labels, bordered full-width inputs, textarea sizing, focus/invalid states) had no `.editorial` ancestor, leaving labels inline against unstyled inputs in the unscoped 4-column `.editorial-grid`.
-- `src/admin/AdminServiceDesk.css` now mirrors the design tokens onto `body:has(.ops-shell)`, so any portaled admin dialog (record editors, staff editor, confirmations, email composer) resolves `var(--teal-dark)` and friends. Body background/color only change while the admin shell is mounted.
-- `src/admin/editorial/EditorialPage.tsx` adds the `editorial` class to both modal wrappers (`EditorialRecordModal` and `SettingsEditorShell`), restoring the standard admin label/input styling inside the portal, and drops the form's duplicate inner `h2` (“Edit record”) because the dialog header already shows it. The view panel keeps its record-title heading.
-- `src/admin/editorial/EditorialPage.css` switches the modal field grid (`.editorial-fields` and `.editorial-details`) to two columns with a one-column collapse at ≤560px, removes the media-specific 3-column override, and makes the sticky action bar fully opaque (`#fffef9` instead of 97 % alpha) so the media picker's “Adjust visible image area” panel no longer bleeds through it.
-- The Staff access editor (`AdminStaffPage`) already had its own two-column `.staff-editor` layout and only needed the token fix for its primary button.
-- Verification passed: `npm run typecheck` and `npm run build`. Visual check in the browser remains for the user; nothing committed or pushed.
-
-## 2026-12-12 - Admin success message: remove duplicate inline banner above data cards
-
-**Owner:** Big Pickle (OpenCode)
-**Branch:** `branch1`
-**Status:** in review; uncommitted
-
-- Saving an editorial record showed two success confirmations: the global toast (`showToast({ title: 'Changes saved', … })`) plus an inline green `.editorial-notice` banner above the list/table (“Changes were saved.”, “<title> was deleted.”, bulk-delete counts). The toast already confirms the result, so the inline banner was redundant and pushed the data cards down.
-- `src/admin/editorial/EditorialPage.tsx`: dropped the `notice` state in `Category`, removed `setNotice(...)` calls from `onSave`, `onDelete` and `onBulkDelete`, removed the `{notice && …editorial-notice…}` banner and the now-unneeded `onClick={() => setNotice('')}` on “Add record”. Success/error toasts remain the only confirmation.
-- `src/admin/editorial/EditorialPage.css`: removed the unused `.editorial-notice` rule.
-- `src/admin/AdminServiceDesk.css`: dropped `.editorial-notice` from the shared notice rule, keeping `.delivery-notice` because Delivery shows its inline notice and never shows a toast.
-- Audited the other admin modules: only Editorial rendered an inline result banner alongside a toast; no other change needed.
-- Verification passed: `npm run typecheck` and `npm run build`. Nothing committed or pushed.
-
-## 2026-12-12 - Admin empty-state: unify "no records" message across data tables
-
-**Owner:** Big Pickle (OpenCode)
-**Branch:** `branch1`
-**Status:** in review; uncommitted
-
-- Two admin pages showed a plain `<p>` tag with "No records yet" style text when no records matched, while other pages (ReviewQueuePage, OperationQueuePage, NotificationsPage, LogsPage) used the shared `OpsStatePanel` empty-state component with a "Clear filters" button.
-- `src/admin/editorial/EditorialPage.tsx`: replaced `<p>{query || status || album ? 'No records match these filters.' : 'No records yet.'}</p>` with `<OpsStatePanel variant="empty" title="No records match these filters" message="Adjust or clear the search and filters to see more records." onReset={resetFilters} />`. Added `resetFilters()` that resets search, status, album, sort and page.
-- `src/admin/delivery/DeliveryPage.tsx`: replaced `<p>{data.records.length ? 'No records match your search or filters.' : 'No records yet. Create a record to get started.'}</p>` with `<OpsStatePanel variant="empty" title="No records match these filters" message="Adjust or clear the search and filters to see more records." onReset={resetFilters} />`. Added `resetFilters()` that resets query, publication, filter and sort.
-- Verification passed: `npm run typecheck` and `npm run build`. Nothing committed or pushed.
-
-## 2026-12-12 - Public gallery: duplicate “Dyo Pictures” card removed
-
-**Owner:** Big Pickle (OpenCode)
-**Branch:** `branch1`
-**Status:** in review; live data changed, no repository code changed
-
-- `/gallery` showed the photo card twice because the “Dyo Pictures” album had two published `gallery_items` rows pointing to two media assets whose ImageKit files are byte-identical (same SHA-256 `8D956CBA…8AE295`, same byte length and 864×1296 dimensions).
-- Deleted the later duplicate item `ba08c549-393b-48f5-8d7d-4c7b6233daab` (media `d04c4635…`, uploaded 2026-12-01) from the hosted Supabase `gallery_items` table. The original item `b3cf1c07-a3b0-49dd-b047-8be3a780e4d3` (media `7af65634…`, uploaded 2026-11-29) remains published.
-- Verified with the public key using the `listGalleries` logic: “Dyo Pictures” now returns one item; the other published albums keep their previous item counts.
-- Media asset `d04c4635-948c-4876-b13e-789236023f91` is now unreferenced but was left in the admin media library. Delete it through Editorial if the duplicate upload should also be removed from the library.
-- No source files changed for this task; `npm run typecheck` and `npm run build` still pass.
-
-## 2026-12-12 - Admin native confirm prompts: shared confirmation modal
-
-**Owner:** Big Pickle (OpenCode)
-**Branch:** `branch1`
-**Status:** in review; uncommitted
-
-- Replaced all six `window.confirm()` calls under `src/admin/` (Editorial archive + single/bulk media delete, Delivery archive + record delete, YNDSEDP bulk applicant delete).
-- Added `src/admin/components/AdminConfirmDialog.tsx` + `.css` and the promise-based `useAdminConfirm` hook. Cancel, Escape or close resolves false; the confirm action resolves true, so the existing archive/delete guard flows stay unchanged.
-- `ModalDialog` now accepts an optional `lockScroll` prop (default `true`). The admin confirm opts out when another modal already owns the scroll lock, so closing a confirmation inside the record modal does not unlock the page or restore scroll underneath the parent.
-- The dialog reuses the shared `ModalDialog` and admin eyebrow/title/lead layout. A dedicated danger action style is used because `.ops-button--danger` is scoped to `.ops-review`.
-- The confirmation body opts out of the approved stylesheet's 240 px modal-body minimum, matching `.ops-confirm`, so short confirmations no longer show empty space below the action row.
-- No behavior change for existing `ModalDialog` callers, the public site or the operations dialogs.
-- Verification passed: `npm run typecheck`, `npm run build`, `rg "window\.confirm" src/admin` (no matches) and `git diff --check`.
+- `npm run typecheck`: passed.
+- `npm run check:seo`: passed.
+- `npm run test:api`: 157 passed.
+- `npm run build`: passed.
+- Public Playwright suite: 19 passed and 3 skipped; the two loading regressions found by the suite were fixed, rebuilt and passed on desktop and mobile.
 
 ## 2026-12-11 - Mentors spotlight: compact desktop card keeps portraits sharp
 

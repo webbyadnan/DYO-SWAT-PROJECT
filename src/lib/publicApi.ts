@@ -14,6 +14,20 @@ const pendingPublicRequests = new Map<string, Promise<unknown>>()
 const publicContentTtlMs = 5 * 60 * 1000
 const publicContentChannelName = 'dyo-public-content'
 const publicContentUpdatedEvent = 'dyo:public-content-updated'
+const publicLoadingListeners = new Set<() => void>()
+
+function notifyPublicLoadingListeners(): void {
+  publicLoadingListeners.forEach((listener) => listener())
+}
+
+export function subscribePublicContentLoading(listener: () => void): () => void {
+  publicLoadingListeners.add(listener)
+  return () => publicLoadingListeners.delete(listener)
+}
+
+export function getPublicContentLoadingSnapshot(): boolean {
+  return pendingPublicRequests.size > 0
+}
 
 export function clearPublicContentCache(notifyOtherTabs = false): void {
   publicContentCache.clear()
@@ -77,8 +91,12 @@ export function usePublicContent<T>(path: string, fallback: T): PublicContentSta
         const data = (body as ApiEnvelope<T>).data
         publicContentCache.set(path, { data, storedAt: Date.now() })
         return data
-      })().finally(() => pendingPublicRequests.delete(path))
+      })().finally(() => {
+        pendingPublicRequests.delete(path)
+        notifyPublicLoadingListeners()
+      })
       pendingPublicRequests.set(path, pending)
+      notifyPublicLoadingListeners()
       return pending
     }
 
