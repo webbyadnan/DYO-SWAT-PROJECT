@@ -9,6 +9,7 @@ import type {
 } from '../../../shared/publicContent'
 import { usePublicContent } from '../../lib/publicApi'
 import { routeDefinitions } from '../../routes/routeDefinitions'
+import { isAdminPath } from '../../admin/adminPaths'
 
 const canonicalOrigin = 'https://youthaffairsswat.com'
 const defaultSocialImage = 'https://ik.imagekit.io/DYOSWAT/email/dyo-swat-logo.png'
@@ -167,6 +168,15 @@ export default function SiteSeo() {
   const detail = useDetailSeo(normalizedPath)
 
   useEffect(() => {
+    // Protected admin screens set their own tab titles and are never public SEO
+    // routes, so the public metadata effect must not label them "Page not found".
+    // Keep them out of search indexes without touching the title.
+    if (isAdminPath(normalizedPath)) {
+      setMeta('meta[name="robots"]', { name: 'robots', content: 'noindex, nofollow, noarchive' })
+      setMeta('meta[name="googlebot"]', { name: 'googlebot', content: 'noindex, nofollow, noarchive' })
+      return
+    }
+
     const website = Object.fromEntries(Object.entries(defaults).map(([key, value]) => [
       key, request.data[key as keyof PublicWebsiteSettings] || value,
     ])) as unknown as PublicWebsiteSettings

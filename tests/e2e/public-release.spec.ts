@@ -54,6 +54,21 @@ test('unknown routes render the recoverable not-found page', async ({ page }) =>
   await expect(page.getByRole('link', { name: /Back to home/i })).toBeVisible()
 })
 
+test('legacy admin links redirect to the protected workspace with an admin tab title', async ({ page }) => {
+  const pageErrors: string[] = []
+  page.on('pageerror', (error) => pageErrors.push(error.message))
+
+  for (const legacyPath of ['/admin', '/admin/login', '/admin/dashboard']) {
+    await page.goto(legacyPath)
+    await expect(page, `${legacyPath} should leave the legacy alias`).toHaveURL(/\/dyo-admin(?:\/sign-in)?\/?$/)
+    await expect(page, `${legacyPath} should not keep the public not-found title`).not.toHaveTitle(/Page not found/)
+    await expect(page, `${legacyPath} should use the admin title suffix`).toHaveTitle(/\| Admin \| District Youth Office Swat$/)
+    await expect(page.getByRole('heading', { level: 1 }), `${legacyPath} should render visible admin content`).toBeVisible()
+  }
+
+  expect(pageErrors, 'admin routing should not throw runtime errors').toEqual([])
+})
+
 test('youth registration opens in place, validates step one and restores focus on close', async ({ page }, testInfo) => {
   await page.goto('/')
   const trigger = testInfo.project.name === 'chromium-mobile'

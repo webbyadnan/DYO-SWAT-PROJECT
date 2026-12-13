@@ -1,7 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { CheckCircle2, Eye, EyeOff, LockKeyhole, ShieldAlert } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
+import { adminPageTitle } from '../admin/adminTitles'
 import { getAdminBasePath } from '../admin/adminPaths'
+import { useDocumentTitle } from '../lib/useDocumentTitle'
 import '../admin/auth/AdminAuth.css'
 
 type TokenStatus =
@@ -14,6 +16,7 @@ export default function AdminPasswordResetPage() {
   const [params] = useSearchParams()
   const token = params.get('token')?.trim() ?? ''
   const adminBasePath = getAdminBasePath()
+  useDocumentTitle(adminPageTitle('Reset administrator password'))
   const [status, setStatus] = useState<TokenStatus>(
     token ? { state: 'checking' } : { state: 'invalid', message: 'This password reset link is missing or invalid.' },
   )

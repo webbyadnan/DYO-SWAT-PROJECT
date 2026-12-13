@@ -4,6 +4,8 @@ import NotFoundPage from '../../pages/NotFoundPage'
 import type { AdminAuthNotice } from './sessionNotice'
 import type { AdminRouteDecision } from './routePolicy'
 import AdminBootShell from '../components/AdminBootShell'
+import { PAGE_NOT_FOUND_TITLE, adminPageTitle } from '../adminTitles'
+import { useDocumentTitle } from '../../lib/useDocumentTitle'
 import './AdminAuth.css'
 
 type StatusDecision = Extract<AdminRouteDecision, 'checking' | 'concealed' | 'retry' | 'unavailable'>
@@ -20,6 +22,12 @@ export default function AdminAuthStatusScreen({ decision, notice, onRetry }: Adm
   useEffect(() => {
     headingRef.current?.focus()
   }, [decision])
+
+  useDocumentTitle(
+    decision === 'concealed' || decision === 'unavailable'
+      ? PAGE_NOT_FOUND_TITLE
+      : adminPageTitle(decision === 'checking' ? 'Opening administrator workspace' : 'Workspace unavailable'),
+  )
 
   if (decision === 'concealed' || decision === 'unavailable') {
     return <NotFoundPage />

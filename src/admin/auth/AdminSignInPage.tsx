@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Eye, EyeOff, LockKeyhole, Mail, RefreshCw, ShieldCheck } from 'lucide-react'
 import { useLocation, useNavigate } from 'react-router-dom'
+import { adminPageTitle } from '../adminTitles'
 import { getAdminBasePath } from '../adminPaths'
+import { useDocumentTitle } from '../../lib/useDocumentTitle'
 import { useAdminAuth } from './AdminAuthProvider'
 import { readAdminRedirectState, resolveAdminRedirect } from './routePolicy'
 import './AdminAuth.css'
@@ -24,6 +26,8 @@ export default function AdminSignInPage() {
   const [remainingLockSeconds, setRemainingLockSeconds] = useState(0)
 
   const from = readAdminRedirectState(location.state)
+
+  useDocumentTitle(adminPageTitle(mode === 'sign-in' ? 'Administrator sign in' : 'Password recovery'))
 
   useEffect(() => {
     emailRef.current?.focus()

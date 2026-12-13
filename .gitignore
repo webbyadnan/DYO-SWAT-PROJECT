@@ -16,4 +16,5 @@ npm-debug.log*
 .tmp/
 supabase/.temp/
 .kilo
+AI AGENT CONTEXT.md
 

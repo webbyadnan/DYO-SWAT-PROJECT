@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import type { EventRecord } from "../../data/eventsData";
+import "./EventCard.css";
 
 /** Row in the "Upcoming" list. The whole event links to its detail page; the official post link lives on the detail page. */
 export default function EventCard({ event }: { event: EventRecord }) {
@@ -17,7 +18,9 @@ export default function EventCard({ event }: { event: EventRecord }) {
         <p>{event.summary}</p>
       </div>
       <span className="deadline-row__status">{event.statusLabel}</span>
-      <Link to={detailPath}>View details →</Link>
+      <Link to={detailPath} aria-label={`Read more about ${event.title}`}>
+        Read more →
+      </Link>
     </article>
   );
 }

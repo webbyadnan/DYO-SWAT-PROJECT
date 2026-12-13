@@ -48,6 +48,7 @@ export default function EventsPage() {
               category={event.category}
               title={event.title}
               text={event.summary}
+              detailTo={`/events/${event.id}`}
               link={event.officialSource}
             />
           ))}

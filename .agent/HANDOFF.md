@@ -2,6 +2,73 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 2026-12-13 - Delivery forms: inline required asterisk and normalized field layout
+
+**Owner:** Big Pickle (OpenCode)
+**Branch:** `branch1`
+**Status:** complete; uncommitted
+
+- Created shared `AdminFormField` + `AdminFieldLabel` (`src/admin/components/AdminFormField.tsx`, `.css`): label above control with an inline `aria-hidden="true"` asterisk (`Title *`), label-to-control gap of 6px, field gap via the form grid.
+- Restructured `DeliveryPage.tsx` `fieldControl()` so every field is a direct `.delivery-form` grid child (no nested wrapper `<div>`), Title/Publication/Description sit at the top before config fields, Description moved after config fields on stepped editors, and wide fields (textarea, asset/media picker) span both columns.
+- Added `label` prop to the inline `MediaPicker` so its required mark uses `AdminFieldLabel` instead of a hand-rolled `<strong>` + span.
+- Updated `DeliveryPage.css`: `.delivery-form` is an explicit 2-column grid (`repeat(2, minmax(0, 1fr))`, `gap: 18px 20px`, `align-items: start`); `.delivery label` is `display: block` (no more grid rows splitting label/asterisk/control); `.delivery-wide` removed; `.delivery-form .delivery-step-hidden` hides stepped fields safely; inputs/selects/textareas share uniform height, border radius and font size.
+- Adjacent fields now share the same y-position; long titles no longer push neighbouring fields out of alignment. Asterisks render inline with label text (`aria-hidden="true"`); inputs keep `required`/`aria-required`.
+- Verification: `npm run typecheck`, `npm run build`, `npm run test:api` (83/83) all pass. Chrome layout inspection at 1440×1000 and 700×900 confirmed labels and controls align across columns, required marks are inline and hidden from the accessibility tree, and the stepped media picker spans both columns on step 3. Form-data save verification confirmed all values (title, publication, description, category, organizer, cover position) are submitted on explicit "Save changes".
+
+## 2026-12-13 - Programs & Events editor: shared admin modal and no save on step 3
+
+**Owner:** Big Pickle (OpenCode)
+**Branch:** `branch1`
+**Status:** in review; uncommitted
+
+- Root cause of the step-3 save: the stepped editor rendered "Continue" (`type="button"`) and "Save record" (`type="submit"`) as the two branches of one ternary, so React reused the same DOM node. Clicking Continue re-rendered the node as a submit button before the browser ran the click's default action, and the form submitted. Programs and events saved on step 2 → 3; opportunities only appeared safe because validation rejected the payload.
+- Step navigation and implicit submits can no longer persist: the save button sets a `submitIntent` ref, and `submit()` returns early unless that intent is present. The Continue/Save branches also carry distinct `key`s, and pressing Enter in a field now never saves.
+- The Programs & Events create/edit/save modal now uses the shared `ModalDialog` (`src/components/ui/ModalDialog.tsx`) like the editorial admin pages, instead of the legacy `AdminRecordModal`: same eyebrow + title header, close control, wide 960px layout and sticky footer with "Save changes" / "Cancel". The editor header no longer repeats the modal title.
+- Added `delivery-record-modal` CSS to neutralize the page panel styling inside the modal and pin the action row like the editorial modal footer; the mobile sheet keeps the same stacked actions.
+- `RecordDetail` inside the modal now gets an `onClose` handler, so "Return to records" closes the dialog instead of navigating to the current URL. Batches stay a full-page editor (`modalKinds` excludes them because batch creation is linked from program detail) but share the same "Save changes" wording, header and submit-intent guard.
+- Verification: `npm run typecheck`, `npm run build` and `npm run test:api` (83/83) pass. Chrome session against the local dev server (non-GET content requests blocked) confirmed 0 write attempts on step 1 → 2, step 2 → 3, Cancel and Enter for opportunities, programs and events; an explicit "Save changes" click does fire the save request; the detail modal switches to edit correctly; batches still render the page editor. Nothing committed or pushed.
+
+## 2026-12-13 - Event card preview: word boundary, Read more and full detail text
+
+**Owner:** Big Pickle (OpenCode)
+**Branch:** `branch1`
+**Status:** in review; uncommitted; stored preview backfilled
+
+- Root cause: the admin save path stored the public list `summary` with a hard `description.slice(0, 500)` in `api/_lib/adminContentData.ts` (events, opportunities and programs). The full `description` was saved correctly, but cards read `summary`, so long events ended mid-word ("…analysis, and ac") with no ellipsis. The DB columns are `text` and the public API returned both fields intact, so no schema change was needed.
+- Added `api/_lib/textPreview.ts`: normalizes whitespace, cuts at the last word boundary within 240 characters and appends "…" only when text was removed. It now generates `summary` for events, opportunities and programs, and the admin notice preview uses it with a 280-character limit.
+- `EventCard` and the Events-page `MediaCard` now clamp the preview to three lines (`-webkit-line-clamp`/`line-clamp`) and expose a "Read more →" link (with an aria-label) to the detail page. Media-card clamping only applies when a detail link exists, so News album cards keep their full text.
+- `eventFromApi` uses the shared preview as the detail hero lead and renders the full `description` in the "About this event" section only when it differs, so the page shows the complete text once instead of repeating it.
+- Added `scripts/backfill-content-previews.mjs` (dry-run by default, `--apply` to write). It repaired 1 of 6 content records: the "Research Methodology Workshop | Department of Political Science, Government Jahanzeb College" summary now 239 characters and ends at a word boundary, with `description` unchanged at 792.
+- Verification: `npm run typecheck`, `npm run build` (including API type project) and `npm run test:api` (83/83) pass. Chrome checks on a local dev server confirm the card text ends with "…", computes a 3-line clamp, links to the detail page, and the detail page shows the 792-character description with the old mid-word cut gone. Nothing committed or pushed.
+
+## 2026-12-13 - Admin tab titles, legacy admin redirects and auth loading state
+
+**Owner:** Big Pickle (OpenCode)
+**Branch:** `branch1`
+**Status:** in review; uncommitted
+
+- Root cause of the false admin-tab title: `SiteSeo` treated every path without a public route definition as a 404, including `/dyo-admin/*`, `/admin-password-reset`, `/interviewer/*` and `/interview-desk`. It now skips public title/metadata work for admin paths so the protected screens own the tab, while still forcing `noindex, nofollow, noarchive` robots metadata there.
+- Added `src/lib/useDocumentTitle.ts` and `src/admin/adminTitles.ts` so every admin screen sets `<page> | Admin | District Youth Office Swat` on mount and route/state change: workspace sections (`Dashboard`, section labels, forced password change), sign-in/recovery, auth checking/retry/concealed states, password reset, interviewer login and interview desk.
+- `src/admin/AdminPreviewPage.tsx` now registers its effects before conditional returns, keeping hook order stable when the forced-password-change screen toggles.
+- `src/admin/components/AdminBootShell.tsx` now renders an explicit “Opening administrator workspace…” spinner inside the boot silhouette instead of an empty canvas, with a reduced-motion fallback.
+- Added `src/admin/LegacyAdminRedirect.tsx` and matching routes in `src/App.tsx`. `/admin`, `/admin/login` and `/admin/dashboard` (plus other legacy `/admin/*` bookmarks) redirect to the canonical `/dyo-admin` workspace; `login` maps to `/dyo-admin/sign-in`, `/interviewer` and `/interviewer/*` map to `/interviewer/login`, and the interview desk maps to `/interview-desk`. This is a compatibility redirect only; authorization and the canonical route remain `/dyo-admin`.
+- Deep-link hosting was already correct: `vercel.json` rewrites `/(.*)` to `/index.html`, and `index.html` preboots `/dyo-admin` paths. No server-config change was needed.
+- Added a Playwright regression for the legacy admin redirects, admin tab title, visible admin content and runtime page errors (`tests/e2e/public-release.spec.ts`).
+- Verification: `npm run typecheck` and `npm run build` pass. Targeted desktop Chromium checks pass for the new admin regression and the public unknown-route test (run with the installed Chrome channel because Playwright's bundled browser is not installed). Nothing committed or pushed.
+
+## 2026-12-13 - Mobile navigation close animation: remove opaque empty gap
+
+**Owner:** Big Pickle (OpenCode)
+**Branch:** `branch1`
+**Status:** in review; uncommitted
+
+- The mobile panel stayed at `opacity: 1` because a later `SiteHeader.css` override pinned it, while the shared stylesheet only toggled `visibility` after a 380ms delay. Items faded in 220ms, leaving a full opaque empty sheet for the rest of the delay before the page popped back in.
+- `src/components/layout/SiteHeader.css` now gives the panel the same transition as the items (`opacity 220ms ease`, `transform 360ms var(--ease-silk)`) and keeps `visibility` visible until the 360ms transition finishes via `visibility 0s linear 360ms`.
+- The open state explicitly restores `opacity: 1`, `visibility: visible`, `pointer-events: auto` and the settled transform with zero delay, so open mirrors close.
+- The panel fades/slides out instead of remaining opaque, so page content shows through during the close and no `display: none` is used mid-transition.
+- Added a `prefers-reduced-motion: reduce` rule for the mobile panel and its items so they show/hide immediately without fading or delayed visibility.
+- Verification: `npm run typecheck` and `npm run build` pass. Nothing committed or pushed.
+
 ## 2026-12-13 - Merge origin/main into branch1 (conflict resolution)
 
 **Owner:** Big Pickle (OpenCode)

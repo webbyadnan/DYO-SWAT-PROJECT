@@ -1,0 +1,39 @@
+/* Shared admin field shell: label above control, required mark inline. */
+.admin-form-field {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+}
+
+.admin-form-field--wide {
+  grid-column: 1 / -1;
+}
+
+.admin-form-field > label {
+  display: block;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.admin-form-field__label {
+  display: inline;
+}
+
+.admin-form-field__required {
+  margin-left: 2px;
+  color: #b42318;
+  font-weight: 850;
+}
+
+.admin-form-field > label > :is(input, select, textarea) {
+  display: block;
+  margin-top: 6px;
+}
+
+.admin-form-field__hint {
+  color: #73817d;
+  font-size: .72rem;
+  font-weight: 500;
+  line-height: 1.4;
+}

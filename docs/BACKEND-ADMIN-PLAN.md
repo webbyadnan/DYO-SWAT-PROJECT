@@ -26,7 +26,7 @@ There is one application role: `admin`. An active administrator can manage conte
 
 Admin accounts are invite-only. Public visitors do not need accounts for applications, registrations, volunteering or status checks.
 
-The operations route is fixed at `/dyo-admin` and must not use `/admin`. The stable path prevents deployment configuration mismatches, but it is not treated as a secret or security boundary. Production access requires a valid Supabase session, an active `admin` record checked by the server, rate limiting and audit logging. Unauthenticated or inactive access returns the same not-found experience as an unknown route.
+The operations route is fixed at `/dyo-admin` and must not be replaced by `/admin`. Legacy `/admin...` bookmarks redirect to `/dyo-admin`; that alias is not the canonical route and does not bypass authentication. The stable path prevents deployment configuration mismatches, but it is not treated as a secret or security boundary. Production access requires a valid Supabase session, an active `admin` record checked by the server, rate limiting and audit logging. Unauthenticated or inactive access returns the same not-found experience as an unknown route.
 
 The current dashboard is a local design preview only. `VITE_ENABLE_ADMIN_DESIGN_PREVIEW` is ignored by production builds; the production operations route remains disabled until authentication and authorization are implemented.
 

@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import "./MediaCard.css";
 
 interface MediaCardProps {
   // Photo card (Events page)
@@ -25,10 +26,16 @@ export default function MediaCard({ image, alt, category, visual, title, text, d
       <div className="media-card__body">
         {category && <span>{category}</span>}
         <h3>{detailTo ? <Link to={detailTo}>{title}</Link> : title}</h3>
-        <p>{text}</p>
+        <p className={detailTo ? "media-card__text media-card__text--clamped" : "media-card__text"}>
+          {text}
+        </p>
         {(detailTo || link) && (
           <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap" }}>
-            {detailTo && <Link to={detailTo}>View details →</Link>}
+            {detailTo && (
+              <Link to={detailTo} aria-label={`Read more about ${title}`}>
+                Read more →
+              </Link>
+            )}
             {link && (
               <a href={link.url} target="_blank" rel="noreferrer">
                 {link.label}
