@@ -1,0 +1,9 @@
+/* Upcoming-event rows show a deliberate three-line preview. The full
+   description lives on the event detail page, linked by "Read more". */
+.deadline-row p {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}

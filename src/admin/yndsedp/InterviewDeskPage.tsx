@@ -19,6 +19,8 @@ import {
   type ProgramBatchSummary,
   type ProgramInterviewer,
 } from '../../../shared/yndsedp'
+import { adminPageTitle } from '../adminTitles'
+import { useDocumentTitle } from '../../lib/useDocumentTitle'
 import './InterviewDesk.css'
 
 async function resolveAdminAuthHeader(): Promise<string | null> {
@@ -39,6 +41,7 @@ function initialsOf(name: string): string {
 
 export default function InterviewDeskPage() {
   const navigate = useNavigate()
+  useDocumentTitle(adminPageTitle('Interview desk'))
   const [booting, setBooting] = useState(true)
   const [welcomeName, setWelcomeName] = useState<string>('Interviewer')
   const [programs, setPrograms] = useState<Array<{ slug: string; title: string }>>([

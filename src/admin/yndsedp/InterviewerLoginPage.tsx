@@ -9,11 +9,15 @@ import {
   ShieldCheck,
 } from 'lucide-react'
 import type { ProgramInterviewer } from '../../../shared/yndsedp'
+import { adminPageTitle } from '../adminTitles'
+import { useDocumentTitle } from '../../lib/useDocumentTitle'
 import './InterviewDesk.css'
 
 export default function InterviewerLoginPage() {
   const navigate = useNavigate()
   const [step, setStep] = useState<'login' | 'change-password'>('login')
+
+  useDocumentTitle(adminPageTitle(step === 'login' ? 'Interviewer sign in' : 'Change interviewer password'))
 
   // Step 1
   const [email, setEmail] = useState('')

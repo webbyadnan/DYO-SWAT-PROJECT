@@ -5,6 +5,7 @@ import { HttpError } from './errors.js'
 import { readImageKitServerEnvironment } from './serverEnv.js'
 import { getSupabaseServerClient } from './supabaseServer.js'
 import { writeAuditEvent } from './audit.js'
+import { buildTextPreview } from './textPreview.js'
 import type {
   AdminContentKind,
   AdminContentPublication,
@@ -164,7 +165,7 @@ function newsRecord(row: Tables['news_posts']['Row']): AdminContentRecord {
 
 function noticeRecord(row: Tables['notices']['Row']): AdminContentRecord {
   return baseRecord('news', row.id, row.title, publicationFromDatabase(row.publication_status), row.updated_at, {
-    type: 'Notice', summary: row.body.slice(0, 280), body: row.body,
+    type: 'Notice', summary: buildTextPreview(row.body, 280), body: row.body,
   })
 }
 
@@ -452,7 +453,7 @@ export const adminContentGateway: AdminContentGateway = {
         const status: Tables['opportunities']['Row']['status'] = input.publication === 'archived'
           ? 'archived' : input.publication === 'draft' || state === 'Planned' ? 'draft' : state === 'Closed' ? 'closed' : 'open'
         const payload: Tables['opportunities']['Insert'] = {
-          slug: slugify(input.title), title: input.title, summary: text(values, 'description').slice(0, 500),
+          slug: slugify(input.title), title: input.title, summary: buildTextPreview(text(values, 'description')),
           description: text(values, 'description'), category: text(values, 'category'), organizer: text(values, 'organizer'),
           eligibility: text(values, 'eligibility'), gender_requirement: text(values, 'gender') === 'Women' ? 'female' : text(values, 'gender') === 'Men' ? 'male' : 'any',
           minimum_age: integer(values, 'minAge'), maximum_age: integer(values, 'maxAge'), location: optional(values, 'location'),
@@ -471,7 +472,7 @@ export const adminContentGateway: AdminContentGateway = {
       }
       case 'programs': {
         const payload: Tables['programs']['Insert'] = {
-          slug: slugify(input.title), title: input.title, summary: text(values, 'description').slice(0, 500),
+          slug: slugify(input.title), title: input.title, summary: buildTextPreview(text(values, 'description')),
           description: text(values, 'description'), category: text(values, 'category'),
           cover_media_id: optional(values, 'coverMediaId'),
           cover_object_position: text(values, 'coverPosition') || '50% 50%',
@@ -503,7 +504,7 @@ export const adminContentGateway: AdminContentGateway = {
       }
       case 'events': {
         const payload: Tables['events']['Insert'] = {
-          slug: slugify(input.title), title: input.title, summary: text(values, 'description').slice(0, 500),
+          slug: slugify(input.title), title: input.title, summary: buildTextPreview(text(values, 'description')),
           description: text(values, 'description'), starts_at: optional(values, 'start'), ends_at: optional(values, 'end'),
           venue: optional(values, 'venue'), map_url: optional(values, 'map'), capacity: integer(values, 'capacity'),
           registration_enabled: text(values, 'registration') === 'Open', attendance_count: integer(values, 'attendance'),

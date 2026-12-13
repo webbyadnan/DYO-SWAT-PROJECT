@@ -333,9 +333,30 @@
     overflow-y: auto;
     overscroll-behavior: contain;
     background: #fbfaf7;
-    opacity: 1;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translate3d(0, -14px, 0) scale(.985);
+    transform-origin: top center;
     isolation: isolate;
     justify-content: flex-start;
+    will-change: opacity, transform;
+    backface-visibility: hidden;
+    /* Match the nav items (220ms opacity / 360ms transform) and only hide the
+       panel once the close transition has finished, so it fades instead of
+       leaving an opaque empty sheet behind invisible items. */
+    transition:
+      opacity 220ms ease,
+      transform 360ms var(--ease-silk),
+      visibility 0s linear 360ms;
+  }
+
+  .site-header[data-menu-open="true"] .primary-nav {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translate3d(0, 0, 0) scale(1);
+    transition-delay: 0s;
   }
 
   .site-header[data-menu-open="true"] .primary-nav > a,
@@ -376,5 +397,16 @@
     border: 1px solid rgba(55, 36, 85, .1);
     background: #fff;
     color: var(--ink);
+  }
+}
+
+/* Reduced motion: show/hide the mobile panel and its items immediately instead
+   of fading or delaying visibility. */
+@media (max-width: 760px) and (prefers-reduced-motion: reduce) {
+  .site-header .primary-nav,
+  .site-header .primary-nav > a,
+  .site-header .nav-dropdown__trigger,
+  .site-header .nav-dropdown__menu a {
+    transition: none !important;
   }
 }

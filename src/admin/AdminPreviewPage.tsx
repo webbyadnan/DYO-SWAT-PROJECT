@@ -28,6 +28,8 @@ import ApplicationsWorkspace from './yndsedp/ApplicationsWorkspace'
 import { prefetchAdminSection, prefetchAdminWorkspace } from './prefetchAdminWorkspace'
 import './AdminServiceDesk.css'
 import { getAdminBasePath } from './adminPaths'
+import { adminPageTitle } from './adminTitles'
+import { useDocumentTitle } from '../lib/useDocumentTitle'
 
 interface NavItem { label: string; icon: LucideIcon; path: AdminSectionSlug; permission: AdminPermission }
 
@@ -117,6 +119,15 @@ function AdminShell() {
   const sectionSegment = segments[0] ?? 'overview'
   const recordId = segments[1]
   const active = (sectionSegment in adminSectionBySlug ? sectionSegment : 'overview') as AdminSectionSlug
+  const titleLabel = admin?.mustChangePassword
+    ? 'Change password'
+    : active === 'overview'
+      ? 'Dashboard'
+      : adminSectionBySlug[active].label
+  useDocumentTitle(adminPageTitle(titleLabel))
+  useEffect(() => { if (!open && !helpOpen) return; const close = (event: KeyboardEvent) => { if (event.key === 'Escape') { setOpen(false); setHelpOpen(false) } }; document.addEventListener('keydown', close); return () => document.removeEventListener('keydown', close) }, [open, helpOpen])
+  useEffect(() => { prefetchAdminWorkspace() }, [])
+  useEffect(() => { setSelectedRecordId(null) }, [active])
   if (admin?.mustChangePassword) return <AdminForcePasswordChange />
   const allowedPaths: AdminSectionSlug[] = [
     ...nav.filter(item => hasPermission(admin, item.permission)).map(item => item.path),
@@ -164,9 +175,6 @@ function AdminShell() {
     setSelectedRecordId(null)
     if (recordId) void navigate(sectionTarget(active))
   }
-  useEffect(() => { if (!open && !helpOpen) return; const close = (event: KeyboardEvent) => { if (event.key === 'Escape') { setOpen(false); setHelpOpen(false) } }; document.addEventListener('keydown', close); return () => document.removeEventListener('keydown', close) }, [open, helpOpen])
-  useEffect(() => { prefetchAdminWorkspace() }, [])
-  useEffect(() => { setSelectedRecordId(null) }, [active])
   return <Tooltip.Provider delayDuration={250}><div className="ops-shell" data-sidebar-collapsed={collapsed || undefined}><aside className="ops-sidebar" data-open={open || undefined}><button className="ops-close" type="button" aria-label="Close navigation" onClick={() => setOpen(false)}><X size={20} /></button><Navigation active={active} admin={admin} collapsed={collapsed} onCollapse={toggleCollapsed} onNavigate={goTo} /></aside>{open ? <button className="ops-backdrop" type="button" aria-label="Close navigation" onClick={() => setOpen(false)} /> : null}<header className="ops-topbar"><button className="ops-icon ops-toggle" type="button" aria-label="Open navigation" onClick={() => setOpen(true)}><Menu size={20} /></button><div className="ops-breadcrumb"><span>Workspace</span><ChevronRight size={14} /><strong>{activeLabel}</strong></div><div className="ops-topbar__right"><Tooltip.Root><Tooltip.Trigger asChild><button className="ops-icon" type="button" aria-label="Open help center" onClick={() => setHelpOpen(true)}><CircleHelp size={18} /></button></Tooltip.Trigger><Tooltip.Portal><Tooltip.Content className="ops-tooltip" sideOffset={7}>Help center</Tooltip.Content></Tooltip.Portal></Tooltip.Root><AdminNotificationCenter base={configuredBase} account={admin?.email ?? 'admin'} /><DropdownMenu.Root modal={false}><DropdownMenu.Trigger asChild><button className="ops-user" type="button" title="Account menu" aria-label="Account menu"><Avatar.Root className="ops-avatar ops-avatar--admin"><Avatar.Fallback>{userInitials(admin?.displayName)}</Avatar.Fallback></Avatar.Root></button></DropdownMenu.Trigger><DropdownMenu.Portal><DropdownMenu.Content className="ops-menu ops-account-menu" sideOffset={9} align="end"><div className="ops-account-menu__head"><Avatar.Root className="ops-avatar ops-avatar--admin ops-account-menu__avatar"><Avatar.Fallback>{userInitials(admin?.displayName)}</Avatar.Fallback></Avatar.Root><div className="ops-account-menu__identity"><span>Signed in as</span><strong>{admin?.email ?? 'Administrator'}</strong><small><ShieldCheck size={12} /> {admin ? roleLabels[admin.accessRole] : 'Service Desk admin'}</small></div></div><DropdownMenu.Separator className="ops-menu__separator" /><DropdownMenu.Item className="ops-menu__item ops-account-menu__item" onSelect={() => void signOut()}><span className="ops-account-menu__icon"><LogOut size={16} /></span><span className="ops-account-menu__copy"><strong>Sign out</strong><small>End this admin session</small></span><ChevronRight size={15} /></DropdownMenu.Item></DropdownMenu.Content></DropdownMenu.Portal></DropdownMenu.Root></div></header>{helpOpen ? <div className="ops-help-overlay"><button className="ops-help-backdrop" type="button" aria-label="Close help center" onClick={() => setHelpOpen(false)} /><aside className="ops-help-panel" role="dialog" aria-modal="true" aria-labelledby="ops-help-title"><div className="ops-help-panel__head"><span><LifeBuoy size={22} /></span><div><strong id="ops-help-title">Help center</strong><small>Quick guidance for this workspace</small></div><button className="ops-icon ops-icon--quiet" type="button" aria-label="Close help center" onClick={() => setHelpOpen(false)}><X size={18} /></button></div><div className="ops-help-panel__body"><section><BookOpen size={18} /><div><strong>Managing records</strong><p>Open a section, review live data, then use its create or edit action. Draft content is not public.</p></div></section><section><ShieldCheck size={18} /><div><strong>Privacy and publishing</strong><p>Youth profiles and submissions remain private until the required review and consent steps are complete.</p></div></section>{hasPermission(admin, 'logs') && <button type="button" onClick={() => { setHelpOpen(false); goTo('audit-log') }}>Open audit log <ChevronRight size={15} /></button>}{sectionPermission('settings', admin) && <button type="button" onClick={() => { setHelpOpen(false); goTo('settings') }}>Open site settings <ChevronRight size={15} /></button>}</div></aside></div> : null}{active === 'overview' ? <OverviewDashboard base={configuredBase} displayName={admin?.displayName ?? 'Administrator'} />
     : active === 'applications' && reviewKind ? (
       <ApplicationsWorkspace

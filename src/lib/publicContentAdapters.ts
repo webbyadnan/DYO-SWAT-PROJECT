@@ -180,8 +180,11 @@ export function programFromApi(item: PublicProgram, index: number): Program {
 export function eventFromApi(item: PublicEvent): EventRecord {
   const startsAt = parsedDate(item.startsAt)
   const upcoming = startsAt !== null && startsAt.getTime() >= Date.now()
-  const summary = asText(item.summary)
   const description = asText(item.description)
+  const summary = asText(item.summary) || description
+  // The hero shows the shared preview; the full description follows in the
+  // body when the stored summary is genuinely shorter.
+  const fullBody = description && description !== summary
 
   return {
     id: asText(item.slug),
@@ -197,7 +200,7 @@ export function eventFromApi(item: PublicEvent): EventRecord {
     image: item.cover?.url || '/assets/images/gallery/dyo-activity-04.jpg',
     alt: item.cover?.altText || 'Young people taking part in an official DYO Swat activity',
     detail: {
-      lead: description || summary,
+      lead: summary,
       facts: [
         { label: 'Date', value: formatDate(item.startsAt) },
         { label: 'Venue', value: asText(item.venue, 'To be confirmed') },
@@ -205,7 +208,7 @@ export function eventFromApi(item: PublicEvent): EventRecord {
       ],
       registration: item.registrationEnabled ? { status: 'Registration available', note: `Deadline: ${formatDate(item.registrationDeadline)}` } : undefined,
       register: item.registrationEnabled ? { to: '/contact', label: 'Ask about registration' } : undefined,
-      sections: [{ heading: 'About this event', paragraphs: [description || summary] }],
+      sections: fullBody ? [{ heading: 'About this event', paragraphs: [description] }] : [],
     },
   }
 }

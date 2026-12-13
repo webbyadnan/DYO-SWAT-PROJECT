@@ -9,6 +9,7 @@ import NotFoundPage from './pages/NotFoundPage'
 import { routeDefinitions } from './routes/routeDefinitions'
 import { getAdminBasePath } from './admin/adminPaths'
 import AdminBootShell from './admin/components/AdminBootShell'
+import LegacyAdminRedirect from './admin/LegacyAdminRedirect'
 import ToastCenter from './components/ui/ToastCenter'
 import SiteSeo from './components/seo/SiteSeo'
 
@@ -113,6 +114,8 @@ export default function App() {
                 </Suspense>
               )}
             />
+            <Route path="/admin" element={<LegacyAdminRedirect />} />
+            <Route path="/admin/*" element={<LegacyAdminRedirect />} />
             <Route
               path="/interviewer/login"
               element={(

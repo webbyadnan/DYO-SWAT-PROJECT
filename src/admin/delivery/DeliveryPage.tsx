@@ -1,5 +1,5 @@
 
-import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { Link, NavLink, Route, Routes, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ImagePlus, UploadCloud } from 'lucide-react'
 import {
@@ -8,7 +8,8 @@ import {
 } from './deliveryData'
 import AdminPageSkeleton from '../components/AdminPageSkeleton'
 import AdminMediaPicker from '../components/AdminMediaPicker'
-import AdminRecordModal from '../components/AdminRecordModal'
+import AdminFormField, { AdminFieldLabel } from '../components/AdminFormField'
+import ModalDialog from '../../components/ui/ModalDialog'
 import { useAdminConfirm } from '../components/useAdminConfirm'
 import { listAdminContent, saveAdminContent, uploadImageKitFile } from '../contentApi'
 import { OpsStatePanel } from '../operations/OperationsParts'
@@ -411,6 +412,7 @@ const editorStepCopy = {
 } as const
 
 function MediaPicker({
+  label,
   assets,
   selectedId,
   position,
@@ -419,6 +421,7 @@ function MediaPicker({
   onCreated,
   required = false,
 }: {
+  label: string
   assets: DeliveryAsset[]
   selectedId: string
   position: string
@@ -515,7 +518,9 @@ function MediaPicker({
     <section className="delivery-media-picker" aria-label="Public card cover image">
       <div className="delivery-media-picker__head">
         <div>
-          <strong>Public card cover image{required ? <span className="delivery-required" aria-hidden="true"> *</span> : null}</strong>
+          <strong>
+            <AdminFieldLabel label={label} required={required} />
+          </strong>
           <small>Select from Media Library or upload a new image.</small>
         </div>
 
@@ -682,6 +687,7 @@ function Editor({
   onSave,
   onCancel,
   onAssetCreated,
+  embedded = false,
 }: {
   kind: DeliveryKind
   record?: RecordData
@@ -690,11 +696,13 @@ function Editor({
   onSave: (record: RecordData) => void
   onCancel?: () => void
   onAssetCreated?: (asset: DeliveryAsset) => void
+  embedded?: boolean
 }) {
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [saving, setSaving] = useState(false)
   const [failed, setFailed] = useState(false)
   const [step, setStep] = useState(0)
+  const submitIntent = useRef(false)
   const [selectedAssetId, setSelectedAssetId] = useState(
     record?.fields.coverMediaId ?? '',
   )
@@ -719,6 +727,12 @@ function Editor({
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+
+    // Only the save action may persist a record. Step navigation and the
+    // browser's implicit submit must never reach the API.
+    if (!submitIntent.current) return
+
+    submitIntent.current = false
 
     if (saving) return
 
@@ -832,19 +846,7 @@ function Editor({
         : undefined)
 
     const props = inputProps(field.name, defaultValue, field.required)
-
-    const options =
-      field.name === 'programId'
-        ? data.programs.map(program => ({
-            value: program.id,
-            label: program.title,
-          }))
-        : field.type === 'asset'
-          ? data.assets.map(asset => ({
-              value: asset.id,
-              label: asset.title,
-            }))
-          : field.options?.map(value => ({ value, label: value }))
+    const hidden = isStepped && editorStepFor(kind, field.name) !== step
 
     if (field.type === 'asset') {
       const onChange = (id: string) => {
@@ -855,98 +857,107 @@ function Editor({
         }))
       }
 
-      return isStepped ? (
-        <MediaPicker
-          assets={data.assets}
-          selectedId={selectedAssetId}
-          position={coverPosition}
-          onChange={onChange}
-          onPositionChange={setCoverPosition}
-          onCreated={asset => onAssetCreated?.(asset)}
-          required={field.required}
-        />
-      ) : (
-        <AdminMediaPicker
-          assets={data.assets}
-          label={field.label}
-          name={field.name}
-          selectedIds={selectedAssetId ? [selectedAssetId] : []}
-          onSelectionChange={ids => onChange(ids[0] ?? '')}
-          positionName="coverPosition"
-          positionValue={coverPosition}
-          onPositionChange={setCoverPosition}
-          required={field.required}
-        />
+      return (
+        <AdminFormField
+          key={field.name}
+          wide
+          className={hidden ? 'delivery-step-hidden' : undefined}
+          error={issue(field.name)}
+        >
+          {isStepped ? (
+            <MediaPicker
+              label={field.label}
+              assets={data.assets}
+              selectedId={selectedAssetId}
+              position={coverPosition}
+              onChange={onChange}
+              onPositionChange={setCoverPosition}
+              onCreated={asset => onAssetCreated?.(asset)}
+              required={field.required}
+            />
+          ) : (
+            <AdminMediaPicker
+              assets={data.assets}
+              label={field.label}
+              name={field.name}
+              selectedIds={selectedAssetId ? [selectedAssetId] : []}
+              onSelectionChange={ids => onChange(ids[0] ?? '')}
+              positionName="coverPosition"
+              positionValue={coverPosition}
+              onPositionChange={setCoverPosition}
+              required={field.required}
+            />
+          )}
+        </AdminFormField>
       )
     }
 
-    if (kind === 'opportunities' && field.name === 'category') {
-      const categoryOptions = [
-        ...new Set([
-          ...opportunityCategories,
-          ...data.records
-            .map(item => item.fields.category ?? '')
-            .filter(Boolean),
-        ]),
-      ]
+    const options =
+      field.name === 'programId'
+        ? data.programs.map(program => ({
+            value: program.id,
+            label: program.title,
+          }))
+        : field.options?.map(value => ({ value, label: value }))
 
-      return (
-        <div key={field.name}>
-          <label>
-            {field.label}{field.required ? <span className="delivery-required" aria-hidden="true"> *</span> : null}
+    const isCategory = kind === 'opportunities' && field.name === 'category'
+    const categoryOptions = isCategory
+      ? [
+          ...new Set([
+            ...opportunityCategories,
+            ...data.records
+              .map(item => item.fields.category ?? '')
+              .filter(Boolean),
+          ]),
+        ]
+      : []
+
+    return (
+      <AdminFormField
+        key={field.name}
+        label={field.label}
+        required={field.required}
+        wide={field.type === 'textarea'}
+        className={hidden ? 'delivery-step-hidden' : undefined}
+        hint={
+          isCategory
+            ? 'Choose a common category or type a new one. New categories become available after saving.'
+            : undefined
+        }
+        error={issue(field.name)}
+      >
+        {isCategory ? (
+          <>
             <input
               {...props}
               list="opportunity-category-options"
               placeholder="Choose or type a category"
             />
-          </label>
-
-          <datalist id="opportunity-category-options">
-            {categoryOptions.map(option => (
-              <option key={option} value={option} />
-            ))}
-          </datalist>
-
-          <small className="delivery-field-hint">
-            Choose a common category or type a new one. New categories become
-            available after saving.
-          </small>
-
-          {issue(field.name)}
-        </div>
-      )
-    }
-
-    return (
-      <div
-        key={field.name}
-        className={field.type === 'textarea' ? 'delivery-wide' : undefined}
-      >
-        <label>
-          {field.label}{field.required ? <span className="delivery-required" aria-hidden="true"> *</span> : null}
-
-          {options ? (
-            <select {...props} onChange={props.onChange}>
-              <option value="">Select</option>
-              {options.map(option => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
+            <datalist id="opportunity-category-options">
+              {categoryOptions.map(option => (
+                <option key={option} value={option} />
               ))}
-            </select>
-          ) : field.type === 'textarea' ? (
-            <textarea {...props} />
-          ) : (
-            <input
-              {...props}
-              type={field.type ?? 'text'}
-              min={field.type === 'number' ? 0 : undefined}
-            />
-          )}
-        </label>
-
-        {issue(field.name)}
-      </div>
+            </datalist>
+          </>
+        ) : options ? (
+          <select {...props} onChange={props.onChange}>
+            <option value="">Select</option>
+            {options.map(option => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        ) : field.type === 'textarea' ? (
+          <textarea {...props} />
+        ) : (
+          <input
+            {...props}
+            type={field.type ?? 'text'}
+            min={field.type === 'number' ? 0 : undefined}
+          />
+        )}
+      </AdminFormField>
     )
   }
 
@@ -958,6 +969,18 @@ function Editor({
   const previewDescription =
     previewValues.description || 'Your public description will appear here.'
 
+  const descriptionField = (
+    <AdminFormField
+      label="Description"
+      required
+      wide
+      className={isStepped && step !== 0 ? 'delivery-step-hidden' : undefined}
+      error={issue('description')}
+    >
+      <textarea {...inputProps('description', record?.description, true)} />
+    </AdminFormField>
+  )
+
   return (
     <form
       className={`ops-panel delivery-panel${isStepped ? ' delivery-panel--stepped' : ''}`}
@@ -966,10 +989,14 @@ function Editor({
     >
       <header className="delivery-editor-head">
         <div>
-          <p className="ops-eyebrow">{record ? 'Edit record' : 'New record'}</p>
-          <h2>
-            {record ? 'Edit' : 'Create'} {config.singular}
-          </h2>
+          {!embedded && (
+            <>
+              <p className="ops-eyebrow">{record ? 'Edit record' : 'New record'}</p>
+              <h2>
+                {record ? 'Edit' : 'Create'} {config.singular}
+              </h2>
+            </>
+          )}
           <small className="delivery-required-note"><span aria-hidden="true">*</span> Required information</small>
         </div>
 
@@ -1024,59 +1051,38 @@ function Editor({
       >
         {/* Keep these controls mounted across wizard steps.
             display:none hides them visually without removing them from FormData. */}
-        <div
-          className={
-            isStepped && step !== 0
-              ? 'delivery-step-hidden'
-              : undefined
-          }
+        <AdminFormField
+          label="Title"
+          required
+          className={isStepped && step !== 0 ? 'delivery-step-hidden' : undefined}
+          error={issue('title')}
         >
-          <div>
-            <label>
-              Title<span className="delivery-required" aria-hidden="true"> *</span>
-              <input {...inputProps('title', record?.title, true)} />
-            </label>
-            {issue('title')}
-          </div>
+          <input {...inputProps('title', record?.title, true)} />
+        </AdminFormField>
 
-          <label>
-            Publication<span className="delivery-required" aria-hidden="true"> *</span>
-            <select
-              name="publication"
-              defaultValue={record?.publication ?? 'draft'}
-              required
-            >
-              {Object.entries(publicationLabels).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <div className="delivery-wide">
-            <label>
-              Description<span className="delivery-required" aria-hidden="true"> *</span>
-              <textarea
-                {...inputProps('description', record?.description, true)}
-              />
-            </label>
-            {issue('description')}
-          </div>
-        </div>
-
-        {config.fields.map(field => (
-          <div
-            key={field.name}
-            className={
-              isStepped && editorStepFor(kind, field.name) !== step
-                ? 'delivery-step-hidden'
-                : undefined
-            }
+        <AdminFormField
+          label="Publication"
+          required
+          className={isStepped && step !== 0 ? 'delivery-step-hidden' : undefined}
+        >
+          <select
+            name="publication"
+            defaultValue={record?.publication ?? 'draft'}
+            required
           >
-            {fieldControl(field)}
-          </div>
-        ))}
+            {Object.entries(publicationLabels).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </AdminFormField>
+
+        {!isStepped && descriptionField}
+
+        {config.fields.map(field => fieldControl(field))}
+
+        {isStepped && descriptionField}
       </fieldset>
 
       {isStepped && step === 2 && (
@@ -1131,6 +1137,7 @@ function Editor({
       <div className="ops-actions delivery-actions">
         {isStepped && step > 0 && (
           <button
+            key="back"
             className="ops-button ops-button--secondary"
             type="button"
             disabled={saving}
@@ -1142,6 +1149,7 @@ function Editor({
 
         {isStepped && step < 2 ? (
           <button
+            key="continue"
             className="ops-button ops-button--primary"
             type="button"
             disabled={saving}
@@ -1151,11 +1159,15 @@ function Editor({
           </button>
         ) : (
           <button
+            key="save"
             className="ops-button ops-button--primary"
             type="submit"
             disabled={saving || (kind === 'batches' && !data.programs.length)}
+            onClick={() => {
+              submitIntent.current = true
+            }}
           >
-            {saving ? 'Saving…' : 'Save record'}
+            {saving ? 'Saving…' : 'Save changes'}
           </button>
         )}
 
@@ -1224,12 +1236,14 @@ function RecordDetail({
   record,
   root,
   onEdit,
+  onClose,
 }: {
   kind: DeliveryKind
   data: WorkspaceData
   record: RecordData
   root: string
   onEdit?: () => void
+  onClose?: () => void
 }) {
   const related = data.batches.filter(
     batch => batch.fields.programId === record.id,
@@ -1314,7 +1328,17 @@ function RecordDetail({
       )}
 
       <p>
-        <Link to={root}>Return to records</Link>
+        {onClose ? (
+          <button
+            className="delivery-record-link"
+            type="button"
+            onClick={onClose}
+          >
+            Return to records
+          </button>
+        ) : (
+          <Link to={root}>Return to records</Link>
+        )}
       </p>
     </section>
   )
@@ -1539,33 +1563,42 @@ function Workspace({ kind, base }: { kind: DeliveryKind; base: string }) {
             />
 
             {modal && (
-              <AdminRecordModal
-                title={`${modal.mode === 'create' ? 'Create' : modal.mode === 'edit' ? 'Edit' : 'View'} ${deliveryConfig[kind].singular}`}
+              <ModalDialog
+                open
                 onClose={() => setModal(null)}
+                eyebrow={deliveryConfig[kind].label}
+                title={`${modal.mode === 'create' ? 'Create' : modal.mode === 'edit' ? 'Edit' : 'View'} ${deliveryConfig[kind].singular}`}
+                titleId="delivery-record-modal-title"
+                size="wide"
+                closeLabel="Close record"
               >
-                {modal.mode === 'detail' && modal.record ? (
-                  <RecordDetail
-                    kind={kind}
-                    data={load.data}
-                    record={modal.record}
-                    root={root}
-                    onEdit={() =>
-                      setModal({ mode: 'edit', record: modal.record })
-                    }
-                  />
-                ) : (
-                  <Editor
-                    key={modal.record?.id ?? 'new'}
-                    kind={kind}
-                    data={load.data}
-                    record={modal.record}
-                    root={root}
-                    onSave={onSave}
-                    onCancel={() => setModal(null)}
-                    onAssetCreated={onAssetCreated}
-                  />
-                )}
-              </AdminRecordModal>
+                <div className={`delivery delivery-record-modal delivery-record-modal--${kind}`}>
+                  {modal.mode === 'detail' && modal.record ? (
+                    <RecordDetail
+                      kind={kind}
+                      data={load.data}
+                      record={modal.record}
+                      root={root}
+                      onEdit={() =>
+                        setModal({ mode: 'edit', record: modal.record })
+                      }
+                      onClose={() => setModal(null)}
+                    />
+                  ) : (
+                    <Editor
+                      key={modal.record?.id ?? 'new'}
+                      kind={kind}
+                      data={load.data}
+                      record={modal.record}
+                      root={root}
+                      onSave={onSave}
+                      onCancel={() => setModal(null)}
+                      onAssetCreated={onAssetCreated}
+                      embedded
+                    />
+                  )}
+                </div>
+              </ModalDialog>
             )}
           </>
         ) : (

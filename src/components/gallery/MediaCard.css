@@ -1,0 +1,9 @@
+/* Cards that link to a detail page show a deliberate multi-line preview.
+   The full text lives on that page, linked by "Read more". */
+.media-card__text--clamped {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
