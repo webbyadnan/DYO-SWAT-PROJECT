@@ -6,6 +6,7 @@ Update the status and owner before beginning work. Valid statuses: `available`, 
 
 | Task | Status | Owner | Branch |
 | --- | --- | --- | --- |
+| Resolve `origin/main` merge conflicts without losing branch1 admin fixes | in review | AI assistant | `branch1` |
 | Remove false event-not-found flash and public perceived loading delays | complete | Codex / Integration owner | `main` |
 | Amanullah public UI review cleanup and mobile drawer correction | complete | Codex / Integration owner | `main` |
 | Public render-error recovery actions and mobile menu label contrast | complete | Codex / Integration owner | `main` |
@@ -53,6 +54,11 @@ Update the status and owner before beginning work. Valid statuses: `available`, 
 | Full-screen public modals on mobile | in review | Big Pickle | `branch1` |
 | Remove coloured left-border accents from the YNDSEDP modal | complete | Big Pickle | `branch1` |
 | Mentors desktop carousel: compact featured card to keep portraits sharp | complete | Big Pickle | `branch1` |
+| Admin native confirm prompts: replace with accessible confirmation modals | in review | Big Pickle | `branch1` |
+| Public gallery: remove the duplicate “Dyo Pictures” card | in review | Big Pickle | `branch1` |
+| Admin edit modals: organized two-column fields, styled labels and visible actions | in review | Big Pickle | `branch1` |
+| Admin success message: remove duplicate inline banner above data cards | COMPLETE | Big Pickle | `branch1` |
+| Admin empty-state: unify "no records" message across data tables | in review | Big Pickle | `branch1` |
 
 ## Member 1 — public content and media
 
