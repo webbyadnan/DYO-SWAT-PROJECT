@@ -35,8 +35,6 @@ export default function OfficialsPage() {
         eyebrow="Public record"
         title="Leadership & officers"
         lead="A verified public record of the current District Youth Officer and former office holders, maintained by DYO administration."
-        asideTitle="Administrative record"
-        asideText="Names, tenure dates, photographs and achievements will only be published after official verification."
       />
 
       {/* id="current-officer" must stay: About page and other links jump here (/officials#current-officer) */}

@@ -1,4 +1,3 @@
-import { useEffect, useMemo, useState } from 'react'
 import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import ButtonLink from '../components/ui/ButtonLink'
@@ -43,43 +42,6 @@ const homepageDefaults: PublicHomepageSettings = {
   storySecondaryActionUrl: '/emerging-youth',
   registrationOpportunityIds: [],
   leaders: [],
-}
-
-const fallbackLeaderImages = [
-  'https://ik.imagekit.io/DYOSWAT/dyo-swat/home/hero-leaders/dc-swat-adnan-ibrar.png',
-  'https://ik.imagekit.io/DYOSWAT/dyo-swat/home/hero-leaders/dyo-swat-haider-ali.png',
-  'https://ik.imagekit.io/DYOSWAT/dyo-swat/home/hero-leaders/dyo-director-dr-noman.png',
-]
-
-function useImagesReady(urls: string[]) {
-  const key = useMemo(() => [...new Set(urls.filter(Boolean))].join('|'), [urls])
-  const [readyKey, setReadyKey] = useState('')
-
-  useEffect(() => {
-    let active = true
-    const sources = key ? key.split('|') : []
-
-    if (!sources.length) {
-      setReadyKey(key)
-      return () => { active = false }
-    }
-
-    void Promise.all(sources.map((source) => new Promise<void>((resolve) => {
-      const image = new Image()
-      const timeout = window.setTimeout(resolve, 8000)
-      const finish = () => { window.clearTimeout(timeout); resolve() }
-      image.onload = finish
-      image.onerror = finish
-      image.src = source
-      if (image.complete) finish()
-    }))).then(() => {
-      if (active) setReadyKey(key)
-    })
-
-    return () => { active = false }
-  }, [key])
-
-  return readyKey === key
 }
 
 function HomePageLoading() {
@@ -172,8 +134,7 @@ export default function HomePage() {
   const opportunityRequest = usePublicContent<PublicPage<PublicOpportunity> | null>('/api/public/opportunities?pageSize=100&status=open', null)
   const eventRequest = usePublicContent<PublicPage<PublicEvent> | null>('/api/public/events?pageSize=3&timing=all', null)
   const galleryRequest = usePublicContent<PublicPage<PublicGalleryAlbum> | null>('/api/public/galleries?pageSize=4', null)
-  const initialContentLoading = [homepageRequest, opportunityRequest, eventRequest, galleryRequest]
-    .some((request) => request.isLoading && !request.isLive)
+  const initialContentLoading = homepageRequest.isLoading && !homepageRequest.isLive
   const homepageSource = homepageRequest.data ?? homepageDefaults
   const homepage = Object.fromEntries(Object.entries(homepageDefaults).map(([key, value]) => [
     key,
@@ -190,16 +151,7 @@ export default function HomePage() {
     : registrations
   const eventItems = eventRequest.data?.items.length ? eventRequest.data.items : null
   const galleryItems = galleryRequest.data?.items.flatMap((album) => album.items).slice(0, 4) ?? []
-  const criticalImageUrls = useMemo(() => [
-    homepage.featuredImage?.url || '/assets/images/programs/digital-skills-in-practice.jpg',
-    ...(homepage.leaders.length
-      ? homepage.leaders.map((leader, index) => leader.portrait?.url || fallbackLeaderImages[index] || fallbackLeaderImages[0])
-      : fallbackLeaderImages),
-    ...registrationItems.map((item) => item.image),
-  ], [homepage.featuredImage?.url, homepage.leaders, registrationItems])
-  const criticalImagesReady = useImagesReady(criticalImageUrls)
-
-  if (initialContentLoading || !criticalImagesReady) return <HomePageLoading />
+  if (initialContentLoading) return <HomePageLoading />
 
   return (
     <>
@@ -210,7 +162,7 @@ export default function HomePage() {
           <p className="hero__lead">{homepage.intro}</p>
           <div className="hero__actions">
             <ButtonLink to={homepage.primaryActionUrl}>{homepage.primaryActionLabel}</ButtonLink>
-            <ButtonLink to={homepage.secondaryActionUrl} variant="lime">{homepage.secondaryActionLabel}</ButtonLink>
+            <ButtonLink to={homepage.secondaryActionUrl}>{homepage.secondaryActionLabel}</ButtonLink>
             <ButtonLink to={homepage.tertiaryActionUrl}>{homepage.tertiaryActionLabel}</ButtonLink>
           </div>
         </div>
@@ -240,7 +192,6 @@ export default function HomePage() {
           <div><p className="eyebrow">Open registrations</p><h2 id="open-title">Available now</h2></div>
           <ButtonLink to="/opportunities">Browse all opportunities</ButtonLink>
         </div>
-        <div className="prototype-note"><strong>Official DYO information</strong><span>Confirm current availability and deadlines before applying.</span></div>
         <div className="registration-grid registration-grid--rows">{registrationItems.map((item) => (
           item.kind === 'yndsedp'
             ? <YndsedpRegistrationCard key={item.id} item={item} />
@@ -251,7 +202,7 @@ export default function HomePage() {
       <section className="updates-section page-section" id="events" aria-labelledby="updates-title">
         <div className="section-heading section-heading--split">
           <div><p className="eyebrow">Current activity</p><h2 id="updates-title">What is happening now.</h2></div>
-          <p>Official DYO announcements and recently documented public activity.</p>
+          <p>Current opportunities, events and activity updates from DYO Swat.</p>
         </div>
         <div className="home-event-grid">
           {(eventItems ?? homeEvents).map((event) => {

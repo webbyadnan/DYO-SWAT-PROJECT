@@ -196,6 +196,7 @@ type MediaAssetRow = {
   credit: string | null
   width: number | null
   height: number | null
+  content_sha256: string | null
   status: 'draft' | 'ready' | 'published' | 'archived'
   uploaded_by: string | null
   created_at: string
@@ -206,6 +207,7 @@ type OfficerRow = {
   id: string
   name: string
   title: string
+  email: string | null
   biography: string
   term_started_on: string | null
   term_ended_on: string | null

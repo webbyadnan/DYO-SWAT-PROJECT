@@ -155,6 +155,137 @@
   .site-header .nav-dropdown[data-open="true"] > .nav-dropdown__menu { display: grid; transform: none; }
 }
 
+/* Refined navigation: calm institutional surfaces replace the prototype's
+   heavy block hover treatment while preserving the existing keyboard and
+   first-tap behavior. */
+@media (min-width: 761px) {
+  .site-header .primary-nav > a,
+  .site-header .nav-dropdown__trigger {
+    border-radius: 999px;
+  }
+
+  .site-header .primary-nav > a::before,
+  .site-header .nav-dropdown__trigger::before {
+    border-radius: inherit;
+    background: color-mix(in srgb, var(--blue) 10%, transparent);
+  }
+
+  .site-header .primary-nav > a:hover,
+  .site-header .primary-nav > a:focus-visible,
+  .site-header .nav-dropdown:hover > .nav-dropdown__trigger,
+  .site-header .nav-dropdown__trigger:hover,
+  .site-header .nav-dropdown[data-open="true"] > .nav-dropdown__trigger {
+    color: var(--ink);
+    transform: translateY(-1px);
+  }
+
+  .site-header .nav-dropdown__menu {
+    padding: .7rem;
+    border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+    border-radius: 1rem;
+    box-shadow: 0 20px 55px rgba(53, 33, 63, .17);
+  }
+
+  .site-header .nav-dropdown__menu a {
+    border: 0;
+    border-radius: .72rem;
+  }
+
+  .site-header .nav-dropdown__menu a:hover,
+  .site-header .nav-dropdown__menu a:focus-visible {
+    color: var(--ink);
+    background: color-mix(in srgb, var(--aqua) 20%, var(--paper));
+    transform: translateX(2px);
+  }
+}
+
+@media (max-width: 760px) {
+  .site-header .menu-button {
+    border-color: color-mix(in srgb, var(--ink) 22%, transparent);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .72);
+  }
+
+  .site-header[data-menu-open="true"] .menu-button {
+    color: var(--paper);
+    background: var(--ink);
+    border-color: var(--ink);
+  }
+
+  .site-header .primary-nav {
+    position: absolute;
+    top: 100%;
+    bottom: auto;
+    left: 0;
+    right: 0;
+    gap: .4rem;
+    padding: .8rem 1rem 1.5rem;
+    max-height: calc(100dvh - 68px);
+    border: 0;
+    background: rgba(250, 248, 244, .98);
+    box-shadow: 0 24px 55px rgba(53, 33, 63, .18);
+  }
+
+  .site-header .primary-nav > a,
+  .site-header .nav-dropdown__trigger {
+    min-height: 48px;
+    padding: .75rem .9rem;
+    border: 1px solid transparent;
+    border-radius: .8rem;
+    color: var(--ink);
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .site-header[data-menu-open="true"] .primary-nav > a,
+  .site-header[data-menu-open="true"] .nav-dropdown__trigger {
+    color: var(--ink);
+  }
+
+  .site-header .primary-nav > a:hover,
+  .site-header .primary-nav > a:focus-visible,
+  .site-header .primary-nav > a:active,
+  .site-header .nav-dropdown__trigger:hover,
+  .site-header .nav-dropdown__trigger:focus-visible,
+  .site-header .nav-dropdown[data-open="true"] > .nav-dropdown__trigger {
+    color: var(--ink);
+    border-color: color-mix(in srgb, var(--blue) 18%, transparent);
+    background: color-mix(in srgb, var(--aqua) 17%, var(--paper));
+    box-shadow: none;
+    transform: none !important;
+  }
+
+  .site-header .primary-nav > a::before,
+  .site-header .primary-nav > a::after,
+  .site-header .nav-dropdown__trigger::before {
+    display: none;
+  }
+
+  .site-header .nav-dropdown__menu {
+    gap: .22rem;
+    margin: .25rem 0 .35rem;
+    padding: .35rem .35rem .35rem 1rem;
+    border: 0;
+    background: transparent;
+  }
+
+  .site-header .nav-dropdown__menu a {
+    min-height: 44px;
+    padding: .65rem .8rem;
+    border: 0;
+    border-radius: .65rem;
+    background: rgba(255, 255, 255, .74);
+  }
+
+  .site-header .nav-dropdown__menu a:hover,
+  .site-header .nav-dropdown__menu a:focus-visible,
+  .site-header .nav-dropdown__menu a[aria-current="page"] {
+    color: var(--ink);
+    background: color-mix(in srgb, var(--pink) 13%, white);
+    transform: none;
+  }
+}
+
 /* The replacement logo is a transparent PNG. The shared brand rule forces a
    white tile and square hover shadow, so remove those only in the React header. */
 .site-header .brand .brand__logo {
@@ -196,8 +327,54 @@
     top: 100%;
     left: 0;
     right: 0;
-    max-height: calc(100dvh - 68px);
+    height: calc(100dvh - 78px);
+    min-height: calc(100dvh - 78px);
+    max-height: calc(100dvh - 78px);
     overflow-y: auto;
     overscroll-behavior: contain;
+    background: #fbfaf7;
+    opacity: 1;
+    isolation: isolate;
+    justify-content: flex-start;
+  }
+
+  .site-header[data-menu-open="true"] .primary-nav > a,
+  .site-header[data-menu-open="true"] .nav-dropdown__trigger {
+    border-color: rgba(55, 36, 85, .12);
+    background: #fff;
+    color: var(--ink) !important;
+    box-shadow: 0 6px 18px rgba(53, 33, 63, .06);
+    opacity: 1 !important;
+    transition-delay: 0s !important;
+  }
+
+  .site-header[data-menu-open="true"] .primary-nav > a .ui-icon,
+  .site-header[data-menu-open="true"] .nav-dropdown__trigger .ui-icon {
+    color: currentColor !important;
+    stroke: currentColor !important;
+    opacity: 1 !important;
+  }
+
+  .site-header[data-menu-open="true"] .primary-nav > a[aria-current="page"] {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--paper) !important;
+  }
+
+  .site-header[data-menu-open="true"] .nav-dropdown[data-open="true"] > .nav-dropdown__trigger {
+    border-color: color-mix(in srgb, var(--aqua) 58%, var(--ink));
+    background: color-mix(in srgb, var(--aqua) 22%, white);
+    color: var(--ink);
+  }
+
+  .site-header .nav-dropdown__menu {
+    background: #f1eeea;
+    border-radius: .8rem;
+  }
+
+  .site-header .nav-dropdown__menu a {
+    border: 1px solid rgba(55, 36, 85, .1);
+    background: #fff;
+    color: var(--ink);
   }
 }

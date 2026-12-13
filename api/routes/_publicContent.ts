@@ -35,8 +35,44 @@ function requireContent<T>(content: T | null): T {
   return content
 }
 
+const publicOrigin = 'https://youthaffairsswat.com'
+
+function xml(value: string): string {
+  return value.replace(/[<>&'\"]/g, (character) => ({
+    '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;',
+  })[character] ?? character)
+}
+
+function sitemapUrl(path: string, lastModified?: string): string {
+  return `  <url><loc>${xml(`${publicOrigin}${path}`)}</loc>${lastModified ? `<lastmod>${xml(lastModified.slice(0, 10))}</lastmod>` : ''}</url>`
+}
+
 export function createPublicContentRouter(gateway: PublicContentGateway = publicContentGateway): Router {
   const router = Router()
+
+  router.get('/sitemap.xml', async (_request, response) => {
+    const urls: string[] = []
+    let page = 1
+
+    while (true) {
+      const [opportunities, programs, events] = await Promise.all([
+        gateway.listOpportunities({ page, pageSize: 100 }),
+        gateway.listPrograms({ page, pageSize: 100 }),
+        gateway.listEvents({ page, pageSize: 100, timing: 'all' }),
+      ])
+      opportunities.items.forEach((item) => urls.push(sitemapUrl(`/opportunities/${encodeURIComponent(item.slug)}`, item.publishedAt)))
+      programs.items.forEach((item) => urls.push(sitemapUrl(`/programs/${encodeURIComponent(item.slug)}`, item.publishedAt)))
+      events.items.forEach((item) => urls.push(sitemapUrl(`/events/${encodeURIComponent(item.slug)}`, item.publishedAt)))
+
+      const hasMore = [opportunities, programs, events].some((result) => result.page * result.pageSize < result.total)
+      if (!hasMore) break
+      page += 1
+    }
+
+    response.setHeader('content-type', 'application/xml; charset=utf-8')
+    response.setHeader('cache-control', 'public, max-age=300, stale-while-revalidate=3600')
+    response.status(200).send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`)
+  })
 
   router.get('/form-options', async (_request, response) => {
     sendData(response, await gateway.getFormOptions())

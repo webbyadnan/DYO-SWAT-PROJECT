@@ -195,6 +195,12 @@ A feature is not considered complete when its documentation is stale.
 
 The public React migration passed route, responsive, form-label, modal-focus, image and horizontal-overflow checks at desktop and mobile sizes. Future deployments must continue to pass `npm run typecheck` and `npm run build`.
 
+## Search and social discovery
+
+The public site provides route-aware canonical metadata, Open Graph/Twitter previews, GovernmentOrganization/WebSite/WebPage/Breadcrumb structured data and eligible event structured data. Stable public pages are listed in `/sitemap-pages.xml`; published opportunities, programs and events are listed automatically by `/api/public/sitemap.xml`; `/sitemap.xml` combines both. Private workflow routes are excluded and marked `noindex`.
+
+Use `npm run check:seo` to validate the crawler files and sitemap coverage. The complete Google Search Console verification and sitemap submission procedure is documented in [SEO and Google Search Console](docs/SEO-SEARCH-CONSOLE.md).
+
 ## Project documentation
 
 - [React migration plan](docs/REACT-MIGRATION-PLAN.md)
@@ -202,6 +208,7 @@ The public React migration passed route, responsive, form-label, modal-focus, im
 - [Transactional email and Resend setup](docs/EMAIL-SERVICE.md)
 - [Release test plan](docs/RELEASE-TEST-PLAN.md)
 - [Official media import workflow](docs/MEDIA-IMPORT.md)
+- [SEO and Google Search Console](docs/SEO-SEARCH-CONSOLE.md)
 - [AI and teammate workspace](.agent/README.md)
 - [Project context](.agent/PROJECT_CONTEXT.md)
 - [Task board](.agent/TASKS.md)

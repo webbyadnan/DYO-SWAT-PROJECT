@@ -180,6 +180,27 @@ test('published opportunity details are returned by safe slug', async () => {
   assert.deepEqual(body.data, opportunity)
 })
 
+test('dynamic sitemap lists published managed detail pages', async () => {
+  const response = await requestApi(createGateway({
+    async listOpportunities(query) {
+      return { items: [opportunity], page: query.page, pageSize: query.pageSize, total: 1 }
+    },
+    async listPrograms(query) {
+      return { items: [], page: query.page, pageSize: query.pageSize, total: 0 }
+    },
+    async listEvents(query) {
+      return { items: [], page: query.page, pageSize: query.pageSize, total: 0 }
+    },
+  }), '/api/public/sitemap.xml')
+  const body = await response.text()
+
+  assert.equal(response.status, 200)
+  assert.match(response.headers.get('content-type') ?? '', /application\/xml/)
+  assert.match(body, /<urlset/)
+  assert.match(body, new RegExp(`<loc>https://youthaffairsswat\\.com/opportunities/${opportunity.slug}</loc>`))
+  assert.match(body, /<lastmod>2026-11-01<\/lastmod>/)
+})
+
 test('invalid content slugs are rejected', async () => {
   const response = await requestApi(createGateway(), '/api/public/programs/Invalid%20Slug')
   const body = await response.json() as ErrorResponseBody

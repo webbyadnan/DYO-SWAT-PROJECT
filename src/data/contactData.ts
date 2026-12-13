@@ -46,14 +46,14 @@ export const contactCards: InfoCardData[] = [
   {
     id: 'timings',
     label: 'Office timings',
-    title: 'Admin-managed field',
-    lines: ['Current public timings and holiday notices will be maintained here.'],
+    title: 'Office hours',
+    lines: ['Contact the office for current timings and holiday notices.'],
   },
   {
     id: 'directions',
     label: 'Directions',
-    title: 'Verified map',
-    lines: ['The production page will use an approved map pin and accessible route description.'],
+    title: 'Office directions',
+    lines: ['Sports Complex near Grassy Ground, Saidu Sharif, Swat.'],
   },
 ]
 

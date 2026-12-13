@@ -67,6 +67,7 @@ export const imageKitUploadResultSchema = z.object({
   size: z.number().int().min(0).optional(),
   width: z.number().int().positive().optional(),
   height: z.number().int().positive().optional(),
+  contentHash: z.string().regex(/^[a-f0-9]{64}$/).optional(),
 })
 export type ImageKitUploadResult = z.infer<typeof imageKitUploadResultSchema>
 

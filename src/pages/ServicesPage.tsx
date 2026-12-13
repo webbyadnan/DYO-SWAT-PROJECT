@@ -15,7 +15,7 @@ export default function ServicesPage() {
 
   return (
     <>
-      <section className="inner-hero inner-hero--split">
+      <section className="inner-hero">
         <div>
           <p className="eyebrow">Clear service pathways</p>
           <h1>Youth services</h1>
@@ -24,13 +24,6 @@ export default function ServicesPage() {
             what it provides and take the correct next step.
           </p>
         </div>
-        <aside className="inner-hero__aside">
-          <strong>Service framework</strong>
-          <p>
-            Outreach, youth mapping, dialogue, leadership, employability, entrepreneurship and
-            volunteerism are treated as connected public services.
-          </p>
-        </aside>
       </section>
 
       <section className="content-shell">

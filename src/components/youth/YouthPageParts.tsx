@@ -8,23 +8,23 @@ interface YouthHeroProps {
   eyebrow: string;
   title: string;
   lead: string;
-  asideTitle: string;
-  asideText: string;
+  asideTitle?: string;
+  asideText?: string;
   split?: boolean;
 }
 
 export function YouthHero({ eyebrow, title, lead, asideTitle, asideText, split = true }: YouthHeroProps) {
   return (
-    <section className={split ? "inner-hero inner-hero--split" : "inner-hero"}>
+    <section className={split && asideTitle ? "inner-hero inner-hero--split" : "inner-hero"}>
       <div>
         <p className="eyebrow">{eyebrow}</p>
         <h1>{title}</h1>
         <p className="inner-hero__lead">{lead}</p>
       </div>
-      <aside className="inner-hero__aside">
+      {asideTitle ? <aside className="inner-hero__aside">
         <strong>{asideTitle}</strong>
         <p>{asideText}</p>
-      </aside>
+      </aside> : null}
     </section>
   );
 }

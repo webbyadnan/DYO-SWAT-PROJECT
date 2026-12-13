@@ -6,6 +6,12 @@ Update the status and owner before beginning work. Valid statuses: `available`, 
 
 | Task | Status | Owner | Branch |
 | --- | --- | --- | --- |
+| Resolve `origin/main` merge conflicts without losing branch1 admin fixes | in review | AI assistant | `branch1` |
+| Remove false event-not-found flash and public perceived loading delays | complete | Codex / Integration owner | `main` |
+| Amanullah public UI review cleanup and mobile drawer correction | complete | Codex / Integration owner | `main` |
+| Public render-error recovery actions and mobile menu label contrast | complete | Codex / Integration owner | `main` |
+| Remove redundant admin page-introduction cards while preserving actions | complete | Codex / Integration owner | `main` |
+| Mobile drawer opacity, link contrast and same-page close/scroll behavior | complete | Codex / Integration owner | `main` |
 | React/TypeScript/Vite/Tailwind foundation | complete | Integration owner | `main` |
 | Shared header, footer, router and homepage | complete | Integration owner | `main` |
 | Review and integrate teammate branches | complete | Integration owner | `main` |
@@ -273,6 +279,18 @@ The first real administrator invitation and matching active `admin_profiles` rec
 - Uses the native disclosure toggle as the source of truth so Youth of Swat and Explore open on the first phone tap.
 - Makes event start and end dates optional through the editor, API contract, public content types and database migration.
 - Adds API validation coverage and a mobile scrolled-menu regression check.
+
+### R1-14 — SEO, review integration and public loading
+
+**Status:** complete on 12 December 2026
+
+- Integrate and correct PR #18 without retaining stale workspace documentation.
+- Make current-officer email editable and database-backed; publish the approved current name and title.
+- Prevent duplicate new media uploads with a content hash.
+- Provide consistent public route/data skeletons and per-image loading feedback.
+- Refine the public navigation without changing approved information architecture.
+- Add route-aware metadata, structured data, crawler directives, static and dynamic sitemaps, Search Console instructions and automated SEO checks.
+- Apply reviewed migrations, run release verification, commit and push `main`.
 
 - Approved static page content and structure are represented in React.
 - Shared components are used instead of duplicated markup.

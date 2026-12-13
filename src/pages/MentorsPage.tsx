@@ -16,7 +16,7 @@ export default function MentorsPage() {
 
   return (
     <>
-      <section className="inner-hero inner-hero--split">
+      <section className="inner-hero">
         <div>
           <p className="eyebrow">Mentorship</p>
           <h1>Mentors</h1>
@@ -24,10 +24,6 @@ export default function MentorsPage() {
             Book a focused guidance session with a verified DYO mentor for education, digital careers or enterprise.
           </p>
         </div>
-        <aside className="inner-hero__aside">
-          <strong>Verified profiles</strong>
-          <p>Published names, specialties and availability are maintained by DYO administrators.</p>
-        </aside>
       </section>
 
       <HeroLeadersCarousel

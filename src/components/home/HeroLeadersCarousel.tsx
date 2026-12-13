@@ -40,8 +40,8 @@ const fallbackLeaders: HeroLeader[] = [
   },
   {
     id: 'haider-ali',
-    name: 'Haider Ali',
-    title: 'District Youth Office Swat',
+    name: 'Mr. Haider Ali',
+    title: 'District Youth Officer Swat',
     message:
       'Through this platform, young people can find support, share their work and take the next step with confidence.',
     image:

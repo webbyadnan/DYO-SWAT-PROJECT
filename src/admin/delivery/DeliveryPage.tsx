@@ -327,9 +327,11 @@ function RecordList({
         ) : (
           <OpsStatePanel
             variant="empty"
-            title="No records match these filters"
-            message="Adjust or clear the search and filters to see more records."
-            onReset={resetFilters}
+            title={data.records.length === 0 ? `No ${deliveryConfig[kind].label.toLowerCase()} yet` : 'No records match these filters'}
+            message={data.records.length === 0
+              ? `Create the first ${deliveryConfig[kind].singular.toLowerCase()} when its information is ready.`
+              : 'Adjust or clear the search and filters to see more records.'}
+            onReset={data.records.length === 0 ? undefined : resetFilters}
           />
         )}
       </section>
@@ -473,6 +475,7 @@ function MediaPicker({
           url: result.url,
           fileId: result.fileId,
           filePath: result.filePath,
+          contentHash: result.contentHash ?? '',
           originalName: result.name,
           mimeType: file.type || result.fileType || 'image/jpeg',
           size: String(result.size ?? file.size),

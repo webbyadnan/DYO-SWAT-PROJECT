@@ -1,21 +1,29 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-PK">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Official District Youth Office Swat platform for youth opportunities, training programs, events, Jawan Markaz services, mentorship and applications." />
     <meta name="keywords" content="District Youth Office Swat, DYO Swat, youth opportunities Swat, youth training Swat, Jawan Markaz Swat, scholarships Swat, internships Swat, youth events Swat, Khyber Pakhtunkhwa youth affairs" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="author" content="District Youth Office Swat" />
+    <meta name="geo.region" content="PK-KP" />
+    <meta name="geo.placename" content="Swat, Khyber Pakhtunkhwa" />
+    <meta name="theme-color" content="#432a58" />
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_PK" />
     <meta property="og:site_name" content="District Youth Office Swat" />
     <meta property="og:title" content="District Youth Office Swat | Youth Opportunities, Training &amp; Services" />
     <meta property="og:description" content="Official youth opportunities, training, events, Jawan Markaz services and application support for young people in District Swat." />
     <meta property="og:url" content="https://youthaffairsswat.com/" />
     <meta property="og:image" content="https://ik.imagekit.io/DYOSWAT/email/dyo-swat-logo.png" />
+    <meta property="og:image:alt" content="District Youth Office Swat official logo" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="District Youth Office Swat | Youth Opportunities, Training &amp; Services" />
     <meta name="twitter:description" content="Official youth opportunities, training, events and services for District Swat." />
     <meta name="twitter:image" content="https://ik.imagekit.io/DYOSWAT/email/dyo-swat-logo.png" />
+    <meta name="twitter:image:alt" content="District Youth Office Swat official logo" />
     <link rel="canonical" href="https://youthaffairsswat.com/" />
     <link rel="preload" as="image" href="/assets/images/dyo-swat-logo.png" fetchpriority="high" />
     <link rel="icon" type="image/png" href="/assets/images/dyo-swat-logo.png" />
@@ -38,11 +46,43 @@
       @media(max-width:860px){.admin-preboot__side{display:none}.admin-preboot__top{left:0}.admin-preboot__canvas{margin-left:0}}
     </style>
     <title>District Youth Office Swat | Youth Opportunities, Training &amp; Services</title>
+    <script id="dyo-structured-data" type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "GovernmentOrganization",
+            "@id": "https://youthaffairsswat.com/#organization",
+            "name": "District Youth Office Swat",
+            "alternateName": "DYO Swat",
+            "url": "https://youthaffairsswat.com/",
+            "logo": "https://ik.imagekit.io/DYOSWAT/email/dyo-swat-logo.png",
+            "email": "youthofficeswat@gmail.com",
+            "address": {
+              "@type": "PostalAddress",
+              "streetAddress": "Sports Complex near Grassy Ground",
+              "addressLocality": "Saidu Sharif",
+              "addressRegion": "Khyber Pakhtunkhwa",
+              "addressCountry": "PK"
+            },
+            "sameAs": ["https://www.facebook.com/dyoswat"]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://youthaffairsswat.com/#website",
+            "url": "https://youthaffairsswat.com/",
+            "name": "District Youth Office Swat",
+            "publisher": { "@id": "https://youthaffairsswat.com/#organization" },
+            "inLanguage": "en-PK"
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
     <script>
-      if (/^\/dyo-control-[^/]+\/?/.test(location.pathname) && !/\/sign-in\/?$/.test(location.pathname)) {
+      if (/^\/dyo-admin(?:\/|$)/.test(location.pathname) && !/\/sign-in\/?$/.test(location.pathname)) {
         document.getElementById('root').innerHTML = '<div class="admin-preboot"><aside class="admin-preboot__side"><div class="admin-preboot__brand"><span><img src="/assets/images/dyo-swat-logo.png" alt=""></span><strong>DYO Swat</strong></div><div class="admin-preboot__service">Service Desk</div></aside><header class="admin-preboot__top"></header><section class="admin-preboot__canvas"></section></div>'
       }
     </script>

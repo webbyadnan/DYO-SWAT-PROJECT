@@ -55,6 +55,8 @@ export async function uploadImageKitFile(
   file: File,
   onProgress: (percentage: number) => void,
 ): Promise<ImageKitUploadResult> {
+  const hashBytes = await crypto.subtle.digest('SHA-256', await file.arrayBuffer())
+  const contentHash = Array.from(new Uint8Array(hashBytes), byte => byte.toString(16).padStart(2, '0')).join('')
   const authentication = await getImageKitUploadAuth()
   const body = new FormData()
   body.set('file', file)
@@ -84,7 +86,7 @@ export async function uploadImageKitFile(
         return
       }
       onProgress(100)
-      resolve(parsed.data)
+      resolve({ ...parsed.data, contentHash })
     })
     request.addEventListener('error', () => reject(new Error('The media upload could not be reached.')))
     request.addEventListener('abort', () => reject(new Error('The media upload was cancelled.')))

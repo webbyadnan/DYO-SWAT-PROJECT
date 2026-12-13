@@ -2,6 +2,95 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 2026-12-13 - Merge origin/main into branch1 (conflict resolution)
+
+**Owner:** Big Pickle (OpenCode)
+**Branch:** `branch1`
+**Status:** in review; merge resolved, not committed
+
+- Resolved the merge of `origin/main` (`54d61d0`) into `branch1`.
+- `main` already contains an identical copy of branch1's admin work (`039ca8e` and `9c611c9` have identical trees) plus later refinements, so the four source-code conflicts resolve to `main`'s newer versions without losing any branch1 fix.
+- Code files resolved to the incoming versions: `src/admin/delivery/DeliveryPage.tsx`, `src/admin/editorial/EditorialPage.tsx`, `src/data/organizationContent.ts` and `src/lib/publicContentAdapters.ts`.
+- Kept `main`'s 2026-12-13 public performance, navigation and SEO entries together with branch1's detailed 2026-12-12 admin entries.
+- Verification: `npm run typecheck` and `npm run build` pass; `git diff --check` clean apart from the pre-existing `.agent/AI AGENT CONTEXT.md` LF/CRLF notice.
+- Nothing committed or pushed; the resolved merge is staged for user review.
+
+## 2026-12-13 - Event loading correctness and public perceived performance
+
+**Owner:** Codex / integration owner
+**Branch:** `main`
+**Status:** complete
+
+- Event detail routes now show a skeleton while the record is loading and only show not-found after a completed empty/failed lookup.
+- Managed event, opportunity and program list responses prime their detail caches, eliminating a second request delay when users open a listed record.
+- Public JSON is reused from safe session storage on repeat navigation/reload and revalidated when stale or after an admin update.
+- Removed the artificial route-settle timeout and stopped the homepage from blocking on secondary feeds and image downloads.
+- TypeScript, production build and six focused desktop/mobile Playwright regressions passed.
+
+## 2026-12-13 — Public review cleanup and mobile drawer correction
+
+**Owner:** Codex / integration owner
+**Branch:** `main`
+**Status:** complete
+
+- Fixed mobile drawer vertical centering, active-link contrast and immediate label/icon visibility.
+- Removed redundant hero information cards from Services, Mentors, Events, News, Gallery, Active Youth, Leaders and Projects, plus the project verification note and Facebook highlight cards.
+- Simplified Contact, made office hours consistent, added restrained orange contact accents, centred desktop service labels, aligned homepage gallery images, strengthened event status badges and standardized the Jawan Markaz CTA.
+- TypeScript, production build and desktop/mobile public-route regressions passed.
+
+## 2026-12-13 — Public recovery actions and mobile menu contrast
+
+**Owner:** Codex / integration owner
+**Branch:** `main`
+**Status:** complete
+
+- Made every mobile primary-navigation label and icon immediately readable by overriding the inherited white animation colour and delayed opacity.
+- Replaced the passive public render-error notice with a responsive recovery panel containing Try again, Homepage and context-aware Opportunities/Events/News links.
+- TypeScript, production build and the phone navigation regression test passed.
+
+## 2026-12-12 — Remove repeated admin page introduction blocks
+
+**Owner:** Codex / integration owner
+**Branch:** `main`
+**Status:** complete
+
+- Removed the repeated visible page-introduction heading/description blocks across admin queue, content, delivery, settings and staff pages on desktop and mobile.
+- Preserved section identity in the breadcrumb/sidebar and retained all operational actions such as Create, Add record, Refresh, Export and Clear log.
+- Individual record/detail headings remain visible.
+- TypeScript and production build passed.
+
+## 2026-12-12 — Mobile navigation contrast and same-page behavior
+
+**Owner:** Codex / integration owner
+**Branch:** `main`
+**Status:** complete
+
+- Made the mobile navigation drawer fully opaque, viewport-height and internally scrollable so page content cannot bleed through it.
+- Gave top-level and dropdown links consistent solid surfaces and readable contrast.
+- Every navigation selection now closes the drawer; selecting the current page also scrolls smoothly to the top.
+- Verified with TypeScript, production build and the mobile navigation Playwright regression test.
+
+## 2026-12-12 — R1-14 SEO, review integration and public loading
+
+**Owner:** Codex / integration owner
+**Branch:** `main`
+**Status:** complete
+
+- Integrated PR #18's admin confirmation dialogs, modal styling, filter persistence, empty-state fixes and live gallery cleanup while restoring the shared agent documents for accurate paths and status.
+- Added admin-managed officer email end to end and applied the hosted migration that publishes Mr. Haider Ali as District Youth Officer Swat with the verified DYO email.
+- Added route/data skeleton gating, automatic public image loading states and a calmer responsive navigation treatment.
+- Added full route-aware search/social metadata, organization/page/breadcrumb/event structured data, private-route `noindex`, a root sitemap index, static page sitemap and live managed-content sitemap.
+- Added Search Console documentation and automated SEO validation.
+- Added SHA-256 media-upload fingerprints and a unique database index to prevent future duplicate uploads; the hosted migration is applied.
+
+### Verification so far
+
+- `npm run typecheck`: passed.
+- `npm run check:seo`: passed.
+- `npm run test:api`: 157 passed.
+- `npm run build`: passed.
+- Public Playwright suite: 19 passed and 3 skipped; the two loading regressions found by the suite were fixed, rebuilt and passed on desktop and mobile.
+
 ## 2026-12-12 - Replace phone with email on /officials District Youth Officer card
 
 **Owner:** Big Pickle (OpenCode)  

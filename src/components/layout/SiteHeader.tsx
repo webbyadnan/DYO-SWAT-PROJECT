@@ -118,6 +118,14 @@ export default function SiteHeader() {
     setOpenDropdown(current => current === target ? null : target)
   }
 
+  const handleNavigation = (targetPath: string) => {
+    setMenuOpen(false)
+    closeAllDropdowns()
+    if (targetPath === pathname) {
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    }
+  }
+
   useEffect(() => {
     clearAllCloseTimers()
     setMenuOpen(false)
@@ -148,7 +156,7 @@ export default function SiteHeader() {
 
   return (
     <header className="site-header" data-menu-open={String(menuOpen)}>
-      <Link className="brand" to="/" aria-label="District Youth Office Swat home">
+      <Link className="brand" to="/" aria-label="District Youth Office Swat home" onClick={() => handleNavigation('/')}>
         <img className="brand__logo" src="/assets/images/dyo-swat-logo.png" alt="District Youth Affairs Swat logo" loading="eager" fetchPriority="high" />
         <span className="brand__copy">District Youth Affairs Swat<small>Khyber Pakhtunkhwa</small></span>
       </Link>
@@ -165,7 +173,7 @@ export default function SiteHeader() {
       </button>
 
       <nav className="primary-nav" id="primary-navigation" aria-label="Primary navigation">
-        <NavLink to="/" end><House className="ui-icon" aria-hidden="true" />Home</NavLink>
+        <NavLink to="/" end onClick={() => handleNavigation('/')}><House className="ui-icon" aria-hidden="true" />Home</NavLink>
         <div
           ref={youthDropdownRef}
           className="nav-dropdown"
@@ -185,8 +193,8 @@ export default function SiteHeader() {
             Youth of Swat <ChevronDown className="ui-icon" aria-hidden="true" />
           </button>
           <div className="nav-dropdown__menu" id="youth-navigation-menu">
-            <NavLink to="/emerging-youth"><Sprout className="ui-icon" aria-hidden="true" />Emerging Youth</NavLink>
-            <NavLink to="/talented-youth"><Award className="ui-icon" aria-hidden="true" />Talented Youth</NavLink>
+            <NavLink to="/emerging-youth" onClick={() => handleNavigation('/emerging-youth')}><Sprout className="ui-icon" aria-hidden="true" />Emerging Youth</NavLink>
+            <NavLink to="/talented-youth" onClick={() => handleNavigation('/talented-youth')}><Award className="ui-icon" aria-hidden="true" />Talented Youth</NavLink>
           </div>
         </div>
         <div
@@ -208,27 +216,27 @@ export default function SiteHeader() {
             Explore <ChevronDown className="ui-icon" aria-hidden="true" />
           </button>
           <div className="nav-dropdown__menu nav-dropdown__menu--explore" id="explore-navigation-menu">
-            <NavLink to="/opportunities"><BriefcaseBusiness className="ui-icon" aria-hidden="true" />Opportunities &amp; Training</NavLink>
-            <NavLink to="/services"><HandHeart className="ui-icon" aria-hidden="true" />Youth Services</NavLink>
-            <NavLink to="/jawan-markaz"><Building2 className="ui-icon" aria-hidden="true" />Jawan Markaz</NavLink>
-            <NavLink to="/mentors"><UsersRound className="ui-icon" aria-hidden="true" />Mentors</NavLink>
-            <NavLink to="/news"><Newspaper className="ui-icon" aria-hidden="true" />News &amp; Notices</NavLink>
-            <NavLink to="/gallery"><Images className="ui-icon" aria-hidden="true" />Photo Gallery</NavLink>
-            <NavLink to="/active-youth"><Award className="ui-icon" aria-hidden="true" />Active Youth</NavLink>
-            <NavLink to="/youth-profiles"><UsersRound className="ui-icon" aria-hidden="true" />Youth Profiles</NavLink>
-            <NavLink to="/contributions"><HandHeart className="ui-icon" aria-hidden="true" />Contributions</NavLink>
-            <NavLink to="/archive"><BookOpenText className="ui-icon" aria-hidden="true" />Reports &amp; Archive</NavLink>
-            <NavLink to="/contact"><MessageSquareText className="ui-icon" aria-hidden="true" />Contact DYO</NavLink>
+            <NavLink to="/opportunities" onClick={() => handleNavigation('/opportunities')}><BriefcaseBusiness className="ui-icon" aria-hidden="true" />Opportunities &amp; Training</NavLink>
+            <NavLink to="/services" onClick={() => handleNavigation('/services')}><HandHeart className="ui-icon" aria-hidden="true" />Youth Services</NavLink>
+            <NavLink to="/jawan-markaz" onClick={() => handleNavigation('/jawan-markaz')}><Building2 className="ui-icon" aria-hidden="true" />Jawan Markaz</NavLink>
+            <NavLink to="/mentors" onClick={() => handleNavigation('/mentors')}><UsersRound className="ui-icon" aria-hidden="true" />Mentors</NavLink>
+            <NavLink to="/news" onClick={() => handleNavigation('/news')}><Newspaper className="ui-icon" aria-hidden="true" />News &amp; Notices</NavLink>
+            <NavLink to="/gallery" onClick={() => handleNavigation('/gallery')}><Images className="ui-icon" aria-hidden="true" />Photo Gallery</NavLink>
+            <NavLink to="/active-youth" onClick={() => handleNavigation('/active-youth')}><Award className="ui-icon" aria-hidden="true" />Active Youth</NavLink>
+            <NavLink to="/youth-profiles" onClick={() => handleNavigation('/youth-profiles')}><UsersRound className="ui-icon" aria-hidden="true" />Youth Profiles</NavLink>
+            <NavLink to="/contributions" onClick={() => handleNavigation('/contributions')}><HandHeart className="ui-icon" aria-hidden="true" />Contributions</NavLink>
+            <NavLink to="/archive" onClick={() => handleNavigation('/archive')}><BookOpenText className="ui-icon" aria-hidden="true" />Reports &amp; Archive</NavLink>
+            <NavLink to="/contact" onClick={() => handleNavigation('/contact')}><MessageSquareText className="ui-icon" aria-hidden="true" />Contact DYO</NavLink>
           </div>
         </div>
         {navItems.slice(1).map(({ to, label, icon: Icon }) => (
-          <NavLink key={to} to={to} className={({ isActive }) => (isActive ? 'active' : undefined)}>
+          <NavLink key={to} to={to} onClick={() => handleNavigation(to)} className={({ isActive }) => (isActive ? 'active' : undefined)}>
             <Icon className="ui-icon" aria-hidden="true" />{label}
           </NavLink>
         ))}
       </nav>
 
-      <Link className="header-action" to="/register">
+      <Link className="header-action" to="/register" onClick={() => handleNavigation('/register')}>
         <UserPlus className="ui-icon" aria-hidden="true" />Youth Register
       </Link>
     </header>

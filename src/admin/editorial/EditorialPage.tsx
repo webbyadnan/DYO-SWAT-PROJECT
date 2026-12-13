@@ -53,6 +53,7 @@ const configs = {
     label: 'Current and former officers',
     fields: [
       { name: 'position', label: 'Position', required: true },
+      { name: 'email', label: 'Official email address', type: 'email' },
       { name: 'term', label: 'Officer status', required: true, options: ['Current', 'Former'] },
       { name: 'bio', label: 'Biography', type: 'textarea' },
       { name: 'portraitMediaId', label: 'Portrait image', type: 'asset' },
@@ -552,9 +553,11 @@ function EntryList({ kind, all, root, onDelete, onBulkDelete, search, setSearch,
     </table></div> : (
       <OpsStatePanel
         variant="empty"
-        title="No records match these filters"
-        message="Adjust or clear the search and filters to see more records."
-        onReset={resetFilters}
+        title={all.filter(item => item.kind === kind).length === 0 ? `No ${sectionConfig(kind).label.toLowerCase()} yet` : 'No records match these filters'}
+        message={all.filter(item => item.kind === kind).length === 0
+          ? 'Create the first verified record when its information is ready.'
+          : 'Adjust or clear the search and filters to see more records.'}
+        onReset={all.filter(item => item.kind === kind).length === 0 ? undefined : resetFilters}
       />
     )}
     {entries.length > 0 && <ListPagination page={currentPage} pageSize={pageSize} total={entries.length} onPageChange={setPage} />}
@@ -700,6 +703,7 @@ function EntryForm({ kind, entry, all, root, onSave }: {
         values.size = String(result.size ?? upload.size)
         values.width = result.width ? String(result.width) : ''
         values.height = result.height ? String(result.height) : ''
+        values.contentHash = result.contentHash ?? ''
       }
       onSave(await editorialAdapter.save({ id: entry?.id ?? '', kind, title, publication, order, updatedAt: entry?.updatedAt ?? '', values }))
       if (config.singleton) setActiveSettingsGroup('')
@@ -748,6 +752,7 @@ function EntryForm({ kind, entry, all, root, onSave }: {
       values: {
         album: '', caption: '', credit: input.credit, alt: input.altText, usage: '',
         url: upload.url, fileId: upload.fileId, filePath: upload.filePath,
+        contentHash: upload.contentHash ?? '',
         originalName: upload.name, mimeType: input.file.type || upload.fileType || 'image/jpeg',
         size: String(upload.size ?? input.file.size), width: upload.width ? String(upload.width) : '', height: upload.height ? String(upload.height) : '',
       },

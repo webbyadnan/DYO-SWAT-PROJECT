@@ -24,8 +24,6 @@ export default function GalleryPage() {
         eyebrow="Photo record"
         title="Gallery"
         lead="A visual record of learning sessions, public programs and youth engagement shared through official DYO Swat channels."
-        asideTitle="Official activity photos"
-        asideText="These photos come from public posts by District Youth Affairs Swat and are reviewed before publication."
       />
 
       <section className="content-shell">

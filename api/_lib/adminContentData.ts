@@ -181,6 +181,7 @@ function projectRecord(row: Tables['projects']['Row']): AdminContentRecord {
 function officerRecord(row: Tables['officers']['Row']): AdminContentRecord {
   return baseRecord('officers', row.id, row.name, publicationFromDatabase(row.publication_status), row.updated_at, {
     position: row.title,
+    email: row.email ?? '',
     term: row.is_current ? 'Current' : 'Former',
     bio: row.biography,
     portraitMediaId: row.portrait_media_id ?? '',
@@ -219,6 +220,7 @@ function assetRecord(row: Tables['media_assets']['Row'], album = ''): AdminConte
     size: row.size_bytes?.toString() ?? '',
     width: row.width?.toString() ?? '',
     height: row.height?.toString() ?? '',
+    contentHash: row.content_sha256 ?? '',
   })
 }
 
@@ -566,6 +568,7 @@ export const adminContentGateway: AdminContentGateway = {
       case 'officers': {
         const payload: Tables['officers']['Insert'] = {
           name: input.title, title: text(values, 'position'), biography: text(values, 'bio'),
+          email: optional(values, 'email'),
           is_current: text(values, 'term') === 'Current', publication_status: publicationToDatabase(input.publication),
           portrait_media_id: optional(values, 'portraitMediaId'),
           display_order: input.order,
@@ -607,6 +610,7 @@ export const adminContentGateway: AdminContentGateway = {
           imagekit_file_id: text(values, 'fileId'), imagekit_path: text(values, 'filePath') || text(values, 'usage'),
           url: text(values, 'url'), file_name: input.title, mime_type: text(values, 'mimeType') || 'application/octet-stream',
           size_bytes: integer(values, 'size'), width: integer(values, 'width'), height: integer(values, 'height'),
+          content_sha256: optional(values, 'contentHash'),
           alt_text: text(values, 'alt'), caption: optional(values, 'caption'), credit: optional(values, 'credit'),
           status: input.publication, uploaded_by: context.admin.userId,
         }

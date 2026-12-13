@@ -25,6 +25,31 @@ body {
   overflow-x: clip;
 }
 
+img[data-image-state="loading"] {
+  background: linear-gradient(100deg, #e8e0e2 18%, #f8f5f1 42%, #e8e0e2 66%);
+  background-size: 220% 100%;
+  animation: public-image-shimmer 1.15s ease-in-out infinite;
+}
+
+img[data-image-state="ready"] {
+  animation: public-image-reveal 220ms ease-out both;
+}
+
+@keyframes public-image-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+
+@keyframes public-image-reveal {
+  from { opacity: .55; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  img[data-image-state="loading"],
+  img[data-image-state="ready"] { animation: none; }
+}
+
 /* The native <dialog> scroll lock has to reach the viewport. Because the root
    uses overflow-x: clip for horizontal containment, body-only overflow:hidden
    no longer propagates. Lock the root too and reserve the removed scrollbar

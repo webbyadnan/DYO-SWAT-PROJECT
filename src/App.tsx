@@ -10,6 +10,7 @@ import { routeDefinitions } from './routes/routeDefinitions'
 import { getAdminBasePath } from './admin/adminPaths'
 import AdminBootShell from './admin/components/AdminBootShell'
 import ToastCenter from './components/ui/ToastCenter'
+import SiteSeo from './components/seo/SiteSeo'
 
 const AdminAuthRoute = lazy(() => import('./admin/auth/AdminAuthRoute'))
 const AdminPasswordResetPage = lazy(() => import('./pages/AdminPasswordResetPage'))
@@ -100,6 +101,7 @@ export default function App() {
     <AppointmentDialogProvider>
       <FormDialogProvider>
         <ToastCenter />
+        <SiteSeo />
         <ScrollToTop />
         <RouteErrorBoundary>
           <Routes>

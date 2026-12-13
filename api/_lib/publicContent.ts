@@ -447,7 +447,7 @@ export const publicContentGateway: PublicContentGateway = {
     const client = getSupabasePublicClient()
     const [from, to] = range(query)
     let request = client.from('officers')
-      .select('id,name,title,biography,term_started_on,term_ended_on,portrait_media_id,is_current', { count: 'exact' })
+      .select('id,name,title,email,biography,term_started_on,term_ended_on,portrait_media_id,is_current', { count: 'exact' })
       .eq('publication_status', 'published')
       .order('is_current', { ascending: false })
       .order('display_order', { ascending: true })
@@ -458,7 +458,7 @@ export const publicContentGateway: PublicContentGateway = {
     const rows = data ?? []
     const media = await loadMedia(rows.map((row) => row.portrait_media_id))
     return result(rows.map((row) => ({
-      id: row.id, name: row.name, title: row.title, biography: row.biography,
+      id: row.id, name: row.name, title: row.title, email: row.email, biography: row.biography,
       termStartedOn: row.term_started_on, termEndedOn: row.term_ended_on, isCurrent: row.is_current,
       portrait: row.portrait_media_id ? media.get(row.portrait_media_id) ?? null : null,
     })), count, query)

@@ -1,5 +1,5 @@
 import { Folder } from "lucide-react";
-import { ArrowLink, ExternalLink, PageHero, PrototypeNote } from "../components/organization/OrganizationParts";
+import { ArrowLink, ExternalLink, PageHero } from "../components/organization/OrganizationParts";
 import { PROJECTS } from "../data/organizationContent";
 import type { PublicProject } from "../../shared/publicContent";
 import type { PublicPage } from "../lib/publicContentAdapters";
@@ -22,8 +22,6 @@ export default function ProjectsPage() {
         eyebrow="District initiatives"
         title="Projects"
         lead="A selection of documented DYO Swat initiatives linked to official Directorate records."
-        asideTitle="Official records"
-        asideText="Each record preserves available objectives, dates, reach, outcomes and supporting reports."
       />
 
       <section className="content-shell">
@@ -37,11 +35,6 @@ export default function ProjectsPage() {
             Completed work
           </ArrowLink>
         </div>
-
-        <PrototypeNote
-          title="Verified public records"
-          text="These records come from Directorate of Youth Affairs KP reports and event records."
-        />
 
         <div className="project-grid">
           {(projects ?? PROJECTS).map((project) => (
