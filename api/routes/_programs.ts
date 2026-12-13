@@ -36,6 +36,7 @@ import {
   mapApplicationRow,
   saveProgramContent,
   setFormStatus,
+  syncProgramPublicListings,
 } from '../_lib/yndsedp.js'
 import type { Json } from '../_lib/database.types.js'
 
@@ -583,6 +584,7 @@ export function createProgramsRouter(
         .single()
 
       if (error) throw new Error(`Failed to create Batch ${nextBatch}: ${error.code}`)
+      await syncProgramPublicListings(programSlug)
       response.status(201).json({ batch: data, latest_batch: nextBatch })
     } catch (error) {
       next(error)

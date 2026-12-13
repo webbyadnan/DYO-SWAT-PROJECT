@@ -78,7 +78,7 @@ export const DEFAULT_YNDSEDP_CONTENT: YndsedpProgramContent = {
   title: YNDSEDP_PROGRAM_TITLE,
   subtitle:
     'Equipping the youth and entrepreneurs of District Swat with practical digital skills, e-commerce mastery, and freelancing readiness.',
-  interviewDate: '2026-09-29',
+  interviewDate: '31 December 2026',
   whatsappGroupUrl: 'https://chat.whatsapp.com/',
   courses: [
     {
@@ -105,9 +105,9 @@ export const DEFAULT_YNDSEDP_CONTENT: YndsedpProgramContent = {
   ],
   closedNotice: {
     badge: 'Admissions Closed',
-    title: 'Registration is Currently Closed',
+    title: 'Batch 5 Admissions Will Start Soon',
     message:
-      'Applications for the current cohort are closed. You can check your existing application status below or join the official DYO Swat WhatsApp community for Batch 5 updates.',
+      'Registrations are currently closed. Batch 5 admissions will start soon. Check an existing application below or join the official DYO Swat WhatsApp community for updates.',
     bullets: [
       'Already applied? Use your Registration ID, CNIC, WhatsApp, or Email below to track your status.',
       'Next cohort (Batch 5) announcements will be shared on DYO Swat official channels.',

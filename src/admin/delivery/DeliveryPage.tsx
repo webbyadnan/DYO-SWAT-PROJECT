@@ -40,6 +40,20 @@ const opportunityCategories = [
   'Talent programs',
 ]
 
+function toDateTimeLocalValue(value: string | undefined): string | undefined {
+  if (!value) return undefined
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return value.slice(0, 16)
+  const localTime = new Date(date.getTime() - date.getTimezoneOffset() * 60_000)
+  return localTime.toISOString().slice(0, 16)
+}
+
+function toStoredDateTime(value: string): string {
+  if (!value) return ''
+  const date = new Date(value)
+  return Number.isNaN(date.getTime()) ? value : date.toISOString()
+}
+
 function Status({ publication }: { publication: Publication }) {
   return (
     <span className="ops-status delivery-status" data-status={publication}>
@@ -700,7 +714,7 @@ function Editor({
 }) {
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [saving, setSaving] = useState(false)
-  const [failed, setFailed] = useState(false)
+  const [failed, setFailed] = useState('')
   const [step, setStep] = useState(0)
   const submitIntent = useRef(false)
   const [selectedAssetId, setSelectedAssetId] = useState(
@@ -752,7 +766,9 @@ function Editor({
             field.name,
             field.type === 'asset'
               ? selectedAssetId
-              : read(field.name),
+              : field.type === 'datetime-local'
+                ? toStoredDateTime(read(field.name))
+                : read(field.name),
           ]),
         ),
         coverPosition,
@@ -762,7 +778,7 @@ function Editor({
     const problems = validate(kind, next, data.programs)
 
     setErrors(problems)
-    setFailed(false)
+    setFailed('')
 
     const first = Object.keys(problems)[0]
 
@@ -796,8 +812,12 @@ function Editor({
 
     try {
       onSave(await deliveryAdapters[kind].save(next))
-    } catch {
-      setFailed(true)
+    } catch (cause) {
+      setFailed(
+        cause instanceof Error
+          ? cause.message
+          : 'The record could not be saved. Try again.',
+      )
       setSaving(false)
     }
   }
@@ -839,11 +859,15 @@ function Editor({
   }
 
   const fieldControl = (field: (typeof config.fields)[number]) => {
-    const defaultValue =
+    const storedDefaultValue =
       record?.fields[field.name] ??
       (!record && field.name === 'programId'
         ? searchParams.get('program') ?? undefined
         : undefined)
+
+    const defaultValue = field.type === 'datetime-local'
+      ? toDateTimeLocalValue(storedDefaultValue)
+      : storedDefaultValue
 
     const props = inputProps(field.name, defaultValue, field.required)
     const hidden = isStepped && editorStepFor(kind, field.name) !== step
@@ -1036,7 +1060,7 @@ function Editor({
 
       {failed && (
         <p role="alert" className="delivery-error">
-          The record could not be saved. Try again.
+          {failed}
         </p>
       )}
 
@@ -1108,10 +1132,11 @@ function Editor({
                 style={{ objectPosition: coverPosition }}
               />
             ) : (
-              <div className="delivery-public-preview__empty">
-                <ImagePlus size={26} />
-                <span>Choose or upload a cover image</span>
-              </div>
+              <img
+                src="/assets/images/gallery/dyo-activity-04.jpg"
+                alt=""
+                style={{ objectPosition: coverPosition }}
+              />
             )}
 
             <div>
@@ -1129,6 +1154,11 @@ function Editor({
                     ? previewValues.organizer || 'District Youth Office Swat'
                     : previewValues.venue || 'Venue to be confirmed'}
               </small>
+              {!previewAsset && (
+                <small className="delivery-public-preview__fallback">
+                  Website fallback image — choose a Media Library cover to replace it.
+                </small>
+              )}
             </div>
           </article>
         </section>
@@ -1521,6 +1551,17 @@ function Workspace({ kind, base }: { kind: DeliveryKind; base: string }) {
           </Link>
         )}
       </header>
+
+      {(kind === 'opportunities' || kind === 'programs') && (
+        <aside className="delivery-model-note" aria-label="How these records work">
+          <strong>{kind === 'opportunities' ? 'Application window' : 'Long-term initiative'}</strong>
+          <span>
+            {kind === 'opportunities'
+              ? 'An opportunity controls when people can apply. A deadline and seat limit may stay blank for an ongoing or unlimited registration.'
+              : 'A training program describes the overall initiative; its schedules and capacity belong to program batches. YNDSEDP applicant review remains in the dedicated YNDSEDP workspace.'}
+          </span>
+        </aside>
+      )}
 
       {notice && (
         <p className="delivery-notice">

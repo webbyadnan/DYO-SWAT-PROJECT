@@ -178,7 +178,60 @@ export async function setFormStatus(
   )
 
   if (error) throw new Error(`Failed to update form status: ${error.code}`)
+  await syncProgramPublicListings(programSlug)
   return status
+}
+
+/**
+ * Keeps the dedicated training workspace as the canonical source while the
+ * generic Opportunities and Training Programs directories stay in sync.
+ */
+export async function syncProgramPublicListings(
+  programSlug = YNDSEDP_PROGRAM_SLUG,
+): Promise<void> {
+  const supabase = getSupabaseServerClient()
+  const [content, formStatus, batch] = await Promise.all([
+    getProgramContent(programSlug),
+    getFormStatus(programSlug),
+    getLatestBatchMeta(programSlug),
+  ])
+  const summary = content.subtitle || content.description || content.title
+  const description = content.description || content.subtitle || content.title
+  const eligibility = Array.from(new Set(content.courses.map(course => course.eligibility.trim()).filter(Boolean))).join(' ')
+  const deadline = batch.deadline ? `${batch.deadline}T23:59:59+05:00` : null
+  const now = new Date().toISOString()
+
+  const [programResult, opportunityResult] = await Promise.all([
+    supabase
+      .from('programs')
+      .update({
+        title: content.title,
+        summary,
+        description,
+        publication_status: 'published',
+        published_at: now,
+        updated_at: now,
+      })
+      .eq('slug', programSlug),
+    supabase
+      .from('opportunities')
+      .update({
+        title: content.title,
+        summary,
+        description,
+        organizer: content.organizer || 'District Youth Office Swat',
+        eligibility: eligibility || 'Youth of District Swat',
+        location: content.location || 'District Swat',
+        application_deadline: deadline,
+        status: formStatus === 'open' ? 'open' : 'closed',
+        published_at: now,
+        updated_at: now,
+      })
+      .eq('slug', programSlug),
+  ])
+
+  if (programResult.error) throw new Error(`Failed to sync the training-program listing: ${programResult.error.code}`)
+  if (opportunityResult.error) throw new Error(`Failed to sync the opportunity listing: ${opportunityResult.error.code}`)
 }
 
 export async function ensureProgramWorkspace(
@@ -272,6 +325,7 @@ export async function saveProgramContent(
     { onConflict: 'program_slug' },
   )
   if (error) throw new Error(`Failed to save program content: ${error.code}`)
+  await syncProgramPublicListings(programSlug)
   return content
 }
 

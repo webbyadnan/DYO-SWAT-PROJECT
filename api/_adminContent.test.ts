@@ -181,6 +181,26 @@ test('content rules reject invalid dates, incomplete publishable media and archi
   assert.doesNotThrow(() => validatePublicationTransition('draft', 'published'))
 })
 
+test('an open opportunity may use unlimited seats, no fixed deadline and no extra requirements', () => {
+  assert.doesNotThrow(() => validateAdminContentSave({
+    kind: 'opportunities',
+    title: 'Ongoing youth registry',
+    publication: 'published',
+    order: 0,
+    values: {
+      description: 'An ongoing registration opportunity for young people in District Swat.',
+      category: 'Talent programs',
+      organizer: 'District Youth Office Swat',
+      eligibility: 'Residents of District Swat aged 15 to 29.',
+      location: 'District Swat',
+      applicationState: 'Open',
+      seats: '',
+      deadline: '',
+      requirements: '',
+    },
+  }))
+})
+
 test('ImageKit signature uses only token plus expiry and expires in ten minutes', () => {
   const environment = {
     IMAGEKIT_PRIVATE_KEY: 'private_test_key_1234567890',

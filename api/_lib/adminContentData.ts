@@ -262,7 +262,7 @@ function requireFields(input: AdminContentSave, fields: string[]): void {
 
 export function validateAdminContentSave(input: AdminContentSave): void {
   const required: Partial<Record<AdminContentKind, string[]>> = {
-    opportunities: ['description', 'category', 'organizer', 'eligibility', 'location', 'seats', 'deadline', 'applicationState'],
+    opportunities: ['description', 'category', 'organizer', 'eligibility', 'location', 'applicationState'],
     programs: ['description', 'category', 'organizer'],
     batches: ['programId', 'trainer', 'venue', 'start', 'end', 'opens', 'closes', 'capacity'],
     events: ['description', 'registration', 'report', 'coverMediaId'],

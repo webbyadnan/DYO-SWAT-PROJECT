@@ -425,11 +425,30 @@
 .delivery-public-preview article h3 { font-size: 1.05rem; }
 .delivery-public-preview article p { display: -webkit-box; overflow: hidden; color: #596762; font-size: .76rem; line-height: 1.45; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .delivery-public-preview article small { color: #53625d; font-weight: 700; }
+.delivery-public-preview article .delivery-public-preview__fallback {
+  color: #8a5a17;
+  font-size: .68rem;
+  font-weight: 650;
+}
+.delivery-model-note {
+  display: flex;
+  align-items: baseline;
+  gap: .65rem;
+  margin: -.25rem 0 1rem;
+  border-left: 3px solid #13857d;
+  padding: .55rem .8rem;
+  background: #edf7f4;
+  color: #43544f;
+  font-size: .78rem;
+  line-height: 1.5;
+}
+.delivery-model-note strong { flex: 0 0 auto; color: #075c57; }
 
 @media (max-width: 950px) {
   .delivery-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 560px) {
+  .delivery-model-note { display: grid; gap: .2rem; }
   .delivery-filters, .delivery-form, .delivery-details { grid-template-columns: minmax(0, 1fr); }
   .delivery-panel { overflow-wrap: anywhere; }
   .delivery-stepper { grid-template-columns: repeat(3, 1fr); }

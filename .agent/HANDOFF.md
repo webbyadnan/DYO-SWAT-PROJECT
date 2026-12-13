@@ -2,6 +2,23 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 2026-12-13 - Opportunity/program editor data-flow repair
+
+**Owner:** Codex / Integration owner
+**Branch:** `main`
+**Status:** complete locally
+
+- Clarified the admin content model: programs describe long-term initiatives and batches; opportunities describe application windows. YNDSEDP retains both public records while applicant review stays in its dedicated workspace.
+- Fixed timezone-backed deadline values so saved timestamps hydrate into `datetime-local` controls and serialize back as ISO timestamps.
+- Aligned frontend and server validation: an ongoing opportunity may have no fixed deadline, no seat cap and no extra requirements. Eligibility, location and application state remain required.
+- Added effective fallback-image previews and linked the YNDSEDP program/opportunity records to the existing published `Next Gen hub` media asset without overwriting future administrator choices.
+- Corrected Batch 5 deadline/interview dates from 30 to 31 December 2026 and replaced legacy Batch 4/verification copy with “Batch 5 Admissions Will Start Soon.”
+- Added canonical synchronization so YNDSEDP content, form status and the newest batch deadline update the generic Training Programs and Opportunities records together.
+- Additional application-requirement lines now appear in the public opportunity detail eligibility list.
+- The top-bar Clear all action now clears persisted notification-delivery records as well as the local request-feed cutoff. Twelve previously cleared legacy delivery records were removed from the hosted database.
+- Save failures now show their safe API message rather than the generic “could not be saved” text.
+- Verification: `npm run typecheck`, `npm run test:api` (158 passed), `npm run build` and `git diff --check` passed.
+
 ## 2026-12-13 - Delivery forms: inline required asterisk and normalized field layout
 
 **Owner:** Big Pickle (OpenCode)

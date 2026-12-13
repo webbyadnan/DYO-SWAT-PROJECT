@@ -6,6 +6,7 @@ Update the status and owner before beginning work. Valid statuses: `available`, 
 
 | Task | Status | Owner | Branch |
 | --- | --- | --- | --- |
+| Opportunity/program ownership, deadline hydration, cover previews and durable notification clearing | complete | Codex / Integration owner | `main` |
 | Programs & Events editor: shared admin modal and no save on step 3 | in review | Big Pickle | `branch1` |
 | Public event cards: word-boundary preview, Read more link and full detail description | in review | Big Pickle | `branch1` |
 | Admin routing and tab titles: stop the false 404 title, own admin titles and keep the auth loader | in review | AI assistant | `branch1` |

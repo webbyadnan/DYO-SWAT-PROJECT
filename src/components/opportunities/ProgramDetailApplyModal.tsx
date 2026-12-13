@@ -63,6 +63,20 @@ interface DetailFact {
   icon: LucideIcon
 }
 
+function formatProgramDate(value: string): string {
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(value)
+    ? new Date(`${value}T00:00:00+05:00`)
+    : new Date(value)
+  return Number.isNaN(date.getTime())
+    ? value
+    : new Intl.DateTimeFormat('en-GB', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+        timeZone: 'Asia/Karachi',
+      }).format(date)
+}
+
 function CourseSummary({
   course,
   selectable = false,
@@ -214,9 +228,9 @@ export default function ProgramDetailApplyModal({
   if (content.location) facts.push({ label: 'Location', value: content.location, icon: MapPin })
   if (content.fee) facts.push({ label: 'Course fee', value: content.fee, icon: Wallet })
   if (content.organizer) facts.push({ label: 'Organizer', value: content.organizer, icon: Landmark })
-  if (interviewDate) facts.push({ label: 'Interview date', value: interviewDate, icon: Users })
+  if (interviewDate) facts.push({ label: 'Interview date', value: formatProgramDate(interviewDate), icon: Users })
   if (batchDeadline) {
-    facts.push({ label: 'Application deadline', value: batchDeadline, icon: ShieldCheck })
+    facts.push({ label: 'Application deadline', value: formatProgramDate(batchDeadline), icon: ShieldCheck })
   }
 
   const eligibilityLines = Array.from(

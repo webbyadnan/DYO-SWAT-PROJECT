@@ -57,9 +57,9 @@ export const deliveryConfig: {
     { name: 'gender', label: 'Gender eligibility', options: ['All genders', 'Women', 'Men', 'See eligibility'] },
     { name: 'location', label: 'Location', required: true },
     { name: 'seats', label: 'Seat limit (blank means unlimited)', type: 'number' },
-    { name: 'deadline', label: 'Application deadline', type: 'datetime-local', required: true },
+    { name: 'deadline', label: 'Application deadline (optional)', type: 'datetime-local' },
     { name: 'applicationState', label: 'Application status', options: ['Planned', 'Open', 'Closed'], required: true },
-    { name: 'requirements', label: 'Application requirements', type: 'textarea' },
+    { name: 'requirements', label: 'Additional application requirements (optional)', type: 'textarea' },
     { name: 'coverMediaId', label: 'Public card cover image', type: 'asset' },
   ] },
   programs: { label: 'Training programs', singular: 'training program', fields: [

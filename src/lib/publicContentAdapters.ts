@@ -128,7 +128,12 @@ export function opportunityFromApi(item: PublicOpportunity): Opportunity {
       eyebrow: categoryLabel,
       lead: asText(item.summary),
       about: asText(item.description) || asText(item.summary),
-      eligibility: asText(item.eligibility) ? [asText(item.eligibility)] : undefined,
+      eligibility: [
+        ...(asText(item.eligibility) ? [asText(item.eligibility)] : []),
+        ...asArray<unknown>(item.applicationFields)
+          .map(field => asText(field))
+          .filter(Boolean),
+      ],
       sidebarFacts: [
         { label: 'Age range', value: age },
         { label: 'Gender', value: gender === 'any' ? 'All genders' : gender },

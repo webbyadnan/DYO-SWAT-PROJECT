@@ -1,3 +1,5 @@
+begin;
+
 alter table public.officers
   add column if not exists email text;
 
@@ -24,3 +26,5 @@ set
   ),
   updated_at = timezone('utc', now())
 where key = 'homepage';
+
+commit;

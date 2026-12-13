@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { AlertTriangle, ArrowRight, Bell, CheckCheck, Inbox, Mail, RefreshCw, Trash2, X } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
-import { describeAdapterError, listNotifications, listOperations, type NotificationSummary } from '../operations/operationsAdapter'
+import { clearNotifications, describeAdapterError, listNotifications, listOperations, type NotificationSummary } from '../operations/operationsAdapter'
 import { getNotificationMeta, getStatusMeta, type NotificationRecord, type OperationRecord } from '../operations/operationsTypes'
 
 type NotificationFeedItem =
@@ -69,6 +69,7 @@ export default function AdminNotificationCenter({ base, account = 'admin' }: { b
   const [open, setOpen] = useState(false)
   const [load, setLoad] = useState<NotificationLoad>({ status: 'idle' })
   const [attempt, setAttempt] = useState(0)
+  const [clearing, setClearing] = useState(false)
   const [memory, setMemory] = useState<NotificationPanelMemory>(() => readMemory(memoryKey(account)))
   const hasLoaded = useRef(false)
   const rootRef = useRef<HTMLDivElement>(null)
@@ -159,8 +160,20 @@ export default function AdminNotificationCenter({ base, account = 'admin' }: { b
     }))
   }
 
-  const clearAll = () => {
-    setMemory({ read: [], clearedAt: new Date().toISOString() })
+  const clearAll = async () => {
+    if (clearing) return
+    const clearedAt = new Date().toISOString()
+    setMemory({ read: [], clearedAt })
+    setClearing(true)
+    try {
+      await clearNotifications()
+      setAttempt(value => value + 1)
+    } catch {
+      // The local cut-off still prevents old request activity from returning
+      // in this administrator's notification panel.
+    } finally {
+      setClearing(false)
+    }
   }
 
   return <div className="ops-notification-center" ref={rootRef}>
@@ -186,7 +199,7 @@ export default function AdminNotificationCenter({ base, account = 'admin' }: { b
 
       <div className="ops-notification-actions">
         <button type="button" onClick={markAllRead} disabled={!unreadCount}><CheckCheck size={15} />Mark all as read</button>
-        <button type="button" onClick={clearAll} disabled={!visibleItems.length}><Trash2 size={15} />Clear all</button>
+        <button type="button" onClick={() => void clearAll()} disabled={!visibleItems.length || clearing}><Trash2 size={15} />{clearing ? 'Clearing…' : 'Clear all'}</button>
       </div>
 
       {load.status === 'ready' ? <div className="ops-notification-summary" aria-label="Notification delivery summary">
