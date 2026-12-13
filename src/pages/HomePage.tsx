@@ -1,4 +1,3 @@
-import { useEffect, useMemo, useState } from 'react'
 import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import ButtonLink from '../components/ui/ButtonLink'
@@ -43,43 +42,6 @@ const homepageDefaults: PublicHomepageSettings = {
   storySecondaryActionUrl: '/emerging-youth',
   registrationOpportunityIds: [],
   leaders: [],
-}
-
-const fallbackLeaderImages = [
-  'https://ik.imagekit.io/DYOSWAT/dyo-swat/home/hero-leaders/dc-swat-adnan-ibrar.png',
-  'https://ik.imagekit.io/DYOSWAT/dyo-swat/home/hero-leaders/dyo-swat-haider-ali.png',
-  'https://ik.imagekit.io/DYOSWAT/dyo-swat/home/hero-leaders/dyo-director-dr-noman.png',
-]
-
-function useImagesReady(urls: string[]) {
-  const key = useMemo(() => [...new Set(urls.filter(Boolean))].join('|'), [urls])
-  const [readyKey, setReadyKey] = useState('')
-
-  useEffect(() => {
-    let active = true
-    const sources = key ? key.split('|') : []
-
-    if (!sources.length) {
-      setReadyKey(key)
-      return () => { active = false }
-    }
-
-    void Promise.all(sources.map((source) => new Promise<void>((resolve) => {
-      const image = new Image()
-      const timeout = window.setTimeout(resolve, 8000)
-      const finish = () => { window.clearTimeout(timeout); resolve() }
-      image.onload = finish
-      image.onerror = finish
-      image.src = source
-      if (image.complete) finish()
-    }))).then(() => {
-      if (active) setReadyKey(key)
-    })
-
-    return () => { active = false }
-  }, [key])
-
-  return readyKey === key
 }
 
 function HomePageLoading() {
@@ -172,8 +134,7 @@ export default function HomePage() {
   const opportunityRequest = usePublicContent<PublicPage<PublicOpportunity> | null>('/api/public/opportunities?pageSize=100&status=open', null)
   const eventRequest = usePublicContent<PublicPage<PublicEvent> | null>('/api/public/events?pageSize=3&timing=all', null)
   const galleryRequest = usePublicContent<PublicPage<PublicGalleryAlbum> | null>('/api/public/galleries?pageSize=4', null)
-  const initialContentLoading = [homepageRequest, opportunityRequest, eventRequest, galleryRequest]
-    .some((request) => request.isLoading && !request.isLive)
+  const initialContentLoading = homepageRequest.isLoading && !homepageRequest.isLive
   const homepageSource = homepageRequest.data ?? homepageDefaults
   const homepage = Object.fromEntries(Object.entries(homepageDefaults).map(([key, value]) => [
     key,
@@ -190,13 +151,7 @@ export default function HomePage() {
     : registrations
   const eventItems = eventRequest.data?.items.length ? eventRequest.data.items : null
   const galleryItems = galleryRequest.data?.items.flatMap((album) => album.items).slice(0, 4) ?? []
-  const criticalImageUrls = useMemo(() => [
-    homepage.featuredImage?.url || '/assets/images/programs/digital-skills-in-practice.jpg',
-    homepage.leaders[0]?.portrait?.url || fallbackLeaderImages[0],
-  ], [homepage.featuredImage?.url, homepage.leaders])
-  const criticalImagesReady = useImagesReady(criticalImageUrls)
-
-  if (initialContentLoading || !criticalImagesReady) return <HomePageLoading />
+  if (initialContentLoading) return <HomePageLoading />
 
   return (
     <>

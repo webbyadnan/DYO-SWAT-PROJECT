@@ -12,12 +12,37 @@ interface CachedPublicContent {
 const publicContentCache = new Map<string, CachedPublicContent>()
 const pendingPublicRequests = new Map<string, Promise<unknown>>()
 const publicContentTtlMs = 5 * 60 * 1000
+const publicContentStoragePrefix = 'dyo-public-content:'
 const publicContentChannelName = 'dyo-public-content'
 const publicContentUpdatedEvent = 'dyo:public-content-updated'
 const publicLoadingListeners = new Set<() => void>()
 
 function notifyPublicLoadingListeners(): void {
   publicLoadingListeners.forEach((listener) => listener())
+}
+
+function readStoredPublicContent(path: string): CachedPublicContent | undefined {
+  if (typeof window === 'undefined') return undefined
+  try {
+    const raw = window.sessionStorage.getItem(`${publicContentStoragePrefix}${path}`)
+    if (!raw) return undefined
+    const parsed: unknown = JSON.parse(raw)
+    if (!isRecord(parsed) || typeof parsed.storedAt !== 'number' || !('data' in parsed)) return undefined
+    const cached = { data: parsed.data, storedAt: parsed.storedAt }
+    publicContentCache.set(path, cached)
+    return cached
+  } catch {
+    return undefined
+  }
+}
+
+function storePublicContent(path: string, cached: CachedPublicContent): void {
+  if (typeof window === 'undefined') return
+  try {
+    window.sessionStorage.setItem(`${publicContentStoragePrefix}${path}`, JSON.stringify(cached))
+  } catch {
+    // Public data still remains available in memory when storage is unavailable.
+  }
 }
 
 export function subscribePublicContentLoading(listener: () => void): () => void {
@@ -33,6 +58,10 @@ export function clearPublicContentCache(notifyOtherTabs = false): void {
   publicContentCache.clear()
   pendingPublicRequests.clear()
   if (typeof window === 'undefined') return
+  for (let index = window.sessionStorage.length - 1; index >= 0; index -= 1) {
+    const key = window.sessionStorage.key(index)
+    if (key?.startsWith(publicContentStoragePrefix)) window.sessionStorage.removeItem(key)
+  }
   window.dispatchEvent(new Event(publicContentUpdatedEvent))
   if (notifyOtherTabs && 'BroadcastChannel' in window) {
     const channel = new BroadcastChannel(publicContentChannelName)
@@ -56,6 +85,22 @@ function isValidPublicPayload(body: unknown, path: string): boolean {
   return data === null || isRecord(data)
 }
 
+function cacheManagedDetails(path: string, data: unknown): void {
+  const match = path.match(/^\/api\/public\/(events|opportunities|programs)\?/)
+  if (!match || !isRecord(data) || !Array.isArray(data.items)) return
+
+  data.items.forEach((item) => {
+    if (!isRecord(item) || typeof item.slug !== 'string' || !item.slug) return
+    const detailPath = `/api/public/${match[1]}/${encodeURIComponent(item.slug)}`
+    const cached = {
+      data: item,
+      storedAt: Date.now(),
+    }
+    publicContentCache.set(detailPath, cached)
+    storePublicContent(detailPath, cached)
+  })
+}
+
 interface PublicContentState<T> {
   data: T
   error: string | null
@@ -64,7 +109,7 @@ interface PublicContentState<T> {
 }
 
 export function usePublicContent<T>(path: string, fallback: T): PublicContentState<T> {
-  const initialCache = publicContentCache.get(path)
+  const initialCache = publicContentCache.get(path) ?? readStoredPublicContent(path)
   const [state, setState] = useState<PublicContentState<T>>({
     data: (initialCache?.data as T | undefined) ?? fallback,
     error: null,
@@ -89,7 +134,10 @@ export function usePublicContent<T>(path: string, fallback: T): PublicContentSta
         const body: unknown = await response.json()
         if (!isValidPublicPayload(body, path)) throw new Error('Public content response was incomplete.')
         const data = (body as ApiEnvelope<T>).data
-        publicContentCache.set(path, { data, storedAt: Date.now() })
+        const cached = { data, storedAt: Date.now() }
+        publicContentCache.set(path, cached)
+        storePublicContent(path, cached)
+        cacheManagedDetails(path, data)
         return data
       })().finally(() => {
         pendingPublicRequests.delete(path)
@@ -128,6 +176,11 @@ export function usePublicContent<T>(path: string, fallback: T): PublicContentSta
     window.addEventListener('focus', refreshWhenStale)
     const refreshAfterAdminUpdate = () => {
       publicContentCache.delete(path)
+      try {
+        window.sessionStorage.removeItem(`${publicContentStoragePrefix}${path}`)
+      } catch {
+        // Continue with the live refresh when storage is unavailable.
+      }
       void load(true)
     }
     window.addEventListener(publicContentUpdatedEvent, refreshAfterAdminUpdate)

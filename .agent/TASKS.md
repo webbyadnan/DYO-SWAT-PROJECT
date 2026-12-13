@@ -6,6 +6,7 @@ Update the status and owner before beginning work. Valid statuses: `available`, 
 
 | Task | Status | Owner | Branch |
 | --- | --- | --- | --- |
+| Remove false event-not-found flash and public perceived loading delays | complete | Codex / Integration owner | `main` |
 | Amanullah public UI review cleanup and mobile drawer correction | complete | Codex / Integration owner | `main` |
 | Public render-error recovery actions and mobile menu label contrast | complete | Codex / Integration owner | `main` |
 | Remove redundant admin page-introduction cards while preserving actions | complete | Codex / Integration owner | `main` |

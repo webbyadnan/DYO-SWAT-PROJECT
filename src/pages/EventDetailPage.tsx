@@ -6,6 +6,7 @@ import type { PublicEvent } from "../../shared/publicContent";
 import PublicDataState from "../components/content/PublicDataState";
 import { eventFromApi } from "../lib/publicContentAdapters";
 import { usePublicContent } from "../lib/publicApi";
+import PublicRouteSkeleton from "../components/layout/PublicRouteSkeleton";
 
 export default function EventDetailPage() {
   const { eventId } = useParams<{ eventId: string }>();
@@ -14,6 +15,8 @@ export default function EventDetailPage() {
     null,
   );
   const event = request.data ? eventFromApi(request.data) : findEvent(eventId);
+
+  if (request.isLoading && !event) return <PublicRouteSkeleton />;
 
   if (!event) {
     return (

@@ -2,6 +2,18 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 2026-12-13 — Event loading correctness and public perceived performance
+
+**Owner:** Codex / integration owner
+**Branch:** `main`
+**Status:** complete
+
+- Event detail routes now show a skeleton while the record is loading and only show not-found after a completed empty/failed lookup.
+- Managed event, opportunity and program list responses prime their detail caches, eliminating a second request delay when users open a listed record.
+- Public JSON is reused from safe session storage on repeat navigation/reload and revalidated when stale or after an admin update.
+- Removed the artificial route-settle timeout and stopped the homepage from blocking on secondary feeds and image downloads.
+- TypeScript, production build and six focused desktop/mobile Playwright regressions passed.
+
 ## 2026-12-13 — Public review cleanup and mobile drawer correction
 
 **Owner:** Codex / integration owner

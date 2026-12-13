@@ -21,8 +21,7 @@ export default function PublicContentBoundary({ children }: { children: ReactNod
 
   useEffect(() => {
     if (loading) return
-    const timer = window.setTimeout(() => setSettledPath(pathname), 80)
-    return () => window.clearTimeout(timer)
+    setSettledPath(pathname)
   }, [loading, pathname])
 
   const pending = loading || settledPath !== pathname

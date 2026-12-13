@@ -162,6 +162,44 @@ test('managed homepage and officer records do not flash fallback content while l
   await expect(page.locator('.officer-feature')).toBeVisible()
 })
 
+test('event details show loading feedback instead of a false not-found message', async ({ page }) => {
+  let releaseEvent: (() => void) | undefined
+  const eventGate = new Promise<void>((resolve) => { releaseEvent = resolve })
+  await page.route('**/api/public/events/release-delayed-event', async (route) => {
+    await eventGate
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        data: {
+          id: 'release-delayed-event',
+          slug: 'release-delayed-event',
+          title: 'Release delayed event',
+          summary: 'A release test event.',
+          description: 'A release test event description.',
+          startsAt: '2027-01-10T09:00:00.000Z',
+          endsAt: null,
+          venue: 'DYO Swat',
+          mapUrl: null,
+          capacity: 50,
+          registrationEnabled: false,
+          registrationDeadline: null,
+          attendanceCount: null,
+          audienceCount: null,
+          cover: null,
+          publishedAt: '2026-12-13T00:00:00.000Z',
+        },
+      }),
+    })
+  })
+
+  await page.goto('/events/release-delayed-event')
+  await expect(page.getByText('Loading page content…')).toBeAttached()
+  await expect(page.getByRole('heading', { name: 'Event not found' })).toHaveCount(0)
+  releaseEvent?.()
+  await expect(page.getByRole('heading', { level: 1, name: 'Release delayed event' })).toBeVisible()
+})
+
 test('application status opens as a modal instead of navigating away', async ({ page }) => {
   await page.goto('/')
   const statusLink = page.getByRole('link', { name: 'Check status' })
