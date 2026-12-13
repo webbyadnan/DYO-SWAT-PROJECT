@@ -1075,20 +1075,12 @@ export default function YndsedpAdminPage({
             <div>
               <h2 className="text-lg font-bold">Program Content, Courses & Closed Notice</h2>
               <p className="text-xs text-slate-500">
-                Edit the fields below and save. The public YNDSEDP page updates from this content
-                immediately ({programContent.courses.length} active course
+                Edit the dedicated YNDSEDP record used by this Applications workspace
+                ({programContent.courses.length} active course
                 {programContent.courses.length === 1 ? '' : 's'}).
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <a
-                href={`/opportunities?program=${encodeURIComponent(programSlug)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="ops-button ops-button--secondary"
-              >
-                <Eye size={15} /> Preview public page
-              </a>
               <button
                 type="button"
                 onClick={() => void handleSaveContent()}

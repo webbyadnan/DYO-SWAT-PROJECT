@@ -2,18 +2,32 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 2026-12-13 - YNDSEDP isolated from generic delivery directories
+
+**Owner:** Codex / Integration owner
+**Branch:** `main`
+**Status:** complete; pushed to `main`
+
+- Applied the meeting decision that YNDSEDP belongs only under `Applications → YNDSEDP Program`.
+- Removed its manually injected Home/Opportunities cards, generic program-card special case and legacy detail redirect.
+- Public opportunity/program APIs now exclude the YNDSEDP and legacy NextGen slugs even if stale generic rows exist.
+- Removed synchronization from dedicated YNDSEDP content, form-status and batch changes into generic `opportunities`/`programs` records.
+- Added an idempotent cleanup migration that removes unreferenced generic duplicates while preserving all dedicated applicants, batches, content and interviewer data.
+- Future standard opportunities and training programs retain their existing generic editor, publication and application behavior.
+- Verification: `npm run typecheck`, `npm run test:api` (158 passed), `npm run build`, focused Playwright desktop/mobile coverage and `git diff --check` passed.
+
 ## 2026-12-13 - Opportunity/program editor data-flow repair
 
 **Owner:** Codex / Integration owner
 **Branch:** `main`
 **Status:** complete locally
 
-- Clarified the admin content model: programs describe long-term initiatives and batches; opportunities describe application windows. YNDSEDP retains both public records while applicant review stays in its dedicated workspace.
+- Clarified the then-current content model; the newer meeting decision above supersedes YNDSEDP's generic public records.
 - Fixed timezone-backed deadline values so saved timestamps hydrate into `datetime-local` controls and serialize back as ISO timestamps.
 - Aligned frontend and server validation: an ongoing opportunity may have no fixed deadline, no seat cap and no extra requirements. Eligibility, location and application state remain required.
 - Added effective fallback-image previews and linked the YNDSEDP program/opportunity records to the existing published `Next Gen hub` media asset without overwriting future administrator choices.
 - Corrected Batch 5 deadline/interview dates from 30 to 31 December 2026 and replaced legacy Batch 4/verification copy with “Batch 5 Admissions Will Start Soon.”
-- Added canonical synchronization so YNDSEDP content, form status and the newest batch deadline update the generic Training Programs and Opportunities records together.
+- This synchronization was removed by the newer meeting decision documented above.
 - Additional application-requirement lines now appear in the public opportunity detail eligibility list.
 - The top-bar Clear all action now clears persisted notification-delivery records as well as the local request-feed cutoff. Twelve previously cleared legacy delivery records were removed from the hosted database.
 - Save failures now show their safe API message rather than the generic “could not be saved” text.

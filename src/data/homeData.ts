@@ -1,9 +1,5 @@
-import { YNDSEDP_PROGRAM_SLUG, YNDSEDP_PROGRAM_TITLE } from '../../shared/yndsedp'
-
 export interface Registration {
   id: string
-  kind?: 'yndsedp'
-  programSlug?: string
   tone: 'talent' | 'digital' | 'women'
   status: string
   category: string
@@ -33,24 +29,6 @@ export const registrations: Registration[] = [
     description: 'Register creative, athletic, social and entrepreneurial talent from across District Swat.',
     facts: [['Age', '15 to 29'], ['Location', 'District Swat'], ['Gender', 'All'], ['Deadline', 'Admin managed']],
     caption: 'For young people across Swat', action: 'Register', to: '/register',
-  },
-  {
-    id: '02', kind: 'yndsedp', programSlug: YNDSEDP_PROGRAM_SLUG,
-    tone: 'digital', status: 'Open', category: 'Courses & training',
-    title: YNDSEDP_PROGRAM_TITLE,
-    image: '/assets/images/programs/digital-skills-in-practice.jpg',
-    imageAlt: 'Young people learning practical digital skills with a trainer in Swat',
-    description:
-      'A free one-month digital skills and entrepreneurship program for the youth and entrepreneurs of District Swat.',
-    facts: [
-      ['Eligibility', 'Youth & entrepreneurs of District Swat'],
-      ['Gender', 'Male & Female'],
-      ['Location', 'Near Grassy Ground, DYO Office, Swat'],
-      ['Organizer', 'District Administration & District Youth Affairs Swat'],
-    ],
-    caption: 'District Administration & District Youth Affairs Swat',
-    action: 'Apply',
-    to: `/opportunities?program=${YNDSEDP_PROGRAM_SLUG}`,
   },
   {
     id: '03', tone: 'women', status: 'Ongoing service', category: 'Jawan Markaz',

@@ -2,12 +2,10 @@ import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import ButtonLink from '../components/ui/ButtonLink'
 import HeroLeadersCarousel from '../components/home/HeroLeadersCarousel'
-import YndsedpRegistrationCard from '../components/home/YndsedpRegistrationCard'
 import { homeEvents, registrations, type Registration } from '../data/homeData'
 import type { PublicEvent, PublicGalleryAlbum, PublicHomepageSettings, PublicOpportunity } from '../../shared/publicContent'
 import type { PublicPage } from '../lib/publicContentAdapters'
 import { usePublicContent } from '../lib/publicApi'
-import { YNDSEDP_PROGRAM_SLUG } from '../../shared/yndsedp'
 import './HomePage.css'
 
 interface RegistrationCardProps {
@@ -98,34 +96,25 @@ function registrationFromApi(item: PublicOpportunity, index: number): Registrati
     : 'Contact DYO'
   const category = item.category.toLowerCase()
   const title = item.title.toLowerCase()
-  const isYndsedp = item.slug === YNDSEDP_PROGRAM_SLUG
-  const image = item.cover?.url || (isYndsedp
-    ? '/assets/images/programs/digital-skills-in-practice.jpg'
-    : title.includes('talent registry')
+  const image = item.cover?.url || (title.includes('talent registry')
       ? '/assets/images/programs/youth-talent-registry.jpg'
       : title.includes('digital') || category.includes('digital')
         ? '/assets/images/programs/digital-skills-in-practice.jpg'
         : registrations[index % registrations.length]?.image ?? '/assets/images/gallery/dyo-activity-02.jpg')
-  const imageAlt = item.cover?.altText || (isYndsedp
-    ? 'Young people learning practical digital skills with a trainer in Swat'
-    : title.includes('talent registry')
+  const imageAlt = item.cover?.altText || (title.includes('talent registry')
       ? 'Young men from Swat presenting talents in art, music, sport, writing and content creation'
       : title.includes('digital') || category.includes('digital')
         ? 'Young men learning practical digital skills with a trainer in Swat'
         : `DYO Swat activity for ${item.title}`)
   return {
-    id: String(index + 1).padStart(2, '0'), tone: isYndsedp ? 'digital' : category.includes('talent') ? 'talent' : 'digital',
-    kind: isYndsedp ? 'yndsedp' : undefined,
-    programSlug: isYndsedp ? YNDSEDP_PROGRAM_SLUG : undefined,
+    id: String(index + 1).padStart(2, '0'), tone: category.includes('talent') ? 'talent' : 'digital',
     status: item.status === 'open' ? 'Open' : item.status, category: item.category, title: item.title,
     image, imageAlt, description: item.summary || item.description,
     facts: [['Age', item.minimumAge || item.maximumAge ? `${item.minimumAge ?? 'Any'} to ${item.maximumAge ?? 'Any'}` : 'See eligibility'], ['Location', item.location || 'District Swat'], ['Gender', item.genderRequirement === 'any' ? 'All' : item.genderRequirement], ['Deadline', deadline]],
     caption: item.organizer || 'District Youth Office Swat', action: category.includes('talent') ? 'Register' : 'Apply',
-    to: isYndsedp
-      ? `/opportunities?program=${YNDSEDP_PROGRAM_SLUG}`
-      : category.includes('talent')
-        ? '/register'
-        : `/apply?opportunity=${encodeURIComponent(item.slug)}`,
+    to: category.includes('talent')
+      ? '/register'
+      : `/apply?opportunity=${encodeURIComponent(item.slug)}`,
   }
 }
 
@@ -140,7 +129,9 @@ export default function HomePage() {
     key,
     homepageSource[key as keyof PublicHomepageSettings] || value,
   ])) as unknown as PublicHomepageSettings
-  const openOpportunities = opportunityRequest.data?.items ?? []
+  const openOpportunities = (opportunityRequest.data?.items ?? []).filter(
+    (item) => item.slug !== 'yndsedp-2026' && item.slug !== 'youth-next-gen-digital-skill-hub',
+  )
   const selectedOpportunities = homepage.registrationOpportunityIds
     .map((id) => openOpportunities.find((item) => item.id === id))
     .filter((item): item is PublicOpportunity => Boolean(item))
@@ -193,9 +184,7 @@ export default function HomePage() {
           <ButtonLink to="/opportunities">Browse all opportunities</ButtonLink>
         </div>
         <div className="registration-grid registration-grid--rows">{registrationItems.map((item) => (
-          item.kind === 'yndsedp'
-            ? <YndsedpRegistrationCard key={item.id} item={item} />
-            : <RegistrationCard key={item.id} item={item} />
+          <RegistrationCard key={item.id} item={item} />
         ))}</div>
       </section>
 

@@ -336,6 +336,8 @@ export const publicContentGateway: PublicContentGateway = {
     const [from, to] = range(query)
     let request = client.from('opportunities').select(opportunityColumns, { count: 'exact' })
       .in('status', ['open', 'closed', 'completed'])
+      .neq('slug', 'yndsedp-2026')
+      .neq('slug', 'youth-next-gen-digital-skill-hub')
       .not('published_at', 'is', null)
       .order('application_deadline', { ascending: true, nullsFirst: false })
       .range(from, to)
@@ -350,6 +352,7 @@ export const publicContentGateway: PublicContentGateway = {
   },
 
   async findOpportunity(slug) {
+    if (slug === 'yndsedp-2026' || slug === 'youth-next-gen-digital-skill-hub') return null
     const row = await getOpportunityRow(slug)
     return row ? mapOpportunity(row, await loadMedia([row.cover_media_id])) : null
   },
@@ -359,6 +362,8 @@ export const publicContentGateway: PublicContentGateway = {
     const [from, to] = range(query)
     let request = client.from('programs').select(programColumns, { count: 'exact' })
       .eq('publication_status', 'published')
+      .neq('slug', 'yndsedp-2026')
+      .neq('slug', 'youth-next-gen-digital-skill-hub')
       .not('published_at', 'is', null)
       .order('featured', { ascending: false })
       .order('published_at', { ascending: false })
@@ -374,6 +379,7 @@ export const publicContentGateway: PublicContentGateway = {
   },
 
   async findProgram(slug) {
+    if (slug === 'yndsedp-2026' || slug === 'youth-next-gen-digital-skill-hub') return null
     const client = getSupabasePublicClient()
     const { data, error } = await client.from('programs').select(programColumns)
       .eq('slug', slug).eq('publication_status', 'published').not('published_at', 'is', null).maybeSingle()

@@ -223,46 +223,10 @@ test('application status opens as a modal instead of navigating away', async ({ 
   await expect(page.getByRole('dialog', { name: 'Application status' })).toBeVisible()
 })
 
-test('YNDSEDP status lookup requires registration ID plus matching contact detail', async ({ page }) => {
-  await page.route('**/api/programs/config?**', async (route) => {
-    await route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify({ form_status: 'open', content: {}, latest_batch: 5 }),
-    })
-  })
-  await page.route('**/api/programs/status-check', async (route) => {
-    expect(route.request().method()).toBe('POST')
-    expect(route.request().postDataJSON()).toMatchObject({
-      registration_id: 'YNDS-2026-0001',
-      verification_value: '15602-1234567-1',
-    })
-    await route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify({
-        application: {
-          registration_id: 'YNDS-2026-0001',
-          full_name: 'Release Test Applicant',
-          course_applied: 'Information Communication Technology',
-          status: 'Applied',
-          batch_number: 5,
-          interview_date: null,
-          interview_status: 'Pending',
-          created_at: '2026-12-11T00:00:00.000Z',
-        },
-      }),
-    })
-  })
-
+test('YNDSEDP is not exposed through the generic opportunities directory', async ({ page }) => {
   await page.goto('/opportunities?program=yndsedp-2026')
-  const dialog = page.getByRole('dialog').first()
-  await expect(dialog).toBeVisible()
-  await dialog.getByRole('button', { name: /Already applied.*Check status/i }).click()
-  await dialog.getByLabel('Registration ID').fill('YNDS-2026-0001')
-  await dialog.getByLabel('CNIC or WhatsApp number').fill('15602-1234567-1')
-  await dialog.getByRole('button', { name: 'Lookup' }).click()
-  await expect(dialog.getByText('Release Test Applicant')).toBeVisible()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(page.getByText(/Youth NexGen Digital Skills/i)).toHaveCount(0)
 })
 
 test('mobile navigation exposes dropdown destinations and closes after navigation', async ({ page }, testInfo) => {
