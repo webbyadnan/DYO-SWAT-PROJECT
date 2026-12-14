@@ -26,7 +26,13 @@ export default function SiteFooter() {
           <p className="site-footer__list">
             <span className="site-footer__item">
               <Mail className="ui-icon" aria-hidden="true" />
-              <a href="mailto:youthofficeswat@gmail.com">youthofficeswat@gmail.com</a>
+              <a
+                href="https://mail.google.com/mail/?view=cm&fs=1&to=youthofficeswat%40gmail.com"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                youthofficeswat@gmail.com
+              </a>
             </span>
             <span className="site-footer__item">
               <Phone className="ui-icon" aria-hidden="true" />
