@@ -223,10 +223,22 @@ test('application status opens as a modal instead of navigating away', async ({ 
   await expect(page.getByRole('dialog', { name: 'Application status' })).toBeVisible()
 })
 
-test('YNDSEDP is not exposed through the generic opportunities directory', async ({ page }) => {
+test('YNDSEDP dedicated application card appears in opportunities and training programs', async ({ page }) => {
+  await page.route('**/api/programs/config?**', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ form_status: 'open', content: {}, latest_batch: 5 }),
+    })
+  })
+  await page.goto('/')
+  await expect(page.locator('.reg-row--ynd')).toBeVisible()
+
   await page.goto('/opportunities?program=yndsedp-2026')
-  await expect(page.getByRole('dialog')).toHaveCount(0)
-  await expect(page.getByText(/Youth NexGen Digital Skills/i)).toHaveCount(0)
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.getByRole('dialog').getByRole('button', { name: /Close/i }).click()
+  await expect(page.locator('.ynd-row')).toBeVisible()
+  await expect(page.locator('#programs').getByRole('heading', { name: /Youth NexGen Digital Skills/i })).toBeVisible()
 })
 
 test('mobile navigation exposes dropdown destinations and closes after navigation', async ({ page }, testInfo) => {

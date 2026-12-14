@@ -2,6 +2,7 @@ import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import ButtonLink from '../components/ui/ButtonLink'
 import HeroLeadersCarousel from '../components/home/HeroLeadersCarousel'
+import YndsedpRegistrationCard from '../components/home/YndsedpRegistrationCard'
 import { homeEvents, registrations, type Registration } from '../data/homeData'
 import type { PublicEvent, PublicGalleryAlbum, PublicHomepageSettings, PublicOpportunity } from '../../shared/publicContent'
 import type { PublicPage } from '../lib/publicContentAdapters'
@@ -136,10 +137,15 @@ export default function HomePage() {
     .map((id) => openOpportunities.find((item) => item.id === id))
     .filter((item): item is PublicOpportunity => Boolean(item))
   const remainingOpportunities = openOpportunities.filter((item) => !selectedOpportunities.some((selected) => selected.id === item.id))
-  const orderedOpportunities = [...selectedOpportunities, ...remainingOpportunities].slice(0, 3)
-  const registrationItems = orderedOpportunities.length
+  const orderedOpportunities = [...selectedOpportunities, ...remainingOpportunities].slice(0, 2)
+  const yndsedpRegistration = registrations.find((item) => item.kind === 'yndsedp')
+  const fallbackRegistrations = registrations.filter((item) => item.kind !== 'yndsedp')
+  const standardRegistrationItems = orderedOpportunities.length
     ? orderedOpportunities.map(registrationFromApi)
-    : registrations
+    : fallbackRegistrations
+  const registrationItems = yndsedpRegistration
+    ? [yndsedpRegistration, ...standardRegistrationItems]
+    : standardRegistrationItems
   const eventItems = eventRequest.data?.items.length ? eventRequest.data.items : null
   const galleryItems = galleryRequest.data?.items.flatMap((album) => album.items).slice(0, 4) ?? []
   if (initialContentLoading) return <HomePageLoading />
@@ -184,7 +190,9 @@ export default function HomePage() {
           <ButtonLink to="/opportunities">Browse all opportunities</ButtonLink>
         </div>
         <div className="registration-grid registration-grid--rows">{registrationItems.map((item) => (
-          <RegistrationCard key={item.id} item={item} />
+          item.kind === 'yndsedp'
+            ? <YndsedpRegistrationCard key="yndsedp-home" item={item} />
+            : <RegistrationCard key={item.id} item={item} />
         ))}</div>
       </section>
 

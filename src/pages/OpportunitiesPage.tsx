@@ -1,17 +1,21 @@
 import { useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { RotateCcw, SlidersHorizontal } from 'lucide-react'
 import OpportunityCard from '../components/opportunities/OpportunityCard'
 import ProgramCard from '../components/opportunities/ProgramCard'
+import YndsedpProgramCard from '../components/opportunities/YndsedpProgramCard'
 import DirectoryToolbar from '../components/content/DirectoryToolbar'
 import PublicDataState from '../components/content/PublicDataState'
 import {
   opportunities,
   opportunityCategoryOptions,
   opportunityStatusOptions,
+  type Opportunity,
   type OpportunityCategory,
   type OpportunityStatus,
 } from '../data/opportunitiesData'
 import { programs } from '../data/programsData'
+import { yndsedpProgram, yndsedpProgramSummary } from '../data/yndsedpProgram'
 import type { PublicOpportunity, PublicProgram } from '../../shared/publicContent'
 import type { PublicPage } from '../lib/publicContentAdapters'
 import { opportunityFromApi, programFromApi } from '../lib/publicContentAdapters'
@@ -25,11 +29,37 @@ const excludedDedicatedProgramSlugs = new Set([
   'youth-next-gen-digital-skill-hub',
 ])
 
+const yndsedpOpportunity: Opportunity = {
+  id: YNDSEDP_PROGRAM_SLUG,
+  category: 'training',
+  categoryLabel: 'Courses & training',
+  status: 'open',
+  statusLabel: 'Program',
+  tone: 'lime',
+  title: yndsedpProgram.title,
+  description: yndsedpProgramSummary,
+  facts: [
+    { label: 'Eligibility', value: 'Youth & entrepreneurs of District Swat' },
+    { label: 'Gender', value: 'Male & Female' },
+    { label: 'Location', value: 'Near Grassy Ground, DYO Office, Swat' },
+    { label: 'Organizer', value: 'District Administration & District Youth Affairs Swat' },
+  ],
+  actions: [],
+  detail: {
+    eyebrow: 'Courses & training',
+    lead: yndsedpProgramSummary,
+    about: yndsedpProgramSummary,
+    sidebarFacts: [],
+  },
+}
+
 export default function OpportunitiesPage() {
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState<OpportunityCategory | 'all'>('all')
   const [status, setStatus] = useState<OpportunityStatus | 'all'>('all')
   const [filtersOpen, setFiltersOpen] = useState(false)
+  const [searchParams] = useSearchParams()
+  const autoOpenYndsedp = searchParams.get('program') === YNDSEDP_PROGRAM_SLUG
   const opportunityRequest = usePublicContent<PublicPage<PublicOpportunity> | null>(
     '/api/public/opportunities?pageSize=100',
     null,
@@ -40,16 +70,20 @@ export default function OpportunitiesPage() {
   )
   const availableOpportunities = useMemo(() => {
     const records = opportunityRequest.data?.items.map(opportunityFromApi) ?? opportunities
-    return records.filter((opportunity) => !excludedDedicatedProgramSlugs.has(opportunity.id))
+    return [
+      yndsedpOpportunity,
+      ...records.filter((opportunity) => !excludedDedicatedProgramSlugs.has(opportunity.id)),
+    ]
   }, [opportunityRequest.data])
   const availablePrograms = useMemo(() => {
     const apiPrograms =
       programRequest.data?.items
         .map((item, index) => programFromApi(item, index))
         .filter((program) => !excludedDedicatedProgramSlugs.has(program.id)) ?? []
-    return apiPrograms.length
+    const standardPrograms = apiPrograms.length
       ? apiPrograms
       : programs.filter((program) => !excludedDedicatedProgramSlugs.has(program.id))
+    return [yndsedpProgram, ...standardPrograms]
   }, [programRequest.data])
 
   const filteredOpportunities = useMemo(() => {
@@ -143,9 +177,13 @@ export default function OpportunitiesPage() {
         </ModalDialog>
 
         <div className="opportunity-grid opportunity-grid--records">
-          {filteredOpportunities.map((opportunity) => (
-            <OpportunityCard key={opportunity.id} opportunity={opportunity} />
-          ))}
+          {filteredOpportunities.map((opportunity) =>
+            opportunity.id === YNDSEDP_PROGRAM_SLUG ? (
+              <YndsedpProgramCard key={opportunity.id} defaultOpen={autoOpenYndsedp} />
+            ) : (
+              <OpportunityCard key={opportunity.id} opportunity={opportunity} />
+            ),
+          )}
         </div>
 
         <div

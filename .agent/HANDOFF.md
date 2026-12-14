@@ -2,6 +2,18 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 2026-12-14 - Dedicated YNDSEDP public cards restored
+
+**Owner:** Codex / Integration owner
+**Branch:** `main`
+**Status:** complete; pushed to `main`
+
+- Restored the dedicated YNDSEDP application card to Homepage Available Now, Opportunities and Training Programs following the updated meeting decision.
+- All three public presentations read the program config managed under `Applications → YNDSEDP Program`; no duplicate generic opportunity/program database record was restored.
+- Homepage keeps a compact three-card layout by pinning YNDSEDP first and filling the remaining two positions from administrator-selected/open standard opportunities.
+- Details and Apply continue to open the dedicated in-page program modal, whose availability follows the admin-managed form status.
+- Verification: `npm run typecheck`, `npm run build`, focused Playwright desktop/mobile coverage and `git diff --check` passed.
+
 ## 2026-12-13 - YNDSEDP isolated from generic delivery directories
 
 **Owner:** Codex / Integration owner
