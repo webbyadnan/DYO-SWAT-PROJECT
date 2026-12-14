@@ -8,7 +8,7 @@ Add new entries directly below this introduction, newest first. Keep notes factu
 **Branch:** `branch1`
 **Status:** complete locally; uncommitted
 
-- Updated the About, Contact and Officials email links to open a Gmail compose window in a new tab.
+- Updated the Footer, About, Contact and Officials email links to open a Gmail compose window in a new tab.
 - Contact links use the static email address when office settings are unavailable and the configured address when live office data is available.
 - Verification: `npm run typecheck`, `npm run build` and `git diff --check` passed.
 
