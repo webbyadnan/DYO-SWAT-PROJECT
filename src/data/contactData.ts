@@ -24,7 +24,11 @@ export const contactCards: InfoCardData[] = [
     label: 'Email',
     title: 'Public inquiries',
     lines: [],
-    link: { label: 'youthofficeswat@gmail.com', href: 'mailto:youthofficeswat@gmail.com' },
+    link: {
+      label: 'youthofficeswat@gmail.com',
+      href: 'https://mail.google.com/mail/?view=cm&fs=1&to=youthofficeswat%40gmail.com',
+      external: true,
+    },
   },
   {
     id: 'facebook',

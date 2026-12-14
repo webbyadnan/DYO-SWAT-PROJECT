@@ -83,9 +83,15 @@ export default function AboutPage() {
             </strong>
           </div>
           <div className="detail-sidebar__section">
-            <span>Phone</span>
+            <span>Email</span>
             <strong>
-              <a href="tel:03365842012">0336-5842012</a>
+              <a
+                href="https://mail.google.com/mail/?view=cm&fs=1&to=youthofficeswat%40gmail.com"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                youthofficeswat@gmail.com
+              </a>
             </strong>
           </div>
           <div className="detail-sidebar__section">

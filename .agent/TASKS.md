@@ -6,13 +6,14 @@ Update the status and owner before beginning work. Valid statuses: `available`, 
 
 | Task | Status | Owner | Branch |
 | --- | --- | --- | --- |
+| Public email links open Gmail compose on About, Contact and Officials | complete | AI assistant | `branch1` |
 | Opportunity/program ownership, deadline hydration, cover previews and durable notification clearing | complete | Codex / Integration owner | `main` |
 | Keep YNDSEDP managed in Applications while exposing dedicated public cards on Home, Opportunities and Training Programs | complete | Codex / Integration owner | `main` |
-| Programs & Events editor: shared admin modal and no save on step 3 | in review | Big Pickle | `branch1` |
-| Public event cards: word-boundary preview, Read more link and full detail description | in review | Big Pickle | `branch1` |
-| Admin routing and tab titles: stop the false 404 title, own admin titles and keep the auth loader | in review | AI assistant | `branch1` |
-| Mobile navigation close animation: remove opaque gap and animate the panel | in review | AI assistant | `branch1` |
-| Resolve `origin/main` merge conflicts without losing branch1 admin fixes | in review | AI assistant | `branch1` |
+| Programs & Events editor: shared admin modal and no save on step 3 | complete | Big Pickle | `branch1` |
+| Public event cards: word-boundary preview, Read more link and full detail description | complete | Big Pickle | `branch1` |
+| Admin routing and tab titles: stop the false 404 title, own admin titles and keep the auth loader | complete | AI assistant | `branch1` |
+| Mobile navigation close animation: remove opaque gap and animate the panel | complete | AI assistant | `branch1` |
+| Resolve `origin/main` merge conflicts without losing branch1 admin fixes | complete | AI assistant | `branch1` |
 | Remove false event-not-found flash and public perceived loading delays | complete | Codex / Integration owner | `main` |
 | Amanullah public UI review cleanup and mobile drawer correction | complete | Codex / Integration owner | `main` |
 | Public render-error recovery actions and mobile menu label contrast | complete | Codex / Integration owner | `main` |

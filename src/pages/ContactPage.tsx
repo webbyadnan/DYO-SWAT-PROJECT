@@ -8,7 +8,7 @@ import type { InfoCardData } from '../data/contactData'
 function officeCards(office: PublicOfficeSettings): InfoCardData[] {
   return [
     { id: 'visit', label: 'Visit', title: office.officeName, lines: office.address ? [office.address] : [] },
-    { id: 'email', label: 'Email', title: 'Public inquiries', lines: [], link: office.email ? { label: office.email, href: `mailto:${office.email}` } : undefined },
+    { id: 'email', label: 'Email', title: 'Public inquiries', lines: [], link: office.email ? { label: office.email, href: `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(office.email)}`, external: true } : undefined },
     { id: 'facebook', label: 'Facebook', title: 'Official social page', lines: [], link: { label: 'facebook.com/dyoswat', href: office.facebookUrl, external: true } },
     { id: 'phone', label: 'Phone', title: office.phone || 'Contact DYO Swat', lines: office.phone ? ['Contact on this number.'] : [] },
     { id: 'timings', label: 'Office timings', title: 'Office hours', lines: office.officeHours ? [office.officeHours] : ['Contact the office for current timings.'] },
