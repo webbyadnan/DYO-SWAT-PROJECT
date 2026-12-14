@@ -2,6 +2,16 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 2026-12-14 - Public email links open Gmail compose
+
+**Owner:** AI assistant
+**Branch:** `branch1`
+**Status:** complete locally; uncommitted
+
+- Updated the About, Contact and Officials email links to open a Gmail compose window in a new tab.
+- Contact links use the static email address when office settings are unavailable and the configured address when live office data is available.
+- Verification: `npm run typecheck`, `npm run build` and `git diff --check` passed.
+
 ## 2026-12-14 - Dedicated YNDSEDP public cards restored
 
 **Owner:** Codex / Integration owner

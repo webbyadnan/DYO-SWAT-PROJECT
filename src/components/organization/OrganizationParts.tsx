@@ -82,7 +82,13 @@ export function OfficerFeature({ officer }: { officer: Officer }) {
             <div>
               <dt>Email</dt>
               <dd>
-                <a href={`mailto:${officer.email}`}>{officer.email}</a>
+                <a
+                  href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(officer.email)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {officer.email}
+                </a>
               </dd>
             </div>
           ) : null}
