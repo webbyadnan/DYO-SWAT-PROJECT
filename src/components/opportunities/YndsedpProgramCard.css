@@ -30,3 +30,7 @@
 .ynd-row .status-label {
   white-space: nowrap;
 }
+
+.button {
+  cursor: pointer;
+}

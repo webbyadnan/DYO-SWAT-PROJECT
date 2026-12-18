@@ -6,6 +6,19 @@ Update the status and owner before beginning work. Valid statuses: `available`, 
 
 | Task | Status | Owner | Branch |
 | --- | --- | --- | --- |
+| Show the Youth Talent Registry fallback image on Opportunities | complete locally | AI assistant | `branch1` |
+| Keep newly selected YNDSEDP card image when saving Program Content | complete locally | AI assistant | `branch1` |
+| Replace YNDSEDP admin inline banners with toast messages | complete | Big Pickle | `branch1` | Replaced YNDSEDP admin/interview-desk/delivery top inline status banners with `showToast`; typecheck/build passed. |
+| Fix YNDSEDP public config stale fallback after refresh | complete | Big Pickle | `branch1` | Public YNDSEDP cards read DB-backed `/api/programs/config` (same `program_content` table admin saves). Added sessionStorage-backed last-known-good config + stale-on-error fallback to prevent refresh showing hardcoded default image/content when fetch fails. |
+| Hide YouthNex gen digital button from admin Applications frontend | complete | Big Pickle | `branch1` |
+| Match YNDSEDP card image size and fit to standard Youth Registration cards | complete | Big Pickle | `branch1` |
+| Remove Newest media section from YNDSEDP Program Content media picker | complete | Big Pickle | `branch1` |
+| Admin-editable YNDSEDP card image in dedicated Program Content editor | complete | Big Pickle | `branch1` |
+| Unify YNDSEDP admission status write paths and public Apply behavior | in review | Big Pickle | `branch1` | Canonical `formStatus` now lives in `program_content`; toggle and Save Program Content write the same field, public card/modal share one status, and background refresh no longer flashes "Checking admissions". Typecheck, API tests and build passed. |
+| YNDSEDP admin Delete action and application step-3 join/refresh behavior | in review | Big Pickle | `branch1` | Added per-row applicant Delete with confirmation; removed admit-card green top border; modal close/Escape is blocked until WhatsApp join, step 3 survives refresh via validated session snapshot, and joining restores normal close. Typecheck and build passed; user verification pending. |
+| Remove duplicate YNDSEDP confirmation modal instances | in review | Big Pickle | `branch1` | All three YNDSEDP cards now call a single `YndsedpModalProvider` instead of rendering their own modal; one `ProgramDetailApplyModal` owns the portal, with a module-level mount-token guard. Refresh restore only seeds provider state. Public dialogs now use one light, unblurred backdrop; the promotion popup skips auto-open while confirmation is pending. Typecheck and build passed; user verification pending. |
+| YNDSEDP WhatsApp confirmation lock and persistence until Done | in review | Big Pickle | `branch1` | Post-submit confirmation now uses one validated `yndsedp_pending_confirmation` localStorage record; X/Escape/backdrop are locked before join, join opens WhatsApp and unlocks Done/X across refresh, and Done/X clears the record. Typecheck and build passed; user verification pending. |
+| Diagnose stale overwrite of AI AGENT CONTEXT.md | in review | Big Pickle | `branch1` | Cause identified as VS Code `files.autoSave: "afterDelay"` writing a stale open buffer over the agent's external edits at 12:02:40 PM. User reports fixed; no code changes; stale COMPLETE blocks can be removed again on request. |
 | Public email links open Gmail compose on About, Contact and Officials | complete | AI assistant | `branch1` |
 | Opportunity/program ownership, deadline hydration, cover previews and durable notification clearing | complete | Codex / Integration owner | `main` |
 | Keep YNDSEDP managed in Applications while exposing dedicated public cards on Home, Opportunities and Training Programs | complete | Codex / Integration owner | `main` |

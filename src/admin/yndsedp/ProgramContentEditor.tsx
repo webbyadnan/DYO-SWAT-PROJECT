@@ -1,14 +1,15 @@
-import type { ReactNode } from 'react'
+import type { Dispatch, ReactNode, SetStateAction } from 'react'
 import { Plus, Trash2 } from 'lucide-react'
 import type {
   YndsedpClosedNotice,
   YndsedpCourse,
   YndsedpProgramContent,
 } from '../../../shared/yndsedp'
+import YndsedpCardImagePicker from './YndsedpCardImagePicker'
 
 interface ProgramContentEditorProps {
   value: YndsedpProgramContent
-  onChange: (next: YndsedpProgramContent) => void
+  onChange: Dispatch<SetStateAction<YndsedpProgramContent>>
 }
 
 const inputClass =
@@ -59,6 +60,9 @@ export function prepareProgramContent(content: YndsedpProgramContent): YndsedpPr
     subtitle: clean(content.subtitle),
     interviewDate: clean(content.interviewDate),
     whatsappGroupUrl: clean(content.whatsappGroupUrl),
+    formStatus: content.formStatus === 'open' || content.formStatus === 'closed'
+      ? content.formStatus
+      : 'closed',
     courses: content.courses.map((course) => ({
       title: clean(course.title),
       code: clean(course.code),
@@ -84,6 +88,8 @@ export function prepareProgramContent(content: YndsedpProgramContent): YndsedpPr
     classesSchedule: cleanOptional(content.classesSchedule),
     description: cleanOptional(content.description),
     importantNotice: cleanOptional(content.importantNotice),
+    cardImageUrl: cleanOptional(content.cardImageUrl),
+    cardImageAlt: cleanOptional(content.cardImageAlt),
   }
 }
 
@@ -253,6 +259,19 @@ export default function ProgramContentEditor({ value, onChange }: ProgramContent
               />
             </Field>
           </div>
+        </div>
+      </section>
+
+      <section className={sectionClass}>
+        <div className="border-b border-slate-200 pb-3">
+          <h3 className={sectionHeadingClass}>Card image</h3>
+          <p className={sectionHintClass}>
+            Shown on the YNDSEDP cards in Available now, Opportunities and Training Programs. Choose
+            a published image or upload a new one from the Media Library. The card uses the same image fit as the other DYO cards.
+          </p>
+        </div>
+        <div className="mt-4">
+          <YndsedpCardImagePicker value={value} onChange={onChange} />
         </div>
       </section>
 

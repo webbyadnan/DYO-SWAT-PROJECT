@@ -1,4 +1,8 @@
-import { YNDSEDP_PROGRAM_SLUG, YNDSEDP_PROGRAM_TITLE } from '../../shared/yndsedp'
+import {
+  DEFAULT_YNDSEDP_CONTENT,
+  YNDSEDP_PROGRAM_SLUG,
+  YNDSEDP_PROGRAM_TITLE,
+} from '../../shared/yndsedp'
 
 export interface Registration {
   id: string
@@ -38,8 +42,8 @@ export const registrations: Registration[] = [
     id: 'YN', kind: 'yndsedp', programSlug: YNDSEDP_PROGRAM_SLUG,
     tone: 'digital', status: 'Open', category: 'Courses & training',
     title: YNDSEDP_PROGRAM_TITLE,
-    image: '/assets/images/programs/digital-skills-in-practice.jpg',
-    imageAlt: 'Young people learning practical digital skills with a trainer in Swat',
+    image: DEFAULT_YNDSEDP_CONTENT.cardImageUrl ?? '/assets/images/programs/digital-skills-in-practice.jpg',
+    imageAlt: DEFAULT_YNDSEDP_CONTENT.cardImageAlt ?? 'Young people learning practical digital skills with a trainer in Swat',
     description:
       'A free digital skills and entrepreneurship program for the youth and entrepreneurs of District Swat.',
     facts: [

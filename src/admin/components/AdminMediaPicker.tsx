@@ -24,6 +24,7 @@ interface AdminMediaPickerProps {
   onSelectionChange: (ids: string[]) => void
   multiple?: boolean
   recentLimit?: number
+  showRecent?: boolean
   positionName?: string
   positionValue?: string
   onPositionChange?: (value: string) => void
@@ -52,6 +53,7 @@ export default function AdminMediaPicker({
   onSelectionChange,
   multiple = false,
   recentLimit = 6,
+  showRecent = true,
   positionName,
   positionValue = '50% 50%',
   onPositionChange,
@@ -208,16 +210,16 @@ export default function AdminMediaPicker({
       </div>
     </div> : null}
 
-    {recent.length ? <div className="admin-media-picker__recent">
+    {showRecent ? (recent.length ? <div className="admin-media-picker__recent">
       <span>Newest media</span>
       <div>{recent.map(asset => <button key={asset.id} type="button" data-selected={selectedIds.includes(asset.id) || undefined} aria-pressed={selectedIds.includes(asset.id)} onClick={() => toggle(asset.id)}>
         <img src={asset.url} alt="" loading="lazy" /><span>{asset.title}</span>{selectedIds.includes(asset.id) ? <Check aria-hidden="true" /> : null}
       </button>)}</div>
-    </div> : <div className="admin-media-picker__empty"><Images size={20} /><span>No published images are available.</span></div>}
+    </div> : <div className="admin-media-picker__empty"><Images size={20} /><span>No published images are available.</span></div>) : null}
 
     <dialog ref={dialogRef} className="admin-media-library" aria-label={`Choose ${label.toLowerCase()}`} onCancel={(event) => { event.preventDefault(); setOpen(false) }} onClose={() => setOpen(false)} onClick={(event) => { if (event.target === event.currentTarget) setOpen(false) }}>
       <div className="admin-media-library__panel">
-        <header><div><span>Media Library</span><h2>Choose {label.toLowerCase()}</h2><p>{multiple ? 'Select every image you need, then confirm.' : 'Select an image, then confirm.'}</p></div><button type="button" aria-label="Close media library" onClick={() => setOpen(false)}><X size={20} /></button></header>
+        <header><div><span>Media Library</span><h2>Choose {label.toUpperCase()}</h2><p>{multiple ? 'Select every image you need, then confirm.' : 'Select an image, then confirm.'}</p></div><button type="button" aria-label="Close media library" onClick={() => setOpen(false)}><X size={20} /></button></header>
         <label className="admin-media-library__search"><Search size={17} /><input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search image name" autoFocus /></label>
         <div className="admin-media-library__grid">
           {visible.map(asset => <button key={asset.id} type="button" data-selected={selectedIds.includes(asset.id) || undefined} aria-pressed={selectedIds.includes(asset.id)} onClick={() => toggle(asset.id)}>

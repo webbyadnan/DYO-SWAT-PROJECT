@@ -1,6 +1,7 @@
 import { Route, Routes, useLocation } from 'react-router-dom'
 import { lazy, Suspense, useEffect, type ReactNode } from 'react'
 import SiteLayout from './components/layout/SiteLayout'
+import YndsedpModalProvider from './components/opportunities/YndsedpModalProvider'
 import PublicRouteSkeleton from './components/layout/PublicRouteSkeleton'
 import { AppointmentDialogProvider } from './components/appointments/AppointmentDialog'
 import FormDialogProvider from './components/forms/FormDialogProvider'
@@ -142,7 +143,7 @@ export default function App() {
                 )}
               />
             ) : null}
-            <Route element={<SiteLayout />}>
+            <Route element={<YndsedpModalProvider><SiteLayout /></YndsedpModalProvider>}>
               <Route index element={publicRoute(<HomePage />)} />
               {routeDefinitions.map((route) => (
                 <Route

@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { Link, NavLink, Route, Routes, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ImagePlus, UploadCloud } from 'lucide-react'
+import { showToast } from '../../components/ui/toast'
 import {
   deliveryAdapters, deliveryConfig, deliveryKinds, publicationLabels,
   type DeliveryKind, type DeliveryRecord, type Publication,
@@ -1377,7 +1378,6 @@ function RecordDetail({
 function Workspace({ kind, base }: { kind: DeliveryKind; base: string }) {
   const [load, setLoad] = useState<LoadState>({ status: 'loading' })
   const [attempt, setAttempt] = useState(0)
-  const [notice, setNotice] = useState('')
   const [deletingId, setDeletingId] = useState<string | null>(null)
 
   const [modal, setModal] = useState<{
@@ -1445,7 +1445,7 @@ function Workspace({ kind, base }: { kind: DeliveryKind; base: string }) {
       }
     })
 
-    setNotice(`${record.title} was saved.`)
+    showToast({ title: 'Changes saved', message: `${record.title} was saved.`, variant: 'success' })
 
     if (usesModal) {
       setModal(null)
@@ -1484,7 +1484,6 @@ function Workspace({ kind, base }: { kind: DeliveryKind; base: string }) {
     if (!confirmed) return
 
     setDeletingId(record.id)
-    setNotice('')
 
     try {
       await deliveryAdapters[kind].delete(record.id)
@@ -1507,13 +1506,15 @@ function Workspace({ kind, base }: { kind: DeliveryKind; base: string }) {
         setModal(null)
       }
 
-      setNotice(`${record.title} was deleted successfully.`)
+      showToast({ title: 'Record deleted', message: `${record.title} was deleted successfully.`, variant: 'success' })
     } catch (error) {
-      setNotice(
-        error instanceof Error
+      showToast({
+        title: 'Could not delete record',
+        message: error instanceof Error
           ? error.message
           : `Could not delete ${record.title}. Please try again.`,
-      )
+        variant: 'error',
+      })
     } finally {
       setDeletingId(null)
     }
@@ -1535,7 +1536,6 @@ function Workspace({ kind, base }: { kind: DeliveryKind; base: string }) {
             className="ops-button ops-button--primary"
             type="button"
             onClick={() => {
-              setNotice('')
               setModal({ mode: 'create' })
             }}
           >
@@ -1545,7 +1545,6 @@ function Workspace({ kind, base }: { kind: DeliveryKind; base: string }) {
           <Link
             className="ops-button ops-button--primary"
             to={`${root}/new`}
-            onClick={() => setNotice('')}
           >
             Create {deliveryConfig[kind].singular}
           </Link>
@@ -1563,14 +1562,7 @@ function Workspace({ kind, base }: { kind: DeliveryKind; base: string }) {
         </aside>
       )}
 
-      {notice && (
-        <p className="delivery-notice">
-          <span role="status">{notice}</span>
-          <button type="button" onClick={() => setNotice('')}>
-            Dismiss
-          </button>
-        </p>
-      )}
+
 
       {load.status === 'loading' && <AdminPageSkeleton />}
 

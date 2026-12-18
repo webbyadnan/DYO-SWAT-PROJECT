@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useRef, type MouseEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
 import './ModalDialog.css'
@@ -14,6 +14,8 @@ interface ModalDialogProps {
   size?: 'default' | 'wide'
   lockScroll?: boolean
   closeLabel?: string
+  /** Set false while a required step must not be dismissed (for example Escape). */
+  dismissible?: boolean
 }
 
 export default function ModalDialog({
@@ -27,6 +29,7 @@ export default function ModalDialog({
   size = 'default',
   lockScroll = true,
   closeLabel = 'Close form',
+  dismissible = true,
 }: ModalDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const triggerRef = useRef<HTMLElement | null>(null)
@@ -99,6 +102,18 @@ export default function ModalDialog({
     return () => dialog.removeEventListener('close', handleClose)
   }, [onClose])
 
+  useEffect(() => {
+    const dialog = dialogRef.current
+    if (!dialog) return
+
+    const handleCancel = (event: Event) => {
+      if (!dismissible) event.preventDefault()
+    }
+
+    dialog.addEventListener('cancel', handleCancel)
+    return () => dialog.removeEventListener('cancel', handleCancel)
+  }, [dismissible])
+
   useEffect(
     () => () => {
       if (!lockedRef.current) {
@@ -114,11 +129,24 @@ export default function ModalDialog({
     [],
   )
 
+  function handleBackdropClick(event: MouseEvent<HTMLDialogElement>) {
+    const dialog = dialogRef.current
+    if (!dismissible || !dialog || event.target !== dialog) return
+    const bounds = dialog.getBoundingClientRect()
+    const clickedInside =
+      event.clientX >= bounds.left &&
+      event.clientX <= bounds.right &&
+      event.clientY >= bounds.top &&
+      event.clientY <= bounds.bottom
+    if (!clickedInside) onClose()
+  }
+
   return createPortal(
     <dialog
       ref={dialogRef}
       className={`action-modal${size === 'wide' ? ' action-modal--wide' : ''}`}
       aria-labelledby={titleId}
+      onClick={handleBackdropClick}
     >
       <div className="action-modal__header">
         <div>
@@ -128,14 +156,16 @@ export default function ModalDialog({
           </h2>
           {lead ? <p className="action-modal__lead">{lead}</p> : null}
         </div>
-        <button
-          className="action-modal__close"
-          type="button"
-          aria-label={closeLabel}
-          onClick={onClose}
-        >
-          <X className="ui-icon" aria-hidden="true" />
-        </button>
+        {dismissible ? (
+          <button
+            className="action-modal__close"
+            type="button"
+            aria-label={closeLabel}
+            onClick={onClose}
+          >
+            <X className="ui-icon" aria-hidden="true" />
+          </button>
+        ) : null}
       </div>
       <div className="action-modal__body">{children}</div>
     </dialog>,

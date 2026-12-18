@@ -147,7 +147,7 @@ function formStatusSettingKey(programSlug = YNDSEDP_PROGRAM_SLUG): string {
   return `program_form_status.${safeSlug}`
 }
 
-export async function getFormStatus(programSlug = YNDSEDP_PROGRAM_SLUG): Promise<YndsedpFormStatus> {
+async function readLegacyFormStatus(programSlug = YNDSEDP_PROGRAM_SLUG): Promise<YndsedpFormStatus> {
   const supabase = getSupabaseServerClient()
   const { data, error } = await supabase
     .from('site_settings')
@@ -159,11 +159,11 @@ export async function getFormStatus(programSlug = YNDSEDP_PROGRAM_SLUG): Promise
   return data?.value === 'open' ? 'open' : 'closed'
 }
 
-export async function setFormStatus(
+async function writeFormStatusMirror(
   status: YndsedpFormStatus,
-  updatedBy?: string | null,
+  updatedBy: string | null,
   programSlug = YNDSEDP_PROGRAM_SLUG,
-): Promise<YndsedpFormStatus> {
+): Promise<void> {
   const supabase = getSupabaseServerClient()
   const { error } = await supabase.from('site_settings').upsert(
     {
@@ -171,13 +171,67 @@ export async function setFormStatus(
       value: status,
       description: `Registration form status for ${programSlug} (open or closed)`,
       is_public: true,
-      updated_by: updatedBy ?? null,
+      updated_by: updatedBy,
       updated_at: new Date().toISOString(),
     },
     { onConflict: 'key' },
   )
 
   if (error) throw new Error(`Failed to update form status: ${error.code}`)
+}
+
+/** Canonical content write. The site_settings row is kept only as a legacy
+ *  compatibility mirror; public reads use content.formStatus. */
+async function writeProgramContent(
+  content: YndsedpProgramContent,
+  updatedBy: string | null,
+  programSlug = YNDSEDP_PROGRAM_SLUG,
+): Promise<YndsedpProgramContent> {
+  const normalized = normalizeYndsedpContent(content)
+  const canonical: YndsedpProgramContent = {
+    ...normalized,
+    formStatus: normalized.formStatus ?? 'closed',
+  }
+  const supabase = getSupabaseServerClient()
+  const { error } = await supabase.from('program_content').upsert(
+    {
+      program_slug: programSlug,
+      content: canonical as unknown as Json,
+      updated_at: new Date().toISOString(),
+      updated_by: updatedBy,
+    },
+    { onConflict: 'program_slug' },
+  )
+  if (error) throw new Error(`Failed to save program content: ${error.code}`)
+
+  await writeFormStatusMirror(canonical.formStatus ?? 'closed', updatedBy, programSlug)
+  return canonical
+}
+
+/** Lazily moves an older row's admission status into the canonical content
+ *  field so all public and admin paths converge on one value. */
+export async function resolveProgramFormStatus(
+  content: YndsedpProgramContent,
+  programSlug = YNDSEDP_PROGRAM_SLUG,
+): Promise<YndsedpFormStatus> {
+  if (content.formStatus === 'open' || content.formStatus === 'closed') return content.formStatus
+  const legacy = await readLegacyFormStatus(programSlug)
+  await writeProgramContent({ ...content, formStatus: legacy }, null, programSlug)
+  return legacy
+}
+
+export async function getFormStatus(programSlug = YNDSEDP_PROGRAM_SLUG): Promise<YndsedpFormStatus> {
+  const content = await getProgramContent(programSlug)
+  return resolveProgramFormStatus(content, programSlug)
+}
+
+export async function setFormStatus(
+  status: YndsedpFormStatus,
+  updatedBy?: string | null,
+  programSlug = YNDSEDP_PROGRAM_SLUG,
+): Promise<YndsedpFormStatus> {
+  const content = await getProgramContent(programSlug)
+  await writeProgramContent({ ...content, formStatus: status }, updatedBy ?? null, programSlug)
   return status
 }
 
@@ -206,6 +260,7 @@ export async function ensureProgramWorkspace(
       badge: 'District Youth Office Swat • Training Program',
       title,
       subtitle: summary || DEFAULT_YNDSEDP_CONTENT.subtitle,
+      formStatus: 'closed',
       courses: [
         {
           title,
@@ -261,18 +316,11 @@ export async function saveProgramContent(
   updatedBy: string | null,
   programSlug = YNDSEDP_PROGRAM_SLUG,
 ): Promise<YndsedpProgramContent> {
-  const supabase = getSupabaseServerClient()
-  const { error } = await supabase.from('program_content').upsert(
-    {
-      program_slug: programSlug,
-      content: content as unknown as Json,
-      updated_at: new Date().toISOString(),
-      updated_by: updatedBy,
-    },
-    { onConflict: 'program_slug' },
-  )
-  if (error) throw new Error(`Failed to save program content: ${error.code}`)
-  return content
+  const providedStatus =
+    content.formStatus === 'open' || content.formStatus === 'closed' ? content.formStatus : undefined
+  const formStatus = providedStatus ?? await readLegacyFormStatus(programSlug)
+  const normalized = normalizeYndsedpContent(content)
+  return writeProgramContent({ ...normalized, formStatus }, updatedBy, programSlug)
 }
 
 export interface ApplicationFilters {

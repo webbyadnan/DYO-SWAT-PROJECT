@@ -2,6 +2,145 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 2026-12-18 - Remove duplicate YNDSEDP confirmation modal instances
+
+**Owner:** Big Pickle (OpenCode)
+**Branch:** `branch1`
+**Status:** in review; uncommitted
+
+- User reported two confirmation modals after refresh and another modal left on screen after Join + Done. Clarified decisions: keep the site promotion popup (only the duplicate confirmation is removed) and use a light/soft overlay for the remaining dialog.
+- Root cause: on `/opportunities` both `YndsedpProgramCard` and the YNDSEDP `ProgramCard` rendered their own `ProgramDetailApplyModal`, and both auto-opened from `yndsedp_pending_confirmation`; closing one left the other mounted.
+- Added `YndsedpModalProvider` around the public `SiteLayout` route. It owns the only `ProgramDetailApplyModal`, seeds state from saved confirmation on load, and re-checks storage on Details/Apply. All three cards now only call `openDetail`/`openApply` from context; none renders a modal.
+- Added a StrictMode-safe module-level mount-token guard in `ProgramDetailApplyModal` so a stray second caller cannot create another portal/backdrop. `ModalDialog.css` now sets one light, unblurred `::backdrop` for public `.action-modal` dialogs; admin dialogs are unchanged. `SitePromotionPopup` is kept as requested but skips its timed auto-open while a pending confirmation exists, so it cannot become a second dialog on page load. Lock/unlock rules and the confirmation card markup/CSS were not changed.
+- Verification: `npm run typecheck`, `npm run build` and `git diff --check` passed. User browser verification pending; no commit or push.
+
+## 2026-12-18 - Lock YNDSEDP WhatsApp confirmation until Done
+
+**Owner:** Big Pickle (OpenCode)
+**Branch:** `branch1`
+**Status:** in review; uncommitted
+
+- User request: lock the post-submit "Batch confirmed" modal until the applicant joins WhatsApp; hide X, block Escape/backdrop, disable Done, persist the step across refresh/navigation, unlock after join, and clear state on Done/X without changing the card design.
+- Replaced the earlier split admit/join storage with one runtime-validated `yndsedp_pending_confirmation` localStorage record containing registration/name/course/batch/interview date, program slug, saved time and boolean `whatsappJoined`.
+- All three YNDSEDP modal entry points (Home card, Opportunities card, Program tile) now restore the confirmation step on mount and from Details/Apply while the record exists. `ModalDialog` gained backdrop-click blocking when non-dismissible; the existing hidden X and Escape guard remain.
+- Join updates the stored record to `whatsappJoined: true`, enables Done, shows X and opens the WhatsApp URL in a new tab. Done or unlocked X clears the record and legacy keys through the card close handler. Confirmation card markup/CSS unchanged.
+- Verification: `npm run typecheck`, `npm run build` and `git diff --check` passed. User browser verification pending; no commit or push.
+
+## 2026-12-18 - Diagnose stale overwrite of AI AGENT CONTEXT.md
+
+**Owner:** Big Pickle (OpenCode)
+**Branch:** `branch1`
+**Status:** in review; no code changes; uncommitted
+
+- User asked why the root `AI AGENT CONTEXT.md` was overwritten with old task details after being updated, then reported the overwrite was fixed.
+- File timestamps: agent update completed at 11:59:56 AM; stale content appeared with last write 12:02:40 PM. VS Code local history contains a snapshot (`yz42.md`) created at 12:02:40 PM with the same 31,292-byte stale content. VS Code user settings have `files.autoSave: "afterDelay"`.
+- Cause: an already-open VS Code editor buffer holding older content was auto-saved over the agent's external edits. Close/reopen or revert the file in VS Code before/after agent edits, or disable auto-save, to prevent recurrence.
+- The stale COMPLETE task blocks are still present in the current file; they can be removed again on request. No commit or push.
+
+## 2026-12-18 - YNDSEDP admin Delete action and step-3 join/refresh behavior
+
+**Owner:** Big Pickle (OpenCode)
+**Branch:** `branch1`
+**Status:** in review; uncommitted
+
+- User request: add the missing Delete button in the `/dyo-admin/applications` Actions column, remove the green top border from the YNDSEDP application details/admit card, hide the modal close until the applicant joins WhatsApp, keep the modal on step 3 across refresh, and restore the normal close button after joining.
+- Added a per-row Delete icon to the YNDSEDP Applications table using the existing accessible confirmation dialog, existing admin `DELETE /api/programs/applications/:id` route, a toast, and a full list/config reload.
+- Removed the lime top border from `.ynd-admit`. `ModalDialog` now supports `dismissible={false}`, which hides the X button and prevents native Escape dismissal. The public YNDSEDP modal uses it while the admit-card WhatsApp join is pending.
+- Added `src/lib/yndsedpAdmissionFlow.ts` to validate/store a small admit-card snapshot in sessionStorage and track WhatsApp completion in localStorage. Both YNDSEDP cards restore the modal directly to the admit-card step after refresh; joining clears the pending snapshot and restores normal close behavior.
+- Verification: `npm run typecheck` and `npm run build` passed; `git diff --check` passed. User browser verification is pending; no commit or push.
+
+## 2026-12-18 - Unify YNDSEDP admission status and public Apply behavior
+
+**Owner:** Big Pickle (OpenCode)
+**Branch:** `branch1`
+**Status:** in review; uncommitted
+
+- User request: two `/opportunities` YNDSEDP bugs: admin Form OPEN/CLOSED toggle only took effect after Save Program Content, with a "Checking admissions" flash; Apply opened Details and showed the closed notice even while the card said open.
+- Canonical admission status is now `program_content.content.formStatus`. `PATCH /api/programs/config/status` and `PUT /api/programs/content` both write that field; `site_settings.yndsedp_form_status` remains only a compatibility mirror and is kept in sync.
+- `/api/programs/config` derives both `form_status` and `content.formStatus` from the canonical record, and older rows are lazily migrated from the legacy setting.
+- Public config refresh reuses the last-known-good config instead of flipping the card to "Checking admissions"; both YNDSEDP cards pass their exact config/loading state to the modal and use separate Details/Apply handlers. The modal now rejects the closed fallback only for a known closed status and shows a neutral checking state while status is unknown.
+- Verification: `npm run typecheck`, `npm run test:api` (86/86) and `npm run build` passed. User browser verification is pending; no commit or push.
+
+## 2026-12-18 - Replace YNDSEDP admin inline banners with toasts
+
+**Owner:** Big Pickle (OpenCode)
+**Branch:** `branch1`
+**Status:** in review; uncommitted
+
+- User request: "When updating the content the message is shown above in a line YNDSEDP program content & closed notice updated. replace this with the toast message that the other pages in admin are using also find any other message like this and replace it with the toast message."
+- Replaced inline success/error banners with `showToast` in `src/admin/yndsedp/YndsedpAdminPage.tsx` (including the requested save message: "YNDSEDP program content and closed notice updated.") and `src/admin/yndsedp/InterviewDeskPage.tsx`.
+- Also replaced the remaining admin inline notice banner in `src/admin/delivery/DeliveryPage.tsx` with toasts for consistency. Left form-local validation/auth notices unchanged (they are contextual field/auth messages, not top status banners).
+- Verification: `npm run typecheck` and `npm run build` passed.
+
+**Follow-up (same session):** traced /opportunities YNDSEDP card initial load. Public card uses `useYndsedpConfig` -> `/api/programs/config?program_slug=yndsedp-2026` (same `program_content` source admin saves via `PUT /api/programs/content`). No different table found. Fix: `shared/yndsedpPublicConfig.ts` now persists last-known-good config in sessionStorage and falls back to it on fetch failure; `invalidateYndsedpConfig` no longer deletes that last-known-good snapshot (successful fetch overwrites). `src/lib/yndsedpPublic.ts` initializes/refreshes from last-known-good config to avoid refresh reverting to hardcoded `DEFAULT_YNDSEDP_CONTENT` image/content when config fetch fails. Verification: `npm run typecheck` and `npm run build` passed.
+
+## 2026-12-18 - Hide YouthNex gen digital admin Applications button
+
+**Owner:** Big Pickle (OpenCode)
+**Branch:** `branch1`
+**Status:** in review; uncommitted
+
+- User request: "YouthNex gen digital hide this button from admin frontend only"
+- Hid the "YouthNex gen digital" program tab button in `src/admin/yndsedp/ApplicationsWorkspace.tsx` by filtering that title from rendered tabs (frontend only). No API, data, or slug/config changes.
+- Verification: `npm run typecheck` passed.
+
+## 2026-12-17 - Show the Youth Talent Registry fallback image on Opportunities
+
+**Owner:** AI assistant
+**Branch:** `branch1`
+**Status:** complete locally; browser verification blocked
+
+- The Home opportunity adapter displayed the local Youth Talent Registry image when the public record had no cover, while the Opportunities adapter omitted the image in that case.
+- Matched the Opportunities adapter fallback to Home and added a Playwright regression test for an API record with no cover.
+- Verification: `npm run typecheck`, `npm run build` and `git diff --check` passed. The targeted Playwright test could not launch because the Chromium runtime is unavailable.
+
+## 2026-12-17 - Keep selected YNDSEDP card image when saving
+
+**Owner:** AI assistant
+**Branch:** `branch1`
+**Status:** complete locally; uncommitted
+
+- Prevented the Program Content editor from accepting edits or saves until its saved content has loaded, avoiding an initial request overwriting a newly selected image.
+- Set `/api/programs/config` and its fetch callers to `no-store`; invalidation now drops in-flight config reads and prevents pre-save responses from repopulating the cache or winning a refresh.
+- Made card-image selection apply to the latest program content and resolve newly uploaded media from a current asset reference before save.
+- Added a retry state when saved program content cannot be loaded.
+- Added a regression test for an older in-flight config response resolving after a forced refresh.
+- Verification: `npm run typecheck`, `npm run test:api` (85/85), `npm run build` and `git diff --check` passed.
+
+## 2026-12-17 - Match YNDSEDP card image fit to standard cards
+
+**Owner:** Big Pickle (OpenCode)
+**Branch:** `branch1`
+**Status:** in review; uncommitted
+
+- User request: “The image on card that is visible in website make it size and fit old one like the Youth talent registry card image size and fit is.”
+- Removed the YNDSEDP-only `contain` / 3:2 override from `src/pages/HomePage.css` and `src/components/opportunities/YndsedpProgramCard.css`. The public cards now inherit the standard `.reg-row__media img` / `.opp-row__media img` filled `object-fit: cover` sizing and hover behaviour used by the Youth Registration and Opportunity cards.
+- Updated the Program Content editor and picker helper copy to say the card uses the same image fit as the other DYO cards.
+- Verification: `npm run typecheck`, `npm run build`, `npm run test:api` (84/84) and `git diff --check` passed. Browser walkthrough deferred to the user.
+
+## 2026-12-17 - Remove YNDSEDP Newest media section
+
+**Owner:** Big Pickle (OpenCode)
+**Branch:** `branch1`
+**Status:** in review; uncommitted
+
+- User request: “Remove the Newest media section where the program content is updated from admin for the YNDSEDP.”
+- Added an optional `showRecent` prop to the shared `AdminMediaPicker` (default `true`) and passed `showRecent={false}` from the YNDSEDP card-image picker. The “Newest media” shortcut strip is gone from the YNDSEDP Program Content picker; all other admin Media Library pickers are unchanged.
+- Verification: `npm run typecheck` and `npm run build` passed; `git diff --check` passed. Browser walkthrough deferred to the user.
+
+## 2026-12-17 - Admin-editable YNDSEDP card image
+
+**Owner:** Big Pickle (OpenCode)
+**Branch:** `branch1`
+**Status:** in review; uncommitted
+
+- User request: “In admin Program Content, Courses & Closed Notice Edit the dedicated YNDSEDP record used by this Applications workspace (2 active courses). I want the image to be updated from here so it is easy to update it. and the image should be perfectly fit in the card so the image content is visible.”
+- Implemented a “Card image” section in the dedicated YNDSEDP Program Content editor with the existing Media Library picker and inline upload. The selected URL and alt text are saved inside the YNDSEDP program-content payload; no duplicate generic opportunity/program record was added.
+- Added `cardImageUrl` / `cardImageAlt` to the typed content contract, defaults, normalizer, editor preparation and `PUT /api/programs/content` validation.
+- Home and Opportunities/Training Programs YNDSEDP cards now read the saved image. Their initial `object-fit: contain` / 3:2 treatment was later replaced by T-2026-12-17-03, so the final cards use the standard DYO card image fit.
+- Added a public-cache refresh listener so a content save updates already-open public tabs.
+- Verification: `npm run typecheck`, `npm run build` and `npm run test:api` (84/84) passed. Public card image metrics were checked at desktop width and with mobile aspect-ratio CSS applied; the user will perform the final browser walkthrough.
+
 ## 2026-12-14 - Public email links open Gmail compose
 
 **Owner:** AI assistant

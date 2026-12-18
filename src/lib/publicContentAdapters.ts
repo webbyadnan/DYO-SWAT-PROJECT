@@ -91,6 +91,7 @@ export function opportunityFromApi(item: PublicOpportunity): Opportunity {
     ? `${item.minimumAge ?? 'Any'} to ${item.maximumAge ?? 'Any'}`
     : 'See eligibility'
   const category = asText(item.category).toLowerCase()
+  const title = asText(item.title, 'Opportunity')
   const applyPath = category.includes('talent')
     ? '/register'
     : category.includes('volunteer')
@@ -109,9 +110,16 @@ export function opportunityFromApi(item: PublicOpportunity): Opportunity {
     status: presentation.status,
     statusLabel: presentation.label,
     tone: presentation.tone,
-    title: asText(item.title, 'Opportunity'),
+    title,
     description: asText(item.summary) || asText(item.description),
-    image: item.cover ? { src: item.cover.url, alt: item.cover.altText || item.title } : undefined,
+    image: item.cover
+      ? { src: item.cover.url, alt: item.cover.altText || title }
+      : item.slug === 'youth-talent-registry' || title.toLowerCase().includes('talent registry')
+        ? {
+          src: '/assets/images/programs/youth-talent-registry.jpg',
+          alt: 'Young men from Swat presenting talents in art, music, sport, writing and content creation',
+        }
+        : undefined,
     facts: [
       { label: 'Eligibility', value: asText(item.eligibility, 'See details') },
       { label: 'Age', value: age },

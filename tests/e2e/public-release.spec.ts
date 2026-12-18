@@ -223,6 +223,66 @@ test('application status opens as a modal instead of navigating away', async ({ 
   await expect(page.getByRole('dialog', { name: 'Application status' })).toBeVisible()
 })
 
+test('Youth Talent Registry shows its homepage fallback image on Opportunities when no cover is set', async ({ page }) => {
+  await page.route('**/api/public/opportunities?pageSize=100', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        data: {
+          items: [{
+            id: 'youth-talent-registry',
+            slug: 'youth-talent-registry',
+            title: 'Youth Talent Registry',
+            summary: 'Register creative and athletic talent from across District Swat.',
+            description: 'Youth Talent Registry',
+            category: 'Talent program',
+            organizer: 'DYO Swat',
+            eligibility: 'Swat residents',
+            genderRequirement: 'any',
+            minimumAge: 15,
+            maximumAge: 29,
+            location: 'District Swat',
+            totalSeats: null,
+            applicationOpensAt: null,
+            applicationDeadline: null,
+            status: 'open',
+            applicationFields: [],
+            officialSourceUrl: null,
+            cover: null,
+            publishedAt: '2026-12-17T00:00:00.000Z',
+          }],
+          page: 1,
+          pageSize: 100,
+          total: 1,
+        },
+      }),
+    })
+  })
+  await page.route('**/api/public/programs?pageSize=100', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ data: { items: [], page: 1, pageSize: 100, total: 0 } }),
+    })
+  })
+  await page.route('**/api/programs/config?**', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ form_status: 'closed', content: {}, latest_batch: 1 }),
+    })
+  })
+
+  await page.goto('/opportunities')
+  const image = page
+    .locator('.opp-row')
+    .filter({ has: page.getByRole('heading', { name: 'Youth Talent Registry', exact: true }) })
+    .locator('.opp-row__media img')
+  await expect(image).toHaveAttribute('src', '/assets/images/programs/youth-talent-registry.jpg')
+  await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBeGreaterThan(0)
+})
+
 test('YNDSEDP dedicated application card appears in opportunities and training programs', async ({ page }) => {
   await page.route('**/api/programs/config?**', async (route) => {
     await route.fulfill({
