@@ -125,6 +125,7 @@ export interface PublicOpportunity {
   applicationFields: JsonValue[]
   officialSourceUrl: string | null
   cover: PublicMedia | null
+  images?: PublicMedia[]
   publishedAt: string
 }
 
@@ -151,6 +152,7 @@ export interface PublicProgram {
   category: string
   featured: boolean
   cover: PublicMedia | null
+  images: PublicMedia[]
   publishedAt: string
   batches?: PublicProgramBatch[]
 }
@@ -183,6 +185,7 @@ export interface PublicNewsPost {
   body: string
   category: string
   cover: PublicMedia | null
+  images: PublicMedia[]
   publishedAt: string
 }
 
@@ -206,6 +209,7 @@ export interface PublicService {
   description: string
   serviceType: string
   requestAction: string | null
+  images: PublicMedia[]
 }
 
 export interface PublicProject {
@@ -217,6 +221,7 @@ export interface PublicProject {
   startsOn: string | null
   endsOn: string | null
   cover: PublicMedia | null
+  images: PublicMedia[]
   publishedAt: string
 }
 
@@ -268,6 +273,7 @@ export interface PublicYouthProfile {
   publicName: string
   biography: string
   achievements: string
+  ageGroup: 'Youth' | 'Ex-Youth'
   portrait: PublicMedia | null
   publishedAt: string
   talents: PublicYouthTalent[]

@@ -5,4 +5,12 @@
 .event-media-carousel__dots { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 5px; border-radius: 999px; background: rgb(20 24 22 / 58%); padding: 6px; }
 .event-media-carousel__dots button { width: 7px; height: 7px; border: 0; border-radius: 50%; background: rgb(255 255 255 / 58%); padding: 0; cursor: pointer; }
 .event-media-carousel__dots button[aria-current] { width: 18px; border-radius: 999px; background: #fff; }
+.event-media-carousel__arrow { position: absolute; top: 50%; z-index: 2; display: grid; place-items: center; width: 36px; height: 36px; margin-top: -18px; padding: 0; border: 1px solid rgb(255 255 255 / 55%); border-radius: 50%; background: rgb(31 19 37 / 68%); color: #fff; cursor: pointer; opacity: 0; transform: translateY(4px); transition: opacity .2s ease, transform .2s ease, background .2s ease; }
+.event-media-carousel__arrow svg { width: 19px; height: 19px; }
+.event-media-carousel__arrow--previous { left: 12px; }
+.event-media-carousel__arrow--next { right: 12px; }
+.event-media-carousel:hover .event-media-carousel__arrow,
+.event-media-carousel:focus-within .event-media-carousel__arrow { opacity: 1; transform: translateY(0); }
+.event-media-carousel__arrow:hover { background: rgb(31 19 37 / 92%); }
+@media (max-width: 760px), (hover: none) { .event-media-carousel__arrow { opacity: 1; transform: translateY(0); width: 32px; height: 32px; margin-top: -16px; } }
 @media (prefers-reduced-motion: reduce) { .event-media-carousel img { transition: none; } }

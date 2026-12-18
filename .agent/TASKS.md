@@ -6,6 +6,7 @@ Update the status and owner before beginning work. Valid statuses: `available`, 
 
 | Task | Status | Owner | Branch |
 | --- | --- | --- | --- |
+| Grouped official activity galleries, ordered multi-image content, youth/ex-youth classification and administrator guide | complete | Codex / Integration owner | `main` |
 | Public email links open Gmail compose on About, Contact and Officials | complete | AI assistant | `branch1` |
 | Opportunity/program ownership, deadline hydration, cover previews and durable notification clearing | complete | Codex / Integration owner | `main` |
 | Keep YNDSEDP managed in Applications while exposing dedicated public cards on Home, Opportunities and Training Programs | complete | Codex / Integration owner | `main` |

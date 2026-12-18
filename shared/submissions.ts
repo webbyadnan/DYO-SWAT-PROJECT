@@ -144,9 +144,9 @@ export const youthRegistrationSchema = z.object({
   website: honeypotField,
 }).strict().refine((value) => {
   const age = ageOn(value.dateOfBirth)
-  return age >= 15 && age <= 29
+  return age >= 15 && age <= 100
 }, {
-  message: 'Youth registry applicants must be between 15 and 29 years old.',
+  message: 'Youth registry applicants must be at least 15 years old.',
   path: ['dateOfBirth'],
 })
 

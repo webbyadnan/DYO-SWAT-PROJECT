@@ -721,8 +721,9 @@ function Editor({
   const [failed, setFailed] = useState('')
   const [step, setStep] = useState(0)
   const submitIntent = useRef(false)
+  const supportsImageSet = kind === 'opportunities' || kind === 'programs' || kind === 'events'
   const [selectedAssetIds, setSelectedAssetIds] = useState<string[]>(() => {
-    if (kind === 'events' && record?.fields.mediaIds) {
+    if (supportsImageSet && record?.fields.mediaIds) {
       try {
         const ids = JSON.parse(record.fields.mediaIds) as unknown
         if (Array.isArray(ids)) return ids.filter((id): id is string => typeof id === 'string').slice(0, 5)
@@ -783,7 +784,7 @@ function Editor({
                 : read(field.name),
           ]),
         ),
-        ...(kind === 'events' ? { mediaIds: JSON.stringify(selectedAssetIds) } : {}),
+        ...(supportsImageSet ? { mediaIds: JSON.stringify(selectedAssetIds) } : {}),
         coverPosition,
       },
     }
@@ -911,7 +912,7 @@ function Editor({
               onPositionChange={setCoverPosition}
               onCreated={asset => onAssetCreated?.(asset)}
               required={field.required}
-              multiple={kind === 'events'}
+              multiple={supportsImageSet}
             />
           ) : (
             <AdminMediaPicker
@@ -920,7 +921,8 @@ function Editor({
               name={field.name}
               selectedIds={selectedAssetIds}
               onSelectionChange={onChange}
-              multiple={kind === 'events'}
+              multiple={supportsImageSet}
+              maxSelections={5}
               positionName="coverPosition"
               positionValue={coverPosition}
               onPositionChange={setCoverPosition}

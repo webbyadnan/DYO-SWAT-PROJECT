@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import './EventMediaCarousel.css'
 
 export interface EventCarouselImage {
@@ -29,6 +30,8 @@ export default function EventMediaCarousel({ images, className = '', linkTo, bad
 
   if (!usable.length) return null
 
+  const move = (direction: -1 | 1) => setActive(current => (current + direction + usable.length) % usable.length)
+
   const image = <img src={usable[active].url} alt={usable[active].alt} loading="lazy" />
 
   return (
@@ -42,7 +45,10 @@ export default function EventMediaCarousel({ images, className = '', linkTo, bad
       {linkTo ? <Link to={linkTo}>{image}</Link> : image}
       {badge && <span className="event-media-carousel__badge">{badge}</span>}
       {usable.length > 1 && (
-        <div className="event-media-carousel__dots" aria-label="Event photos">
+        <>
+        <button className="event-media-carousel__arrow event-media-carousel__arrow--previous" type="button" aria-label="Previous photo" onClick={() => move(-1)}><ChevronLeft aria-hidden="true" /></button>
+        <button className="event-media-carousel__arrow event-media-carousel__arrow--next" type="button" aria-label="Next photo" onClick={() => move(1)}><ChevronRight aria-hidden="true" /></button>
+        <div className="event-media-carousel__dots" aria-label="Activity photos">
           {usable.map((item, index) => (
             <button
               key={`${item.url}-${index}`}
@@ -53,6 +59,7 @@ export default function EventMediaCarousel({ images, className = '', linkTo, bad
             />
           ))}
         </div>
+        </>
       )}
     </div>
   )

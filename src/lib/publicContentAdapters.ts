@@ -306,7 +306,7 @@ export function youthProfileFromApi(item: PublicYouthProfile, index: number): Yo
   return {
     id: asText(item.id),
     number: String(index + 1).padStart(2, '0'),
-    category: talents.map((talent) => asText(talent.category)).filter(Boolean).join(' · ') || 'Youth profile',
+    category: [item.ageGroup, ...talents.map((talent) => asText(talent.category)).filter(Boolean)].join(' · '),
     title: asText(item.publicName, 'Youth profile'),
     text: asText(item.biography) || asText(item.achievements),
     portrait: item.portrait ? { url: item.portrait.url, altText: item.portrait.altText } : null,

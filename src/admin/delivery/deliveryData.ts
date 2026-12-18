@@ -6,8 +6,8 @@ export type Publication = 'draft' | 'published' | 'archived'
 type FieldsByKind = {
   opportunities: 'category' | 'organizer' | 'eligibility' | 'minAge' | 'maxAge'
     | 'gender' | 'location' | 'seats' | 'deadline' | 'applicationState' | 'requirements' | 'coverMediaId'
-    | 'applicationsReceived' | 'activeApplications' | 'approvedApplications' | 'remainingSeats' | 'coverPosition'
-  programs: 'category' | 'organizer' | 'completionReport' | 'coverMediaId' | 'coverPosition'
+    | 'applicationsReceived' | 'activeApplications' | 'approvedApplications' | 'remainingSeats' | 'coverPosition' | 'mediaIds'
+  programs: 'category' | 'organizer' | 'completionReport' | 'coverMediaId' | 'coverPosition' | 'mediaIds'
   batches: 'programId' | 'trainer' | 'venue' | 'start' | 'end' | 'opens'
     | 'closes' | 'capacity' | 'completionReport'
   events: 'venue' | 'map' | 'start' | 'end' | 'capacity' | 'registration'
@@ -60,13 +60,13 @@ export const deliveryConfig: {
     { name: 'deadline', label: 'Application deadline (optional)', type: 'datetime-local' },
     { name: 'applicationState', label: 'Application status', options: ['Planned', 'Open', 'Closed'], required: true },
     { name: 'requirements', label: 'Additional application requirements (optional)', type: 'textarea' },
-    { name: 'coverMediaId', label: 'Public card cover image', type: 'asset' },
+    { name: 'coverMediaId', label: 'Public images (first image is the cover)', type: 'asset' },
   ] },
   programs: { label: 'Training programs', singular: 'training program', fields: [
     { name: 'category', label: 'Category', required: true },
     { name: 'organizer', label: 'Organizer', required: true },
     { name: 'completionReport', label: 'Program completion report', type: 'textarea' },
-    { name: 'coverMediaId', label: 'Cover image', type: 'asset' },
+    { name: 'coverMediaId', label: 'Program images (first image is the cover)', type: 'asset' },
   ] },
   batches: { label: 'Program batches', singular: 'program batch', fields: [
     { name: 'programId', label: 'Training program', required: true },

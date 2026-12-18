@@ -41,6 +41,8 @@ Public editorial responses are non-cacheable at the HTTP/CDN boundary so a norma
 
 See [the migration plan](docs/REACT-MIGRATION-PLAN.md) and [the team task board](.agent/TASKS.md) for the detailed status.
 
+The operational handover for DYO staff is documented in [the administrator guide](docs/ADMIN-PANEL-GUIDE.md); a shareable PDF is generated under `output/pdf/`.
+
 ## Technology stack
 
 | Area | Technology |

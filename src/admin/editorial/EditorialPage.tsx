@@ -22,6 +22,7 @@ type Field = {
   type?: 'text' | 'textarea' | 'url' | 'link' | 'email' | 'number' | 'album' | 'asset'
   required?: boolean
   options?: string[]
+  multiple?: boolean
 }
 
 type SectionConfig = {
@@ -37,7 +38,7 @@ const configs = {
       { name: 'type', label: 'Content type', required: true, options: ['News', 'Notice'] },
       { name: 'summary', label: 'Summary', type: 'textarea', required: true },
       { name: 'body', label: 'Article or notice', type: 'textarea', required: true },
-      { name: 'coverMediaId', label: 'Cover image (news posts only)', type: 'asset' },
+      { name: 'coverMediaId', label: 'Images (news posts only; first is cover)', type: 'asset', multiple: true },
     ],
   },
   projects: {
@@ -46,7 +47,7 @@ const configs = {
       { name: 'summary', label: 'Description', type: 'textarea', required: true },
       { name: 'stage', label: 'Project status', options: ['Planned', 'Active', 'Completed'] },
       { name: 'location', label: 'Location' },
-      { name: 'coverMediaId', label: 'Cover image', type: 'asset' },
+      { name: 'coverMediaId', label: 'Project images (first is cover)', type: 'asset', multiple: true },
     ],
   },
   officers: {
@@ -66,6 +67,7 @@ const configs = {
       { name: 'description', label: 'Description', type: 'textarea', required: true },
       { name: 'audience', label: 'Who can apply' },
       { name: 'url', label: 'Request action, appointment type or website path' },
+      { name: 'coverMediaId', label: 'Service images (first is cover)', type: 'asset', multiple: true },
     ],
   },
   mentors: {
@@ -582,8 +584,18 @@ function EntryForm({ kind, entry, all, root, onSave }: {
   const [uploadProgress, setUploadProgress] = useState<number | null>(null)
   const [uploadedAssets, setUploadedAssets] = useState<Entry[]>([])
   const [albumSelection, setAlbumSelection] = useState(entry?.values.album ?? '')
-  const [assetSelections, setAssetSelections] = useState<Record<string, string>>(() => Object.fromEntries(
-    config.fields.filter(field => field.type === 'asset').map(field => [field.name, entry?.values[field.name] ?? '']),
+  const [assetSelections, setAssetSelections] = useState<Record<string, string[]>>(() => Object.fromEntries(
+    config.fields.filter(field => field.type === 'asset').map(field => {
+      if (field.multiple && entry?.values.mediaIds) {
+        try {
+          const parsed = JSON.parse(entry.values.mediaIds) as unknown
+          if (Array.isArray(parsed)) return [field.name, parsed.filter((id): id is string => typeof id === 'string').slice(0, 5)]
+        } catch {
+          // Older records use only the cover field.
+        }
+      }
+      return [field.name, entry?.values[field.name] ? [entry.values[field.name]] : []]
+    }),
   ))
   const [assetPositions, setAssetPositions] = useState<Record<string, string>>(() => Object.fromEntries(
     config.fields.filter(field => field.type === 'asset').map(field => {
@@ -612,6 +624,7 @@ function EntryForm({ kind, entry, all, root, onSave }: {
     for (const field of config.fields.filter(field => field.type === 'asset')) {
       const positionField = positionFieldForMediaField(field.name)
       values[positionField] = read(positionField) || '50% 50%'
+      if (field.multiple) values.mediaIds = JSON.stringify(assetSelections[field.name] ?? [])
     }
 
     if (!title) problems.title = 'Enter a title.'
@@ -821,15 +834,17 @@ function EntryForm({ kind, entry, all, root, onSave }: {
           const mediaAssets = [...all, ...uploadedAssets]
             .filter(item => item.kind === 'assets' && item.publication === 'published' && item.values.mimeType.startsWith('image/'))
             .map(item => ({ id: item.id, title: item.title, url: item.values.url, updatedAt: item.updatedAt }))
-          const selectedId = assetSelections[field.name] ?? ''
+          const selectedIds = assetSelections[field.name] ?? []
           const positionField = positionFieldForMediaField(field.name)
           return <div key={field.name} className="editorial-wide" hidden={hiddenFromSettingsGroup}>
             <AdminMediaPicker
               assets={mediaAssets}
               label={field.label}
               name={field.name}
-              selectedIds={selectedId ? [selectedId] : []}
-              onSelectionChange={ids => setAssetSelections(current => ({ ...current, [field.name]: ids[0] ?? '' }))}
+              selectedIds={selectedIds}
+              onSelectionChange={ids => setAssetSelections(current => ({ ...current, [field.name]: ids.slice(0, field.multiple ? 5 : 1) }))}
+              multiple={field.multiple}
+              maxSelections={field.multiple ? 5 : undefined}
               positionName={positionField}
               positionValue={assetPositions[positionField] ?? '50% 50%'}
               onPositionChange={value => setAssetPositions(current => ({ ...current, [positionField]: value }))}

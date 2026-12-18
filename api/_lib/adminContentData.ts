@@ -54,6 +54,32 @@ function integer(values: Record<string, string>, key: string): number | null {
   return parsed
 }
 
+function mediaIdsFromValues(values: Record<string, string>): string[] {
+  let requested: string[] = []
+  try {
+    const parsed = JSON.parse(text(values, 'mediaIds')) as unknown
+    if (Array.isArray(parsed)) {
+      requested = parsed.filter((value): value is string => typeof value === 'string' && Boolean(value.trim()))
+    }
+  } catch {
+    // Older forms submit only coverMediaId.
+  }
+  return [...new Set(requested.length ? requested : [text(values, 'coverMediaId')].filter(Boolean))].slice(0, 5)
+}
+
+async function requirePublishedMediaIds(values: Record<string, string>, required = false): Promise<string[]> {
+  const mediaIds = mediaIdsFromValues(values)
+  if (required && mediaIds.length === 0) {
+    throw new HttpError(400, 'validation_failed', 'At least one published image is required.')
+  }
+  if (mediaIds.length === 0) return []
+  const result = await getSupabaseServerClient().from('media_assets').select('id').in('id', mediaIds).eq('status', 'published')
+  if (result.error || (result.data?.length ?? 0) !== mediaIds.length) {
+    throw new HttpError(400, 'validation_failed', 'Every selected image must be published in the Media Library.')
+  }
+  return mediaIds
+}
+
 function publicationToDatabase(value: AdminContentPublication): 'draft' | 'scheduled' | 'published' | 'archived' {
   return value === 'ready' ? 'scheduled' : value
 }
@@ -85,6 +111,7 @@ interface OpportunityApplicationCounts {
 }
 
 function opportunityRecord(row: Tables['opportunities']['Row'], counts: OpportunityApplicationCounts = { received: 0, active: 0, approved: 0 }): AdminContentRecord {
+  const mediaIds = row.media_ids?.length ? row.media_ids : row.cover_media_id ? [row.cover_media_id] : []
   const publication: AdminContentPublication = row.status === 'draft'
     ? 'draft'
     : row.status === 'archived' ? 'archived' : 'published'
@@ -101,7 +128,8 @@ function opportunityRecord(row: Tables['opportunities']['Row'], counts: Opportun
     deadline: row.application_deadline ?? '',
     applicationState: row.status === 'open' ? 'Open' : row.status === 'closed' || row.status === 'completed' ? 'Closed' : 'Planned',
     requirements: Array.isArray(row.application_fields) ? row.application_fields.map(String).join('\n') : '',
-    coverMediaId: row.cover_media_id ?? '',
+    coverMediaId: mediaIds[0] ?? '',
+    mediaIds: JSON.stringify(mediaIds),
     coverPosition: row.cover_object_position ?? '50% 50%',
     applicationsReceived: String(counts.received),
     activeApplications: String(counts.active),
@@ -111,12 +139,14 @@ function opportunityRecord(row: Tables['opportunities']['Row'], counts: Opportun
 }
 
 function programRecord(row: Tables['programs']['Row']): AdminContentRecord {
+  const mediaIds = row.media_ids?.length ? row.media_ids : row.cover_media_id ? [row.cover_media_id] : []
   return baseRecord('programs', row.id, row.title, publicationFromDatabase(row.publication_status), row.updated_at, {
     description: row.description,
     category: row.category,
     organizer: 'DYO Swat',
     completionReport: '',
-    coverMediaId: row.cover_media_id ?? '',
+    coverMediaId: mediaIds[0] ?? '',
+    mediaIds: JSON.stringify(mediaIds),
     coverPosition: row.cover_object_position ?? '50% 50%',
   })
 }
@@ -160,8 +190,9 @@ function eventRecord(row: Tables['events']['Row'], reportText = ''): AdminConten
 }
 
 function newsRecord(row: Tables['news_posts']['Row']): AdminContentRecord {
+  const mediaIds = row.media_ids?.length ? row.media_ids : row.cover_media_id ? [row.cover_media_id] : []
   return baseRecord('news', row.id, row.title, publicationFromDatabase(row.publication_status), row.updated_at, {
-    type: 'News', summary: row.excerpt, body: row.body, coverMediaId: row.cover_media_id ?? '',
+    type: 'News', summary: row.excerpt, body: row.body, coverMediaId: mediaIds[0] ?? '', mediaIds: JSON.stringify(mediaIds),
   })
 }
 
@@ -172,12 +203,14 @@ function noticeRecord(row: Tables['notices']['Row']): AdminContentRecord {
 }
 
 function projectRecord(row: Tables['projects']['Row']): AdminContentRecord {
+  const mediaIds = row.media_ids?.length ? row.media_ids : row.cover_media_id ? [row.cover_media_id] : []
   return baseRecord('projects', row.id, row.title, publicationFromDatabase(row.publication_status), row.updated_at, {
     summary: row.summary,
     description: row.description,
     stage: row.publication_status === 'published' ? 'Active' : row.publication_status === 'archived' ? 'Completed' : 'Planned',
     location: '',
-    coverMediaId: row.cover_media_id ?? '',
+    coverMediaId: mediaIds[0] ?? '',
+    mediaIds: JSON.stringify(mediaIds),
   })
 }
 
@@ -192,11 +225,12 @@ function officerRecord(row: Tables['officers']['Row']): AdminContentRecord {
 }
 
 function serviceRecord(row: Tables['services']['Row']): AdminContentRecord {
+  const mediaIds = row.media_ids ?? []
   return baseRecord('services', row.id, row.title, publicationFromDatabase(row.publication_status), row.updated_at, {
     serviceType: row.service_type === 'jawan_markaz' ? 'Jawan Markaz' : 'Youth service',
     description: row.description,
     audience: row.summary,
-    url: row.request_action ?? '',
+    url: row.request_action ?? '', coverMediaId: mediaIds[0] ?? '', mediaIds: JSON.stringify(mediaIds),
   }, row.display_order)
 }
 
@@ -344,11 +378,16 @@ async function ensureMediaIsUnused(mediaId: string): Promise<void> {
   const references = await Promise.all([
     client.from('gallery_items').select('id').eq('media_id', mediaId).limit(1),
     client.from('opportunities').select('id').eq('cover_media_id', mediaId).limit(1),
+    client.from('opportunities').select('id').contains('media_ids', [mediaId]).limit(1),
     client.from('programs').select('id').eq('cover_media_id', mediaId).limit(1),
+    client.from('programs').select('id').contains('media_ids', [mediaId]).limit(1),
     client.from('events').select('id').eq('cover_media_id', mediaId).limit(1),
     client.from('events').select('id').contains('media_ids', [mediaId]).limit(1),
     client.from('news_posts').select('id').eq('cover_media_id', mediaId).limit(1),
+    client.from('news_posts').select('id').contains('media_ids', [mediaId]).limit(1),
     client.from('projects').select('id').eq('cover_media_id', mediaId).limit(1),
+    client.from('projects').select('id').contains('media_ids', [mediaId]).limit(1),
+    client.from('services').select('id').contains('media_ids', [mediaId]).limit(1),
     client.from('officers').select('id').eq('portrait_media_id', mediaId).limit(1),
     client.from('mentors').select('id').eq('portrait_media_id', mediaId).limit(1),
     client.from('gallery_albums').select('id').eq('cover_media_id', mediaId).limit(1),
@@ -452,6 +491,7 @@ export const adminContentGateway: AdminContentGateway = {
 
     switch (input.kind) {
       case 'opportunities': {
+        const mediaIds = await requirePublishedMediaIds(values)
         const state = text(values, 'applicationState')
         const status: Tables['opportunities']['Row']['status'] = input.publication === 'archived'
           ? 'archived' : input.publication === 'draft' || state === 'Planned' ? 'draft' : state === 'Closed' ? 'closed' : 'open'
@@ -461,7 +501,7 @@ export const adminContentGateway: AdminContentGateway = {
           eligibility: text(values, 'eligibility'), gender_requirement: text(values, 'gender') === 'Women' ? 'female' : text(values, 'gender') === 'Men' ? 'male' : 'any',
           minimum_age: integer(values, 'minAge'), maximum_age: integer(values, 'maxAge'), location: optional(values, 'location'),
           total_seats: integer(values, 'seats'), application_deadline: optional(values, 'deadline'), status,
-          cover_media_id: optional(values, 'coverMediaId'),
+          cover_media_id: mediaIds[0] ?? null, media_ids: mediaIds,
           cover_object_position: text(values, 'coverPosition') || '50% 50%',
           application_fields: text(values, 'requirements') ? text(values, 'requirements').split(/\r?\n/).filter(Boolean) : [],
           published_at: status === 'open' || status === 'closed' ? new Date().toISOString() : null,
@@ -474,10 +514,11 @@ export const adminContentGateway: AdminContentGateway = {
         break
       }
       case 'programs': {
+        const mediaIds = await requirePublishedMediaIds(values)
         const payload: Tables['programs']['Insert'] = {
           slug: slugify(input.title), title: input.title, summary: buildTextPreview(text(values, 'description')),
           description: text(values, 'description'), category: text(values, 'category'),
-          cover_media_id: optional(values, 'coverMediaId'),
+          cover_media_id: mediaIds[0] ?? null, media_ids: mediaIds,
           cover_object_position: text(values, 'coverPosition') || '50% 50%',
           publication_status: publicationToDatabase(input.publication), published_at: publishedAt(input.publication),
           created_by: context.admin.userId, updated_by: context.admin.userId,
@@ -506,26 +547,7 @@ export const adminContentGateway: AdminContentGateway = {
         break
       }
       case 'events': {
-        const requestedMediaIds = (() => {
-          try {
-            const parsed = JSON.parse(text(values, 'mediaIds')) as unknown
-            return Array.isArray(parsed)
-              ? parsed.filter((value): value is string => typeof value === 'string' && Boolean(value.trim()))
-              : []
-          } catch {
-            return []
-          }
-        })()
-        const mediaIds = [...new Set(requestedMediaIds.length
-          ? requestedMediaIds
-          : [text(values, 'coverMediaId')].filter(Boolean))].slice(0, 5)
-        if (mediaIds.length === 0) {
-          throw new HttpError(400, 'validation_failed', 'At least one event image is required.')
-        }
-        const mediaResult = await client.from('media_assets').select('id').in('id', mediaIds).eq('status', 'published')
-        if (mediaResult.error || (mediaResult.data?.length ?? 0) !== mediaIds.length) {
-          throw new HttpError(400, 'validation_failed', 'Every event image must be a published Media Library image.')
-        }
+        const mediaIds = await requirePublishedMediaIds(values, true)
         const payload: Tables['events']['Insert'] = {
           slug: slugify(input.title), title: input.title, summary: buildTextPreview(text(values, 'description')),
           description: text(values, 'description'), starts_at: optional(values, 'start'), ends_at: optional(values, 'end'),
@@ -549,6 +571,25 @@ export const adminContentGateway: AdminContentGateway = {
           updated_by: context.admin.userId,
         }, { onConflict: 'event_id' })
         if (reportResult.error) throw new Error('The event report could not be saved.')
+
+        const galleryResult = await client.from('gallery_albums').upsert({
+          slug: row.slug,
+          title: row.title,
+          description: row.summary,
+          cover_media_id: mediaIds[0],
+          publication_status: row.publication_status,
+          published_at: row.published_at,
+        }, { onConflict: 'slug' }).select('*').single()
+        const gallery = dbRow(galleryResult)
+        const clearedGallery = await client.from('gallery_items').delete().eq('album_id', gallery.id)
+        if (clearedGallery.error) throw new Error('The event gallery could not be updated.')
+        const galleryItems = mediaIds.map((mediaId, displayOrder) => ({
+          album_id: gallery.id,
+          media_id: mediaId,
+          display_order: displayOrder,
+        }))
+        const galleryItemsResult = await client.from('gallery_items').insert(galleryItems)
+        if (galleryItemsResult.error) throw new Error('The event gallery images could not be updated.')
         saved = eventRecord(row, report)
         break
       }
@@ -564,9 +605,10 @@ export const adminContentGateway: AdminContentGateway = {
             : dbRow(await client.from('notices').insert(payload).select('*').single())
           saved = noticeRecord(row)
         } else {
+          const mediaIds = await requirePublishedMediaIds(values)
           const payload: Tables['news_posts']['Insert'] = {
             slug: slugify(input.title), title: input.title, excerpt: text(values, 'summary'), body: text(values, 'body'),
-            cover_media_id: optional(values, 'coverMediaId'),
+            cover_media_id: mediaIds[0] ?? null, media_ids: mediaIds,
             publication_status: publicationToDatabase(input.publication), published_at: publishedAt(input.publication),
             created_by: context.admin.userId, updated_by: context.admin.userId,
           }
@@ -578,10 +620,11 @@ export const adminContentGateway: AdminContentGateway = {
         break
       }
       case 'projects': {
+        const mediaIds = await requirePublishedMediaIds(values)
         const payload: Tables['projects']['Insert'] = {
           slug: slugify(input.title), title: input.title, summary: text(values, 'summary'),
           description: text(values, 'description'), publication_status: publicationToDatabase(input.publication),
-          cover_media_id: optional(values, 'coverMediaId'),
+          cover_media_id: mediaIds[0] ?? null, media_ids: mediaIds,
           published_at: publishedAt(input.publication),
         }
         const row = input.id
@@ -605,11 +648,12 @@ export const adminContentGateway: AdminContentGateway = {
         break
       }
       case 'services': {
+        const mediaIds = await requirePublishedMediaIds(values)
         const serviceType = text(values, 'serviceType')
         const payload: Tables['services']['Insert'] = {
           slug: slugify(input.title), title: input.title, summary: text(values, 'audience'), description: text(values, 'description'),
           service_type: serviceType === 'Jawan Markaz' ? 'jawan_markaz' : 'youth_service', request_action: optional(values, 'url'),
-          publication_status: publicationToDatabase(input.publication), display_order: input.order,
+          publication_status: publicationToDatabase(input.publication), display_order: input.order, media_ids: mediaIds,
         }
         const row = input.id
           ? dbRow(await client.from('services').update(payload).eq('id', input.id).select('*').maybeSingle())

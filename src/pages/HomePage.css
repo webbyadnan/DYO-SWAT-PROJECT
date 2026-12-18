@@ -424,6 +424,12 @@ body .hero {
 
 .home-event-card__media { aspect-ratio: 16 / 10; }
 .home-event-card__media .event-media-carousel__badge { border: 1px solid rgba(255, 255, 255, .72); background: var(--ink); }
+.home-gallery-album { overflow: hidden; border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent); border-radius: 18px; background: #fff; box-shadow: 0 14px 30px rgb(49 27 56 / 8%); }
+.home-gallery-album .event-media-carousel { aspect-ratio: 4 / 3; }
+.home-gallery-album > div:last-child { padding: 14px; }
+.home-gallery-album span { color: var(--teal-strong); font-size: .74rem; font-weight: 800; text-transform: uppercase; letter-spacing: .07em; }
+.home-gallery-album h3 { margin: 5px 0 10px; font-size: 1rem; line-height: 1.25; }
+.home-gallery-album a { color: var(--ink); font-size: .84rem; font-weight: 800; }
 
 @media (max-width: 760px) {
   body .service-ticker {

@@ -991,6 +991,7 @@ export const adminDataGateway: AdminDataGateway = {
           public_name: (row as YouthRow).full_name,
           public_biography: (row as YouthRow).biography ?? '',
           public_achievements: (row as YouthRow).achievements ?? '',
+          age_group: ageFromDateOfBirth((row as YouthRow).date_of_birth) >= 30 ? 'Ex-Youth' : 'Youth',
           is_published: action === 'publish',
           updated_by: context.admin.userId,
           updated_at: new Date().toISOString(),

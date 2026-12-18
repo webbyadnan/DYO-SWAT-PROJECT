@@ -23,7 +23,7 @@ import './SiteHeader.css'
 
 const navItems = [
   { to: '/', label: 'Home', icon: House, end: true },
-  { to: '/officials', label: 'Leaders', icon: Landmark },
+  { to: '/officials', label: "DYO's", icon: Landmark },
   { to: '/projects', label: 'Projects', icon: Folder },
   { to: '/events', label: 'Events', icon: CalendarDays },
   { to: '/about', label: 'About', icon: Info },
@@ -219,7 +219,7 @@ export default function SiteHeader() {
             <NavLink to="/opportunities" onClick={() => handleNavigation('/opportunities')}><BriefcaseBusiness className="ui-icon" aria-hidden="true" />Opportunities &amp; Training</NavLink>
             <NavLink to="/services" onClick={() => handleNavigation('/services')}><HandHeart className="ui-icon" aria-hidden="true" />Youth Services</NavLink>
             <NavLink to="/jawan-markaz" onClick={() => handleNavigation('/jawan-markaz')}><Building2 className="ui-icon" aria-hidden="true" />Jawan Markaz</NavLink>
-            <NavLink to="/mentors" onClick={() => handleNavigation('/mentors')}><UsersRound className="ui-icon" aria-hidden="true" />Mentors</NavLink>
+            <NavLink to="/mentors" onClick={() => handleNavigation('/mentors')}><UsersRound className="ui-icon" aria-hidden="true" />Leaders</NavLink>
             <NavLink to="/news" onClick={() => handleNavigation('/news')}><Newspaper className="ui-icon" aria-hidden="true" />News &amp; Notices</NavLink>
             <NavLink to="/gallery" onClick={() => handleNavigation('/gallery')}><Images className="ui-icon" aria-hidden="true" />Photo Gallery</NavLink>
             <NavLink to="/active-youth" onClick={() => handleNavigation('/active-youth')}><Award className="ui-icon" aria-hidden="true" />Active Youth</NavLink>

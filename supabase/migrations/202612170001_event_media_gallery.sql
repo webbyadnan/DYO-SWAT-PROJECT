@@ -1,3 +1,5 @@
+begin;
+
 alter table public.events
   add column if not exists media_ids uuid[] not null default '{}'::uuid[];
 
@@ -15,3 +17,5 @@ where cover_media_id is not null
 
 comment on column public.events.media_ids is
   'Ordered public event images. The first image is the card cover; maximum five.';
+
+commit;

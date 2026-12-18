@@ -766,7 +766,7 @@ export default function ReviewDetailPage({ kind, recordId }: DetailProps) {
                   </div>
                   <div>
                     <dt><UserRound size={13} aria-hidden="true" />Age</dt>
-                    <dd>{record.age} years</dd>
+                    <dd>{record.age} years · {record.age >= 30 ? 'Ex-Youth' : 'Youth'}</dd>
                   </div>
                   <div>
                     <dt><Clock3 size={13} aria-hidden="true" />Submitted</dt>

@@ -56,6 +56,7 @@ type OpportunityRow = {
   application_fields: Json
   official_source_url: string | null
   cover_media_id: string | null
+  media_ids: string[]
   cover_object_position: string
   published_at: string | null
   created_by: string | null
@@ -74,6 +75,7 @@ type ProgramRow = {
   publication_status: PublicationStatus
   featured: boolean
   cover_media_id: string | null
+  media_ids: string[]
   cover_object_position: string
   published_at: string | null
   created_by: string | null
@@ -145,6 +147,7 @@ type NewsPostRow = {
   body: string
   category: string
   cover_media_id: string | null
+  media_ids: string[]
   publication_status: PublicationStatus
   published_at: string | null
   created_by: string | null
@@ -178,6 +181,7 @@ type ProjectRow = {
   starts_on: string | null
   ends_on: string | null
   cover_media_id: string | null
+  media_ids: string[]
   publication_status: PublicationStatus
   published_at: string | null
   created_at: string
@@ -228,6 +232,7 @@ type ServiceRow = {
   description: string
   service_type: string
   request_action: string | null
+  media_ids: string[]
   publication_status: PublicationStatus
   display_order: number
   created_at: string
@@ -290,6 +295,7 @@ type PublicYouthProfileRow = {
   public_name: string
   public_biography: string
   public_achievements: string
+  age_group: 'Youth' | 'Ex-Youth'
   portrait_media_id: string | null
   is_published: boolean
   published_at: string | null

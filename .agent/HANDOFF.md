@@ -2,6 +2,20 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 2026-12-18 - Grouped activity galleries and administrator handover
+
+**Owner:** Codex / Integration owner
+**Branch:** `main`
+**Status:** complete locally
+
+- Added ordered, maximum-five image sets to events, opportunities, programs, news, projects and services; the first image is the cover and administrators can add, remove and reorder images.
+- Event saves now synchronise one gallery album per activity. Public event cards, event detail, Homepage Recent Moments and Gallery use three-second automatic rotation with manual arrows and dots.
+- Imported and published two verified official DYO Swat Facebook activity sets: Computer Course Third Batch Closing Ceremony and Awareness Seminar on Ending Gender-Based Violence, with five photos each.
+- Added Youth (15-29) and Ex-Youth (30+) classification to reviewed/public youth profiles while keeping private birth data protected.
+- Confirmed the public DYO office phone is editable under Site Settings > Office details and opening hours.
+- Added the shareable administrator PDF and Markdown source; changed the main navbar label to `DYO's` and the Explore `Mentors` label to `Leaders`.
+- Hosted migrations through `202612180002` are applied. Verification: typecheck, 158 API tests, database foundation check and production build passed.
+
 ## 2026-12-14 - Public email links open Gmail compose
 
 **Owner:** AI assistant

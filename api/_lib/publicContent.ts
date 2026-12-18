@@ -113,10 +113,18 @@ async function loadMedia(ids: Array<string | null>): Promise<Map<string, PublicM
   return new Map((data ?? []).map((row) => [row.id, publicMedia(row)]))
 }
 
-const opportunityColumns = 'id,slug,title,summary,description,category,organizer,eligibility,gender_requirement,minimum_age,maximum_age,location,total_seats,application_opens_at,application_deadline,status,application_fields,official_source_url,cover_media_id,cover_object_position,published_at'
-const programColumns = 'id,slug,title,summary,description,category,featured,cover_media_id,cover_object_position,published_at'
+const opportunityColumns = 'id,slug,title,summary,description,category,organizer,eligibility,gender_requirement,minimum_age,maximum_age,location,total_seats,application_opens_at,application_deadline,status,application_fields,official_source_url,cover_media_id,media_ids,cover_object_position,published_at'
+const programColumns = 'id,slug,title,summary,description,category,featured,cover_media_id,media_ids,cover_object_position,published_at'
 const eventColumns = 'id,slug,title,summary,description,starts_at,ends_at,venue,map_url,capacity,registration_enabled,registration_deadline,attendance_count,audience_count,cover_media_id,media_ids,cover_object_position,published_at'
-const newsColumns = 'id,slug,title,excerpt,body,category,cover_media_id,published_at'
+const newsColumns = 'id,slug,title,excerpt,body,category,cover_media_id,media_ids,published_at'
+
+function orderedMedia(ids: string[] | null | undefined, coverId: string | null, media: Map<string, PublicMedia>, position = '50% 50%'): PublicMedia[] {
+  const ordered = ids?.length ? ids : coverId ? [coverId] : []
+  return ordered.map((id, index) => {
+    const asset = media.get(id)
+    return asset ? index === 0 ? withObjectPosition(asset, position) : asset : null
+  }).filter((asset): asset is PublicMedia => Boolean(asset))
+}
 
 type OpportunityRow = Awaited<ReturnType<typeof getOpportunityRow>>
 async function getOpportunityRow(slug: string) {
@@ -131,6 +139,7 @@ async function getOpportunityRow(slug: string) {
 }
 
 function mapOpportunity(row: NonNullable<OpportunityRow>, media: Map<string, PublicMedia>): PublicOpportunity {
+  const images = orderedMedia(row.media_ids, row.cover_media_id, media, row.cover_object_position)
   return {
     id: row.id,
     slug: row.slug,
@@ -150,15 +159,17 @@ function mapOpportunity(row: NonNullable<OpportunityRow>, media: Map<string, Pub
     status: row.status as PublicOpportunity['status'],
     applicationFields: Array.isArray(row.application_fields) ? row.application_fields : [],
     officialSourceUrl: row.official_source_url,
-    cover: row.cover_media_id ? withObjectPosition(media.get(row.cover_media_id) ?? null, row.cover_object_position) : null,
+    cover: images[0] ?? null,
+    images,
     publishedAt: row.published_at as string,
   }
 }
 
 function mapProgram(row: {
   id: string; slug: string; title: string; summary: string; description: string; category: string
-  featured: boolean; cover_media_id: string | null; cover_object_position: string; published_at: string | null
+  featured: boolean; cover_media_id: string | null; media_ids: string[]; cover_object_position: string; published_at: string | null
 }, media: Map<string, PublicMedia>): PublicProgram {
+  const images = orderedMedia(row.media_ids, row.cover_media_id, media, row.cover_object_position)
   return {
     id: row.id,
     slug: row.slug,
@@ -167,7 +178,8 @@ function mapProgram(row: {
     description: row.description,
     category: row.category,
     featured: row.featured,
-    cover: row.cover_media_id ? withObjectPosition(media.get(row.cover_media_id) ?? null, row.cover_object_position) : null,
+    cover: images[0] ?? null,
+    images,
     publishedAt: row.published_at as string,
   }
 }
@@ -225,8 +237,9 @@ function mapEvent(row: {
 
 function mapNews(row: {
   id: string; slug: string; title: string; excerpt: string; body: string; category: string
-  cover_media_id: string | null; published_at: string | null
+  cover_media_id: string | null; media_ids: string[]; published_at: string | null
 }, media: Map<string, PublicMedia>): PublicNewsPost {
+  const images = orderedMedia(row.media_ids, row.cover_media_id, media)
   return {
     id: row.id,
     slug: row.slug,
@@ -234,7 +247,8 @@ function mapNews(row: {
     excerpt: row.excerpt,
     body: row.body,
     category: row.category,
-    cover: row.cover_media_id ? media.get(row.cover_media_id) ?? null : null,
+    cover: images[0] ?? null,
+    images,
     publishedAt: row.published_at as string,
   }
 }
@@ -352,14 +366,14 @@ export const publicContentGateway: PublicContentGateway = {
     const { data, error, count } = await request
     if (error) throw new Error(`Public opportunity list failed: ${error.code ?? 'unknown'}`)
     const rows = data ?? []
-    const media = await loadMedia(rows.map((row) => row.cover_media_id))
+    const media = await loadMedia(rows.flatMap((row) => row.media_ids?.length ? row.media_ids : [row.cover_media_id]))
     return result(rows.map((row) => mapOpportunity(row, media)), count, query)
   },
 
   async findOpportunity(slug) {
     if (slug === 'yndsedp-2026' || slug === 'youth-next-gen-digital-skill-hub') return null
     const row = await getOpportunityRow(slug)
-    return row ? mapOpportunity(row, await loadMedia([row.cover_media_id])) : null
+    return row ? mapOpportunity(row, await loadMedia(row.media_ids?.length ? row.media_ids : [row.cover_media_id])) : null
   },
 
   async listPrograms(query) {
@@ -379,7 +393,7 @@ export const publicContentGateway: PublicContentGateway = {
     const { data, error, count } = await request
     if (error) throw new Error(`Public program list failed: ${error.code ?? 'unknown'}`)
     const rows = data ?? []
-    const media = await loadMedia(rows.map((row) => row.cover_media_id))
+    const media = await loadMedia(rows.flatMap((row) => row.media_ids?.length ? row.media_ids : [row.cover_media_id]))
     return result(rows.map((row) => mapProgram(row, media)), count, query)
   },
 
@@ -390,7 +404,7 @@ export const publicContentGateway: PublicContentGateway = {
       .eq('slug', slug).eq('publication_status', 'published').not('published_at', 'is', null).maybeSingle()
     if (error) throw new Error(`Public program lookup failed: ${error.code ?? 'unknown'}`)
     if (!data) return null
-    const media = await loadMedia([data.cover_media_id])
+    const media = await loadMedia(data.media_ids?.length ? data.media_ids : [data.cover_media_id])
     const { data: batches, error: batchError } = await client.from('program_batches')
       .select('id,title,registration_opens_at,registration_deadline,starts_at,ends_at,trainer_names,venue,capacity,status,completion_report')
       .eq('program_id', data.id)
@@ -441,7 +455,7 @@ export const publicContentGateway: PublicContentGateway = {
     const { data, error, count } = await request
     if (error) throw new Error(`Public news list failed: ${error.code ?? 'unknown'}`)
     const rows = data ?? []
-    const media = await loadMedia(rows.map((row) => row.cover_media_id))
+    const media = await loadMedia(rows.flatMap((row) => row.media_ids?.length ? row.media_ids : [row.cover_media_id]))
     return result(rows.map((row) => mapNews(row, media)), count, query)
   },
 
@@ -451,7 +465,7 @@ export const publicContentGateway: PublicContentGateway = {
       .eq('slug', slug).eq('publication_status', 'published').not('published_at', 'is', null).maybeSingle()
     if (error) throw new Error(`Public news lookup failed: ${error.code ?? 'unknown'}`)
     if (!data) return null
-    return mapNews(data, await loadMedia([data.cover_media_id]))
+    return mapNews(data, await loadMedia(data.media_ids?.length ? data.media_ids : [data.cover_media_id]))
   },
 
   async listOfficers(query) {
@@ -479,14 +493,17 @@ export const publicContentGateway: PublicContentGateway = {
     const client = getSupabasePublicClient()
     const [from, to] = range(query)
     let request = client.from('services')
-      .select('id,slug,title,summary,description,service_type,request_action', { count: 'exact' })
+      .select('id,slug,title,summary,description,service_type,request_action,media_ids', { count: 'exact' })
       .eq('publication_status', 'published').order('display_order').range(from, to)
     if (query.search) request = request.ilike('title', `%${escapeLike(query.search)}%`)
     const { data, error, count } = await request
     if (error) throw new Error(`Public service list failed: ${error.code ?? 'unknown'}`)
-    return result((data ?? []).map((row) => ({
+    const rows = data ?? []
+    const media = await loadMedia(rows.flatMap((row) => row.media_ids ?? []))
+    return result(rows.map((row) => ({
       id: row.id, slug: row.slug, title: row.title, summary: row.summary, description: row.description,
       serviceType: row.service_type, requestAction: row.request_action,
+      images: orderedMedia(row.media_ids, null, media),
     })), count, query)
   },
 
@@ -494,18 +511,19 @@ export const publicContentGateway: PublicContentGateway = {
     const client = getSupabasePublicClient()
     const [from, to] = range(query)
     let request = client.from('projects')
-      .select('id,slug,title,summary,description,starts_on,ends_on,cover_media_id,published_at', { count: 'exact' })
+      .select('id,slug,title,summary,description,starts_on,ends_on,cover_media_id,media_ids,published_at', { count: 'exact' })
       .eq('publication_status', 'published').not('published_at', 'is', null)
       .order('starts_on', { ascending: false, nullsFirst: false }).range(from, to)
     if (query.search) request = request.ilike('title', `%${escapeLike(query.search)}%`)
     const { data, error, count } = await request
     if (error) throw new Error(`Public project list failed: ${error.code ?? 'unknown'}`)
     const rows = data ?? []
-    const media = await loadMedia(rows.map((row) => row.cover_media_id))
+    const media = await loadMedia(rows.flatMap((row) => row.media_ids?.length ? row.media_ids : [row.cover_media_id]))
     return result(rows.map((row) => ({
       id: row.id, slug: row.slug, title: row.title, summary: row.summary, description: row.description,
       startsOn: row.starts_on, endsOn: row.ends_on,
-      cover: row.cover_media_id ? media.get(row.cover_media_id) ?? null : null,
+      cover: orderedMedia(row.media_ids, row.cover_media_id, media)[0] ?? null,
+      images: orderedMedia(row.media_ids, row.cover_media_id, media),
       publishedAt: row.published_at as string,
     })), count, query)
   },
@@ -616,7 +634,7 @@ export const publicContentGateway: PublicContentGateway = {
       if (categoryProfileIds.length === 0) return result([], 0, query)
     }
     let request = client.from('public_youth_profiles')
-      .select('youth_profile_id,public_name,public_biography,public_achievements,portrait_media_id,published_at', { count: 'exact' })
+      .select('youth_profile_id,public_name,public_biography,public_achievements,age_group,portrait_media_id,published_at', { count: 'exact' })
       .eq('is_published', true).not('published_at', 'is', null)
     request = query.sort === 'name'
       ? request.order('public_name', { ascending: true })
@@ -647,6 +665,7 @@ export const publicContentGateway: PublicContentGateway = {
       publicName: row.public_name,
       biography: row.public_biography,
       achievements: row.public_achievements,
+      ageGroup: row.age_group,
       portrait: row.portrait_media_id ? media.get(row.portrait_media_id) ?? null : null,
       publishedAt: row.published_at as string,
       talents: talentsByProfile.get(row.youth_profile_id) ?? [],

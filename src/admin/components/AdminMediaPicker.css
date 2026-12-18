@@ -23,7 +23,7 @@
 .admin-media-picker__upload button { min-height: 38px; border: 1px solid #8da9a3; border-radius: 8px; background: #fff; padding: 0 12px; color: #28423d; font: inherit; font-size: .72rem; font-weight: 800; cursor: pointer; }
 .admin-media-picker__upload > div:last-child button:last-child { border-color: #08756d; background: #08756d; color: #fff; }
 .admin-media-picker__selected { display: grid; gap: 8px; }
-.admin-media-picker__selected article { display: grid; grid-template-columns: 76px minmax(0, 1fr) 34px; align-items: center; gap: 10px; border: 1px solid #8fc0b8; border-radius: 11px; background: #edf8f5; padding: 7px; }
+.admin-media-picker__selected article { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto 34px; align-items: center; gap: 10px; border: 1px solid #8fc0b8; border-radius: 11px; background: #edf8f5; padding: 7px; }
 .admin-media-picker__selected img { width: 76px; height: 54px; border-radius: 7px; object-fit: cover; }
 .admin-media-picker__position { display: grid; width: 100%; min-width: 0; box-sizing: border-box; grid-template-columns: minmax(190px, .75fr) minmax(260px, 1.25fr); gap: 16px; align-items: stretch; padding: 12px; border: 1px solid #d6e1de; border-radius: 11px; background: #f8fbfa; overflow: hidden; }
 .admin-media-picker__position-preview { position: relative; min-width: 0; overflow: hidden; border-radius: 9px; background: #dce7e4; }
@@ -40,6 +40,9 @@
 .admin-media-picker__selected strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .admin-media-picker__selected small { color: #55706a; font-size: .69rem; }
 .admin-media-picker__selected button { display: grid; width: 32px; height: 32px; place-items: center; border: 1px solid #d8aaa7; border-radius: 50%; background: #fff; color: #8a2924; cursor: pointer; }
+.admin-media-picker__selected .admin-media-picker__order { display: flex; gap: 5px; }
+.admin-media-picker__selected .admin-media-picker__order button { width: 30px; height: 30px; border-color: #b8cbc7; color: #245f58; }
+.admin-media-picker__selected .admin-media-picker__order button:disabled { opacity: .35; cursor: not-allowed; }
 .admin-media-picker__empty { display: flex; min-height: 58px; align-items: center; justify-content: center; gap: 8px; border: 1px dashed #c8d2ce; border-radius: 10px; background: #f7f9f8; color: #687773; font-size: .76rem; }
 .admin-media-picker__recent { display: grid; gap: 7px; }
 .admin-media-picker__recent > span { color: #65736e; font-size: .68rem; font-weight: 800; text-transform: uppercase; letter-spacing: .07em; }

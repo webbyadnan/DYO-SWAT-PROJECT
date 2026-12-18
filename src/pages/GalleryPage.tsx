@@ -1,22 +1,29 @@
 import { PageHero, SectionHeader } from "../components/media/MediaPageParts";
-import GalleryCard from "../components/gallery/GalleryCard";
 import { GALLERY_PHOTOS } from "../data/galleryData";
 import type { PublicGalleryAlbum } from "../../shared/publicContent";
 import type { PublicPage } from "../lib/publicContentAdapters";
 import { usePublicContent } from "../lib/publicApi";
 import PublicDataState from "../components/content/PublicDataState";
+import EventMediaCarousel from "../components/events/EventMediaCarousel";
+import './GalleryPage.css'
 
 export default function GalleryPage() {
   const request = usePublicContent<PublicPage<PublicGalleryAlbum> | null>('/api/public/galleries?pageSize=100', null)
-  const livePhotos = request.data?.items.flatMap((album) => album.items.map((asset, index) => ({
-    src: asset.url,
-    alt: asset.altText,
-    category: album.title,
-    title: asset.caption || album.description || album.title,
-    variant: index === 0 ? 'wide' as const : undefined,
-    sourceUrl: 'https://www.facebook.com/dyoswat/photos',
-  }))) ?? []
-  const photos = request.isLive ? livePhotos : GALLERY_PHOTOS
+  const fallbackAlbums = GALLERY_PHOTOS.reduce<Array<{ id: string; title: string; description: string; items: Array<{ url: string; altText: string }> }>>((albums, photo, index) => {
+    const group = Math.floor(index / 5)
+    const current = albums[group] ?? { id: `fallback-${group}`, title: photo.category, description: photo.title, items: [] }
+    current.items.push({ url: photo.src, altText: photo.alt })
+    albums[group] = current
+    return albums
+  }, [])
+  const albums: Array<{ id: string; title: string; description: string; items: Array<{ url: string; altText: string }> }> = request.isLive
+    ? (request.data?.items ?? []).map(album => ({
+        id: album.id,
+        title: album.title,
+        description: album.description,
+        items: album.items.length ? album.items : album.cover ? [album.cover] : [],
+      }))
+    : fallbackAlbums
 
   return (
     <>
@@ -33,12 +40,16 @@ export default function GalleryPage() {
           title="Inside DYO activities."
           action={{ label: "Official Facebook gallery", href: "https://www.facebook.com/dyoswat/photos" }}
         />
-        <div className="gallery-grid">
-          {photos.map((photo) => (
-            <GalleryCard key={photo.src} photo={photo} />
-          ))}
+        <div className="activity-gallery-grid">
+          {albums.map((album) => {
+            const images = album.items
+            return <article className="activity-gallery-card" key={album.id}>
+              <EventMediaCarousel images={images.map(image => ({ url: image.url, alt: image.altText || album.title }))} badge={`${images.length} photos`} />
+              <div><h3>{album.title}</h3><p>{album.description}</p><span>Use the arrows or dots to browse this activity.</span></div>
+            </article>
+          })}
         </div>
-        {!request.isLoading && photos.length === 0 && <p role="status">No gallery photos are currently published.</p>}
+        {!request.isLoading && albums.length === 0 && <p role="status">No gallery photos are currently published.</p>}
       </section>
     </>
   );

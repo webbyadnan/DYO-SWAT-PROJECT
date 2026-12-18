@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Check, Images, Search, Upload, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, Images, Search, Upload, X } from 'lucide-react'
 import './AdminMediaPicker.css'
 
 export interface AdminMediaPickerAsset {
@@ -104,7 +104,10 @@ export default function AdminMediaPicker({
         altText: uploadAlt.trim(),
         credit: uploadCredit.trim(),
       }, setUploadProgress)
-      onSelectionChange([asset.id])
+      const nextSelection = multiple
+        ? [...selectedIds.filter(id => id !== asset.id), asset.id].slice(0, maxSelections ?? Number.MAX_SAFE_INTEGER)
+        : [asset.id]
+      onSelectionChange(nextSelection)
       setUploadProgress(100)
       setUploadDone(true)
       setUploadFile(null)
@@ -167,6 +170,14 @@ export default function AdminMediaPicker({
     onSelectionChange([...selectedIds, id])
   }
 
+  function moveSelected(index: number, direction: -1 | 1) {
+    const destination = index + direction
+    if (destination < 0 || destination >= selectedIds.length) return
+    const next = [...selectedIds]
+    ;[next[index], next[destination]] = [next[destination], next[index]]
+    onSelectionChange(next)
+  }
+
   return <section className="admin-media-picker" aria-label={label}>
     <input type="hidden" name={name} value={selectedIds[0] ?? ''} />
     {positionName ? <input type="hidden" name={positionName} value={positionValue} /> : null}
@@ -195,6 +206,10 @@ export default function AdminMediaPicker({
       {selected.map((asset, index) => <article key={asset.id}>
         <img src={asset.url} alt="" loading="lazy" style={{ objectPosition: positionValue }} />
         <span><strong>{asset.title}</strong><small>{multiple ? index === 0 ? 'Cover image' : `Gallery image ${index + 1}` : 'Selected'}</small></span>
+        {multiple ? <span className="admin-media-picker__order">
+          <button type="button" disabled={index === 0} aria-label={`Move ${asset.title} earlier`} onClick={() => moveSelected(index, -1)}><ArrowLeft size={15} /></button>
+          <button type="button" disabled={index === selected.length - 1} aria-label={`Move ${asset.title} later`} onClick={() => moveSelected(index, 1)}><ArrowRight size={15} /></button>
+        </span> : null}
         <button type="button" aria-label={`Remove ${asset.title}`} onClick={() => onSelectionChange(selectedIds.filter(id => id !== asset.id))}><X size={16} /></button>
       </article>)}
     </div> : <div className="admin-media-picker__empty"><Images size={20} /><span>No image selected</span></div>}

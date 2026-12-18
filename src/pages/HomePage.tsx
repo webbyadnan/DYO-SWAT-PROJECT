@@ -123,7 +123,7 @@ function registrationFromApi(item: PublicOpportunity, index: number): Registrati
 export default function HomePage() {
   const homepageRequest = usePublicContent<PublicHomepageSettings | null>('/api/public/homepage', null)
   const opportunityRequest = usePublicContent<PublicPage<PublicOpportunity> | null>('/api/public/opportunities?pageSize=100&status=open', null)
-  const eventRequest = usePublicContent<PublicPage<PublicEvent> | null>('/api/public/events?pageSize=3&timing=all', null)
+  const eventRequest = usePublicContent<PublicPage<PublicEvent> | null>('/api/public/events?pageSize=4&timing=all', null)
   const galleryRequest = usePublicContent<PublicPage<PublicGalleryAlbum> | null>('/api/public/galleries?pageSize=4', null)
   const initialContentLoading = homepageRequest.isLoading && !homepageRequest.isLive
   const homepageSource = homepageRequest.data ?? homepageDefaults
@@ -148,7 +148,7 @@ export default function HomePage() {
     ? [yndsedpRegistration, ...standardRegistrationItems]
     : standardRegistrationItems
   const eventItems = eventRequest.data?.items.length ? eventRequest.data.items : null
-  const galleryItems = galleryRequest.data?.items.flatMap((album) => album.items).slice(0, 4) ?? []
+  const galleryAlbums = galleryRequest.data?.items.slice(0, 4) ?? []
   if (initialContentLoading) return <HomePageLoading />
 
   return (
@@ -234,8 +234,11 @@ export default function HomePage() {
         </div>
         <div className="home-gallery-preview">
           <div className="content-shell__header"><div><p className="eyebrow">From the field</p><h2>Recent moments.</h2></div><Link className="text-link text-link--with-icon text-link--gallery" to="/gallery">Open gallery <ArrowRight className="ui-icon" aria-hidden="true" /></Link></div>
-          <div className="home-gallery-grid">{galleryItems.length > 0
-            ? galleryItems.map((asset) => <Link to="/gallery" key={asset.id}><img src={asset.url} alt={asset.altText} /></Link>)
+          <div className="home-gallery-grid">{galleryAlbums.length > 0
+            ? galleryAlbums.map((album) => <article className="home-gallery-album" key={album.id}>
+                <EventMediaCarousel images={(album.items.length ? album.items : album.cover ? [album.cover] : []).map(image => ({ url: image.url, alt: image.altText || album.title }))} />
+                <div><span>{album.items.length} photos</span><h3>{album.title}</h3><Link to="/gallery">View activity</Link></div>
+              </article>)
             : ['01', '02', '04', '05'].map((number) => <Link to="/gallery" key={number}><img src={`/assets/images/gallery/dyo-activity-${number}.jpg`} alt="DYO Swat field activity" /></Link>)}</div>
         </div>
       </section>
