@@ -2415,6 +2415,34 @@ Task A2-1 is implemented on `branch1` in PR #6. It adds typed demo queues and de
 
 ## Handoff entry template
 
+## 2026-12-17 — Recent official events and five-image galleries
+
+**Owner:** Integration owner / Codex
+**Branch/commit:** `main` working tree
+**Status:** complete locally
+
+### Completed
+- Reviewed the authenticated official DYO Swat Facebook page in the built-in browser.
+- Replaced old event/gallery content with the Swat Talent Hunt Program 2026 Grand Finale and Swat-or-Uddiyana Heritage Conference.
+- Imported and published nine official photos in ImageKit and Supabase.
+- Added ordered `events.media_ids` storage with a maximum of five images and first-image cover behavior.
+- Added multi-select event media editing and three-second public carousels.
+- Removed 20 old media assets only after confirming they were exclusive to the replaced event/gallery records.
+
+### Verification
+- `npm run typecheck`: passed.
+- `npm run build`: passed.
+- `npm run test:api`: 158 passed.
+- Hosted data audit: 2 published events, 2 published albums, 9 gallery items; covers match the first ordered event image.
+
+### Remaining work
+- Commit and push after final browser smoke testing.
+
+### Blockers or decisions needed
+- None.
+
+---
+
 ```markdown
 ## YYYY-MM-DD ΓÇö Task ID and short title
 

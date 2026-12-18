@@ -1,9 +1,11 @@
 import { Link } from "react-router-dom";
 import "./MediaCard.css";
+import EventMediaCarousel, { type EventCarouselImage } from "../events/EventMediaCarousel";
 
 interface MediaCardProps {
   // Photo card (Events page)
   image?: string;
+  images?: EventCarouselImage[];
   alt?: string;
   category?: string;
   // Placeholder card (News page albums)
@@ -15,11 +17,12 @@ interface MediaCardProps {
 }
 
 /** Shared "media-card": either a photo or a text placeholder visual. */
-export default function MediaCard({ image, alt, category, visual, title, text, detailTo, link }: MediaCardProps) {
+export default function MediaCard({ image, images, alt, category, visual, title, text, detailTo, link }: MediaCardProps) {
+  const eventImages = images?.length ? images : image ? [{ url: image, alt: alt ?? '' }] : [];
   return (
     <article className="media-card">
-      {image ? (
-        <img className="media-card__image" src={image} alt={alt ?? ""} loading="lazy" />
+      {eventImages.length ? (
+        <EventMediaCarousel className="media-card__image" images={eventImages} />
       ) : (
         <div className="media-card__visual">{visual}</div>
       )}

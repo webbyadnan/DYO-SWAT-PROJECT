@@ -428,21 +428,23 @@ const editorStepCopy = {
 function MediaPicker({
   label,
   assets,
-  selectedId,
+  selectedIds,
   position,
   onChange,
   onPositionChange,
   onCreated,
   required = false,
+  multiple = false,
 }: {
   label: string
   assets: DeliveryAsset[]
-  selectedId: string
+  selectedIds: string[]
   position: string
-  onChange: (id: string) => void
+  onChange: (ids: string[]) => void
   onPositionChange: (value: string) => void
   onCreated: (asset: DeliveryAsset) => void
   required?: boolean
+  multiple?: boolean
 }) {
   const [showUpload, setShowUpload] = useState(false)
   const [uploading, setUploading] = useState(false)
@@ -509,7 +511,7 @@ function MediaPicker({
       }
 
       onCreated(asset)
-      onChange(asset.id)
+      onChange(multiple ? [...selectedIds, asset.id].slice(0, 5) : [asset.id])
       setShowUpload(false)
       setProgress(null)
       setFile(null)
@@ -535,7 +537,7 @@ function MediaPicker({
           <strong>
             <AdminFieldLabel label={label} required={required} />
           </strong>
-          <small>Select from Media Library or upload a new image.</small>
+          <small>{multiple ? 'Select up to five images. The first image is the public cover.' : 'Select from Media Library or upload a new image.'}</small>
         </div>
 
         <button
@@ -608,10 +610,12 @@ function MediaPicker({
 
       <AdminMediaPicker
         assets={assets}
-        label="Public card cover image"
+        label={label}
         name="coverMediaId"
-        selectedIds={selectedId ? [selectedId] : []}
-        onSelectionChange={ids => onChange(ids[0] ?? '')}
+        selectedIds={selectedIds}
+        onSelectionChange={ids => onChange(ids.slice(0, multiple ? 5 : 1))}
+        multiple={multiple}
+        maxSelections={multiple ? 5 : undefined}
         positionName="coverPosition"
         positionValue={position}
         onPositionChange={onPositionChange}
@@ -717,9 +721,17 @@ function Editor({
   const [failed, setFailed] = useState('')
   const [step, setStep] = useState(0)
   const submitIntent = useRef(false)
-  const [selectedAssetId, setSelectedAssetId] = useState(
-    record?.fields.coverMediaId ?? '',
-  )
+  const [selectedAssetIds, setSelectedAssetIds] = useState<string[]>(() => {
+    if (kind === 'events' && record?.fields.mediaIds) {
+      try {
+        const ids = JSON.parse(record.fields.mediaIds) as unknown
+        if (Array.isArray(ids)) return ids.filter((id): id is string => typeof id === 'string').slice(0, 5)
+      } catch {
+        // Older event records use only coverMediaId.
+      }
+    }
+    return record?.fields.coverMediaId ? [record.fields.coverMediaId] : []
+  })
   const [coverPosition, setCoverPosition] = useState(
     record?.fields.coverPosition ?? '50% 50%',
   )
@@ -765,12 +777,13 @@ function Editor({
           config.fields.map(field => [
             field.name,
             field.type === 'asset'
-              ? selectedAssetId
+              ? selectedAssetIds[0] ?? ''
               : field.type === 'datetime-local'
                 ? toStoredDateTime(read(field.name))
                 : read(field.name),
           ]),
         ),
+        ...(kind === 'events' ? { mediaIds: JSON.stringify(selectedAssetIds) } : {}),
         coverPosition,
       },
     }
@@ -873,11 +886,11 @@ function Editor({
     const hidden = isStepped && editorStepFor(kind, field.name) !== step
 
     if (field.type === 'asset') {
-      const onChange = (id: string) => {
-        setSelectedAssetId(id)
+      const onChange = (ids: string[]) => {
+        setSelectedAssetIds(ids)
         setPreviewValues(current => ({
           ...current,
-          [field.name]: id,
+          [field.name]: ids[0] ?? '',
         }))
       }
 
@@ -892,20 +905,22 @@ function Editor({
             <MediaPicker
               label={field.label}
               assets={data.assets}
-              selectedId={selectedAssetId}
+              selectedIds={selectedAssetIds}
               position={coverPosition}
               onChange={onChange}
               onPositionChange={setCoverPosition}
               onCreated={asset => onAssetCreated?.(asset)}
               required={field.required}
+              multiple={kind === 'events'}
             />
           ) : (
             <AdminMediaPicker
               assets={data.assets}
               label={field.label}
               name={field.name}
-              selectedIds={selectedAssetId ? [selectedAssetId] : []}
-              onSelectionChange={ids => onChange(ids[0] ?? '')}
+              selectedIds={selectedAssetIds}
+              onSelectionChange={onChange}
+              multiple={kind === 'events'}
               positionName="coverPosition"
               positionValue={coverPosition}
               onPositionChange={setCoverPosition}
@@ -986,7 +1001,7 @@ function Editor({
   }
 
   const previewAsset = data.assets.find(
-    asset => asset.id === selectedAssetId,
+    asset => asset.id === selectedAssetIds[0],
   )
 
   const previewTitle = previewValues.title || `New ${config.singular}`

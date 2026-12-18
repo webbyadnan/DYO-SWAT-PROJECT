@@ -171,6 +171,7 @@ export interface PublicEvent {
   attendanceCount: number | null
   audienceCount: number | null
   cover: PublicMedia | null
+  images: PublicMedia[]
   publishedAt: string
 }
 

@@ -140,6 +140,7 @@ function batchRecord(row: Tables['program_batches']['Row']): AdminContentRecord 
 }
 
 function eventRecord(row: Tables['events']['Row'], reportText = ''): AdminContentRecord {
+  const mediaIds = row.media_ids?.length ? row.media_ids : row.cover_media_id ? [row.cover_media_id] : []
   return baseRecord('events', row.id, row.title, publicationFromDatabase(row.publication_status), row.updated_at, {
     description: row.description,
     venue: row.venue ?? '',
@@ -152,7 +153,8 @@ function eventRecord(row: Tables['events']['Row'], reportText = ''): AdminConten
     attendance: row.attendance_count?.toString() ?? '',
     report: reportText,
     gallery: '',
-    coverMediaId: row.cover_media_id ?? '',
+    coverMediaId: mediaIds[0] ?? '',
+    mediaIds: JSON.stringify(mediaIds),
     coverPosition: row.cover_object_position ?? '50% 50%',
   })
 }
@@ -344,6 +346,7 @@ async function ensureMediaIsUnused(mediaId: string): Promise<void> {
     client.from('opportunities').select('id').eq('cover_media_id', mediaId).limit(1),
     client.from('programs').select('id').eq('cover_media_id', mediaId).limit(1),
     client.from('events').select('id').eq('cover_media_id', mediaId).limit(1),
+    client.from('events').select('id').contains('media_ids', [mediaId]).limit(1),
     client.from('news_posts').select('id').eq('cover_media_id', mediaId).limit(1),
     client.from('projects').select('id').eq('cover_media_id', mediaId).limit(1),
     client.from('officers').select('id').eq('portrait_media_id', mediaId).limit(1),
@@ -503,12 +506,33 @@ export const adminContentGateway: AdminContentGateway = {
         break
       }
       case 'events': {
+        const requestedMediaIds = (() => {
+          try {
+            const parsed = JSON.parse(text(values, 'mediaIds')) as unknown
+            return Array.isArray(parsed)
+              ? parsed.filter((value): value is string => typeof value === 'string' && Boolean(value.trim()))
+              : []
+          } catch {
+            return []
+          }
+        })()
+        const mediaIds = [...new Set(requestedMediaIds.length
+          ? requestedMediaIds
+          : [text(values, 'coverMediaId')].filter(Boolean))].slice(0, 5)
+        if (mediaIds.length === 0) {
+          throw new HttpError(400, 'validation_failed', 'At least one event image is required.')
+        }
+        const mediaResult = await client.from('media_assets').select('id').in('id', mediaIds).eq('status', 'published')
+        if (mediaResult.error || (mediaResult.data?.length ?? 0) !== mediaIds.length) {
+          throw new HttpError(400, 'validation_failed', 'Every event image must be a published Media Library image.')
+        }
         const payload: Tables['events']['Insert'] = {
           slug: slugify(input.title), title: input.title, summary: buildTextPreview(text(values, 'description')),
           description: text(values, 'description'), starts_at: optional(values, 'start'), ends_at: optional(values, 'end'),
           venue: optional(values, 'venue'), map_url: optional(values, 'map'), capacity: integer(values, 'capacity'),
           registration_enabled: text(values, 'registration') === 'Open', attendance_count: integer(values, 'attendance'),
-          cover_media_id: optional(values, 'coverMediaId'),
+          cover_media_id: mediaIds[0],
+          media_ids: mediaIds,
           cover_object_position: text(values, 'coverPosition') || '50% 50%',
           publication_status: publicationToDatabase(input.publication), published_at: publishedAt(input.publication),
           created_by: context.admin.userId, updated_by: context.admin.userId,

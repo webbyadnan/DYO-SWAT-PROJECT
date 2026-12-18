@@ -23,6 +23,7 @@ interface AdminMediaPickerProps {
   selectedIds: string[]
   onSelectionChange: (ids: string[]) => void
   multiple?: boolean
+  maxSelections?: number
   recentLimit?: number
   positionName?: string
   positionValue?: string
@@ -51,6 +52,7 @@ export default function AdminMediaPicker({
   selectedIds,
   onSelectionChange,
   multiple = false,
+  maxSelections,
   recentLimit = 6,
   positionName,
   positionValue = '50% 50%',
@@ -157,9 +159,12 @@ export default function AdminMediaPicker({
       onSelectionChange(selectedIds.includes(id) ? [] : [id])
       return
     }
-    onSelectionChange(selectedIds.includes(id)
-      ? selectedIds.filter(selectedId => selectedId !== id)
-      : [...selectedIds, id])
+    if (selectedIds.includes(id)) {
+      onSelectionChange(selectedIds.filter(selectedId => selectedId !== id))
+      return
+    }
+    if (maxSelections && selectedIds.length >= maxSelections) return
+    onSelectionChange([...selectedIds, id])
   }
 
   return <section className="admin-media-picker" aria-label={label}>
@@ -187,9 +192,9 @@ export default function AdminMediaPicker({
     </div> : null}
 
     {selected.length ? <div className="admin-media-picker__selected" aria-label="Selected media">
-      {selected.map(asset => <article key={asset.id}>
+      {selected.map((asset, index) => <article key={asset.id}>
         <img src={asset.url} alt="" loading="lazy" style={{ objectPosition: positionValue }} />
-        <span><strong>{asset.title}</strong><small>Selected</small></span>
+        <span><strong>{asset.title}</strong><small>{multiple ? index === 0 ? 'Cover image' : `Gallery image ${index + 1}` : 'Selected'}</small></span>
         <button type="button" aria-label={`Remove ${asset.title}`} onClick={() => onSelectionChange(selectedIds.filter(id => id !== asset.id))}><X size={16} /></button>
       </article>)}
     </div> : <div className="admin-media-picker__empty"><Images size={20} /><span>No image selected</span></div>}

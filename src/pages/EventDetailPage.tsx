@@ -7,6 +7,7 @@ import PublicDataState from "../components/content/PublicDataState";
 import { eventFromApi } from "../lib/publicContentAdapters";
 import { usePublicContent } from "../lib/publicApi";
 import PublicRouteSkeleton from "../components/layout/PublicRouteSkeleton";
+import EventMediaCarousel from "../components/events/EventMediaCarousel";
 
 export default function EventDetailPage() {
   const { eventId } = useParams<{ eventId: string }>();
@@ -69,8 +70,11 @@ export default function EventDetailPage() {
           <PublicDataState error={request.error} isLoading={request.isLoading} />
           {detail.note && <PrototypeNote title={detail.note.title} text={detail.note.text} />}
 
-          {event.image && (
-            <img src={event.image} alt={event.alt ?? ""} style={{ maxWidth: "100%", borderRadius: "12px" }} />
+          {(event.images?.length || event.image) && (
+            <EventMediaCarousel
+              className="event-detail-carousel"
+              images={event.images?.length ? event.images : [{ url: event.image ?? '', alt: event.alt ?? '' }]}
+            />
           )}
 
           {detail.sections?.map((section) => (

@@ -5,7 +5,7 @@ const allowedExtensions = new Set(['.jpg', '.jpeg', '.png', '.webp'])
 const maximumBytes = 15 * 1024 * 1024
 // Some official Facebook JPEGs are aggressively compressed even at 1280px.
 // Reject tiny thumbnails while allowing legitimate high-resolution source files.
-const minimumBytes = 50 * 1024
+const minimumBytes = 25 * 1024
 
 function argument(name) {
   const index = process.argv.indexOf(name)

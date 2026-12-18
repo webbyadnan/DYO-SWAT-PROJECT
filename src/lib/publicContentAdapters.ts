@@ -203,6 +203,10 @@ export function eventFromApi(item: PublicEvent): EventRecord {
       monthYear: formatMonth(item.startsAt),
     },
     image: item.cover?.url || '/assets/images/gallery/dyo-activity-04.jpg',
+    images: (item.images?.length ? item.images : item.cover ? [item.cover] : []).map(image => ({
+      url: image.url,
+      alt: image.altText || 'Young people taking part in an official DYO Swat activity',
+    })),
     alt: item.cover?.altText || 'Young people taking part in an official DYO Swat activity',
     detail: {
       lead: summary,

@@ -44,6 +44,7 @@ export default function EventsPage() {
             <MediaCard
               key={event.id}
               image={event.image}
+              images={event.images}
               alt={event.alt}
               category={event.category}
               title={event.title}

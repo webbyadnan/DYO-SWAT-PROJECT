@@ -11,7 +11,7 @@ type FieldsByKind = {
   batches: 'programId' | 'trainer' | 'venue' | 'start' | 'end' | 'opens'
     | 'closes' | 'capacity' | 'completionReport'
   events: 'venue' | 'map' | 'start' | 'end' | 'capacity' | 'registration'
-    | 'partners' | 'attendance' | 'report' | 'gallery' | 'coverMediaId' | 'coverPosition'
+    | 'partners' | 'attendance' | 'report' | 'gallery' | 'coverMediaId' | 'mediaIds' | 'coverPosition'
 }
 
 export type DeliveryRecord<K extends DeliveryKind> = {
@@ -90,7 +90,7 @@ export const deliveryConfig: {
     { name: 'attendance', label: 'Attendance', type: 'number' },
     { name: 'report', label: 'Post-event report', type: 'textarea', required: true },
     { name: 'gallery', label: 'Gallery album', options: ['Youth dialogue', 'Training activities', 'Community events'] },
-    { name: 'coverMediaId', label: 'Public cover image', type: 'asset', required: true },
+    { name: 'coverMediaId', label: 'Event images (first image is the cover)', type: 'asset', required: true },
   ] },
 }
 

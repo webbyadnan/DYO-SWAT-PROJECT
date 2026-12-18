@@ -115,7 +115,7 @@ async function loadMedia(ids: Array<string | null>): Promise<Map<string, PublicM
 
 const opportunityColumns = 'id,slug,title,summary,description,category,organizer,eligibility,gender_requirement,minimum_age,maximum_age,location,total_seats,application_opens_at,application_deadline,status,application_fields,official_source_url,cover_media_id,cover_object_position,published_at'
 const programColumns = 'id,slug,title,summary,description,category,featured,cover_media_id,cover_object_position,published_at'
-const eventColumns = 'id,slug,title,summary,description,starts_at,ends_at,venue,map_url,capacity,registration_enabled,registration_deadline,attendance_count,audience_count,cover_media_id,cover_object_position,published_at'
+const eventColumns = 'id,slug,title,summary,description,starts_at,ends_at,venue,map_url,capacity,registration_enabled,registration_deadline,attendance_count,audience_count,cover_media_id,media_ids,cover_object_position,published_at'
 const newsColumns = 'id,slug,title,excerpt,body,category,cover_media_id,published_at'
 
 type OpportunityRow = Awaited<ReturnType<typeof getOpportunityRow>>
@@ -196,8 +196,12 @@ function mapEvent(row: {
   id: string; slug: string; title: string; summary: string; description: string; starts_at: string | null
   ends_at: string | null; venue: string | null; map_url: string | null; capacity: number | null
   registration_enabled: boolean; registration_deadline: string | null; attendance_count: number | null
-  audience_count: number | null; cover_media_id: string | null; cover_object_position: string; published_at: string | null
+  audience_count: number | null; cover_media_id: string | null; media_ids: string[]; cover_object_position: string; published_at: string | null
 }, media: Map<string, PublicMedia>): PublicEvent {
+  const imageIds = row.media_ids?.length ? row.media_ids : row.cover_media_id ? [row.cover_media_id] : []
+  const images = imageIds
+    .map((id, index) => withObjectPosition(media.get(id) ?? null, index === 0 ? row.cover_object_position : '50% 50%'))
+    .filter((item): item is PublicMedia => item !== null)
   return {
     id: row.id,
     slug: row.slug,
@@ -213,7 +217,8 @@ function mapEvent(row: {
     registrationDeadline: row.registration_deadline,
     attendanceCount: row.attendance_count,
     audienceCount: row.audience_count,
-    cover: row.cover_media_id ? withObjectPosition(media.get(row.cover_media_id) ?? null, row.cover_object_position) : null,
+    cover: images[0] ?? null,
+    images,
     publishedAt: row.published_at as string,
   }
 }
@@ -410,7 +415,7 @@ export const publicContentGateway: PublicContentGateway = {
     const { data, error, count } = await request
     if (error) throw new Error(`Public event list failed: ${error.code ?? 'unknown'}`)
     const rows = data ?? []
-    const media = await loadMedia(rows.map((row) => row.cover_media_id))
+    const media = await loadMedia(rows.flatMap((row) => row.media_ids?.length ? row.media_ids : [row.cover_media_id]))
     return result(rows.map((row) => mapEvent(row, media)), count, query)
   },
 
@@ -420,7 +425,7 @@ export const publicContentGateway: PublicContentGateway = {
       .eq('slug', slug).eq('publication_status', 'published').not('published_at', 'is', null).maybeSingle()
     if (error) throw new Error(`Public event lookup failed: ${error.code ?? 'unknown'}`)
     if (!data) return null
-    return mapEvent(data, await loadMedia([data.cover_media_id]))
+    return mapEvent(data, await loadMedia(data.media_ids?.length ? data.media_ids : [data.cover_media_id]))
   },
 
   async listNews(query) {

@@ -299,6 +299,18 @@ The first real administrator invitation and matching active `admin_profiles` rec
 - Add route-aware metadata, structured data, crawler directives, static and dynamic sitemaps, Search Console instructions and automated SEO checks.
 - Apply reviewed migrations, run release verification, commit and push `main`.
 
+### R1-15 — Recent official events and multi-image event galleries
+
+**Status:** complete locally on 17 December 2026
+
+- Replaced the prior event and gallery records with two recent, verified activities from the official DYO Swat Facebook page.
+- Imported nine official photos to ImageKit and published matching Talent Hunt and Swat-or-Uddiyana gallery albums.
+- Added ordered event media with a five-image limit; the first selected image is the public cover.
+- Updated the admin event editor to select/upload up to five images and clearly identify the cover and gallery order.
+- Added accessible three-second event image carousels to homepage cards, event cards and event detail pages, with pause and reduced-motion behavior.
+- Applied `202612170001_event_media_gallery.sql` to the hosted database and removed only old event/gallery media that had no remaining website references.
+- Preserved a local JSON backup of the replaced event/gallery records under ignored `tmp/` output.
+
 - Approved static page content and structure are represented in React.
 - Shared components are used instead of duplicated markup.
 - New application files use TypeScript and avoid `any`.

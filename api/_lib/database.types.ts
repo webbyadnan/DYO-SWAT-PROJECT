@@ -116,6 +116,7 @@ type EventRow = {
   audience_count: number | null
   publication_status: PublicationStatus
   cover_media_id: string | null
+  media_ids: string[]
   cover_object_position: string
   published_at: string | null
   created_by: string | null

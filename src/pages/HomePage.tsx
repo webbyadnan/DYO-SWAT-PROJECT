@@ -7,6 +7,7 @@ import { homeEvents, registrations, type Registration } from '../data/homeData'
 import type { PublicEvent, PublicGalleryAlbum, PublicHomepageSettings, PublicOpportunity } from '../../shared/publicContent'
 import type { PublicPage } from '../lib/publicContentAdapters'
 import { usePublicContent } from '../lib/publicApi'
+import EventMediaCarousel from '../components/events/EventMediaCarousel'
 import './HomePage.css'
 
 interface RegistrationCardProps {
@@ -207,7 +208,17 @@ export default function HomePage() {
             const target = 'slug' in event && event.slug ? `/events/${event.slug}` : state.toLowerCase() === 'upcoming' ? '/events#upcoming-events' : '/events#recent-activity'
             return (
               <article className="home-event-card" key={event.title}>
-                <Link className="home-event-card__media" to={target}><img src={'cover' in event && event.cover?.url ? event.cover.url : `/assets/images/gallery/${'image' in event ? event.image : 'dyo-activity-04.jpg'}`} alt={'cover' in event ? event.cover?.altText || event.title : 'DYO Swat youth activity'} /><span className="event-state">{state}</span></Link>
+                <EventMediaCarousel
+                  className="home-event-card__media"
+                  linkTo={target}
+                  badge={state}
+                  images={'images' in event && event.images?.length
+                    ? event.images.map(image => ({ url: image.url, alt: image.altText || event.title }))
+                    : [{
+                        url: 'cover' in event && event.cover?.url ? event.cover.url : `/assets/images/gallery/${'image' in event ? event.image : 'dyo-activity-04.jpg'}`,
+                        alt: 'cover' in event ? event.cover?.altText || event.title : 'DYO Swat youth activity',
+                      }]}
+                />
                 <div className="home-event-card__body"><p className="home-event-card__date">{'date' in event ? event.date : event.startsAt ? new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date(event.startsAt)) : 'Date to be announced'}</p><h3>{event.title}</h3><p>{'text' in event ? event.text : event.summary}</p><ButtonLink to={target}>Show more</ButtonLink></div>
               </article>
             )

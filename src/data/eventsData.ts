@@ -34,6 +34,7 @@ export interface EventRecord {
   summary: string;
   date?: { day: string; monthYear: string }; // upcoming rows
   image?: string;
+  images?: { url: string; alt: string }[];
   alt?: string;
   officialSource?: OfficialSource;
   detail?: EventDetailContent;
