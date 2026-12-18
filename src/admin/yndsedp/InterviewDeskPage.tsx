@@ -1,7 +1,6 @@
 import { useEffect, useState, type CSSProperties, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
-  AlertTriangle,
   ArrowLeft,
   CheckCircle2,
   ChevronRight,
@@ -21,6 +20,7 @@ import {
 } from '../../../shared/yndsedp'
 import { adminPageTitle } from '../adminTitles'
 import { useDocumentTitle } from '../../lib/useDocumentTitle'
+import { showToast } from '../../components/ui/toast'
 import './InterviewDesk.css'
 
 async function resolveAdminAuthHeader(): Promise<string | null> {
@@ -55,8 +55,6 @@ export default function InterviewDeskPage() {
   const [query, setQuery] = useState('')
   const [searching, setSearching] = useState(false)
   const [results, setResults] = useState<ProgramApplication[]>([])
-  const [error, setError] = useState<string | null>(null)
-  const [notice, setNotice] = useState<string | null>(null)
 
   // Selected candidate & claim/eval state
   const [selected, setSelected] = useState<ProgramApplication | null>(null)
@@ -115,7 +113,7 @@ export default function InterviewDeskPage() {
           }
         }
       } catch {
-        if (mounted) setError('Unable to open the interview desk. Please refresh or sign in again.')
+        if (mounted) showToast({ title: 'Interview desk unavailable', message: 'Unable to open the interview desk. Please refresh or sign in again.', variant: 'error' })
       } finally {
         if (mounted) setBooting(false)
       }
@@ -135,7 +133,6 @@ export default function InterviewDeskPage() {
 
     const timer = window.setTimeout(async () => {
       setSearching(true)
-      setError(null)
       try {
         const authHeader = await resolveAdminAuthHeader()
         const params = new URLSearchParams({
@@ -161,7 +158,7 @@ export default function InterviewDeskPage() {
         setResults(data.applications ?? [])
         if (data.latest_batch) setLatestBatch(data.latest_batch)
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'Unable to search applicants.')
+        showToast({ title: 'Search failed', message: err instanceof Error ? err.message : 'Unable to search applicants.', variant: 'error' })
       } finally {
         setSearching(false)
       }
@@ -186,8 +183,6 @@ export default function InterviewDeskPage() {
   }
 
   async function handleSelectApplicant(app: ProgramApplication) {
-    setError(null)
-    setNotice(null)
 
     const isCompleted = app.interview_status === 'Appeared' || app.interview_status === 'Absent'
     if (isCompleted) {
@@ -201,8 +196,6 @@ export default function InterviewDeskPage() {
   }
 
   async function claimAndOpen(app: ProgramApplication) {
-    setError(null)
-    setNotice(null)
     try {
       const authHeader = await resolveAdminAuthHeader()
       const res = await fetch(`/api/programs/applications/${app.id}/interview-claim`, {
@@ -217,7 +210,7 @@ export default function InterviewDeskPage() {
       setReadOnlyCompleted(false)
       hydrateEvalForm(data.application)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Claim lock failed.')
+      showToast({ title: 'Claim lock failed', message: err instanceof Error ? err.message : 'Claim lock failed.', variant: 'error' })
     }
   }
 
@@ -241,7 +234,6 @@ export default function InterviewDeskPage() {
     event.preventDefault()
     if (!selected) return
     setSaving(true)
-    setError(null)
 
     try {
       const authHeader = await resolveAdminAuthHeader()
@@ -272,11 +264,11 @@ export default function InterviewDeskPage() {
       }
 
       setResults((prev) => prev.map((r) => (r.id === data.application!.id ? data.application! : r)))
-      setNotice(`Saved evaluation for ${data.application.registration_id} (${data.application.full_name}).`)
+      showToast({ title: 'Evaluation saved', message: `Saved evaluation for ${data.application.registration_id} (${data.application.full_name}).`, variant: 'success' })
       setSelected(null)
       setReadOnlyCompleted(false)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to save evaluation.')
+      showToast({ title: 'Could not save evaluation', message: err instanceof Error ? err.message : 'Unable to save evaluation.', variant: 'error' })
     } finally {
       setSaving(false)
     }
@@ -361,19 +353,6 @@ export default function InterviewDeskPage() {
       </header>
 
       <main className="interview-desk__main">
-        {error ? (
-          <div className="mb-4 flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
-            <AlertTriangle className="h-4 w-4 shrink-0" />
-            <span>{error}</span>
-          </div>
-        ) : null}
-
-        {notice ? (
-          <div className="mb-4 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
-            <CheckCircle2 className="h-4 w-4 shrink-0" />
-            <span>{notice}</span>
-          </div>
-        ) : null}
 
         {!selected ? (
           <div className="space-y-6">

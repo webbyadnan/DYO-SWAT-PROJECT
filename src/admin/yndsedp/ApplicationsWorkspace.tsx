@@ -62,7 +62,13 @@ export default function ApplicationsWorkspace({
         >
           <FileCheck2 size={15} /> Submissions
         </button>
-        {programs.map((program) => (
+        {programs
+          .filter((program) => {
+            if (program.slug === YNDSEDP_PROGRAM_SLUG) return true
+            const title = program.title.trim().toLowerCase().replace(/\s+/g, ' ')
+            return !(title.includes('youth nexgen') || title.includes('youthnex'))
+          })
+          .map((program) => (
           <button
             key={program.slug}
             type="button"

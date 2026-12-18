@@ -529,7 +529,6 @@
   color: var(--ink);
   background: #ffffff;
   border: 0;
-  border-top: 5px solid var(--lime);
   border-radius: var(--radius-lg);
   box-shadow: 0 14px 34px rgba(55, 36, 85, 0.09);
 }

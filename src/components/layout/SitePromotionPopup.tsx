@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowRight, X } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import type { PublicWebsiteSettings } from '../../../shared/publicContent'
+import { YNDSEDP_PROGRAM_SLUG } from '../../../shared/yndsedp'
+import { readPendingConfirmation } from '../../lib/yndsedpAdmissionFlow'
 import './SitePromotionPopup.css'
 
 type Promotion = Pick<PublicWebsiteSettings,
@@ -15,6 +17,8 @@ export default function SitePromotionPopup({ promotion }: { promotion: Promotion
 
   useEffect(() => {
     if (!isReady || dismissed || window.sessionStorage.getItem(storageKey) === 'dismissed') return
+    // Keep the YNDSEDP confirmation the only dialog on a pending page load.
+    if (readPendingConfirmation(YNDSEDP_PROGRAM_SLUG)) return
     const timer = window.setTimeout(() => dialogRef.current?.showModal(), 550)
     return () => window.clearTimeout(timer)
   }, [dismissed, isReady, storageKey])

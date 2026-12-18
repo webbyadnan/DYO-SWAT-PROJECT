@@ -22,6 +22,9 @@ import {
   Users,
 } from 'lucide-react'
 import { getAdminAccessToken } from '../../lib/adminSession'
+import { clearPublicContentCache } from '../../lib/publicApi'
+import { invalidateYndsedpConfig } from '../../lib/yndsedpPublic'
+import { showToast } from '../../components/ui/toast'
 import ProgramContentEditor, {
   prepareProgramContent,
   validateProgramContent,
@@ -34,6 +37,7 @@ import {
   YNDSEDP_QUALIFICATIONS,
   YNDSEDP_STATUSES,
   extractApiErrorMessage,
+  normalizeYndsedpContent,
   type ProgramApplication,
   type ProgramBatchSummary,
   type ProgramInterviewer,
@@ -70,8 +74,6 @@ export default function YndsedpAdminPage({
   embedded?: boolean
 }) {
   const [tab, setTab] = useState<ActiveTab>('applicants')
-  const [bannerError, setBannerError] = useState<string | null>(null)
-  const [bannerSuccess, setBannerSuccess] = useState<string | null>(null)
   const { confirm: confirmAction, confirmDialog } = useAdminConfirm()
 
   // Config & Batches
@@ -125,6 +127,8 @@ export default function YndsedpAdminPage({
 
   // Program Content
   const [programContent, setProgramContent] = useState<YndsedpProgramContent>(DEFAULT_YNDSEDP_CONTENT)
+  const [loadedProgramSlug, setLoadedProgramSlug] = useState<string | null>(null)
+  const [loadingProgramContent, setLoadingProgramContent] = useState(true)
   const [savingContent, setSavingContent] = useState(false)
 
   const buildFilterParams = useCallback(() => {
@@ -141,28 +145,35 @@ export default function YndsedpAdminPage({
   }, [programSlug, selectedBatch, search, courseFilter, statusFilter, interviewStatusFilter, genderFilter, qualificationFilter])
 
   const loadConfigAndBatches = useCallback(async () => {
+    setLoadingProgramContent(true)
     try {
-      const [cfgRes, batchRes] = await Promise.all([
-        fetch(`/api/programs/config?program_slug=${encodeURIComponent(programSlug)}`).then(async (r) => {
+      const [, batchRes] = await Promise.all([
+        fetch(
+          `/api/programs/config?program_slug=${encodeURIComponent(programSlug)}`,
+          { cache: 'no-store' },
+        ).then(async (r) => {
           const j = (await r.json().catch(() => ({}))) as {
             form_status: YndsedpFormStatus
             content: YndsedpProgramContent
             latest_batch: number
           }
           if (!r.ok) throw new Error(extractApiErrorMessage(j, 'Failed to load program configuration'))
+          setFormStatus(j.form_status)
+          setProgramContent(normalizeYndsedpContent(j.content))
+          setLoadedProgramSlug(programSlug)
           return j
         }),
         adminJsonFetch<{ batches: ProgramBatchSummary[]; latest_batch: number }>(
           `/api/programs/batches?program_slug=${encodeURIComponent(programSlug)}`,
         ),
       ])
-      setFormStatus(cfgRes.form_status)
-      setProgramContent(cfgRes.content)
       setBatches(batchRes.batches)
       setLatestBatch(batchRes.latest_batch)
       setImportBatchNumber(batchRes.latest_batch + 1)
     } catch (err) {
-      setBannerError(err instanceof Error ? err.message : 'Failed to load program configuration.')
+      showToast({ title: 'Could not load program', message: err instanceof Error ? err.message : 'Failed to load program configuration.', variant: 'error' })
+    } finally {
+      setLoadingProgramContent(false)
     }
   }, [programSlug])
 
@@ -180,7 +191,6 @@ export default function YndsedpAdminPage({
 
   const loadApplications = useCallback(async () => {
     setLoadingApps(true)
-    setBannerError(null)
     try {
       const params = buildFilterParams()
       params.set('page', String(page))
@@ -200,7 +210,7 @@ export default function YndsedpAdminPage({
       setLatestBatch(listRes.latest_batch)
       setStats(statsRes)
     } catch (err) {
-      setBannerError(err instanceof Error ? err.message : 'Failed to load applications.')
+      showToast({ title: 'Could not load applications', message: err instanceof Error ? err.message : 'Failed to load applications.', variant: 'error' })
     } finally {
       setLoadingApps(false)
     }
@@ -213,7 +223,7 @@ export default function YndsedpAdminPage({
       )
       setInterviewers(res.accounts)
     } catch (err) {
-      setBannerError(err instanceof Error ? err.message : 'Failed to load interviewer accounts.')
+      showToast({ title: 'Could not load interviewers', message: err instanceof Error ? err.message : 'Failed to load interviewer accounts.', variant: 'error' })
     }
   }, [])
 
@@ -247,10 +257,13 @@ export default function YndsedpAdminPage({
         },
       )
       setFormStatus(res.form_status)
+      setProgramContent((current) => ({ ...current, formStatus: res.form_status }))
       setToggleModalOpen(false)
-      setBannerSuccess(`Public registration form is now ${res.form_status.toUpperCase()}.`)
+      invalidateYndsedpConfig(programSlug)
+      clearPublicContentCache(true)
+      showToast({ title: 'Form status updated', message: `Public registration form is now ${res.form_status.toUpperCase()}.`, variant: 'success' })
     } catch (err) {
-      setBannerError(err instanceof Error ? err.message : 'Failed to toggle form status.')
+      showToast({ title: 'Could not update form status', message: err instanceof Error ? err.message : 'Failed to toggle form status.', variant: 'error' })
     }
   }
 
@@ -268,11 +281,11 @@ export default function YndsedpAdminPage({
       setCreateBatchModalOpen(false)
       setNewBatchDeadline('')
       setNewBatchInterviewDate('')
-      setBannerSuccess(`Created Batch ${res.latest_batch}. New registrations will use Batch ${res.latest_batch}.`)
+      showToast({ title: 'Batch created', message: `Created Batch ${res.latest_batch}. New registrations will use Batch ${res.latest_batch}.`, variant: 'success' })
       await loadConfigAndBatches()
       handleBatchChange(String(res.latest_batch))
     } catch (err) {
-      setBannerError(err instanceof Error ? err.message : 'Failed to create batch.')
+      showToast({ title: 'Could not create batch', message: err instanceof Error ? err.message : 'Failed to create batch.', variant: 'error' })
     }
   }
 
@@ -295,7 +308,7 @@ export default function YndsedpAdminPage({
       a.click()
       URL.revokeObjectURL(url)
     } catch (err) {
-      setBannerError(err instanceof Error ? err.message : 'Failed to export Merit List.')
+      showToast({ title: 'Export failed', message: err instanceof Error ? err.message : 'Failed to export Merit List.', variant: 'error' })
     }
   }
 
@@ -306,11 +319,11 @@ export default function YndsedpAdminPage({
         method: 'PATCH',
         body: JSON.stringify({ ids: selectedIds, status: nextStatus }),
       })
-      setBannerSuccess(`Updated ${selectedIds.length} applicant(s) to ${nextStatus}.`)
+      showToast({ title: 'Applicants updated', message: `Updated ${selectedIds.length} applicant(s) to ${nextStatus}.`, variant: 'success' })
       setSelectedIds([])
       await loadApplications()
     } catch (err) {
-      setBannerError(err instanceof Error ? err.message : 'Bulk status update failed.')
+      showToast({ title: 'Bulk update failed', message: err instanceof Error ? err.message : 'Bulk status update failed.', variant: 'error' })
     }
   }
 
@@ -331,11 +344,39 @@ export default function YndsedpAdminPage({
         method: 'POST',
         body: JSON.stringify({ ids: selectedIds }),
       })
-      setBannerSuccess(`Deleted ${selectedIds.length} applicant(s).`)
+      showToast({ title: 'Applicants deleted', message: `Deleted ${selectedIds.length} applicant(s).`, variant: 'success' })
       setSelectedIds([])
       await Promise.all([loadApplications(), loadConfigAndBatches()])
     } catch (err) {
-      setBannerError(err instanceof Error ? err.message : 'Bulk delete failed.')
+      showToast({ title: 'Bulk delete failed', message: err instanceof Error ? err.message : 'Bulk delete failed.', variant: 'error' })
+    }
+  }
+
+  async function handleDeleteApplication(app: ProgramApplication) {
+    const confirmed = await confirmAction({
+      title: `Delete ${app.registration_id}?`,
+      lead: `${app.full_name}'s application and uploaded documents will be removed.`,
+      body: 'This action cannot be undone.',
+      confirmLabel: 'Delete applicant',
+    })
+
+    if (!confirmed) return
+
+    try {
+      await adminJsonFetch(`/api/programs/applications/${app.id}`, { method: 'DELETE' })
+      setSelectedIds((current) => current.filter((id) => id !== app.id))
+      showToast({
+        title: 'Applicant deleted',
+        message: `Deleted ${app.registration_id}.`,
+        variant: 'success',
+      })
+      await Promise.all([loadApplications(), loadConfigAndBatches()])
+    } catch (err) {
+      showToast({
+        title: 'Delete failed',
+        message: err instanceof Error ? err.message : 'Failed to delete applicant.',
+        variant: 'error',
+      })
     }
   }
 
@@ -348,12 +389,10 @@ export default function YndsedpAdminPage({
           body: JSON.stringify({ target_batch: latestBatch }),
         },
       )
-      setBannerSuccess(
-        `Duplicated to Batch ${res.application.batch_number} as ${res.application.registration_id}.`,
-      )
+      showToast({ title: 'Applicant duplicated', message: `Duplicated to Batch ${res.application.batch_number} as ${res.application.registration_id}.`, variant: 'success' })
       await Promise.all([loadApplications(), loadConfigAndBatches()])
     } catch (err) {
-      setBannerError(err instanceof Error ? err.message : 'Failed to duplicate applicant.')
+      showToast({ title: 'Could not duplicate applicant', message: err instanceof Error ? err.message : 'Failed to duplicate applicant.', variant: 'error' })
     }
   }
 
@@ -362,7 +401,7 @@ export default function YndsedpAdminPage({
       const res = await adminJsonFetch<{ url: string }>(`/api/programs/applications/${id}/domicile`)
       window.open(res.url, '_blank', 'noopener,noreferrer')
     } catch (err) {
-      setBannerError(err instanceof Error ? err.message : 'No domicile document available.')
+      showToast({ title: 'Document unavailable', message: err instanceof Error ? err.message : 'No domicile document available.', variant: 'error' })
     }
   }
 
@@ -386,10 +425,10 @@ export default function YndsedpAdminPage({
         }),
       })
       setEditingApp(null)
-      setBannerSuccess('Applicant record updated.')
+      showToast({ title: 'Applicant updated', message: 'Applicant record updated.', variant: 'success' })
       await Promise.all([loadApplications(), loadConfigAndBatches()])
     } catch (err) {
-      setBannerError(err instanceof Error ? err.message : 'Failed to update applicant.')
+      showToast({ title: 'Could not update applicant', message: err instanceof Error ? err.message : 'Failed to update applicant.', variant: 'error' })
     }
   }
 
@@ -413,10 +452,10 @@ export default function YndsedpAdminPage({
       )
       setImportModalOpen(false)
       setImportText('')
-      setBannerSuccess(`Imported ${res.imported} row(s), skipped ${res.skipped} duplicate(s).`)
+      showToast({ title: 'Import complete', message: `Imported ${res.imported} row(s), skipped ${res.skipped} duplicate(s).`, variant: 'success' })
       await Promise.all([loadConfigAndBatches(), loadApplications()])
     } catch (err) {
-      setBannerError(err instanceof Error ? err.message : 'Batch import failed.')
+      showToast({ title: 'Import failed', message: err instanceof Error ? err.message : 'Batch import failed.', variant: 'error' })
     }
   }
 
@@ -436,10 +475,10 @@ export default function YndsedpAdminPage({
       setNewIntEmail('')
       setNewIntPassword('')
       setShowNewIntPassword(false)
-      setBannerSuccess('Interviewer account created (temporary password active).')
+      showToast({ title: 'Interviewer created', message: 'Interviewer account created (temporary password active).', variant: 'success' })
       await loadInterviewers()
     } catch (err) {
-      setBannerError(err instanceof Error ? err.message : 'Failed to create interviewer.')
+      showToast({ title: 'Could not create interviewer', message: err instanceof Error ? err.message : 'Failed to create interviewer.', variant: 'error' })
     }
   }
 
@@ -451,7 +490,7 @@ export default function YndsedpAdminPage({
       })
       await loadInterviewers()
     } catch (err) {
-      setBannerError(err instanceof Error ? err.message : 'Failed to update interviewer status.')
+      showToast({ title: 'Could not update interviewer', message: err instanceof Error ? err.message : 'Failed to update interviewer status.', variant: 'error' })
     }
   }
 
@@ -470,28 +509,27 @@ export default function YndsedpAdminPage({
         method: 'POST',
         body: JSON.stringify({ password: resetPassword }),
       })
-      setBannerSuccess(`Password reset for ${resetPasswordAccount.full_name}.`)
+      showToast({ title: 'Password reset', message: `Password reset for ${resetPasswordAccount.full_name}.`, variant: 'success' })
       setResetPasswordAccount(null)
       setResetPassword('')
       await loadInterviewers()
     } catch (err) {
-      setBannerError(err instanceof Error ? err.message : 'Password reset failed.')
+      showToast({ title: 'Password reset failed', message: err instanceof Error ? err.message : 'Password reset failed.', variant: 'error' })
     } finally {
       setResettingPassword(false)
     }
   }
 
   async function handleSaveContent() {
-    const prepared = prepareProgramContent(programContent)
+    if (loadedProgramSlug !== programSlug) return
+    const prepared = prepareProgramContent({ ...programContent, formStatus })
     const validationError = validateProgramContent(prepared)
     if (validationError) {
-      setBannerSuccess(null)
-      setBannerError(validationError)
+      showToast({ title: 'Review program content', message: validationError, variant: 'error' })
       return
     }
 
     setSavingContent(true)
-    setBannerError(null)
     try {
       const res = await adminJsonFetch<{ content: YndsedpProgramContent }>(
         `/api/programs/content?program_slug=${encodeURIComponent(programSlug)}`,
@@ -500,14 +538,20 @@ export default function YndsedpAdminPage({
           body: JSON.stringify(prepared),
         },
       )
-      setProgramContent(res.content)
-      setBannerSuccess('YNDSEDP program content & closed notice updated.')
+      const savedContent = normalizeYndsedpContent(res.content)
+      setProgramContent(savedContent)
+      setFormStatus(savedContent.formStatus ?? formStatus)
+      invalidateYndsedpConfig(programSlug)
+      clearPublicContentCache(true)
+      showToast({ title: 'Changes saved', message: 'YNDSEDP program content and closed notice updated.', variant: 'success' })
     } catch (err) {
-      setBannerError(err instanceof Error ? err.message : 'Failed to save program content.')
+      showToast({ title: 'Could not save program content', message: err instanceof Error ? err.message : 'Failed to save program content.', variant: 'error' })
     } finally {
       setSavingContent(false)
     }
   }
+
+  const programContentReady = loadedProgramSlug === programSlug
 
   return (
     <main className={embedded ? 'ops-section-page' : 'ops-main ops-section-page'}>
@@ -539,17 +583,6 @@ export default function YndsedpAdminPage({
           </a>
         </div>
       </header>
-
-      {bannerError ? (
-        <div className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
-          {bannerError}
-        </div>
-      ) : null}
-      {bannerSuccess ? (
-        <div className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
-          {bannerSuccess}
-        </div>
-      ) : null}
 
       {/* Tabs */}
       <div className="mb-5 flex flex-wrap gap-2">
@@ -881,6 +914,15 @@ export default function YndsedpAdminPage({
                           >
                             <CopyPlus size={14} />
                           </button>
+                          <button
+                            type="button"
+                            title="Delete applicant"
+                            aria-label={`Delete applicant ${app.registration_id}`}
+                            onClick={() => void handleDeleteApplication(app)}
+                            className="rounded-md border border-rose-200 p-1.5 text-rose-600 hover:bg-rose-50"
+                          >
+                            <Trash2 size={14} />
+                          </button>
                           {app.domicile_url ? (
                             <button
                               type="button"
@@ -1084,7 +1126,7 @@ export default function YndsedpAdminPage({
               <button
                 type="button"
                 onClick={() => void handleSaveContent()}
-                disabled={savingContent}
+                disabled={savingContent || !programContentReady}
                 className="ops-button ops-button--primary disabled:opacity-60"
               >
                 <CheckCircle2 size={15} /> {savingContent ? 'Saving…' : 'Save Program Content'}
@@ -1092,7 +1134,26 @@ export default function YndsedpAdminPage({
             </div>
           </div>
 
-          <ProgramContentEditor value={programContent} onChange={setProgramContent} />
+          {programContentReady ? (
+            <ProgramContentEditor value={programContent} onChange={setProgramContent} />
+          ) : (
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600" role="status">
+              <p>
+                {loadingProgramContent
+                  ? 'Loading saved program content…'
+                  : 'Saved program content could not be loaded. Load it before making changes.'}
+              </p>
+              {!loadingProgramContent ? (
+                <button
+                  type="button"
+                  onClick={() => void loadConfigAndBatches()}
+                  className="ops-button ops-button--secondary mt-3"
+                >
+                  Retry loading
+                </button>
+              ) : null}
+            </div>
+          )}
 
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4">
             <p className="text-xs text-slate-500">
@@ -1101,7 +1162,7 @@ export default function YndsedpAdminPage({
             <button
               type="button"
               onClick={() => void handleSaveContent()}
-              disabled={savingContent}
+              disabled={savingContent || !programContentReady}
               className="ops-button ops-button--primary disabled:opacity-60"
             >
               <CheckCircle2 size={15} /> {savingContent ? 'Saving…' : 'Save Changes'}

@@ -1,5 +1,14 @@
 /* Modal layout belongs to the shared dialog. Component CSS loads before the
    approved stylesheet, so keep these rules narrow and complementary. */
+
+/* A single light overlay for every public dialog, including the YNDSEDP
+   confirmation. The more specific selector replaces the darker prototype
+   backdrop while leaving admin dialogs inside .ops-shell untouched. */
+body:not(:has(.ops-shell)) .action-modal::backdrop {
+  background: rgba(248, 246, 241, 0.88);
+  backdrop-filter: none;
+}
+
 .action-modal {
   position: fixed;
   top: 50dvh;

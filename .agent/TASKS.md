@@ -6,6 +6,7 @@ Update the status and owner before beginning work. Valid statuses: `available`, 
 
 | Task | Status | Owner | Branch |
 | --- | --- | --- | --- |
+| PR #21 YNDSEDP admission, media and single-modal regression fixes | complete | Asim Khan / Codex integration review | `main` |
 | Grouped official activity galleries, ordered multi-image content, youth/ex-youth classification and administrator guide | complete | Codex / Integration owner | `main` |
 | Public email links open Gmail compose on About, Contact and Officials | complete | AI assistant | `branch1` |
 | Opportunity/program ownership, deadline hydration, cover previews and durable notification clearing | complete | Codex / Integration owner | `main` |

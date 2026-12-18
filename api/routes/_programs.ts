@@ -34,6 +34,7 @@ import {
   getNextRegistrationId,
   getProgramContent,
   mapApplicationRow,
+  resolveProgramFormStatus,
   saveProgramContent,
   setFormStatus,
 } from '../_lib/yndsedp.js'
@@ -58,6 +59,15 @@ const DOMICILE_MIME_EXT: Record<string, string> = {
 }
 
 const CLAIM_TTL_MS = 15 * 60 * 1000
+
+const yndsedpCardImageUrlSchema = z
+  .string()
+  .trim()
+  .max(2048)
+  .refine(
+    (value) => /^\/assets\/[^\s]+$/.test(value) || /^https?:\/\/[^\s]+$/i.test(value),
+    'Use a published image URL',
+  )
 
 export function normalizeProgramDate(value: string | null | undefined): string | null {
   const trimmed = value?.trim()
@@ -127,20 +137,21 @@ export function createProgramsRouter(
   // =========================================================================
 
   router.get('/config', async (request, response, next) => {
+    response.setHeader('Cache-Control', 'no-store, max-age=0')
     try {
       const slug = typeof request.query.program_slug === 'string' && request.query.program_slug.trim()
         ? request.query.program_slug.trim()
         : YNDSEDP_PROGRAM_SLUG
 
-      const [form_status, content, batchMeta] = await Promise.all([
-        getFormStatus(slug),
+      const [content, batchMeta] = await Promise.all([
         getProgramContent(slug),
         getLatestBatchMeta(slug),
       ])
+      const form_status = await resolveProgramFormStatus(content, slug)
 
       response.json({
         form_status,
-        content,
+        content: { ...content, formStatus: form_status },
         latest_batch: batchMeta.batch_number,
         deadline: batchMeta.deadline,
         interview_date: batchMeta.interview_date || content.interviewDate,
@@ -431,6 +442,7 @@ export function createProgramsRouter(
         subtitle: z.string().trim().min(1),
         interviewDate: z.string().trim().min(1),
         whatsappGroupUrl: z.string().trim().min(1),
+        formStatus: z.enum(['open', 'closed']).optional(),
         courses: z.array(
           z.object({
             title: z.string().trim().min(1),
@@ -458,6 +470,8 @@ export function createProgramsRouter(
         classesSchedule: z.string().trim().optional(),
         description: z.string().trim().optional(),
         importantNotice: z.string().trim().optional(),
+        cardImageUrl: yndsedpCardImageUrlSchema.optional(),
+        cardImageAlt: z.string().trim().max(500).optional(),
       })
 
       const parsed = contentSchema.safeParse(request.body)

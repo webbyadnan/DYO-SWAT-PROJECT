@@ -59,6 +59,8 @@ export interface YndsedpProgramContent {
   subtitle: string
   interviewDate: string
   whatsappGroupUrl: string
+  /** Canonical public admission status stored with the program content. Optional for older rows. */
+  formStatus?: YndsedpFormStatus
   courses: YndsedpCourse[]
   closedNotice: YndsedpClosedNotice
   /** Public detail fields managed in the admin application area. Optional so older stored content keeps working. */
@@ -71,6 +73,10 @@ export interface YndsedpProgramContent {
   classesSchedule?: string
   description?: string
   importantNotice?: string
+  /** Image shown on the dedicated YNDSEDP cards on Home, Opportunities and Training Programs. */
+  cardImageUrl?: string
+  /** Alt text copied from the selected Media Asset, or a sensible description. */
+  cardImageAlt?: string
 }
 
 export const DEFAULT_YNDSEDP_CONTENT: YndsedpProgramContent = {
@@ -80,6 +86,7 @@ export const DEFAULT_YNDSEDP_CONTENT: YndsedpProgramContent = {
     'Equipping the youth and entrepreneurs of District Swat with practical digital skills, e-commerce mastery, and freelancing readiness.',
   interviewDate: '31 December 2026',
   whatsappGroupUrl: 'https://chat.whatsapp.com/',
+  formStatus: 'closed',
   courses: [
     {
       title: 'Information Communication Technology',
@@ -116,6 +123,8 @@ export const DEFAULT_YNDSEDP_CONTENT: YndsedpProgramContent = {
     whatsappUrl: 'https://chat.whatsapp.com/',
     whatsappLabel: 'Join Official WhatsApp Group',
   },
+  cardImageUrl: '/assets/images/programs/digital-skills-in-practice.jpg',
+  cardImageAlt: 'Young people learning practical digital skills with a trainer in Swat',
 }
 
 type UnknownRecord = Record<string, unknown>
@@ -132,6 +141,10 @@ function asText(value: unknown, fallback: string): string {
 
 function asOptionalText(value: unknown): string | undefined {
   return typeof value === 'string' && value.trim() ? value : undefined
+}
+
+function asFormStatus(value: unknown): YndsedpFormStatus | undefined {
+  return value === 'open' || value === 'closed' ? value : undefined
 }
 
 function asTextList(value: unknown): string[] {
@@ -185,6 +198,7 @@ export function normalizeYndsedpContent(raw: unknown): YndsedpProgramContent {
       value.whatsappGroupUrl,
       asText(notice.whatsappUrl, fallback.whatsappGroupUrl),
     ),
+    formStatus: asFormStatus(value.formStatus ?? value.form_status),
     courses,
     closedNotice: {
       badge: asText(notice.badge, fallback.closedNotice.badge),
@@ -210,6 +224,8 @@ export function normalizeYndsedpContent(raw: unknown): YndsedpProgramContent {
     classesSchedule: asOptionalText(value.classesSchedule),
     description: asOptionalText(value.description),
     importantNotice: asOptionalText(value.importantNotice),
+    cardImageUrl: asText(value.cardImageUrl, fallback.cardImageUrl ?? ''),
+    cardImageAlt: asText(value.cardImageAlt, fallback.cardImageAlt ?? ''),
   }
 }
 

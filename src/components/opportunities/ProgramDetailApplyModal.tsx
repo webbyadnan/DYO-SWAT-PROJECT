@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react'
 import {
   AlertCircle,
   ArrowLeft,
@@ -32,29 +32,36 @@ import {
   extractApiErrorMessage,
   formatCnic,
   type ProgramApplicationPublicStatus,
+  type YndsedpFormStatus,
   type YndsedpGender,
   type YndsedpProgramContent,
   type YndsedpQualification,
 } from '../../../shared/yndsedp'
-import { useYndsedpConfig } from '../../lib/yndsedpPublic'
+import {
+  markPendingConfirmationJoined,
+  normalizeAdmitCard,
+  savePendingConfirmation,
+  type YndsedpPendingConfirmation,
+} from '../../lib/yndsedpAdmissionFlow'
+import { useYndsedpConfig, type YndsedpPublicConfig } from '../../lib/yndsedpPublic'
 import './ProgramDetailApplyModal.css'
 
-interface AdmitCardData {
-  registration_id: string
-  full_name: string
-  father_name: string
-  course_applied: string
-  batch_number: number
-  interview_date: string | null
-}
-
 type ModalMode = 'detail' | 'apply' | 'admit'
+
+/** Mount guard: only one YNDSEDP dialog may own the modal token at a time. */
+let activeModalToken: symbol | null = null
 
 interface ProgramDetailApplyModalProps {
   program: Program
   open: boolean
   onClose: () => void
-  initialMode?: 'detail' | 'apply'
+  initialMode?: ModalMode
+  /** Restores the locked/unlocked confirmation after refresh or navigation. */
+  initialConfirmation?: YndsedpPendingConfirmation | null
+  /** Supplied by the YNDSEDP cards so the modal uses the exact status they show. */
+  programConfig?: YndsedpPublicConfig | null
+  programConfigLoading?: boolean
+  programConfigError?: string | null
 }
 
 interface DetailFact {
@@ -128,13 +135,20 @@ function CourseSummary({
   )
 }
 
-export default function ProgramDetailApplyModal({
+function ProgramDetailApplyModalContent({
   program,
   open,
   onClose,
   initialMode = 'detail',
+  initialConfirmation = null,
+  programConfig,
+  programConfigLoading,
+  programConfigError,
 }: ProgramDetailApplyModalProps) {
-  const { config, loading: loadingConfig, error: configError } = useYndsedpConfig(program.id)
+  const ownConfigState = useYndsedpConfig(program.id)
+  const config = programConfig !== undefined ? programConfig : ownConfigState.config
+  const loadingConfig = programConfigLoading ?? ownConfigState.loading
+  const configError = programConfigError ?? ownConfigState.error
   const [mode, setMode] = useState<ModalMode>(initialMode)
   const [step, setStep] = useState(0)
   const [showStatusCheck, setShowStatusCheck] = useState(false)
@@ -156,7 +170,7 @@ export default function ProgramDetailApplyModal({
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const [admitCard, setAdmitCard] = useState<AdmitCardData | null>(null)
+  const [admitCard, setAdmitCard] = useState<YndsedpPendingConfirmation | null>(null)
   const [waJoined, setWaJoined] = useState(false)
 
   // Status check
@@ -168,7 +182,8 @@ export default function ProgramDetailApplyModal({
 
   const content = config?.content ?? DEFAULT_YNDSEDP_CONTENT
   const courses = content.courses
-  const formStatus = config?.formStatus ?? 'closed'
+  const formStatus: YndsedpFormStatus | undefined = config?.formStatus
+  const statusKnown = formStatus === 'open' || formStatus === 'closed'
   const latestBatch = config?.latestBatch ?? 1
   const batchDeadline = config?.deadline ?? null
   const interviewDate = config?.interviewDate || content.interviewDate || null
@@ -178,13 +193,14 @@ export default function ProgramDetailApplyModal({
     setMode(initialMode)
     setStep(0)
     setError(null)
-    setAdmitCard(null)
+    setAdmitCard(initialMode === 'admit' ? initialConfirmation : null)
+    setWaJoined(initialMode === 'admit' && initialConfirmation?.whatsappJoined === true)
     setShowStatusCheck(false)
     setStatusRegistrationId('')
     setStatusVerification('')
     setStatusResult(null)
     setStatusError(null)
-  }, [open, initialMode])
+  }, [open, initialMode, initialConfirmation])
 
   useEffect(() => {
     if (courses.length === 0) return
@@ -194,25 +210,14 @@ export default function ProgramDetailApplyModal({
   }, [courses])
 
   useEffect(() => {
-    if (open && mode === 'apply' && !loadingConfig && formStatus !== 'open') {
+    if (open && mode === 'apply' && statusKnown && formStatus !== 'open') {
       setMode('detail')
     }
-  }, [open, mode, loadingConfig, formStatus])
-
-  useEffect(() => {
-    if (!admitCard) {
-      setWaJoined(false)
-      return
-    }
-    try {
-      setWaJoined(localStorage.getItem(`yndsedp_wa_joined_${admitCard.registration_id}`) === '1')
-    } catch {
-      setWaJoined(false)
-    }
-  }, [admitCard])
+  }, [open, mode, statusKnown, formStatus])
 
   const selectedCourse = courses.find((course) => course.title === courseApplied)
-  const statusBadge = loadingConfig
+  const requireWhatsappJoin = mode === 'admit' && admitCard !== null && !waJoined
+  const statusBadge = loadingConfig || !statusKnown
     ? { className: 'ynd-status--loading', label: 'Checking admissions' }
     : formStatus === 'open'
       ? { className: 'ynd-status--open', label: 'Admissions open' }
@@ -333,11 +338,23 @@ export default function ProgramDetailApplyModal({
           confirmation,
         }),
       })
-      const data = (await res.json().catch(() => ({}))) as { application?: AdmitCardData }
-      if (!res.ok || !data.application) {
-        throw new Error(extractApiErrorMessage(data, 'Application submission failed.'))
+      const data: unknown = await res.json().catch(() => ({}))
+      const submittedCard = normalizeAdmitCard(
+        data && typeof data === 'object' && !Array.isArray(data)
+          ? (data as { application?: unknown }).application
+          : null,
+      )
+      if (!res.ok || !submittedCard) {
+        throw new Error(
+          extractApiErrorMessage(
+            data as Record<string, unknown>,
+            'Application submission failed.',
+          ),
+        )
       }
-      setAdmitCard(data.application)
+      const savedConfirmation = savePendingConfirmation(program.id, submittedCard)
+      setAdmitCard(savedConfirmation)
+      setWaJoined(false)
       setMode('admit')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to submit application.')
@@ -383,11 +400,8 @@ export default function ProgramDetailApplyModal({
 
   function handleJoinWhatsapp() {
     if (!admitCard) return
-    try {
-      localStorage.setItem(`yndsedp_wa_joined_${admitCard.registration_id}`, '1')
-    } catch {
-      // Ignore storage restrictions.
-    }
+    markPendingConfirmationJoined(program.id)
+    setAdmitCard((current) => (current ? { ...current, whatsappJoined: true } : current))
     setWaJoined(true)
     window.open(
       content.whatsappGroupUrl || content.closedNotice.whatsappUrl,
@@ -460,6 +474,7 @@ export default function ProgramDetailApplyModal({
       title={content.title || program.title}
       lead={mode === 'detail' ? content.subtitle || program.summary : undefined}
       titleId={`program-modal-${program.id}`}
+      dismissible={!requireWhatsappJoin}
     >
       <div className="ynd-modal">
         {configError ? (
@@ -527,7 +542,7 @@ export default function ProgramDetailApplyModal({
               </section>
             ) : null}
 
-            {formStatus === 'open' ? (
+            {statusKnown && formStatus === 'open' ? (
               <div className="ynd-actions">
                 <div>
                   <strong>Applications are open</strong>
@@ -537,12 +552,12 @@ export default function ProgramDetailApplyModal({
                   type="button"
                   className="button button--dark"
                   onClick={startApplication}
-                  disabled={loadingConfig}
+                  disabled={loadingConfig || !statusKnown}
                 >
                   Apply for a course <ArrowRight className="ui-icon" aria-hidden="true" />
                 </button>
               </div>
-            ) : (
+            ) : statusKnown ? (
               <div className="ynd-closed">
                 <strong>{content.closedNotice.title}</strong>
                 <p>{content.closedNotice.message}</p>
@@ -572,9 +587,13 @@ export default function ProgramDetailApplyModal({
                   </button>
                 </div>
               </div>
+            ) : (
+              <div className="ynd-alert" role="status">
+                <AlertCircle aria-hidden="true" /> Checking admissions. Please wait a moment.
+              </div>
             )}
 
-            {formStatus === 'open' ? (
+            {statusKnown && formStatus === 'open' ? (
               <div className="ynd-form-nav">
                 <span />
                 <button
@@ -836,4 +855,31 @@ export default function ProgramDetailApplyModal({
       </div>
     </ModalDialog>
   )
+}
+
+/** Wraps the dialog body so a stray second caller cannot mount another portal
+ *  or backdrop. The provider is the normal single owner; this is the guard. */
+export default function ProgramDetailApplyModal(props: ProgramDetailApplyModalProps) {
+  const tokenRef = useRef<symbol | null>(null)
+  if (tokenRef.current === null) {
+    tokenRef.current = Symbol('yndsedp-modal')
+  }
+  const [blocked, setBlocked] = useState(false)
+
+  useLayoutEffect(() => {
+    const token = tokenRef.current
+    if (activeModalToken === null) {
+      activeModalToken = token
+      return () => {
+        if (activeModalToken === token) activeModalToken = null
+      }
+    }
+    if (activeModalToken !== token) {
+      setBlocked(true)
+    }
+    return undefined
+  }, [])
+
+  if (blocked) return null
+  return <ProgramDetailApplyModalContent {...props} />
 }

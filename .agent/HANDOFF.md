@@ -2,6 +2,18 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 2026-12-18 - PR #21 YNDSEDP fixes integrated
+
+**Owner:** Asim Khan / Codex integration review
+**Branch:** `main`
+**Status:** complete; reviewed for merge
+
+- Integrated Asim's YNDSEDP fixes on top of the latest main without losing grouped activity galleries, youth age classification or administrator documentation.
+- Consolidated YNDSEDP form status into program content, added admin-managed card media, protected content loading, applicant deletion, toast feedback and a single public modal provider with persistent post-submit confirmation.
+- Preserved the Youth Talent Registry fallback image and the latest shared Media Library multi-image behavior.
+- PR documentation conflicts were resolved by retaining current main history and recording this consolidated integration entry.
+- Verification: `npm run typecheck`, `npm run test:api` (86/86), `npm run db:check`, `npm run build`, `git diff --check` and two focused Chromium release tests passed.
+
 ## 2026-12-18 - Grouped activity galleries and administrator handover
 
 **Owner:** Codex / Integration owner

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
   formatCnic,
+  normalizeYndsedpContent,
   publicApplySchema,
   publicProgramStatusSchema,
   sanitizeWhatsapp,
@@ -17,6 +18,47 @@ import {
 import type { Request } from 'express'
 import { buildMeritListWorkbookBuffer, computeStatsFromRows } from './_lib/yndsedp.js'
 import { normalizeProgramDate } from './routes/_programs.js'
+import { fetchYndsedpConfig, invalidateYndsedpConfig } from '../shared/yndsedpPublicConfig.js'
+
+test('YNDSEDP config refresh cannot be overwritten by an older in-flight response', async () => {
+  const slug = 'yndsedp-cache-race-test'
+  const originalFetch = globalThis.fetch
+  const resolvers: Array<(response: Response) => void> = []
+  const requestOptions: RequestInit[] = []
+  globalThis.fetch = (_input, init) => {
+    requestOptions.push(init ?? {})
+    return new Promise((resolve) => resolvers.push(resolve))
+  }
+
+  const makeResponse = (cardImageUrl: string) =>
+    new Response(JSON.stringify({ content: { cardImageUrl } }), { status: 200 })
+
+  try {
+    const oldRequest = fetchYndsedpConfig(slug)
+    invalidateYndsedpConfig(slug)
+    const freshRequest = fetchYndsedpConfig(slug, { force: true })
+
+    resolvers[1]?.(makeResponse('https://images.example/new.jpg'))
+    await freshRequest
+    resolvers[0]?.(makeResponse('https://images.example/old.jpg'))
+    await oldRequest
+
+    const cached = await fetchYndsedpConfig(slug)
+    assert.equal(cached.content.cardImageUrl, 'https://images.example/new.jpg')
+    assert.equal(requestOptions.length, 2)
+    assert.ok(requestOptions.every((options) => options.cache === 'no-store'))
+  } finally {
+    invalidateYndsedpConfig(slug)
+    globalThis.fetch = originalFetch
+  }
+})
+
+test('YNDSEDP content normalization keeps admission status on the canonical field', () => {
+  assert.equal(normalizeYndsedpContent({}).formStatus, 'closed')
+  assert.equal(normalizeYndsedpContent({ formStatus: 'open' }).formStatus, 'open')
+  assert.equal(normalizeYndsedpContent({ form_status: 'open' }).formStatus, 'open')
+  assert.equal(normalizeYndsedpContent({ formStatus: 'invalid' }).formStatus, undefined)
+})
 
 test('formatCnic and sanitizeWhatsapp normalize inputs properly', () => {
   assert.equal(formatCnic('1560212345671'), '15602-1234567-1')
