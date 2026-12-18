@@ -237,7 +237,7 @@ export default function HomePage() {
           <div className="home-gallery-grid">{galleryAlbums.length > 0
             ? galleryAlbums.map((album) => <article className="home-gallery-album" key={album.id}>
                 <EventMediaCarousel images={(album.items.length ? album.items : album.cover ? [album.cover] : []).map(image => ({ url: image.url, alt: image.altText || album.title }))} />
-                <div><span>{album.items.length} photos</span><h3>{album.title}</h3><Link to="/gallery">View activity</Link></div>
+                <div><span>{album.items.length} photos</span><h3>{album.title}</h3><Link className="home-gallery-album__action" to="/gallery" aria-label={`View ${album.title} in the gallery`}>View activity <ArrowRight className="ui-icon" aria-hidden="true" /></Link></div>
               </article>)
             : ['01', '02', '04', '05'].map((number) => <Link to="/gallery" key={number}><img src={`/assets/images/gallery/dyo-activity-${number}.jpg`} alt="DYO Swat field activity" /></Link>)}</div>
         </div>

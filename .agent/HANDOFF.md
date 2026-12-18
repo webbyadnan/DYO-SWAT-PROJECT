@@ -2,6 +2,15 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 2026-12-18 - Recent Moments action refinement
+
+**Owner:** Codex / Integration owner
+**Branch:** `main`
+**Status:** complete
+
+- Upgraded each Homepage Recent Moments `View activity` link into a compact, accessible action button with an arrow, responsive hover/focus feedback and reduced-motion support.
+- Verification: `npm run typecheck`, `npm run build` and `git diff --check` passed.
+
 ## 2026-12-18 - PR #21 YNDSEDP fixes integrated
 
 **Owner:** Asim Khan / Codex integration review
