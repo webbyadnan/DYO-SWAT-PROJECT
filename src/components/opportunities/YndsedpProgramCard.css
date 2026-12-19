@@ -3,6 +3,19 @@
   -webkit-line-clamp: 2;
 }
 
+.ynd-row .opp-row__media {
+  background: linear-gradient(145deg, #eee8e9, #f8f6f2);
+}
+
+.ynd-row .opp-row__media img {
+  object-fit: contain;
+  object-position: center;
+}
+
+.ynd-row:hover .opp-row__media img {
+  transform: none;
+}
+
 .opp-row__chips {
   display: flex;
   flex-wrap: wrap;
@@ -33,4 +46,10 @@
 
 .button {
   cursor: pointer;
+}
+
+@media (max-width: 720px) {
+  .ynd-row .opp-row__media {
+    aspect-ratio: 4 / 3;
+  }
 }

@@ -78,6 +78,19 @@
   transition: transform 700ms var(--ease-silk);
 }
 
+.reg-row--ynd .reg-row__media {
+  background: linear-gradient(145deg, #eee8e9, #f8f6f2);
+}
+
+.reg-row--ynd .reg-row__media img {
+  object-fit: contain;
+  object-position: center;
+}
+
+.reg-row--ynd:hover .reg-row__media img {
+  transform: none;
+}
+
 .reg-row:hover .reg-row__media img {
   transform: scale(1.045);
 }
@@ -316,6 +329,10 @@
   .reg-row__media {
     min-height: 0;
     aspect-ratio: 16 / 9;
+  }
+
+  .reg-row--ynd .reg-row__media {
+    aspect-ratio: 4 / 3;
   }
 
   .reg-row__footer {

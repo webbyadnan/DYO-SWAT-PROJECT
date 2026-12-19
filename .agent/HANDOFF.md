@@ -2,6 +2,16 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 2026-12-18 - YNDSEDP live status and card-media refresh
+
+**Owner:** Codex / Integration owner
+**Branch:** `main`
+**Status:** complete locally
+
+- YNDSEDP public configuration now revalidates against the live API on every page load and window focus while retaining the last valid snapshot during the request.
+- Corrected the Homepage and Opportunities YNDSEDP card media to show the complete admin-selected image on desktop and mobile rather than cropping it.
+- Verification: live production config returned `open` with the current ImageKit asset; `npm run typecheck`, `npm run test:api` (160/160), `npm run build` and `git diff --check` passed.
+
 ## 2026-12-18 - Recent Moments action refinement
 
 **Owner:** Codex / Integration owner

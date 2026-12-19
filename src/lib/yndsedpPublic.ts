@@ -3,7 +3,6 @@ import {
   fetchYndsedpConfig,
   getCachedYndsedpConfig,
   getLastKnownYndsedpConfig,
-  isCachedYndsedpConfigFresh,
   invalidateYndsedpConfig,
   type YndsedpPublicConfig,
 } from '../../shared/yndsedpPublicConfig.js'
@@ -23,25 +22,18 @@ export function useYndsedpConfig(slug: string) {
   useEffect(() => {
     let active = true
     const existing = getCachedYndsedpConfig(slug)
-    if (existing && isCachedYndsedpConfigFresh(slug)) {
-      setConfig(existing.value)
-      setLoading(false)
-      setError(null)
-      return () => {
-        active = false
-      }
-    }
-
     const lastKnown = existing ?? getLastKnownYndsedpConfig(slug)
     if (lastKnown) {
-      // A stale-but-valid snapshot is better than a false "checking" state.
+      // Keep the last valid snapshot visible while the live configuration is
+      // revalidated. Admin-managed status and card media must never remain
+      // hidden behind a recently written browser snapshot after a refresh.
       setConfig(lastKnown.value)
       setError(null)
       setLoading(false)
     } else {
       setLoading(true)
     }
-    fetchYndsedpConfig(slug)
+    fetchYndsedpConfig(slug, { force: true })
       .then((value) => {
         if (!active) return
         setConfig(value)
@@ -87,11 +79,13 @@ export function useYndsedpConfig(slug: string) {
         })
     }
     window.addEventListener(publicContentUpdatedEvent, refresh)
+    window.addEventListener('focus', refresh)
     const channel = 'BroadcastChannel' in window ? new BroadcastChannel(publicContentChannelName) : null
     channel?.addEventListener('message', refresh)
     return () => {
       active = false
       window.removeEventListener(publicContentUpdatedEvent, refresh)
+      window.removeEventListener('focus', refresh)
       channel?.close()
     }
   }, [slug])
