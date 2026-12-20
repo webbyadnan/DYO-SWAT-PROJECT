@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react'
 import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import './ButtonLink.css'
 
-type ButtonVariant = 'default' | 'dark' | 'lime' | 'paper'
+type ButtonVariant = 'default' | 'dark' | 'lime' | 'paper' | 'primary'
 
 interface ButtonLinkProps {
   to: string
@@ -10,6 +11,7 @@ interface ButtonLinkProps {
   variant?: ButtonVariant
   className?: string
   openInNewTab?: boolean
+  ariaLabel?: string
 }
 
 export default function ButtonLink({
@@ -18,6 +20,7 @@ export default function ButtonLink({
   variant = 'dark',
   className = '',
   openInNewTab = false,
+  ariaLabel,
 }: ButtonLinkProps) {
   const variantClass = variant === 'default' ? 'button' : `button button--${variant}`
 
@@ -27,6 +30,7 @@ export default function ButtonLink({
       to={to}
       target={openInNewTab ? '_blank' : undefined}
       rel={openInNewTab ? 'noopener noreferrer' : undefined}
+      aria-label={ariaLabel}
     >
       {children}<ArrowRight className="ui-icon" aria-hidden="true" />
     </Link>

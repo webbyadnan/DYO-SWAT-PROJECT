@@ -12,16 +12,6 @@
   transition: opacity 340ms ease, visibility 340ms ease;
 }
 
-.public-visit-intro::after {
-  position: absolute;
-  width: min(32vw, 360px);
-  height: min(32vw, 360px);
-  border: 1px solid rgba(0, 158, 161, .18);
-  border-radius: 50%;
-  content: "";
-  right: -12vw;
-  bottom: -20vw;
-}
 .public-visit-intro[data-phase='leaving'] { visibility: hidden; opacity: 0; }
 
 .public-visit-intro__brand {
