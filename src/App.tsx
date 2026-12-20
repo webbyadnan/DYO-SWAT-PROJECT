@@ -55,7 +55,7 @@ const migratedRoutes: Record<string, ReactNode> = {
   'programs/:programId': publicRoute(<ProgramDetailPage />),
   services: publicRoute(<ServicesPage />),
   'jawan-markaz': publicRoute(<JawanMarkazPage />),
-  mentors: publicRoute(<MentorsPage />),
+  leaders: publicRoute(<MentorsPage />),
   'mentor-booking': publicRoute(<MentorBookingPage />),
   contact: publicRoute(<ContactPage />),
   'emerging-youth': publicRoute(<EmergingYouthPage />),

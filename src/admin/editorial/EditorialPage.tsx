@@ -71,7 +71,7 @@ const configs = {
     ],
   },
   mentors: {
-    label: 'Mentors',
+    label: 'Leaders',
     fields: [
       { name: 'expertise', label: 'Areas of expertise', required: true },
       { name: 'bio', label: 'Biography', type: 'textarea', required: true },
@@ -300,6 +300,14 @@ const publicationLabels: Record<Publication, string> = {
 }
 
 const featuredKinds = ['news', 'projects', 'services', 'mentors'] as const
+
+const kindSlugs: Partial<Record<Kind, string>> = {
+  mentors: 'leaders',
+}
+
+function slugForKind(kind: Kind): string {
+  return kindSlugs[kind] ?? kind
+}
 
 const editorialAdapter: EditorialAdapter = {
   async list(kinds) {
@@ -1000,7 +1008,7 @@ function Category({ kind, base }: { kind: Kind; base: string }) {
   const [attempt, setAttempt] = useState(0)
   const navigate = useNavigate()
   const config = sectionConfig(kind)
-  const root = `${base}/${kind}`
+  const root = `${base}/${slugForKind(kind)}`
   const { confirm: confirmAction, confirmDialog } = useAdminConfirm()
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState('')
@@ -1141,8 +1149,9 @@ export default function EditorialPage({ section, base }: { section: EditorialSec
       })}</div>
     </section>} />}
     {section === 'settings' && canManageStaff && <Route path="staff" element={<AdminStaffPage />} />}
-    {(section === 'settings' && !canEditSettings ? [] : kinds).map(kind => <Route key={kind} path={`${kind}/*`} element={<Category key={kind} kind={kind} base={base} />} />)}
-    <Route path="*" element={<Navigate to={section === 'settings' ? base : `${base}/${kinds[0]}`} replace />} />
+    {section === 'content' && <Route path="mentors/*" element={<Navigate to={`${base}/leaders`} replace />} />}
+    {(section === 'settings' && !canEditSettings ? [] : kinds).map(kind => <Route key={kind} path={`${slugForKind(kind)}/*`} element={<Category key={kind} kind={kind} base={base} />} />)}
+    <Route path="*" element={<Navigate to={section === 'settings' ? base : `${base}/${slugForKind(kinds[0])}`} replace />} />
   </Routes>
 
   if (section === 'settings') {
@@ -1169,7 +1178,7 @@ export default function EditorialPage({ section, base }: { section: EditorialSec
 
   return <main className="ops-main ops-section-page editorial">
     <nav className="editorial-nav" aria-label={`${section} sections`}>
-      {kinds.map(kind => <NavLink key={kind} to={`${base}/${kind}`}>{sectionConfig(kind).label}</NavLink>)}
+      {kinds.map(kind => <NavLink key={kind} to={`${base}/${slugForKind(kind)}`}>{sectionConfig(kind).label}</NavLink>)}
     </nav>
     {routes}
   </main>

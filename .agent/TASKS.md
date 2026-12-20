@@ -11,6 +11,7 @@ Update the status and owner before beginning work. Valid statuses: `available`, 
 | PR #21 YNDSEDP admission, media and single-modal regression fixes | complete | Asim Khan / Codex integration review | `main` |
 | Grouped official activity galleries, ordered multi-image content, youth/ex-youth classification and administrator guide | complete | Codex / Integration owner | `main` |
 | Public email links open Gmail compose on About, Contact and Officials | complete | AI assistant | `branch1` |
+| Rename public Mentors route/tab/page wording to Leaders (`/leaders`) | in review | Big Pickle (OpenCode) | `branch1` |
 | Opportunity/program ownership, deadline hydration, cover previews and durable notification clearing | complete | Codex / Integration owner | `main` |
 | Keep YNDSEDP managed in Applications while exposing dedicated public cards on Home, Opportunities and Training Programs | complete | Codex / Integration owner | `main` |
 | Programs & Events editor: shared admin modal and no save on step 3 | complete | Big Pickle | `branch1` |

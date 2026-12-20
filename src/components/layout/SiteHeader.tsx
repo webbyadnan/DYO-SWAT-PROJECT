@@ -34,7 +34,7 @@ const explorePaths = [
   '/opportunities',
   '/services',
   '/jawan-markaz',
-  '/mentors',
+  '/leaders',
   '/news',
   '/gallery',
   '/active-youth',
@@ -219,7 +219,7 @@ export default function SiteHeader() {
             <NavLink to="/opportunities" onClick={() => handleNavigation('/opportunities')}><BriefcaseBusiness className="ui-icon" aria-hidden="true" />Opportunities &amp; Training</NavLink>
             <NavLink to="/services" onClick={() => handleNavigation('/services')}><HandHeart className="ui-icon" aria-hidden="true" />Youth Services</NavLink>
             <NavLink to="/jawan-markaz" onClick={() => handleNavigation('/jawan-markaz')}><Building2 className="ui-icon" aria-hidden="true" />Jawan Markaz</NavLink>
-            <NavLink to="/mentors" onClick={() => handleNavigation('/mentors')}><UsersRound className="ui-icon" aria-hidden="true" />Leaders</NavLink>
+            <NavLink to="/leaders" onClick={() => handleNavigation('/leaders')}><UsersRound className="ui-icon" aria-hidden="true" />Leaders</NavLink>
             <NavLink to="/news" onClick={() => handleNavigation('/news')}><Newspaper className="ui-icon" aria-hidden="true" />News &amp; Notices</NavLink>
             <NavLink to="/gallery" onClick={() => handleNavigation('/gallery')}><Images className="ui-icon" aria-hidden="true" />Photo Gallery</NavLink>
             <NavLink to="/active-youth" onClick={() => handleNavigation('/active-youth')}><Award className="ui-icon" aria-hidden="true" />Active Youth</NavLink>

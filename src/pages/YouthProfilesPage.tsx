@@ -21,7 +21,7 @@ export default function YouthProfilesPage() {
             <p className="eyebrow">Publication safeguards</p>
             <h2>How a profile becomes public.</h2>
           </div>
-          <ArrowLink className="button" to="/mentors">Explore mentors</ArrowLink>
+          <ArrowLink className="button" to="/leaders">Explore leaders</ArrowLink>
         </div>
         <ol className="process-list">
           {PUBLICATION_STEPS.map((s) => (

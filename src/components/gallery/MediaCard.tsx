@@ -1,3 +1,4 @@
+import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import "./MediaCard.css";
 import EventMediaCarousel, { type EventCarouselImage } from "../events/EventMediaCarousel";
@@ -35,8 +36,9 @@ export default function MediaCard({ image, images, alt, category, visual, title,
         {(detailTo || link) && (
           <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap" }}>
             {detailTo && (
-              <Link to={detailTo} aria-label={`Read more about ${title}`}>
-                Read more →
+              <Link className="media-card__more" to={detailTo} aria-label={`Read more about ${title}`}>
+                <strong>Read more</strong>
+                <ArrowRight className="ui-icon" aria-hidden="true" />
               </Link>
             )}
             {link && (

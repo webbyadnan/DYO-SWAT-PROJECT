@@ -7,3 +7,14 @@
   -webkit-line-clamp: 3;
   line-clamp: 3;
 }
+
+.deadline-row__more {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  font-weight: 700;
+}
+
+.deadline-row__more strong {
+  font-weight: 700;
+}

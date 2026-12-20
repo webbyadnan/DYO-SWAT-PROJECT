@@ -101,7 +101,7 @@ export default function AppointmentForm({
                 name="mentor"
                 defaultValue={defaultMentorId ?? ''}
                 options={[
-                  ...(defaultMentorId && !mentors.some((mentor) => mentor.id === defaultMentorId) ? [{ value: defaultMentorId, label: 'Selected verified mentor' }] : []),
+                  ...(defaultMentorId && !mentors.some((mentor) => mentor.id === defaultMentorId) ? [{ value: defaultMentorId, label: 'Selected verified leader' }] : []),
                   ...mentors.map((mentor) => ({ value: mentor.id, label: `${mentor.name} — ${mentor.role}` })),
                 ]}
                 placeholder="Choose a mentor"

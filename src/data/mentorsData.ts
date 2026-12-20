@@ -73,4 +73,22 @@ export const featuredMentors: FeaturedMentor[] = [
     image: 'https://ik.imagekit.io/9ajcnnodl/gfix-digital/team/1789843633183_cropped_image.jpg',
     imageAlt: 'Portrait of Asif Javid',
   },
+  {
+    id: 'Saad-Khan',
+    name: 'Saad Khan',
+    title: 'Youth Leader & Social Entrepreneur',
+    message:
+      'Saad Khan is a young leader, social entrepreneur, singer, and MPhil Biotechnology scholar from Mingora, Swat, serving as Founder & President of Youth of Swat, head of the Lihaaz welfare initiative, and inaugural President of the University of Swat Music Society. Having contested the PK-06 election as the youngest candidate of kpk in 2024 General Elections Pakistan, he brings hands-on experience in civic mobilization, public speaking, youth summits, and community food-ration relief. Recognized as a well known local voice and singer in Swat, he blends grassroots leadership, arts, media storytelling, and practical execution while managing multiple local ventures including Mehfil e Yaran, Yaraan Waterpark, and Rahim Jewellers.',
+    image: 'https://ik.imagekit.io/DYOSWAT/dyo-swat/uploads/Saad-Khan.jpeg',
+    imageAlt: 'Portrait of Saad Khan',
+  },
+  {
+    id: 'roshni-hadi',
+    name: 'Roshni Hadi',
+    title: 'Climate Activist & Sustainable Development Leader',
+    message:
+      'Roshni Hadi, born in Swat and based in Islamabad, is a climate activist, youth leader, and founder working for a sustainable Pakistan. A Political Science graduate from IIUI (CGPA 3.87), she is Founder & CEO of the Roshni Foundation for Sustainable Development and Executive Director of Green Horizon Tech, with research experience at the Native Youth Club for Climate Change, Institute of Regional Studies, and ISPR, and two publications to her credit. She holds leadership roles with Global Shapers Rawalpindi, Progressive Climate Foundation, and Pakistan Red Crescent Society, has spoken at 12 locations across Pakistan, and has received the Best Activism Award and Sinf-e-Aahan (Iron Lady) Award.',
+    image: 'https://ik.imagekit.io/DYOSWAT/dyo-swat/uploads/Roshni-Hadi.jpeg',
+    imageAlt: 'Portrait of Roshni Hadi',
+  },
 ]

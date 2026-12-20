@@ -2,6 +2,17 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 2026-12-20 - Mentors renamed to Leaders (public route/tab/page)
+
+**Owner:** Big Pickle (OpenCode)
+**Branch:** `branch1`
+**Status:** complete
+
+- Renamed public route/path/title from `/mentors` to `/leaders` and updated header/boundary/CTA links.
+- Replaced visible Mentors wording with Leaders on the leaders page, booking page title/hero, appointment eyebrow, and mentor card badge.
+- Left internal identifiers and the existing public API endpoint `/api/public/mentors` unchanged.
+- Verification: `npm run typecheck` and `npm run build` passed. No commit/push.
+
 ## 2026-12-18 - YNDSEDP live status and card-media refresh
 
 **Owner:** Codex / Integration owner

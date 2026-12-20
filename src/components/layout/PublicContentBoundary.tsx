@@ -31,7 +31,7 @@ export default function PublicContentBoundary({ children }: { children: ReactNod
       '/events',
       '/gallery',
       '/jawan-markaz',
-      '/mentors',
+      '/leaders',
       '/news',
       '/officials',
       '/opportunities',
