@@ -10,10 +10,10 @@ export default function MentorBookingPage() {
     <>
       <section className="inner-hero">
         <div>
-          <p className="eyebrow">Mentor appointment</p>
-          <h1>Book a mentor</h1>
+          <p className="eyebrow">Leader appointment</p>
+          <h1>Book a leader</h1>
           <p className="inner-hero__lead">
-            Choose a published mentor and share what you want to discuss. DYO will review your
+            Choose a published leader and share what you want to discuss. DYO will review your
             request and confirm availability.
           </p>
         </div>

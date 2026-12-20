@@ -1,3 +1,4 @@
+import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { EventRecord } from "../../data/eventsData";
 import "./EventCard.css";
@@ -18,8 +19,9 @@ export default function EventCard({ event }: { event: EventRecord }) {
         <p>{event.summary}</p>
       </div>
       <span className="deadline-row__status">{event.statusLabel}</span>
-      <Link to={detailPath} aria-label={`Read more about ${event.title}`}>
-        Read more →
+      <Link className="deadline-row__more" to={detailPath} aria-label={`Read more about ${event.title}`}>
+        <strong>Read more</strong>
+        <ArrowRight className="ui-icon" aria-hidden="true" />
       </Link>
     </article>
   );

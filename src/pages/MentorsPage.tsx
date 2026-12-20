@@ -18,10 +18,10 @@ export default function MentorsPage() {
     <>
       <section className="inner-hero">
         <div>
-          <p className="eyebrow">Mentorship</p>
-          <h1>Mentors</h1>
+          <p className="eyebrow">Leadership</p>
+          <h1>Leaders</h1>
           <p className="inner-hero__lead">
-            Book a focused guidance session with a verified DYO mentor for education, digital careers or enterprise.
+            Book a focused guidance session with a verified DYO leader for education, digital careers or enterprise.
           </p>
         </div>
       </section>
@@ -30,10 +30,10 @@ export default function MentorsPage() {
         className="hero-carousel--mentors"
         profiles={featuredMentors}
         labels={{
-          eyebrow: 'Mentor spotlight',
-          heading: 'Meet the mentors',
-          regionLabel: 'Featured mentor profiles',
-          rosterLabel: 'Other featured mentors',
+          eyebrow: 'Leader spotlight',
+          heading: 'Meet the leaders',
+          regionLabel: 'Featured leader profiles',
+          rosterLabel: 'Other featured leaders',
           dotPrefix: 'Show profile for',
           statusPrefix: 'Showing a profile for',
         }}
@@ -43,7 +43,7 @@ export default function MentorsPage() {
         <PublicDataState error={request.error} isLoading={request.isLoading} />
         <div className="content-shell__header">
           <div>
-            <p className="eyebrow">Mentor directory</p>
+            <p className="eyebrow">Leaders directory</p>
             <h2>Choose the guidance you need.</h2>
           </div>
           <span className="record-status">{availableMentors.length} verified profiles</span>
@@ -56,7 +56,7 @@ export default function MentorsPage() {
               onBook={() =>
                 openAppointment({
                   mentorId: mentor.id,
-                  eyebrow: 'Mentor appointment',
+                  eyebrow: 'Leader appointment',
                   title: `Book ${mentor.name}`,
                   lead: 'Choose a session time and share what you want to discuss. DYO will review the request and confirm availability.',
                 })
@@ -64,13 +64,13 @@ export default function MentorsPage() {
             />
           ))}
         </div>
-        {!request.isLoading && availableMentors.length === 0 && <p role="status">No mentors are currently published.</p>}
+        {!request.isLoading && availableMentors.length === 0 && <p role="status">No leaders are currently published.</p>}
       </section>
 
       <section className="content-shell content-shell--soft">
         <div className="cta-panel">
           <div>
-            <p className="eyebrow">Become a mentor</p>
+            <p className="eyebrow">Become a leader</p>
             <h2>Offer practical guidance to Swat’s youth.</h2>
             <p>
               DYO will review professional background, expertise, availability and safeguarding

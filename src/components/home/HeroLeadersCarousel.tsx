@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import type { PublicHomepageLeader } from '../../../shared/publicContent'
 import './HeroLeadersCarousel.css'
@@ -89,6 +89,7 @@ export default function HeroLeadersCarousel({
   const [active, setActive] = useState(0)
   const [paused, setPaused] = useState(false)
   const [reducedMotion, setReducedMotion] = useState(false)
+  const rosterItemRefs = useRef<Record<string, HTMLButtonElement | null>>({})
 
   useEffect(() => {
     const media = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -108,6 +109,12 @@ export default function HeroLeadersCarousel({
 
     return () => window.clearInterval(timer)
   }, [leaders.length, paused, reducedMotion])
+
+  useEffect(() => {
+    const activeId = leaders[active]?.id
+    if (!activeId) return
+    rosterItemRefs.current[activeId]?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+  }, [active, leaders])
 
   const move = (direction: -1 | 1) => {
     setActive((current) => (current + direction + leaders.length) % leaders.length)
@@ -166,7 +173,13 @@ export default function HeroLeadersCarousel({
           {otherLeaders.map((leader) => {
             const index = leaders.findIndex((candidate) => candidate.id === leader.id)
             return (
-              <button className="hero-carousel__preview" type="button" key={leader.id} onClick={() => setActive(index)}>
+              <button
+                className="hero-carousel__preview"
+                type="button"
+                key={leader.id}
+                ref={(node) => { rosterItemRefs.current[leader.id] = node }}
+                onClick={() => setActive(index)}
+              >
                 <img src={leader.image} alt="" loading="lazy" style={leader.imagePosition ? { objectPosition: leader.imagePosition } : undefined} />
                 <span><strong>{leader.name}</strong><small>{leader.title}</small></span>
               </button>
