@@ -1,0 +1,49 @@
+﻿/* Shared primary action button - matches the "Show more" gradient design. */
+.button.button--primary {
+  width: fit-content;
+  min-height: 36px;
+  padding: 12px 20px;
+  gap: 10px;
+  border: 1px solid #2f1554;
+  border-radius: 12px;
+  color: #fff;
+  background: linear-gradient(90deg, #3F1D6B 0%, #7B1A7A 100%);
+  box-shadow: none;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  flex-wrap: nowrap;
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+
+.button.button--primary:hover {
+  color: #fff;
+  background: linear-gradient(90deg, #4a247a 0%, #8f2090 100%);
+  box-shadow: none;
+  transform: translateY(-2px);
+}
+
+.button.button--primary:focus-visible {
+  outline: 3px solid color-mix(in srgb, #f9a11b 55%, white);
+  outline-offset: 3px;
+}
+
+.button.button--primary:disabled,
+.button.button--primary[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: not-allowed;
+  pointer-events: none;
+  transform: none;
+  box-shadow: none;
+}
+
+.button.button--primary .ui-icon {
+  color: #fff;
+  flex: 0 0 auto;
+}

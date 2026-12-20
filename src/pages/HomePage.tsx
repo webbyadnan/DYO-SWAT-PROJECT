@@ -219,7 +219,7 @@ export default function HomePage() {
                         alt: 'cover' in event ? event.cover?.altText || event.title : 'DYO Swat youth activity',
                       }]}
                 />
-                <div className="home-event-card__body"><p className="home-event-card__date">{'date' in event ? event.date : event.startsAt ? new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date(event.startsAt)) : 'Date to be announced'}</p><h3>{event.title}</h3><p>{'text' in event ? event.text : event.summary}</p><ButtonLink to={target}>Show more</ButtonLink></div>
+                <div className="home-event-card__body"><p className="home-event-card__date">{'date' in event ? event.date : event.startsAt ? new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date(event.startsAt)) : 'Date to be announced'}</p><h3>{event.title}</h3><p>{'text' in event ? event.text : event.summary}</p><ButtonLink variant="primary" to={target}>Show more</ButtonLink></div>
               </article>
             )
           })}
@@ -230,14 +230,14 @@ export default function HomePage() {
       <section className="content-shell content-shell--soft home-visual-story" aria-labelledby="story-title">
         <div className="home-story-card">
           <figure><img src={homepage.storyImage?.url || '/assets/images/gallery/dyo-activity-06.jpg'} alt={homepage.storyImage?.altText || 'Young people gathered during an official DYO Swat activity'} style={homepage.storyImage?.objectPosition ? { objectPosition: homepage.storyImage.objectPosition } : undefined} /></figure>
-          <div className="home-story-card__copy"><p className="eyebrow">{homepage.storyEyebrow}</p><h2 id="story-title">{homepage.storyTitle}</h2><p>{homepage.storySummary}</p><div className="home-story-card__links"><ButtonLink to={homepage.storyPrimaryActionUrl}>{homepage.storyPrimaryActionLabel}</ButtonLink><Link className="text-link text-link--with-icon" to={homepage.storySecondaryActionUrl}>{homepage.storySecondaryActionLabel} <ArrowRight className="ui-icon" aria-hidden="true" /></Link></div></div>
+          <div className="home-story-card__copy"><p className="eyebrow">{homepage.storyEyebrow}</p><h2 id="story-title">{homepage.storyTitle}</h2><p>{homepage.storySummary}</p><div className="home-story-card__links"><ButtonLink to={homepage.storyPrimaryActionUrl}>{homepage.storyPrimaryActionLabel}</ButtonLink><ButtonLink to={homepage.storySecondaryActionUrl}>{homepage.storySecondaryActionLabel}</ButtonLink></div></div>
         </div>
         <div className="home-gallery-preview">
           <div className="content-shell__header"><div><p className="eyebrow">From the field</p><h2>Recent moments.</h2></div><Link className="text-link text-link--with-icon text-link--gallery" to="/gallery">Open gallery <ArrowRight className="ui-icon" aria-hidden="true" /></Link></div>
           <div className="home-gallery-grid">{galleryAlbums.length > 0
             ? galleryAlbums.map((album) => <article className="home-gallery-album" key={album.id}>
                 <EventMediaCarousel images={(album.items.length ? album.items : album.cover ? [album.cover] : []).map(image => ({ url: image.url, alt: image.altText || album.title }))} />
-                <div><span>{album.items.length} photos</span><h3>{album.title}</h3><Link className="home-gallery-album__action" to="/gallery" aria-label={`View ${album.title} in the gallery`}>View activity <ArrowRight className="ui-icon" aria-hidden="true" /></Link></div>
+                <div><span>{album.items.length} photos</span><h3>{album.title}</h3><ButtonLink variant="primary" to="/gallery" ariaLabel={`View ${album.title} in the gallery`}>View activity</ButtonLink></div>
               </article>)
             : ['01', '02', '04', '05'].map((number) => <Link to="/gallery" key={number}><img src={`/assets/images/gallery/dyo-activity-${number}.jpg`} alt="DYO Swat field activity" /></Link>)}</div>
         </div>
