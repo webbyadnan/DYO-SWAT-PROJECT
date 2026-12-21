@@ -45,8 +45,8 @@ const fallbackLeaders: HeroLeader[] = [
     message:
       'Through this platform, young people can find support, share their work and take the next step with confidence.',
     image:
-      'https://ik.imagekit.io/DYOSWAT/dyo-swat/home/hero-leaders/dyo-swat-haider-ali.png',
-    imageAlt: 'Haider Ali from the District Youth Office Swat',
+      'https://ik.imagekit.io/DYOSWAT/dyo-swat/uploads/Haider-Ali.jpeg',
+    imageAlt: 'Haider Ali, District Youth Officer Swat',
   },
   {
     id: 'dr-noman',
@@ -105,7 +105,7 @@ export default function HeroLeadersCarousel({
 
     const timer = window.setInterval(() => {
       setActive((current) => (current + 1) % leaders.length)
-    }, 6000)
+    }, 10000)
 
     return () => window.clearInterval(timer)
   }, [leaders.length, paused, reducedMotion])

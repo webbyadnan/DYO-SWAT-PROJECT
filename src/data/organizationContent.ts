@@ -23,7 +23,7 @@ export const CURRENT_OFFICER: Officer = {
   focus: "Youth empowerment, skills and participation",
   sourceLabel: "View official KP directory source",
   sourceUrl: "https://kpyouthaffairs.gov.pk/contact-us",
-   portraitUrl: "/assets/images/Dyo-profile/haider.jpeg",
+  portraitUrl: "https://ik.imagekit.io/DYOSWAT/dyo-swat/uploads/Haider-Ali.jpeg",
   portraitAlt: "Haider Ali, District Youth Officer Swat",
 };
 
