@@ -50,7 +50,7 @@ export default function SiteFooter() {
             </span>
             <span className="site-footer__item">
               <XBrandIcon className="ui-icon ui-icon--brand" />
-              <a href={SOCIAL_PROFILE_URLS.x} target="_blank" rel="noreferrer">Official X (Twitter)</a>
+              <a href={SOCIAL_PROFILE_URLS.x} target="_blank" rel="noreferrer">Official X</a>
             </span>
             <span className="site-footer__item">
               <Instagram className="ui-icon" aria-hidden="true" />
