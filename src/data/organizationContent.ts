@@ -38,9 +38,9 @@ export interface FormerOfficerEntry {
 export const FORMER_OFFICERS: FormerOfficerEntry[] = [
   {
     number: "01",
-    eyebrow: "Documented in 2024 records",
-    name: "Farhad Ali Khan",
-    text: "Official Directorate reports identify Farhad Ali Khan as District Youth Officer Swat during 2024, including the Youth Peace Leadership Summit and Green Growth plantation drive.",
+    eyebrow: "08 January 2021 – 11 March 2025",
+    name: "Mr. Farhad Ali Khan",
+    text: "Served as District Youth Officer Swat from 08 January 2021 to 11 March 2025.",
     link: {
       label: "View official progress report",
       url: "https://kpyouthaffairs.gov.pk/media/980/may-2024-preport-final-perfect-for-soft-sharing-compressed-1.pdf",
@@ -48,9 +48,9 @@ export const FORMER_OFFICERS: FormerOfficerEntry[] = [
   },
   {
     number: "02",
-    eyebrow: "Historical archive",
-    name: "Earlier office holders",
-    text: "Additional names and service dates will be added after DYO verifies appointment records and approved photographs.",
+    eyebrow: "18 April 2019 – 07 January 2021",
+    name: "Mr. Irshadullah Khan",
+    text: "Served as District Youth Officer Swat from 18 April 2019 to 07 January 2021.",
   },
 ];
 

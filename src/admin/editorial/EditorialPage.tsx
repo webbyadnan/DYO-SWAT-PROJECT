@@ -19,7 +19,7 @@ type Publication = 'draft' | 'ready' | 'published' | 'archived'
 type Field = {
   name: string
   label: string
-  type?: 'text' | 'textarea' | 'url' | 'link' | 'email' | 'number' | 'album' | 'asset'
+  type?: 'text' | 'textarea' | 'url' | 'link' | 'email' | 'number' | 'date' | 'album' | 'asset'
   required?: boolean
   options?: string[]
   multiple?: boolean
@@ -56,6 +56,8 @@ const configs = {
       { name: 'position', label: 'Position', required: true },
       { name: 'email', label: 'Official email address', type: 'email' },
       { name: 'term', label: 'Officer status', required: true, options: ['Current', 'Former'] },
+      { name: 'termStartedOn', label: 'Term started', type: 'date' },
+      { name: 'termEndedOn', label: 'Term ended', type: 'date' },
       { name: 'bio', label: 'Biography', type: 'textarea' },
       { name: 'portraitMediaId', label: 'Portrait image', type: 'asset' },
     ],
@@ -137,6 +139,18 @@ const configs = {
       { name: 'leader3Title', label: 'Leadership card 3 — role', required: true },
       { name: 'leader3Message', label: 'Leadership card 3 — message', type: 'textarea', required: true },
       { name: 'leader3MediaId', label: 'Leadership card 3 — portrait', type: 'asset' },
+      { name: 'leader4Name', label: 'Leadership card 4 — name', required: true },
+      { name: 'leader4Title', label: 'Leadership card 4 — role', required: true },
+      { name: 'leader4Message', label: 'Leadership card 4 — message', type: 'textarea', required: true },
+      { name: 'leader4MediaId', label: 'Leadership card 4 — portrait', type: 'asset' },
+      { name: 'leader5Name', label: 'Leadership card 5 — name', required: true },
+      { name: 'leader5Title', label: 'Leadership card 5 — role', required: true },
+      { name: 'leader5Message', label: 'Leadership card 5 — message', type: 'textarea', required: true },
+      { name: 'leader5MediaId', label: 'Leadership card 5 — portrait', type: 'asset' },
+      { name: 'leader6Name', label: 'Leadership card 6 — name', required: true },
+      { name: 'leader6Title', label: 'Leadership card 6 — role', required: true },
+      { name: 'leader6Message', label: 'Leadership card 6 — message', type: 'textarea', required: true },
+      { name: 'leader6MediaId', label: 'Leadership card 6 — portrait', type: 'asset' },
     ],
   },
   office: {
@@ -190,7 +204,7 @@ const configs = {
 } satisfies Record<string, SectionConfig>
 
 type Kind = keyof typeof configs
-type HomepageGroupId = 'hero' | 'actions' | 'featured' | 'story' | 'registrations' | 'leader1' | 'leader2' | 'leader3' | 'selections'
+type HomepageGroupId = 'hero' | 'actions' | 'featured' | 'story' | 'registrations' | 'leader1' | 'leader2' | 'leader3' | 'leader4' | 'leader5' | 'leader6' | 'selections'
 
 interface SettingsGroup {
   id: string
@@ -208,6 +222,9 @@ const homepageGroups: Array<{ id: HomepageGroupId; label: string; description: s
   { id: 'leader1', label: 'Leader 1', description: 'Name, official role, message and portrait for the first leadership profile.' },
   { id: 'leader2', label: 'Leader 2', description: 'Name, official role, message and portrait for the second leadership profile.' },
   { id: 'leader3', label: 'Leader 3', description: 'Name, official role, message and portrait for the third leadership profile.' },
+  { id: 'leader4', label: 'Leader 4', description: 'Name, official role, message and portrait for the fourth leadership profile.' },
+  { id: 'leader5', label: 'Leader 5', description: 'Name, official role, message and portrait for the fifth leadership profile.' },
+  { id: 'leader6', label: 'Leader 6', description: 'Name, official role, message and portrait for the sixth leadership profile.' },
   { id: 'selections', label: 'Featured records', description: 'Choose which published records receive additional homepage emphasis.' },
 ]
 
@@ -236,6 +253,9 @@ function homepageGroupForField(name: string): HomepageGroupId {
   if (name.startsWith('leader1')) return 'leader1'
   if (name.startsWith('leader2')) return 'leader2'
   if (name.startsWith('leader3')) return 'leader3'
+  if (name.startsWith('leader4')) return 'leader4'
+  if (name.startsWith('leader5')) return 'leader5'
+  if (name.startsWith('leader6')) return 'leader6'
   if (name.startsWith('featured')) return 'featured'
   if (name.startsWith('story')) return 'story'
   if (name.includes('Action') || name === 'tickerItems') return 'actions'

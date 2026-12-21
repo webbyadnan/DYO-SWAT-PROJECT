@@ -219,6 +219,8 @@ function officerRecord(row: Tables['officers']['Row']): AdminContentRecord {
     position: row.title,
     email: row.email ?? '',
     term: row.is_current ? 'Current' : 'Former',
+    termStartedOn: row.term_started_on ?? '',
+    termEndedOn: row.term_ended_on ?? '',
     bio: row.biography,
     portraitMediaId: row.portrait_media_id ?? '',
   }, row.display_order)
@@ -634,10 +636,13 @@ export const adminContentGateway: AdminContentGateway = {
         break
       }
       case 'officers': {
+        const isCurrent = text(values, 'term') === 'Current'
         const payload: Tables['officers']['Insert'] = {
           name: input.title, title: text(values, 'position'), biography: text(values, 'bio'),
           email: optional(values, 'email'),
-          is_current: text(values, 'term') === 'Current', publication_status: publicationToDatabase(input.publication),
+          term_started_on: optional(values, 'termStartedOn'),
+          term_ended_on: isCurrent ? null : optional(values, 'termEndedOn'),
+          is_current: isCurrent, publication_status: publicationToDatabase(input.publication),
           portrait_media_id: optional(values, 'portraitMediaId'),
           display_order: input.order,
         }

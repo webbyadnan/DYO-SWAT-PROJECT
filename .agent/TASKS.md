@@ -6,6 +6,7 @@ Update the status and owner before beginning work. Valid statuses: `available`, 
 
 | Task | Status | Owner | Branch |
 | --- | --- | --- | --- |
+| Add verified KP leadership messages and complete former DYO tenure records | complete | Codex / Integration owner | `main` |
 | Revalidate YNDSEDP status/media on refresh and correct responsive card image fitting | complete | Codex / Integration owner | `main` |
 | Homepage Recent Moments action-button styling | complete | Codex / Integration owner | `main` |
 | PR #21 YNDSEDP admission, media and single-modal regression fixes | complete | Asim Khan / Codex integration review | `main` |

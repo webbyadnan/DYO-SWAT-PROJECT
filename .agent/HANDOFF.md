@@ -2,6 +2,18 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 2026-12-21 - KP leadership messages and former DYO tenures
+
+**Owner:** Codex / Integration owner
+**Branch:** `main`
+**Status:** complete locally
+
+- Added official portraits and concise messages for the Governor KP, Advisor to the Governor on Sports & Youth Affairs, Secretary Sports & Youth Affairs and Director Youth Affairs, sourced from the official KP Youth Affairs website.
+- Expanded Homepage leadership settings and the public content gateway from three to six editable profiles while preserving the Deputy Commissioner Swat and District Youth Officer Swat cards.
+- Corrected Mr. Farhad Ali Khan's tenure to 08 January 2021–11 March 2025 and added Mr. Irshadullah Khan for 18 April 2019–07 January 2021.
+- Added editable term start/end fields to the admin officer editor and a database migration for the new media, leadership settings and officer records.
+- Verification: `npm run typecheck`, `npm run test:api` (160/160), `npm run build` and `git diff --check` passed.
+
 ## 2026-12-21 - New Haider Ali office photo on homepage carousel and `/officials` card
 
 **Owner:** Big Pickle (OpenCode)

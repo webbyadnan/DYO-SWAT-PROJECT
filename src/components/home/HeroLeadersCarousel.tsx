@@ -55,9 +55,39 @@ const fallbackLeaders: HeroLeader[] = [
     message:
       'Our priority is to make youth participation visible, structured and useful for every community in Swat.',
     image:
-      'https://ik.imagekit.io/DYOSWAT/dyo-swat/home/hero-leaders/dyo-director-dr-noman.png',
+      '/assets/images/leaders/kp-director-noman-mujahid.jpg',
     imageAlt: 'Dr. Noman Mujahid, Director Youth Affairs Khyber Pakhtunkhwa',
-    imagePosition: 'center 68%',
+    imagePosition: 'center 42%',
+  },
+  {
+    id: 'faisal-karim-kundi',
+    name: 'Faisal Karim Kundi',
+    title: 'Governor Khyber Pakhtunkhwa',
+    message:
+      'Young people are Khyber Pakhtunkhwa’s greatest asset. Expanding access to skills, entrepreneurship and civic participation will help them compete, contribute and lead.',
+    image: '/assets/images/leaders/kp-governor-faisal-karim-kundi.jpg',
+    imageAlt: 'Faisal Karim Kundi, Governor Khyber Pakhtunkhwa',
+    imagePosition: 'center 35%',
+  },
+  {
+    id: 'sarfaraz-ali',
+    name: 'Dr. Sarfaraz Ali',
+    title: 'Advisor to the Governor on Sports & Youth Affairs',
+    message:
+      'Every young person should have equitable access to education, skills, entrepreneurship, innovation and meaningful participation, including youth in remote and underserved districts.',
+    image: '/assets/images/leaders/kp-advisor-sarfaraz-ali.jpg',
+    imageAlt: 'Dr. Sarfaraz Ali, Advisor to the Governor on Sports and Youth Affairs',
+    imagePosition: 'center 42%',
+  },
+  {
+    id: 'muhammad-asif',
+    name: 'Muhammad Asif',
+    title: 'Secretary Sports & Youth Affairs Khyber Pakhtunkhwa',
+    message:
+      'Our responsibility is to equip young people with the resources, opportunities and support they need to thrive and help shape a prosperous future.',
+    image: '/assets/images/leaders/kp-secretary-muhammad-asif.jpg',
+    imageAlt: 'Muhammad Asif, Secretary Sports and Youth Affairs Khyber Pakhtunkhwa',
+    imagePosition: 'center 42%',
   },
 ]
 
@@ -75,7 +105,7 @@ export default function HeroLeadersCarousel({
   const labels = { ...defaultLabels, ...labelOverrides }
   const leaders: HeroLeader[] = profiles?.length
     ? profiles
-    : managedLeaders.length === 3
+    : managedLeaders.length > 0
       ? managedLeaders.map((leader, index) => ({
           id: leader.id || `managed-leader-${index}`,
           name: leader.name,

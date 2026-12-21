@@ -258,7 +258,8 @@ export const publicContentGateway: PublicContentGateway = {
     const value = await publicSetting('homepage')
     const featuredMediaId = settingText(value, 'featuredMediaId')
     const storyMediaId = settingText(value, 'storyMediaId')
-    const leaderMediaIds = [1, 2, 3].map((index) => settingText(value, `leader${index}MediaId`))
+    const leaderIndexes = [1, 2, 3, 4, 5, 6]
+    const leaderMediaIds = leaderIndexes.map((index) => settingText(value, `leader${index}MediaId`))
     const media = await loadMedia([featuredMediaId || null, storyMediaId || null, ...leaderMediaIds])
     return {
       heroEyebrow: settingText(value, 'heroEyebrow'),
@@ -289,7 +290,7 @@ export const publicContentGateway: PublicContentGateway = {
       registrationOpportunityIds: [1, 2, 3]
         .map((index) => settingText(value, `registrationOpportunity${index}`))
         .filter(Boolean),
-      leaders: [1, 2, 3].map((index) => ({
+      leaders: leaderIndexes.map((index) => ({
         id: `leader-${index}`,
         name: settingText(value, `leader${index}Name`),
         title: settingText(value, `leader${index}Title`),
