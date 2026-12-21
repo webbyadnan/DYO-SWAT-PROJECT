@@ -69,7 +69,7 @@ export const featuredMentors: FeaturedMentor[] = [
     name: 'Asif Javid',
     title: 'Youth Leadership & Climate Action',
     message:
-      'Asif Javid is the Executive Director of Enlightened Youth Collective, a SUSI Alumnus (UMass Amherst ’19), Salmanti Fellow ’21, and Peace Fellowship, UoP ’21 and Akhuwat Parwaaz Fellow ’23. He is a Climate Change Activist and CDR at S&P Global Pakistan, with a strong focus on youth leadership, community engagement, and creating meaningful connections through collaboration and networking.',
+      'Asif Javid is the Executive Director of Enlightened Youth Collective, a SUSI Alumnus (UMass Amherst ’19), Salamti Fellow ’21, and Peace Fellowship, UoP ’21 and Akhuwat Parwaaz Fellow ’23. He is a Climate Change Activist and CDR at S&P Global Pakistan, with a strong focus on youth leadership, community engagement, and creating meaningful connections through collaboration and networking.',
     image: 'https://ik.imagekit.io/9ajcnnodl/gfix-digital/team/1789843633183_cropped_image.jpg',
     imageAlt: 'Portrait of Asif Javid',
   },
