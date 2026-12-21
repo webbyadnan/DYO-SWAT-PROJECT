@@ -2,6 +2,30 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 2026-12-21 - New Haider Ali office photo on homepage carousel and `/officials` card
+
+**Owner:** Big Pickle (OpenCode)
+**Branch:** `branch1`
+**Status:** in review; uncommitted
+
+- Uploaded the attached 2000×1125 JPEG to ImageKit as `/dyo-swat/uploads/Haider-Ali.jpeg` (`fileId` `6b296738ead997d09ac0cd9e`, URL `https://ik.imagekit.io/DYOSWAT/dyo-swat/uploads/Haider-Ali.jpeg`).
+- Updated hosted Supabase `media_assets` row `10000000-0000-4000-8000-000000000003` to the new ImageKit metadata/URL; this row is referenced by homepage `site_settings.value.leader2MediaId` and the current officer `officers.portrait_media_id`.
+- Added migration `supabase/migrations/202612210001_haider_ali_portrait_update.sql`; updated fallback image URL/alt text in `HeroLeadersCarousel.tsx` and `organizationContent.ts`.
+- Follow-up layout fix: updated `src/pages/OfficialsPage.css` so the `/officials` current officer image fills the full left side of the card edge-to-edge (`padding: 0`, `gap: 0`, stretched image with `object-fit: cover`, content padded separately); below 650px the image stacks full width at 16:9 above the content.
+- Verification: `npm run typecheck`, `npm run build`, `npm run test:api` (86/86) and `git diff --check` passed. Local Vite API + browser checks at 1440×1000, 768×1000 and 390×844 confirmed both `/api/public/homepage` leader-2 and `/api/public/officers` current officer return the new URL, the `/officials` image covers the left column (364×372 desktop, 220×386 tablet, 356×200 full-width mobile) and both UI surfaces render without overflow or page errors. No commit/push.
+
+## 2026-12-21 - Home and Leaders page carousel interval changed to 10 seconds
+
+**Owner:** Big Pickle (OpenCode)
+**Branch:** `branch1`
+**Status:** in review; uncommitted
+
+- User request: “On home page carousal and leaders page carousal slider make it's time 10s.”
+- Changed the shared `HeroLeadersCarousel` auto-advance interval from 6,000 ms to 10,000 ms; both the Home page leadership carousel and the Leaders page spotlight carousel use this component.
+- `EventMediaCarousel` (homepage/events/gallery activity photos) remains at 3,000 ms.
+- Updated `README.md` documented leadership carousel rotation from six seconds to ten seconds.
+- Verification: `npm run typecheck`, `npm run build` and `git diff --check` passed. No commit/push.
+
 ## 2026-12-21 - Contact Official social page card follows footer social links
 
 **Owner:** Big Pickle (OpenCode)
