@@ -21,6 +21,36 @@
   color: #a85b00;
 }
 
+.contact-grid .contact-card.info-card .info-card__links {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: #3f4a47;
+  font-size: 0.95rem;
+  line-height: 1.65;
+}
+
+.contact-grid .contact-card.info-card .info-card__links li {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.info-card__social-icon {
+  width: 1rem;
+  height: 1rem;
+  flex: 0 0 auto;
+  color: #a85b00;
+}
+
+.info-card__social-icon.ui-icon--brand {
+  fill: currentColor;
+  stroke: none;
+}
+
 .contact-grid .contact-card.info-card h2,
 .contact-grid .contact-card.info-card h3 {
   margin: 1.5rem 0 0.6rem;

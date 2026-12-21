@@ -32,6 +32,11 @@
   stroke: currentColor;
 }
 
+.site-footer__item > .ui-icon--brand {
+  fill: currentColor;
+  stroke: none;
+}
+
 .site-footer__branding {
   display: flex;
   align-items: center;
