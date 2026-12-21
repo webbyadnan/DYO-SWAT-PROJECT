@@ -2,6 +2,28 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 2026-12-21 - Contact Official social page card follows footer social links
+
+**Owner:** Big Pickle (OpenCode)
+**Branch:** `branch1`
+**Status:** complete; uncommitted
+
+- Follow-up request: keep the existing `/contact` “Official social page” card and add the other three social links from the footer (X/Twitter, Instagram, TikTok) inside it with Facebook; no separate card was created.
+- Extended `InfoCardData` with `links` and `ContactLink.icon`; `InfoCard` renders the four social links with accessible brand icons. The card label is now “Social” with a Settings-style share icon while the heading remains “Official social page”.
+- Centralized the shared social URLs in `src/data/contactData.ts` (`SOCIAL_PROFILE_URLS` / `socialContactLinks()`) and reused the shared X/TikTok brand SVG components (`src/components/ui/SocialBrandIcons.tsx`) across the footer and contact card.
+- Verification: `npm run typecheck`, `npm run build` and `git diff --check` passed (CRLF advisory warnings only). Preview browser checks at desktop 1440×1000 and mobile 390×844 confirmed one social card, four icon links with the `dyaswat` URLs, `target="_blank"` + `rel="noreferrer"`, and no horizontal overflow. No commit/push.
+
+## 2026-12-21 - Public footer social links (X/Twitter, Instagram, TikTok)
+
+**Owner:** Big Pickle (OpenCode)
+**Branch:** `branch1`
+**Status:** complete; uncommitted
+
+- Shared-file coordination: added “Official X (Twitter)”, “Official Instagram” and “Official TikTok” links/icons to `src/components/layout/SiteFooter.tsx` after the existing Official Facebook link.
+- Used Lucide `Instagram`; added local `XBrandIcon` and `TikTokBrandIcon` SVGs because Lucide 0.468.0 has no current X or TikTok brand mark. Added `.site-footer__item > .ui-icon--brand` styling in `SiteFooter.css` so filled brand marks align with the existing footer icons.
+- URLs currently use `https://x.com/dyoswat`, `https://www.instagram.com/dyoswat` and `https://www.tiktok.com/@dyoswat`, inferred from the existing Facebook handle. Confirm official handles before deployment and update the three href values if needed.
+- Verification: `npm run typecheck`, `npm run build` and `git diff --check` passed (CRLF advisory warnings only). No commit/push.
+
 ## 2026-12-20 - Mentors renamed to Leaders (public route/tab/page)
 
 **Owner:** Big Pickle (OpenCode)

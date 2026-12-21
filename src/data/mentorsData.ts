@@ -91,4 +91,13 @@ export const featuredMentors: FeaturedMentor[] = [
     image: 'https://ik.imagekit.io/DYOSWAT/dyo-swat/uploads/Roshni-Hadi.jpeg',
     imageAlt: 'Portrait of Roshni Hadi',
   },
+   {
+    id: 'azaz-ul-haq',
+    name: 'Azaz Ul Haq',
+    title: 'Advocate, Journalist & Digital Skills Educator',
+    message:
+      'Azaz Ul Haq is a young legal professional, journalist, digital creator, graphic designer, and IT trainer. He holds a BS LLB (Law & Sharia) degree from the University of Swat and is practicing as an Advocate at the District Courts Swat. He has been associated with journalism since 2017 and has worked with several national and regional media organizations. He has also served as Office Secretary of Pakistan Journalists Association (PJA), Khyber Pakhtunkhwa, and General Secretary of Barikot Press Club. Currently, he works as a Digital Skills Trainer with District Youth Affairs Swat, providing training in graphic designing, video editing, computer skills, and freelancing. His mission is to empower young people through education, law, journalism, and modern technology.',
+    image: 'https://ik.imagekit.io/DYOSWAT/dyo-swat/uploads/Azaz-Ul-Haq.jpeg',
+    imageAlt: 'Portrait of Azaz Ul Haq',
+  },
 ]

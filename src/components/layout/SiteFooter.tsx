@@ -1,5 +1,7 @@
-import { Facebook, Mail, MapPin, MessageSquareText, Phone } from 'lucide-react'
+import { Facebook, Instagram, Mail, MapPin, MessageSquareText, Phone } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { TikTokBrandIcon, XBrandIcon } from '../ui/SocialBrandIcons'
+import { SOCIAL_PROFILE_URLS } from '../../data/contactData'
 import './SiteFooter.css'
 
 export default function SiteFooter() {
@@ -39,12 +41,24 @@ export default function SiteFooter() {
               <a href="tel:03365842012">0336-5842012</a>
             </span>
             <span className="site-footer__item">
-              <Facebook className="ui-icon" aria-hidden="true" />
-              <a href="https://www.facebook.com/dyoswat" target="_blank" rel="noreferrer">Official Facebook</a>
-            </span>
-            <span className="site-footer__item">
               <MessageSquareText className="ui-icon" aria-hidden="true" />
               <Link to="/contact">Contact form</Link>
+            </span>
+            <span className="site-footer__item">
+              <Facebook className="ui-icon" aria-hidden="true" />
+              <a href={SOCIAL_PROFILE_URLS.facebook} target="_blank" rel="noreferrer">Official Facebook</a>
+            </span>
+            <span className="site-footer__item">
+              <XBrandIcon className="ui-icon ui-icon--brand" />
+              <a href={SOCIAL_PROFILE_URLS.x} target="_blank" rel="noreferrer">Official X (Twitter)</a>
+            </span>
+            <span className="site-footer__item">
+              <Instagram className="ui-icon" aria-hidden="true" />
+              <a href={SOCIAL_PROFILE_URLS.instagram} target="_blank" rel="noreferrer">Official Instagram</a>
+            </span>
+            <span className="site-footer__item">
+              <TikTokBrandIcon className="ui-icon ui-icon--brand" />
+              <a href={SOCIAL_PROFILE_URLS.tiktok} target="_blank" rel="noreferrer">Official TikTok</a>
             </span>
           </p>
         </div>

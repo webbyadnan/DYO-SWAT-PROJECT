@@ -1,7 +1,10 @@
+export type SocialPlatform = 'facebook' | 'x' | 'instagram' | 'tiktok'
+
 export interface ContactLink {
   label: string
   href: string
   external?: boolean
+  icon?: SocialPlatform
 }
 
 export interface InfoCardData {
@@ -10,6 +13,43 @@ export interface InfoCardData {
   title: string
   lines: string[]
   link?: ContactLink
+  links?: ContactLink[]
+}
+
+export const SOCIAL_PROFILE_URLS = {
+  facebook: 'https://www.facebook.com/dyoswat',
+  x: 'https://x.com/dyaswat',
+  instagram: 'https://www.instagram.com/dyaswat',
+  tiktok: 'https://www.tiktok.com/@dyaswat',
+} as const
+
+export function socialContactLinks(facebookUrl: string = SOCIAL_PROFILE_URLS.facebook): ContactLink[] {
+  return [
+    {
+      label: 'facebook.com/dyoswat',
+      href: facebookUrl || SOCIAL_PROFILE_URLS.facebook,
+      external: true,
+      icon: 'facebook',
+    },
+    {
+      label: 'x.com/dyaswat',
+      href: SOCIAL_PROFILE_URLS.x,
+      external: true,
+      icon: 'x',
+    },
+    {
+      label: 'instagram.com/dyaswat',
+      href: SOCIAL_PROFILE_URLS.instagram,
+      external: true,
+      icon: 'instagram',
+    },
+    {
+      label: 'tiktok.com/@dyaswat',
+      href: SOCIAL_PROFILE_URLS.tiktok,
+      external: true,
+      icon: 'tiktok',
+    },
+  ]
 }
 
 export const contactCards: InfoCardData[] = [
@@ -31,15 +71,11 @@ export const contactCards: InfoCardData[] = [
     },
   },
   {
-    id: 'facebook',
-    label: 'Facebook',
+    id: 'social',
+    label: 'Social',
     title: 'Official social page',
     lines: [],
-    link: {
-      label: 'facebook.com/dyoswat',
-      href: 'https://www.facebook.com/dyoswat',
-      external: true,
-    },
+    links: socialContactLinks(),
   },
   {
     id: 'phone',
