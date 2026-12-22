@@ -7,6 +7,7 @@ import type { PublicPage } from "../lib/publicContentAdapters";
 import { eventFromApi } from "../lib/publicContentAdapters";
 import { usePublicContent } from "../lib/publicApi";
 import PublicDataState from "../components/content/PublicDataState";
+import PublicDataSkeleton from "../components/content/PublicDataSkeleton";
 
 export default function EventsPage() {
   const request = usePublicContent<PublicPage<PublicEvent> | null>("/api/public/events?pageSize=100", null);
@@ -25,12 +26,18 @@ export default function EventsPage() {
       <section className="content-shell" id="upcoming-events">
         <PublicDataState error={request.error} isLoading={request.isLoading} />
         <SectionHeader eyebrow="Upcoming" title="Next confirmed activity" />
-        <div className="deadline-list">
-          {upcoming.map((event) => (
-            <EventCard key={event.id} event={event} />
-          ))}
-        </div>
-        {!request.isLoading && upcoming.length === 0 && <p role="status">No upcoming events are published.</p>}
+        {request.isLoading ? (
+          <PublicDataSkeleton variant="event-rows" count={2} label="Loading upcoming events" />
+        ) : (
+          <>
+            <div className="deadline-list">
+              {upcoming.map((event) => (
+                <EventCard key={event.id} event={event} />
+              ))}
+            </div>
+            {upcoming.length === 0 && <p role="status">No upcoming events are published.</p>}
+          </>
+        )}
       </section>
 
       <section className="content-shell content-shell--soft" id="recent-activity">
@@ -39,22 +46,28 @@ export default function EventsPage() {
           title="Reports, learning and participation"
           action={{ label: "Open full gallery", to: "/gallery" }}
         />
-        <div className="media-grid">
-          {recent.map((event) => (
-            <MediaCard
-              key={event.id}
-              image={event.image}
-              images={event.images}
-              alt={event.alt}
-              category={event.category}
-              title={event.title}
-              text={event.summary}
-              detailTo={`/events/${event.id}`}
-              link={event.officialSource}
-            />
-          ))}
-        </div>
-        {!request.isLoading && recent.length === 0 && <p role="status">No completed events are published.</p>}
+        {request.isLoading ? (
+          <PublicDataSkeleton variant="media-cards" count={6} label="Loading recent activity" />
+        ) : (
+          <>
+            <div className="media-grid">
+              {recent.map((event) => (
+                <MediaCard
+                  key={event.id}
+                  image={event.image}
+                  images={event.images}
+                  alt={event.alt}
+                  category={event.category}
+                  title={event.title}
+                  text={event.summary}
+                  detailTo={`/events/${event.id}`}
+                  link={event.officialSource}
+                />
+              ))}
+            </div>
+            {recent.length === 0 && <p role="status">No completed events are published.</p>}
+          </>
+        )}
       </section>
     </>
   );

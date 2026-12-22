@@ -2,6 +2,17 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 2026-12-22 - Skeleton loading for remaining API-backed public pages
+
+**Owner:** Big Pickle (OpenCode)
+**Branch:** `branch1`
+**Status:** complete; uncommitted
+
+- Added shared `src/components/content/PublicDataSkeleton.tsx` + `.css` with `cards`, `media-cards`, `gallery-cards`, `contact-cards`, `rows`, `event-rows`, `officer` and `timeline` variants, responsive layouts and `prefers-reduced-motion` support.
+- `PublicDataState` now renders nothing while loading; errors keep the existing unavailable notice.
+- Wired skeletons into `/opportunities`, `/opportunities/:opportunityId`, `/programs/:programId`, `/services`, `/jawan-markaz`, `/leaders`, `/officials`, `/projects`, `/events`, `/events/:eventId` (including bundled fallback events), `/gallery` and `/news`.
+- Verification: `npm run typecheck`, `npm run build` and `git diff --check` passed. Delayed-API browser checks at 1440×1000, 768×1000 and 390×844 confirmed skeletons visible while loading, no loading-text flash, no horizontal overflow, no page errors and skeletons removed after load; reduced-motion shimmer disabled. No commit/push.
+
 ## 2026-12-21 - KP leadership messages and former DYO tenures
 
 **Owner:** Codex / Integration owner

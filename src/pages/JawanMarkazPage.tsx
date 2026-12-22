@@ -9,6 +9,7 @@ import type { PublicPage } from '../lib/publicContentAdapters'
 import { serviceFromApi } from '../lib/publicContentAdapters'
 import { usePublicContent } from '../lib/publicApi'
 import PublicDataState from '../components/content/PublicDataState'
+import PublicDataSkeleton from '../components/content/PublicDataSkeleton'
 import type { PublicOfficeSettings } from '../../shared/publicContent'
 import type { InfoCardData } from '../data/contactData'
 
@@ -52,23 +53,29 @@ export default function JawanMarkazPage() {
           </div>
           <p>Some services are walk-in while others may require an appointment or facility request.</p>
         </div>
-        <div className="service-directory">
-          {services.map((service) => (
-            <ServiceCard
-              key={service.id}
-              service={service}
-              onAppointment={(requestType) =>
-                openAppointment({
-                  requestType,
-                  eyebrow: 'Appointment or facility request',
-                  title: requestType,
-                  lead: 'No account is required. DYO staff will respond using the contact details you provide.',
-                })
-              }
-            />
-          ))}
-        </div>
-        {!request.isLoading && services.length === 0 && <p role="status">No Jawan Markaz services are currently published.</p>}
+        {request.isLoading ? (
+          <PublicDataSkeleton variant="cards" count={6} label="Loading Jawan Markaz services" />
+        ) : (
+          <>
+            <div className="service-directory">
+              {services.map((service) => (
+                <ServiceCard
+                  key={service.id}
+                  service={service}
+                  onAppointment={(requestType) =>
+                    openAppointment({
+                      requestType,
+                      eyebrow: 'Appointment or facility request',
+                      title: requestType,
+                      lead: 'No account is required. DYO staff will respond using the contact details you provide.',
+                    })
+                  }
+                />
+              ))}
+            </div>
+            {services.length === 0 && <p role="status">No Jawan Markaz services are currently published.</p>}
+          </>
+        )}
       </section>
 
       <section className="content-shell content-shell--soft">
@@ -78,11 +85,15 @@ export default function JawanMarkazPage() {
             <h2>Before you arrive</h2>
           </div>
         </div>
-        <div className="contact-grid">
-          {(officeRequest.data ? visitCards(officeRequest.data) : jawanMarkazVisitCards).map((card) => (
-            <InfoCard key={card.id} card={card} headingLevel="h3" />
-          ))}
-        </div>
+        {officeRequest.isLoading ? (
+          <PublicDataSkeleton variant="contact-cards" count={3} label="Loading visit information" />
+        ) : (
+          <div className="contact-grid">
+            {(officeRequest.data ? visitCards(officeRequest.data) : jawanMarkazVisitCards).map((card) => (
+              <InfoCard key={card.id} card={card} headingLevel="h3" />
+            ))}
+          </div>
+        )}
       </section>
 
       <section className="content-shell" id="appointment">

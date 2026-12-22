@@ -3,6 +3,7 @@ import ButtonLink from '../components/ui/ButtonLink'
 import { programs } from '../data/programsData'
 import type { PublicProgram } from '../../shared/publicContent'
 import PublicDataState from '../components/content/PublicDataState'
+import PublicRouteSkeleton from '../components/layout/PublicRouteSkeleton'
 import { programFromApi } from '../lib/publicContentAdapters'
 import { usePublicContent } from '../lib/publicApi'
 
@@ -15,6 +16,8 @@ export default function ProgramDetailPage() {
   const program = request.data
     ? programFromApi(request.data, 0)
     : programs.find((item) => item.id === programId)
+
+  if (request.isLoading) return <PublicRouteSkeleton />
 
   if (!program) {
     return (

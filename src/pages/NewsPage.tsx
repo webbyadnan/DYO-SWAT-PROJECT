@@ -11,6 +11,7 @@ import type { PublicPage } from "../lib/publicContentAdapters";
 import { newsFromApi } from "../lib/publicContentAdapters";
 import { usePublicContent } from "../lib/publicApi";
 import PublicDataState from "../components/content/PublicDataState";
+import PublicDataSkeleton from "../components/content/PublicDataSkeleton";
 
 export default function NewsPage() {
   const request = usePublicContent<PublicPage<PublicNewsPost> | null>("/api/public/news?pageSize=100", null);
@@ -30,12 +31,16 @@ export default function NewsPage() {
       <section className="content-shell">
         <PublicDataState error={request.error} isLoading={request.isLoading} />
 
-        <div className="update-list">
-          {updates.map((update) => (
-            <NewsCard key={update.title} update={update} />
-          ))}
-          {updates.length === 0 && <p role="status">No news updates are currently published.</p>}
-        </div>
+        {request.isLoading ? (
+          <PublicDataSkeleton variant="rows" count={5} label="Loading news and notices" />
+        ) : (
+          <div className="update-list">
+            {updates.map((update) => (
+              <NewsCard key={update.title} update={update} />
+            ))}
+            {updates.length === 0 && <p role="status">No news updates are currently published.</p>}
+          </div>
+        )}
       </section>
 
       {/* id="media" is linked from the update list and Facebook highlights (/news#media) */}

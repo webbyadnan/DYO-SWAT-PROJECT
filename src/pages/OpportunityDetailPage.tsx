@@ -6,6 +6,7 @@ import { opportunities } from '../data/opportunitiesData'
 import './OpportunityDetailPage.css'
 import type { PublicOpportunity } from '../../shared/publicContent'
 import PublicDataState from '../components/content/PublicDataState'
+import PublicRouteSkeleton from '../components/layout/PublicRouteSkeleton'
 import { opportunityFromApi } from '../lib/publicContentAdapters'
 import { usePublicContent } from '../lib/publicApi'
 
@@ -23,6 +24,8 @@ function OpportunityDetailContent({ opportunityId }: { opportunityId: string | u
   const opportunity = request.data
     ? opportunityFromApi(request.data)
     : opportunities.find((item) => item.id === opportunityId)
+
+  if (request.isLoading) return <PublicRouteSkeleton />
 
   if (!opportunity) {
     return (
