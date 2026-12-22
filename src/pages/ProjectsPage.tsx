@@ -5,6 +5,7 @@ import type { PublicProject } from "../../shared/publicContent";
 import type { PublicPage } from "../lib/publicContentAdapters";
 import { usePublicContent } from "../lib/publicApi";
 import PublicDataState from "../components/content/PublicDataState";
+import PublicDataSkeleton from "../components/content/PublicDataSkeleton";
 
 function projectPeriod(project: PublicProject): string {
   const format = (value: string | null): string => value
@@ -36,32 +37,38 @@ export default function ProjectsPage() {
           </ArrowLink>
         </div>
 
-        <div className="project-grid">
-          {(projects ?? PROJECTS).map((project) => (
-            <article className="project-card" key={project.title}>
-              <Folder className="ui-icon" aria-hidden="true" strokeWidth={1.8} />
-              <div>
-                <span className="status-label">{'status' in project ? project.status : 'Published'}</span>
-                <span className="project-code">{'code' in project ? project.code : projectPeriod(project)}</span>
-              </div>
-              <h3>{project.title}</h3>
-              <p>{'text' in project ? project.text : project.summary || project.description}</p>
-              <dl>
-                {('facts' in project ? project.facts : [
-                  { label: 'Period', value: projectPeriod(project) },
-                  { label: 'Record', value: 'Published by DYO Swat' },
-                ]).map((fact) => (
-                  <div key={fact.label}>
-                    <dt>{fact.label}</dt>
-                    <dd>{fact.value}</dd>
+        {request.isLoading ? (
+          <PublicDataSkeleton variant="cards" count={6} label="Loading projects" />
+        ) : (
+          <>
+            <div className="project-grid">
+              {(projects ?? PROJECTS).map((project) => (
+                <article className="project-card" key={project.title}>
+                  <Folder className="ui-icon" aria-hidden="true" strokeWidth={1.8} />
+                  <div>
+                    <span className="status-label">{'status' in project ? project.status : 'Published'}</span>
+                    <span className="project-code">{'code' in project ? project.code : projectPeriod(project)}</span>
                   </div>
-                ))}
-              </dl>
-              {'reportUrl' in project ? <ExternalLink href={project.reportUrl}>Official report →</ExternalLink> : null}
-            </article>
-          ))}
-        </div>
-        {!request.isLoading && projects?.length === 0 && <p role="status">No projects are currently published.</p>}
+                  <h3>{project.title}</h3>
+                  <p>{'text' in project ? project.text : project.summary || project.description}</p>
+                  <dl>
+                    {('facts' in project ? project.facts : [
+                      { label: 'Period', value: projectPeriod(project) },
+                      { label: 'Record', value: 'Published by DYO Swat' },
+                    ]).map((fact) => (
+                      <div key={fact.label}>
+                        <dt>{fact.label}</dt>
+                        <dd>{fact.value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  {'reportUrl' in project ? <ExternalLink href={project.reportUrl}>Official report →</ExternalLink> : null}
+                </article>
+              ))}
+            </div>
+            {projects?.length === 0 && <p role="status">No projects are currently published.</p>}
+          </>
+        )}
       </section>
     </>
   );

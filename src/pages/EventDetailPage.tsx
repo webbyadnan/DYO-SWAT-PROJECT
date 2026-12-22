@@ -17,7 +17,7 @@ export default function EventDetailPage() {
   );
   const event = request.data ? eventFromApi(request.data) : findEvent(eventId);
 
-  if (request.isLoading && !event) return <PublicRouteSkeleton />;
+  if (request.isLoading) return <PublicRouteSkeleton />;
 
   if (!event) {
     return (

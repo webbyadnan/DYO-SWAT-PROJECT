@@ -7,6 +7,7 @@ import type { PublicPage } from '../lib/publicContentAdapters'
 import { serviceFromApi } from '../lib/publicContentAdapters'
 import { usePublicContent } from '../lib/publicApi'
 import PublicDataState from '../components/content/PublicDataState'
+import PublicDataSkeleton from '../components/content/PublicDataSkeleton'
 
 export default function ServicesPage() {
   const { openAppointment } = useAppointmentDialog()
@@ -28,23 +29,29 @@ export default function ServicesPage() {
 
       <section className="content-shell">
         <PublicDataState error={request.error} isLoading={request.isLoading} />
-        <div className="service-directory">
-          {services.map((service) => (
-            <ServiceCard
-              key={service.id}
-              service={service}
-              onAppointment={(requestType) =>
-                openAppointment({
-                  requestType,
-                  eyebrow: 'Appointment or facility request',
-                  title: requestType,
-                  lead: 'No account is required. DYO staff will respond using the contact details you provide.',
-                })
-              }
-            />
-          ))}
-        </div>
-        {!request.isLoading && services.length === 0 && <p role="status">No services are published.</p>}
+        {request.isLoading ? (
+          <PublicDataSkeleton variant="cards" count={6} label="Loading youth services" />
+        ) : (
+          <>
+            <div className="service-directory">
+              {services.map((service) => (
+                <ServiceCard
+                  key={service.id}
+                  service={service}
+                  onAppointment={(requestType) =>
+                    openAppointment({
+                      requestType,
+                      eyebrow: 'Appointment or facility request',
+                      title: requestType,
+                      lead: 'No account is required. DYO staff will respond using the contact details you provide.',
+                    })
+                  }
+                />
+              ))}
+            </div>
+            {services.length === 0 && <p role="status">No services are published.</p>}
+          </>
+        )}
       </section>
 
       <section className="register-section">

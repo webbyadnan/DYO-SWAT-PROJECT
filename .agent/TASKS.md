@@ -15,6 +15,7 @@ Update the status and owner before beginning work. Valid statuses: `available`, 
 | Public footer and `/contact` Official social page card: Facebook, X (Twitter), Instagram and TikTok | complete | Big Pickle (OpenCode) | `branch1` |
 | Home and Leaders page carousel slider timing: 10 seconds | complete | Big Pickle (OpenCode) | `branch1` |
 | Haider Ali new ImageKit photo on home carousel and `/officials` officer card (full-bleed left image layout) | in review | Big Pickle (OpenCode) | `branch1` |
+| Add skeleton loading to the remaining API-backed public pages | complete | Big Pickle (OpenCode) | `branch1` |
 | Rename public Mentors route/tab/page wording to Leaders (`/leaders`) | complete | Big Pickle (OpenCode) | `branch1` |
 | Opportunity/program ownership, deadline hydration, cover previews and durable notification clearing | complete | Codex / Integration owner | `main` |
 | Keep YNDSEDP managed in Applications while exposing dedicated public cards on Home, Opportunities and Training Programs | complete | Codex / Integration owner | `main` |

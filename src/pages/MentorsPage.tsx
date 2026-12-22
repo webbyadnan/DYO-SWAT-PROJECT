@@ -8,6 +8,7 @@ import { mentorFromApi } from '../lib/publicContentAdapters'
 import { featuredMentors } from '../data/mentorsData'
 import { usePublicContent } from '../lib/publicApi'
 import PublicDataState from '../components/content/PublicDataState'
+import PublicDataSkeleton from '../components/content/PublicDataSkeleton'
 
 export default function MentorsPage() {
   const { openAppointment } = useAppointmentDialog()
@@ -46,25 +47,31 @@ export default function MentorsPage() {
             <p className="eyebrow">Leaders directory</p>
             <h2>Choose the guidance you need.</h2>
           </div>
-          <span className="record-status">{availableMentors.length} verified profiles</span>
+          {!request.isLoading && <span className="record-status">{availableMentors.length} verified profiles</span>}
         </div>
-        <div className="mentor-profile-grid">
-          {availableMentors.map((mentor) => (
-            <MentorCard
-              key={mentor.id}
-              mentor={mentor}
-              onBook={() =>
-                openAppointment({
-                  mentorId: mentor.id,
-                  eyebrow: 'Leader appointment',
-                  title: `Book ${mentor.name}`,
-                  lead: 'Choose a session time and share what you want to discuss. DYO will review the request and confirm availability.',
-                })
-              }
-            />
-          ))}
-        </div>
-        {!request.isLoading && availableMentors.length === 0 && <p role="status">No leaders are currently published.</p>}
+        {request.isLoading ? (
+          <PublicDataSkeleton variant="cards" count={6} label="Loading leaders" />
+        ) : (
+          <>
+            <div className="mentor-profile-grid">
+              {availableMentors.map((mentor) => (
+                <MentorCard
+                  key={mentor.id}
+                  mentor={mentor}
+                  onBook={() =>
+                    openAppointment({
+                      mentorId: mentor.id,
+                      eyebrow: 'Leader appointment',
+                      title: `Book ${mentor.name}`,
+                      lead: 'Choose a session time and share what you want to discuss. DYO will review the request and confirm availability.',
+                    })
+                  }
+                />
+              ))}
+            </div>
+            {availableMentors.length === 0 && <p role="status">No leaders are currently published.</p>}
+          </>
+        )}
       </section>
 
       <section className="content-shell content-shell--soft">

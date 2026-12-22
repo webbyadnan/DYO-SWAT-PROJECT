@@ -10,6 +10,7 @@ import type { PublicPage } from "../lib/publicContentAdapters";
 import { officersFromApi } from "../lib/publicContentAdapters";
 import { usePublicContent } from "../lib/publicApi";
 import PublicDataState from "../components/content/PublicDataState";
+import PublicDataSkeleton from "../components/content/PublicDataSkeleton";
 import "./OfficialsPage.css";
 
 export default function OfficialsPage() {
@@ -47,7 +48,13 @@ export default function OfficialsPage() {
           </div>
           <span className="record-status">Official directory record</span>
         </div>
-        {!request.isLoading && (currentOfficer ? <OfficerFeature officer={currentOfficer} /> : <p role="status">No current officer record is published.</p>)}
+        {request.isLoading ? (
+          <PublicDataSkeleton variant="officer" label="Loading current officer" />
+        ) : currentOfficer ? (
+          <OfficerFeature officer={currentOfficer} />
+        ) : (
+          <p role="status">No current officer record is published.</p>
+        )}
       </section>
 
       <section className="content-shell content-shell--soft">
@@ -58,12 +65,16 @@ export default function OfficialsPage() {
           </div>
           <p>Only officers supported by an official public record are named.</p>
         </div>
-        <div className="officer-timeline">
-          {formerOfficers.map((entry) => (
-            <OfficerTimelineItem key={entry.number} entry={entry} />
-          ))}
-          {!request.isLoading && formerOfficers.length === 0 && <p role="status">No former officer records are published.</p>}
-        </div>
+        {request.isLoading ? (
+          <PublicDataSkeleton variant="timeline" count={2} label="Loading former officers" />
+        ) : (
+          <div className="officer-timeline">
+            {formerOfficers.map((entry) => (
+              <OfficerTimelineItem key={entry.number} entry={entry} />
+            ))}
+            {formerOfficers.length === 0 && <p role="status">No former officer records are published.</p>}
+          </div>
+        )}
       </section>
 
       <section className="content-shell">

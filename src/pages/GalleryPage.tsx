@@ -4,6 +4,7 @@ import type { PublicGalleryAlbum } from "../../shared/publicContent";
 import type { PublicPage } from "../lib/publicContentAdapters";
 import { usePublicContent } from "../lib/publicApi";
 import PublicDataState from "../components/content/PublicDataState";
+import PublicDataSkeleton from "../components/content/PublicDataSkeleton";
 import EventMediaCarousel from "../components/events/EventMediaCarousel";
 import './GalleryPage.css'
 
@@ -40,16 +41,22 @@ export default function GalleryPage() {
           title="Inside DYO activities."
           action={{ label: "Official Facebook gallery", href: "https://www.facebook.com/dyoswat/photos" }}
         />
-        <div className="activity-gallery-grid">
-          {albums.map((album) => {
-            const images = album.items
-            return <article className="activity-gallery-card" key={album.id}>
-              <EventMediaCarousel images={images.map(image => ({ url: image.url, alt: image.altText || album.title }))} badge={`${images.length} photos`} />
-              <div><h3>{album.title}</h3><p>{album.description}</p><span>Use the arrows or dots to browse this activity.</span></div>
-            </article>
-          })}
-        </div>
-        {!request.isLoading && albums.length === 0 && <p role="status">No gallery photos are currently published.</p>}
+        {request.isLoading ? (
+          <PublicDataSkeleton variant="gallery-cards" count={4} label="Loading gallery photos" />
+        ) : (
+          <>
+            <div className="activity-gallery-grid">
+              {albums.map((album) => {
+                const images = album.items
+                return <article className="activity-gallery-card" key={album.id}>
+                  <EventMediaCarousel images={images.map(image => ({ url: image.url, alt: image.altText || album.title }))} badge={`${images.length} photos`} />
+                  <div><h3>{album.title}</h3><p>{album.description}</p><span>Use the arrows or dots to browse this activity.</span></div>
+                </article>
+              })}
+            </div>
+            {albums.length === 0 && <p role="status">No gallery photos are currently published.</p>}
+          </>
+        )}
       </section>
     </>
   );

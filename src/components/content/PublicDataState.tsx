@@ -4,7 +4,7 @@ interface PublicDataStateProps {
 }
 
 export default function PublicDataState({ error, isLoading }: PublicDataStateProps) {
-  if (isLoading) return <p className="result-summary" role="status" data-public-loading="true">Checking the latest published records…</p>
+  if (isLoading) return null
   if (!error) return null
 
   return (
