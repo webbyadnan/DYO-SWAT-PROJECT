@@ -18,6 +18,18 @@
 
 .editorial .ops-table { font-size: .875rem; }
 .editorial .ops-table th { font-size: .75rem; }
+.editorial-row-actions { display: inline-flex; align-items: center; gap: 12px; white-space: nowrap; }
+.editorial-delete-button {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: #b42318;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.editorial-delete-button:hover { color: #8f1710; text-decoration: underline; }
+.editorial-delete-button:disabled { cursor: not-allowed; opacity: .55; }
 
 .editorial-panel {
   padding: clamp(1rem, 3vw, 1.75rem);

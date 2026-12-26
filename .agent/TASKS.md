@@ -16,6 +16,9 @@ Update the status and owner before beginning work. Valid statuses: `available`, 
 | Home and Leaders page carousel slider timing: 10 seconds | complete | Big Pickle (OpenCode) | `branch1` |
 | Haider Ali new ImageKit photo on home carousel and `/officials` officer card (full-bleed left image layout) | in review | Big Pickle (OpenCode) | `branch1` |
 | Add skeleton loading to the remaining API-backed public pages | complete | Big Pickle (OpenCode) | `branch1` |
+| Make public Leaders content admin-managed at `/dyo-admin/content/leaders` | in review | DeepSeek V4.1 Flash (OpenCode) | `branch1` |
+| Add Delete text action next to Edit on admin editorial content lists | in review | DeepSeek V4.1 Flash (OpenCode) | `branch1` |
+| Fix local Vite API hot reload and misleading admin 404 error after Leaders delete verification | in review | DeepSeek V4.1 Flash (OpenCode) | `branch1` |
 | Rename public Mentors route/tab/page wording to Leaders (`/leaders`) | complete | Big Pickle (OpenCode) | `branch1` |
 | Opportunity/program ownership, deadline hydration, cover previews and durable notification clearing | complete | Codex / Integration owner | `main` |
 | Keep YNDSEDP managed in Applications while exposing dedicated public cards on Home, Opportunities and Training Programs | complete | Codex / Integration owner | `main` |

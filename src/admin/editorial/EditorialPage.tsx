@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, Navigate, NavLink, Route, Routes, useNavigate, useParams } from 'react-router-dom'
 import { Building2, Globe2, House, ShieldCheck, UserRoundCog, type LucideIcon } from 'lucide-react'
-import { deleteAdminMedia, listAdminContent, saveAdminContent, uploadImageKitFile } from '../contentApi'
+import { deleteAdminContent, deleteAdminMedia, listAdminContent, saveAdminContent, uploadImageKitFile } from '../contentApi'
 import AdminMediaPicker, { type AdminMediaPickerAsset, type AdminMediaUploadInput } from '../components/AdminMediaPicker'
 import AdminPageSkeleton from '../components/AdminPageSkeleton'
 import { ListPagination } from '../reviews/ReviewParts'
@@ -75,8 +75,9 @@ const configs = {
   mentors: {
     label: 'Leaders',
     fields: [
-      { name: 'expertise', label: 'Areas of expertise', required: true },
-      { name: 'bio', label: 'Biography', type: 'textarea', required: true },
+      { name: 'role', label: 'Role or headline', required: true },
+      { name: 'expertise', label: 'Areas of expertise (optional, comma-separated)' },
+      { name: 'bio', label: 'Biography and spotlight message', type: 'textarea', required: true },
       { name: 'portraitMediaId', label: 'Portrait image', type: 'asset' },
     ],
   },
@@ -303,6 +304,7 @@ type Entry = {
 interface EditorialAdapter {
   list(kinds: DependencyKind[]): Promise<Entry[]>
   save(entry: Entry): Promise<Entry>
+  deleteContent(kind: Kind, id: string): Promise<void>
   deleteMedia(id: string): Promise<void>
 }
 
@@ -361,10 +363,28 @@ const editorialAdapter: EditorialAdapter = {
       values: saved.values,
     }
   },
+  async deleteContent(kind, id) {
+    await deleteAdminContent(kind, id)
+  },
   async deleteMedia(id) {
     const deleted = await deleteAdminMedia(id)
     if (deleted.id !== id) throw new Error('The media deletion could not be verified.')
   },
+}
+
+const deletableKinds: Kind[] = ['news', 'projects', 'officers', 'services', 'mentors']
+
+function recordSingular(kind: Kind): string {
+  switch (kind) {
+    case 'news': return 'news record or notice'
+    case 'projects': return 'project'
+    case 'officers': return 'officer'
+    case 'services': return 'service'
+    case 'mentors': return 'leader'
+    case 'galleries': return 'gallery album'
+    case 'assets': return 'media asset'
+    default: return 'record'
+  }
 }
 
 function sectionConfig(kind: Kind): SectionConfig {
@@ -464,6 +484,7 @@ function EntryList({ kind, all, root, onDelete, onBulkDelete, search, setSearch,
   const [selectionMode, setSelectionMode] = useState(false)
   const [selectedIds, setSelectedIds] = useState<string[]>([])
   const [bulkDeleting, setBulkDeleting] = useState(false)
+  const [deletingId, setDeletingId] = useState<string | null>(null)
   const albums = all.filter(entry => entry.kind === 'galleries')
   const query = search.trim().toLowerCase()
   const entries = all.filter(entry => {
@@ -496,6 +517,16 @@ function EntryList({ kind, all, root, onDelete, onBulkDelete, search, setSearch,
       setSelectedIds((current) => current.filter((id) => !deletedIds.includes(id)))
     } finally {
       setBulkDeleting(false)
+    }
+  }
+
+  async function handleDelete(entry: Entry) {
+    if (deletingId) return
+    setDeletingId(entry.id)
+    try {
+      await onDelete(entry)
+    } finally {
+      setDeletingId(null)
     }
   }
 
@@ -578,7 +609,20 @@ function EntryList({ kind, all, root, onDelete, onBulkDelete, search, setSearch,
       <tbody>{pagedEntries.map(entry => <tr key={entry.id}>
         <td data-label="Title"><Link to={`${root}/${entry.id}`}>{entry.title}</Link></td>
         <td data-label="Publication"><Status value={entry.publication} /></td>
-        <td data-label="Actions"><Link to={`${root}/${entry.id}/edit`} aria-label={`Edit ${entry.title}`}>Edit</Link></td>
+        <td data-label="Actions">
+          <div className="editorial-row-actions">
+            <Link to={`${root}/${entry.id}/edit`} aria-label={`Edit ${entry.title}`}>Edit</Link>
+            <button
+              className="editorial-delete-button"
+              type="button"
+              aria-label={`Delete ${entry.title}`}
+              disabled={deletingId === entry.id}
+              onClick={() => void handleDelete(entry)}
+            >
+              {deletingId === entry.id ? 'Deleting…' : 'Delete'}
+            </button>
+          </div>
+        </td>
       </tr>)}</tbody>
     </table></div> : (
       <OpsStatePanel
@@ -655,7 +699,7 @@ function EntryForm({ kind, entry, all, root, onSave }: {
       if (field.multiple) values.mediaIds = JSON.stringify(assetSelections[field.name] ?? [])
     }
 
-    if (!title) problems.title = 'Enter a title.'
+    if (!title) problems.title = kind === 'mentors' ? 'Enter the leader name.' : 'Enter a title.'
     if (!Number.isSafeInteger(order) || order < 0) problems.order = 'Enter a non-negative whole number.'
 
     for (const field of config.fields) {
@@ -830,7 +874,7 @@ function EntryForm({ kind, entry, all, root, onSave }: {
     <fieldset disabled={saving} className="editorial-grid editorial-fields">
       <legend>{activeGroup ? settingsGroupLabel(activeGroup) : 'Details'}</legend>
       {!config.singleton && <>
-        <div><label>{kind === 'assets' ? 'Saved display name' : 'Title'}<input {...props('title', true)} defaultValue={entry?.title} /></label>{issue('title')}</div>
+        <div><label>{kind === 'assets' ? 'Saved display name' : kind === 'mentors' ? 'Leader name' : 'Title'}<input {...props('title', true)} defaultValue={entry?.title} /></label>{issue('title')}</div>
         {entry
           ? <div><label>Display order<input {...props('order')} type="number" min="0" defaultValue={entry.order} /></label>{issue('order')}</div>
           : <input type="hidden" name="order" value={automaticOrder} />}
@@ -1068,25 +1112,51 @@ function Category({ kind, base }: { kind: Kind; base: string }) {
   }
 
   async function onDelete(entry: Entry) {
-    if (kind !== 'assets') return
+    if (kind === 'assets') {
+      const confirmed = await confirmAction({
+        title: 'Delete media permanently?',
+        lead: `“${entry.title}” will be removed from Media Assets.`,
+        body: 'Deletion is allowed only when the image is not used anywhere on the website.',
+        confirmLabel: 'Delete media',
+      })
+
+      if (!confirmed) return
+
+      try {
+        await editorialAdapter.deleteMedia(entry.id)
+        setLoad(previous => previous.status === 'ready'
+          ? { status: 'ready', entries: previous.entries.filter(item => item.id !== entry.id) }
+          : previous)
+        showToast({ title: 'Media deleted', message: `${entry.title} was removed.`, variant: 'success' })
+      } catch (error) {
+        showToast({ title: 'Media was not deleted', message: error instanceof Error ? error.message : 'The media could not be deleted.', variant: 'error' })
+      }
+      return
+    }
+
+    if (!deletableKinds.includes(kind)) return
 
     const confirmed = await confirmAction({
-      title: 'Delete media permanently?',
-      lead: `“${entry.title}” will be removed from Media Assets.`,
-      body: 'Deletion is allowed only when the image is not used anywhere on the website.',
-      confirmLabel: 'Delete media',
+      title: `Delete “${entry.title}”?`,
+      lead: 'This action cannot be undone.',
+      body: `The ${recordSingular(kind)} will be removed from the website.`,
+      confirmLabel: 'Delete record',
     })
 
     if (!confirmed) return
 
     try {
-      await editorialAdapter.deleteMedia(entry.id)
+      await editorialAdapter.deleteContent(kind, entry.id)
       setLoad(previous => previous.status === 'ready'
         ? { status: 'ready', entries: previous.entries.filter(item => item.id !== entry.id) }
         : previous)
-      showToast({ title: 'Media deleted', message: `${entry.title} was removed.`, variant: 'success' })
+      showToast({ title: 'Record deleted', message: `${entry.title} was deleted successfully.`, variant: 'success' })
     } catch (error) {
-      showToast({ title: 'Media was not deleted', message: error instanceof Error ? error.message : 'The media could not be deleted.', variant: 'error' })
+      showToast({
+        title: 'Could not delete record',
+        message: error instanceof Error ? error.message : `Could not delete ${entry.title}. Please try again.`,
+        variant: 'error',
+      })
     }
   }
 

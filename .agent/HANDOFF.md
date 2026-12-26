@@ -2,6 +2,42 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 2026-12-26 - Local API hot reload fix after Leaders verification
+
+**Owner:** DeepSeek V4.1 Flash (OpenCode)
+**Branch:** `branch1`
+**Status:** complete; uncommitted
+
+- Root cause of the delete error: the already-running Vite dev server had loaded `/api/index.ts` at startup before the editorial-delete API changes, so `DELETE /api/internal/content/mentors/:id` still returned the old 404; the admin API client mapped that 404 to the misleading "Sign in with an active administrator account to continue." message.
+- Updated `vite.config.ts` so the local API middleware reloads `/api/index.ts` through the Vite SSR module graph on each request; API route/handler edits now apply without restarting `npm run dev` (verified with a temporary header edit).
+- Updated `src/lib/adminApiClient.ts` so 404/`not_found` responses report that the record or action is no longer available instead of an authentication message.
+- Verified `/api/public/mentors?pageSize=100` returns 9 published leaders including `Test user`, and `/leaders` renders 9 carousel dots + 8 roster previews including `Test user` (last display order).
+- Verification: `npm run typecheck`, `npm run build`, `npm run test:api` (89/89) and `git diff --check` passed. No screenshots, no commit/push.
+
+## 2026-12-26 - Delete text action on admin editorial content lists
+
+**Owner:** DeepSeek V4.1 Flash (OpenCode)
+**Branch:** `branch1`
+**Status:** complete; uncommitted
+
+- Added a red **Delete** text button next to **Edit** in the Actions column of editorial content tables (News and notices, Projects, Officers, Services, Leaders), matching the existing delivery workspace action style.
+- Deleting opens the existing confirmation dialog, calls the protected content delete endpoint, removes the row from the loaded list and shows success/error toast feedback.
+- Extended the protected content delete route and `adminContentGateway.removeContent` to support `news` (news posts and notices), `projects`, `officers`, `services` and `mentors`; unsupported kinds such as galleries remain rejected.
+- Updated `docs/ADMIN-PANEL-GUIDE.md`, `.agent/TASKS.md` and `AI AGENT CONTEXT.md`.
+- Verification: `npm run typecheck`, `npm run build`, `npm run test:api` (89/89) and `git diff --check` passed. No screenshots, no commit/push.
+
+## 2026-12-26 - Admin-managed public Leaders content
+
+**Owner:** DeepSeek V4.1 Flash (OpenCode)
+**Branch:** `branch1`
+**Status:** complete; uncommitted
+
+- Public `/leaders` carousel now uses published API `mentors` records from `/api/public/mentors?pageSize=100` instead of the hardcoded `featuredMentors` list (removed from `src/data/mentorsData.ts`). The spotlight skeleton and loading/empty states are preserved.
+- `/dyo-admin/content/leaders` now edits the leader name, required `role` (mapped to `mentors.title`), optional comma-separated `expertise`, required biography/spotlight `bio`, portrait and publication/order; the admin gateway returns `role` and validates `role` + `bio`.
+- Added migration `supabase/migrations/202612260001_public_leaders_seed.sql` (8 published leader portraits + 8 published `mentors` rows ordered by the original spotlight). Applied the equivalent idempotent seed to hosted Supabase and verified via the public publishable key + RLS that 8 published leaders with published portraits are returned.
+- Extended `PublicDataSkeleton` with a `spotlight` variant matching the Leaders carousel for desktop/mobile and reduced motion.
+- Verification: `npm run typecheck`, `npm run build`, `npm run test:api` (87/87) and `git diff --check` passed. Hosted public data check returned 8/8 published leaders with published portraits. No screenshots, no commit/push.
+
 ## 2026-12-22 - Skeleton loading for remaining API-backed public pages
 
 **Owner:** Big Pickle (OpenCode)
