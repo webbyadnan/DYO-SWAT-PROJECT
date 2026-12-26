@@ -56,7 +56,9 @@ Create upcoming or completed activities with title, description, venue, registra
 - **Projects:** maintain DYO initiatives with status, dates, description and up to five images.
 - **Officials:** maintain current and former office holders, titles, biography, term dates, email and portrait.
 - **Services:** maintain public youth services and Jawan Markaz service information with multiple images where useful.
-- **Mentors:** maintain mentor profiles, expertise, booking availability and portraits.
+- **Leaders (`/dyo-admin/content/leaders`):** maintain the public `/leaders` spotlight and directory with leader name, role or headline, optional expertise, biography and spotlight message, portrait, publication status and display order. Published records appear in both the spotlight carousel and directory.
+
+Each editorial content list (News and notices, Projects, Officers, Services and Leaders) provides a red **Delete** action next to **Edit** in the Actions column. Deleting asks for confirmation and permanently removes the record; use an Archived publication state instead when the record should be kept for reference.
 
 ## Media library and gallery
 

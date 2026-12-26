@@ -21,6 +21,7 @@ import {
 import { ensureProgramWorkspace } from '../_lib/yndsedp.js'
 
 import {
+  adminContentDeleteKindSchema,
   adminContentKindSchema,
   adminContentListSchema,
   adminContentRecordSchema,
@@ -248,11 +249,9 @@ export function createAdminContentRouter(
       const id = parameter(request, 'id')
 
       // Only supported content types can be deleted.
-      if (
-        kind !== 'opportunities' &&
-        kind !== 'programs' &&
-        kind !== 'events'
-      ) {
+      const deletableKind = adminContentDeleteKindSchema.safeParse(kind)
+
+      if (!deletableKind.success) {
         throw new HttpError(
           404,
           'not_found',
@@ -274,7 +273,7 @@ export function createAdminContentRouter(
         throw new Error('Request context is missing.')
       }
 
-      await gateway.removeContent(kind, id, {
+      await gateway.removeContent(deletableKind.data, id, {
         admin: readAuthenticatedAdmin(response.locals),
         requestId,
       })

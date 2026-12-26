@@ -146,6 +146,22 @@ test('authenticated administrators can delete supported content records', async 
   assert.deepEqual(removed, [record.id])
 })
 
+test('authenticated administrators can delete editorial content records', async () => {
+  for (const kind of ['news', 'projects', 'officers', 'services', 'mentors'] as const) {
+    const { gateway, removed } = gatewaySpy()
+    const response = await requestApi(gateway, allowAdmin, `/api/internal/content/${kind}/${record.id}`, { method: 'DELETE' })
+    assert.equal(response.status, 200)
+    assert.deepEqual(removed, [record.id])
+  }
+})
+
+test('unsupported editorial kinds remain rejected by the content delete route', async () => {
+  const { gateway, removed } = gatewaySpy()
+  const response = await requestApi(gateway, allowAdmin, `/api/internal/content/galleries/${record.id}`, { method: 'DELETE' })
+  assert.equal(response.status, 404)
+  assert.deepEqual(removed, [])
+})
+
 test('content rules reject invalid dates, incomplete publishable media and archived republishing', () => {
   assert.throws(() => validateAdminContentSave({
     kind: 'events', title: 'Invalid event', publication: 'draft', order: 0,
@@ -179,6 +195,23 @@ test('content rules reject invalid dates, incomplete publishable media and archi
 
   assert.throws(() => validatePublicationTransition('archived', 'published'), /cannot be republished/i)
   assert.doesNotThrow(() => validatePublicationTransition('draft', 'published'))
+})
+
+test('leader records require a leader name, role and biography', () => {
+  assert.doesNotThrow(() => validateAdminContentSave({
+    kind: 'mentors', title: 'Sample Leader', publication: 'published', order: 0,
+    values: { role: 'Youth Leadership Mentor', expertise: '', bio: 'Works with young people across Swat.' },
+  }))
+
+  assert.throws(() => validateAdminContentSave({
+    kind: 'mentors', title: 'Sample Leader', publication: 'draft', order: 0,
+    values: { bio: 'Works with young people across Swat.' },
+  }), /role is required/i)
+
+  assert.throws(() => validateAdminContentSave({
+    kind: 'mentors', title: 'Sample Leader', publication: 'draft', order: 0,
+    values: { role: 'Youth Leadership Mentor' },
+  }), /bio is required/i)
 })
 
 test('an open opportunity may use unlimited seats, no fixed deadline and no extra requirements', () => {

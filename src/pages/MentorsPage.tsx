@@ -1,11 +1,10 @@
 import ButtonLink from '../components/ui/ButtonLink'
-import HeroLeadersCarousel from '../components/home/HeroLeadersCarousel'
+import HeroLeadersCarousel, { type CarouselProfile } from '../components/home/HeroLeadersCarousel'
 import MentorCard from '../components/mentors/MentorCard'
 import { useAppointmentDialog } from '../components/appointments/AppointmentDialog'
 import type { PublicMentor } from '../../shared/publicContent'
 import type { PublicPage } from '../lib/publicContentAdapters'
 import { mentorFromApi } from '../lib/publicContentAdapters'
-import { featuredMentors } from '../data/mentorsData'
 import { usePublicContent } from '../lib/publicApi'
 import PublicDataState from '../components/content/PublicDataState'
 import PublicDataSkeleton from '../components/content/PublicDataSkeleton'
@@ -13,7 +12,17 @@ import PublicDataSkeleton from '../components/content/PublicDataSkeleton'
 export default function MentorsPage() {
   const { openAppointment } = useAppointmentDialog()
   const request = usePublicContent<PublicPage<PublicMentor> | null>('/api/public/mentors?pageSize=100', null)
-  const availableMentors = request.data?.items.map(mentorFromApi) ?? []
+  const mentors = request.data?.items ?? []
+  const availableMentors = mentors.map(mentorFromApi)
+  const spotlightProfiles: CarouselProfile[] = mentors.map((mentor) => ({
+    id: mentor.id,
+    name: mentor.name,
+    title: mentor.title,
+    message: mentor.biography,
+    image: mentor.portrait?.url || '/assets/images/dyo-swat-logo.png',
+    imageAlt: mentor.portrait?.altText || `Portrait of ${mentor.name}`,
+    imagePosition: mentor.portrait?.objectPosition,
+  }))
 
   return (
     <>
@@ -27,18 +36,22 @@ export default function MentorsPage() {
         </div>
       </section>
 
-      <HeroLeadersCarousel
-        className="hero-carousel--mentors"
-        profiles={featuredMentors}
-        labels={{
-          eyebrow: 'Leader spotlight',
-          heading: 'Meet the leaders',
-          regionLabel: 'Featured leader profiles',
-          rosterLabel: 'Other featured leaders',
-          dotPrefix: 'Show profile for',
-          statusPrefix: 'Showing a profile for',
-        }}
-      />
+      {request.isLoading ? (
+        <PublicDataSkeleton variant="spotlight" label="Loading leader spotlight" />
+      ) : spotlightProfiles.length > 0 ? (
+        <HeroLeadersCarousel
+          className="hero-carousel--mentors"
+          profiles={spotlightProfiles}
+          labels={{
+            eyebrow: 'Leader spotlight',
+            heading: 'Meet the leaders',
+            regionLabel: 'Featured leader profiles',
+            rosterLabel: 'Other featured leaders',
+            dotPrefix: 'Show profile for',
+            statusPrefix: 'Showing a profile for',
+          }}
+        />
+      ) : null}
 
       <section className="content-shell">
         <PublicDataState error={request.error} isLoading={request.isLoading} />

@@ -78,8 +78,15 @@ function errorFromPayload(payload: unknown, response: Response): AdminApiError {
     : undefined
 
   let code: AdminApiErrorCode
-  if (response.status === 401 || response.status === 403 || response.status === 404 || serverCode === 'not_found') {
+  if (response.status === 401 || response.status === 403) {
     code = 'permission_denied'
+  } else if (response.status === 404 || serverCode === 'not_found') {
+    code = 'permission_denied'
+    return new AdminApiError(
+      code,
+      'This record or action is no longer available.',
+      requestId,
+    )
   } else if (response.status === 400 || serverCode === 'validation_failed' || serverCode === 'invalid_json') {
     code = 'validation_failed'
   } else if (response.status === 409 || serverCode === 'conflict' || serverCode === 'consent_required') {

@@ -7,6 +7,7 @@ import { getSupabaseServerClient } from './supabaseServer.js'
 import { writeAuditEvent } from './audit.js'
 import { buildTextPreview } from './textPreview.js'
 import type {
+  AdminContentDeleteKind,
   AdminContentKind,
   AdminContentPublication,
   AdminContentRecord,
@@ -238,6 +239,7 @@ function serviceRecord(row: Tables['services']['Row']): AdminContentRecord {
 
 function mentorRecord(row: Tables['mentors']['Row']): AdminContentRecord {
   return baseRecord('mentors', row.id, row.name, publicationFromDatabase(row.publication_status), row.updated_at, {
+    role: row.title,
     expertise: row.expertise.join(', '),
     bio: row.biography,
     booking: '',
@@ -308,7 +310,7 @@ export function validateAdminContentSave(input: AdminContentSave): void {
     projects: ['summary', 'description'],
     officers: ['position', 'term'],
     services: ['serviceType', 'description'],
-    mentors: ['expertise', 'bio'],
+    mentors: ['role', 'bio'],
     office: ['address', 'hours'],
     homepage: ['heroEyebrow', 'heroTitleLineOne', 'heroTitleLineTwo', 'intro', 'primaryActionLabel', 'primaryActionUrl', 'secondaryActionLabel', 'secondaryActionUrl', 'tertiaryActionLabel', 'tertiaryActionUrl', 'tickerItems', 'featuredEyebrow', 'featuredTitle', 'featuredSummary', 'featuredActionLabel', 'featuredActionUrl', 'storyEyebrow', 'storyTitle', 'storySummary', 'storyPrimaryActionLabel', 'storyPrimaryActionUrl', 'storySecondaryActionLabel', 'storySecondaryActionUrl'],
     website: ['siteName', 'metaTitle', 'metaDescription', 'keywords'],
@@ -366,7 +368,7 @@ async function audit(input: AdminContentSave, saved: AdminContentRecord, context
 export interface AdminContentGateway {
   remove(id: string, context: Context): Promise<void>
   removeContent(
-    kind: 'opportunities' | 'programs' | 'events',
+    kind: AdminContentDeleteKind,
     id: string,
     context: Context,
   ): Promise<void>
@@ -667,15 +669,20 @@ export const adminContentGateway: AdminContentGateway = {
         break
       }
       case 'mentors': {
-        const payload: Tables['mentors']['Insert'] = {
-          slug: slugify(input.title), name: input.title, title: text(values, 'expertise').split(',')[0]?.trim() || 'Mentor',
-          biography: text(values, 'bio'), expertise: text(values, 'expertise').split(',').map(value => value.trim()).filter(Boolean),
+        const expertise = text(values, 'expertise').split(',').map(value => value.trim()).filter(Boolean)
+        const role = text(values, 'role') || expertise[0] || 'Leader'
+        const fields = {
+          name: input.title,
+          title: role,
+          biography: text(values, 'bio'),
+          expertise,
           portrait_media_id: optional(values, 'portraitMediaId'),
-          publication_status: publicationToDatabase(input.publication), display_order: input.order,
+          publication_status: publicationToDatabase(input.publication),
+          display_order: input.order,
         }
         const row = input.id
-          ? dbRow(await client.from('mentors').update(payload).eq('id', input.id).select('*').maybeSingle())
-          : dbRow(await client.from('mentors').insert(payload).select('*').single())
+          ? dbRow(await client.from('mentors').update(fields).eq('id', input.id).select('*').maybeSingle())
+          : dbRow(await client.from('mentors').insert({ ...fields, slug: slugify(input.title) }).select('*').single())
         saved = mentorRecord(row)
         break
       }
@@ -916,6 +923,260 @@ export const adminContentGateway: AdminContentGateway = {
 
         if (!deletion.data) {
           throw new HttpError(404, 'not_found', 'This event no longer exists.')
+        }
+
+        break
+      }
+
+      case 'news': {
+        const newsPost = await client
+          .from('news_posts')
+          .select('id, title')
+          .eq('id', id)
+          .maybeSingle()
+
+        if (newsPost.error) {
+          throw new Error('Unable to retrieve the news record.')
+        }
+
+        if (newsPost.data) {
+          title = newsPost.data.title
+
+          const deletion = await client
+            .from('news_posts')
+            .delete()
+            .eq('id', id)
+            .select('id')
+            .maybeSingle()
+
+          if (deletion.error?.code === '23503') {
+            throw new HttpError(
+              409,
+              'conflict',
+              'This news record is linked to other records and cannot be deleted.',
+            )
+          }
+
+          if (deletion.error) {
+            throw new Error('The news record could not be deleted.')
+          }
+
+          if (!deletion.data) {
+            throw new HttpError(404, 'not_found', 'This news record no longer exists.')
+          }
+
+          break
+        }
+
+        const notice = await client
+          .from('notices')
+          .select('id, title')
+          .eq('id', id)
+          .maybeSingle()
+
+        if (notice.error) {
+          throw new Error('Unable to retrieve the notice.')
+        }
+
+        if (!notice.data) {
+          throw new HttpError(404, 'not_found', 'This news record no longer exists.')
+        }
+
+        title = notice.data.title
+
+        const deletion = await client
+          .from('notices')
+          .delete()
+          .eq('id', id)
+          .select('id')
+          .maybeSingle()
+
+        if (deletion.error?.code === '23503') {
+          throw new HttpError(
+            409,
+            'conflict',
+            'This notice is linked to other records and cannot be deleted.',
+          )
+        }
+
+        if (deletion.error) {
+          throw new Error('The notice could not be deleted.')
+        }
+
+        if (!deletion.data) {
+          throw new HttpError(404, 'not_found', 'This news record no longer exists.')
+        }
+
+        break
+      }
+
+      case 'projects': {
+        const existing = await client
+          .from('projects')
+          .select('id, title')
+          .eq('id', id)
+          .maybeSingle()
+
+        if (existing.error) {
+          throw new Error('Unable to retrieve the project.')
+        }
+
+        if (!existing.data) {
+          throw new HttpError(404, 'not_found', 'This project no longer exists.')
+        }
+
+        title = existing.data.title
+
+        const deletion = await client
+          .from('projects')
+          .delete()
+          .eq('id', id)
+          .select('id')
+          .maybeSingle()
+
+        if (deletion.error?.code === '23503') {
+          throw new HttpError(
+            409,
+            'conflict',
+            'This project is linked to other records and cannot be deleted.',
+          )
+        }
+
+        if (deletion.error) {
+          throw new Error('The project could not be deleted.')
+        }
+
+        if (!deletion.data) {
+          throw new HttpError(404, 'not_found', 'This project no longer exists.')
+        }
+
+        break
+      }
+
+      case 'officers': {
+        const existing = await client
+          .from('officers')
+          .select('id, name')
+          .eq('id', id)
+          .maybeSingle()
+
+        if (existing.error) {
+          throw new Error('Unable to retrieve the officer.')
+        }
+
+        if (!existing.data) {
+          throw new HttpError(404, 'not_found', 'This officer no longer exists.')
+        }
+
+        title = existing.data.name
+
+        const deletion = await client
+          .from('officers')
+          .delete()
+          .eq('id', id)
+          .select('id')
+          .maybeSingle()
+
+        if (deletion.error?.code === '23503') {
+          throw new HttpError(
+            409,
+            'conflict',
+            'This officer is linked to other records and cannot be deleted.',
+          )
+        }
+
+        if (deletion.error) {
+          throw new Error('The officer could not be deleted.')
+        }
+
+        if (!deletion.data) {
+          throw new HttpError(404, 'not_found', 'This officer no longer exists.')
+        }
+
+        break
+      }
+
+      case 'services': {
+        const existing = await client
+          .from('services')
+          .select('id, title')
+          .eq('id', id)
+          .maybeSingle()
+
+        if (existing.error) {
+          throw new Error('Unable to retrieve the service.')
+        }
+
+        if (!existing.data) {
+          throw new HttpError(404, 'not_found', 'This service no longer exists.')
+        }
+
+        title = existing.data.title
+
+        const deletion = await client
+          .from('services')
+          .delete()
+          .eq('id', id)
+          .select('id')
+          .maybeSingle()
+
+        if (deletion.error?.code === '23503') {
+          throw new HttpError(
+            409,
+            'conflict',
+            'This service is linked to other records and cannot be deleted.',
+          )
+        }
+
+        if (deletion.error) {
+          throw new Error('The service could not be deleted.')
+        }
+
+        if (!deletion.data) {
+          throw new HttpError(404, 'not_found', 'This service no longer exists.')
+        }
+
+        break
+      }
+
+      case 'mentors': {
+        const existing = await client
+          .from('mentors')
+          .select('id, name')
+          .eq('id', id)
+          .maybeSingle()
+
+        if (existing.error) {
+          throw new Error('Unable to retrieve the leader.')
+        }
+
+        if (!existing.data) {
+          throw new HttpError(404, 'not_found', 'This leader no longer exists.')
+        }
+
+        title = existing.data.name
+
+        const deletion = await client
+          .from('mentors')
+          .delete()
+          .eq('id', id)
+          .select('id')
+          .maybeSingle()
+
+        if (deletion.error?.code === '23503') {
+          throw new HttpError(
+            409,
+            'conflict',
+            'This leader is linked to other records and cannot be deleted.',
+          )
+        }
+
+        if (deletion.error) {
+          throw new Error('The leader could not be deleted.')
+        }
+
+        if (!deletion.data) {
+          throw new HttpError(404, 'not_found', 'This leader no longer exists.')
         }
 
         break

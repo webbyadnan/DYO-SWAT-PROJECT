@@ -20,6 +20,19 @@ export const adminContentKindSchema = z.enum([
 
 export type AdminContentKind = z.infer<typeof adminContentKindSchema>
 
+export const adminContentDeleteKindSchema = z.enum([
+  'opportunities',
+  'programs',
+  'events',
+  'news',
+  'projects',
+  'officers',
+  'services',
+  'mentors',
+])
+
+export type AdminContentDeleteKind = z.infer<typeof adminContentDeleteKindSchema>
+
 export const adminContentPublicationSchema = z.enum(['draft', 'ready', 'published', 'archived'])
 export type AdminContentPublication = z.infer<typeof adminContentPublicationSchema>
 

@@ -10,6 +10,7 @@ export type PublicDataSkeletonVariant =
   | 'event-rows'
   | 'officer'
   | 'timeline'
+  | 'spotlight'
 
 interface PublicDataSkeletonProps {
   variant: PublicDataSkeletonVariant
@@ -26,6 +27,7 @@ const defaultLabels: Record<PublicDataSkeletonVariant, string> = {
   'event-rows': 'Loading events',
   officer: 'Loading current officer',
   timeline: 'Loading former officers',
+  spotlight: 'Loading leader spotlight',
 }
 
 const defaultCounts: Partial<Record<PublicDataSkeletonVariant, number>> = {
@@ -36,6 +38,7 @@ const defaultCounts: Partial<Record<PublicDataSkeletonVariant, number>> = {
   rows: 5,
   'event-rows': 3,
   timeline: 2,
+  spotlight: 4,
 }
 
 function Line({ modifier }: { modifier?: string }) {
@@ -180,6 +183,39 @@ export default function PublicDataSkeleton({ variant, count, label }: PublicData
               </div>
             </div>
           ))}
+        </div>
+      )
+      break
+    case 'spotlight':
+      content = (
+        <div className="public-data-skeleton__spotlight" aria-hidden="true">
+          <div className="public-data-skeleton__spotlight-heading">
+            <Line modifier="meta" />
+            <Line modifier="title" />
+          </div>
+          <div className="public-data-skeleton__spotlight-viewport">
+            <div className="public-data-skeleton__spotlight-card">
+              <span className="public-data-skeleton__media public-data-skeleton__spotlight-media" />
+              <div className="public-data-skeleton__body">
+                <Line modifier="meta" />
+                <Line modifier="title" />
+                <Line modifier="medium" />
+                <Line />
+                <Line modifier="short" />
+              </div>
+            </div>
+            <div className="public-data-skeleton__spotlight-roster">
+              {items.map((index) => (
+                <div className="public-data-skeleton__spotlight-preview" key={index}>
+                  <span className="public-data-skeleton__media" />
+                  <div className="public-data-skeleton__body">
+                    <Line modifier="title" />
+                    <Line modifier="short" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       )
       break

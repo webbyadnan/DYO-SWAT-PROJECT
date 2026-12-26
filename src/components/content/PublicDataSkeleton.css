@@ -209,6 +209,89 @@
   gap: .75rem;
 }
 
+.public-data-skeleton__spotlight {
+  padding: clamp(2.5rem, 5vw, 5rem) clamp(1rem, 5vw, 5rem);
+  border-bottom: 1px solid var(--rule);
+  background: var(--canvas);
+}
+
+.public-data-skeleton__spotlight-heading {
+  display: grid;
+  justify-items: center;
+  gap: .7rem;
+  margin-bottom: clamp(1.8rem, 4vw, 3.4rem);
+}
+
+.public-data-skeleton__spotlight-viewport {
+  display: grid;
+  max-width: 1280px;
+  min-height: clamp(430px, 58vh, 620px);
+  margin: 0 auto;
+  grid-template-columns: minmax(0, 1.7fr) minmax(250px, .9fr);
+  gap: clamp(1rem, 3vw, 2rem);
+  align-items: stretch;
+}
+
+.public-data-skeleton__spotlight-card {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(220px, 1.05fr) minmax(240px, 1.1fr);
+  overflow: hidden;
+  border: 1px solid rgba(48, 26, 55, .32);
+  border-left: 8px solid var(--blue);
+  background: var(--paper);
+  box-shadow: 0 22px 55px rgba(53, 33, 63, .10);
+}
+
+.public-data-skeleton__spotlight-card > .public-data-skeleton__media {
+  height: 100%;
+  min-height: 360px;
+  aspect-ratio: auto;
+  border-radius: 0;
+}
+
+.public-data-skeleton__spotlight-card .public-data-skeleton__body {
+  justify-content: center;
+  gap: .85rem;
+  padding: clamp(1.4rem, 3vw, 2.5rem);
+}
+
+.public-data-skeleton__spotlight-roster {
+  display: grid;
+  gap: .6rem;
+  align-content: start;
+}
+
+.public-data-skeleton__spotlight-preview {
+  display: grid;
+  min-width: 0;
+  min-height: 86px;
+  grid-template-columns: 96px minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid rgba(48, 26, 55, .28);
+  border-left: 7px solid var(--aqua);
+  background: var(--paper);
+}
+
+.public-data-skeleton__spotlight-preview > .public-data-skeleton__media {
+  width: 100%;
+  height: 100%;
+  min-height: 86px;
+  aspect-ratio: auto;
+  border-radius: 0;
+}
+
+.public-data-skeleton__spotlight-preview .public-data-skeleton__body {
+  justify-content: center;
+  gap: .45rem;
+  padding: .8rem .85rem;
+}
+
+.public-data-skeleton__spotlight-preview .public-data-skeleton__line--title {
+  width: 72%;
+  height: 1rem;
+}
+
 @keyframes public-data-skeleton-shimmer {
   from { background-position: 100% 0; }
   to { background-position: -100% 0; }
@@ -218,6 +301,17 @@
   .public-data-skeleton__grid--cards,
   .public-data-skeleton__grid--media,
   .public-data-skeleton__grid--contact {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1120px) {
+  .public-data-skeleton__spotlight-viewport {
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .public-data-skeleton__spotlight-roster {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -234,6 +328,27 @@
 
   .public-data-skeleton__pill {
     grid-column: 2;
+  }
+}
+
+@media (max-width: 700px) {
+  .public-data-skeleton__spotlight {
+    padding: 2.2rem 1rem;
+  }
+
+  .public-data-skeleton__spotlight-card {
+    grid-template-columns: 1fr;
+    border-left-width: 6px;
+  }
+
+  .public-data-skeleton__spotlight-card > .public-data-skeleton__media {
+    height: auto;
+    min-height: 240px;
+    aspect-ratio: 4 / 3;
+  }
+
+  .public-data-skeleton__spotlight-roster {
+    grid-template-columns: 1fr;
   }
 }
 
