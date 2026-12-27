@@ -137,6 +137,7 @@ export default function InterviewDeskPage() {
         const authHeader = await resolveAdminAuthHeader()
         const params = new URLSearchParams({
           program_slug: programSlug,
+          batch: String(latestBatch),
           search: trimmed,
           limit: '50',
           page: '1',
@@ -165,7 +166,7 @@ export default function InterviewDeskPage() {
     }, 350)
 
     return () => window.clearTimeout(timer)
-  }, [query, programSlug, navigate])
+  }, [query, programSlug, latestBatch, navigate])
 
   function hydrateEvalForm(app: ProgramApplication) {
     setInterviewStatus(

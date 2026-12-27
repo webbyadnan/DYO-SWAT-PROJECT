@@ -49,6 +49,8 @@ function statusForNotice(notice: AdminAuthNotice): AdminRouteStatus {
 export function AdminAuthProvider({ children }: { children: ReactNode }) {
   const service = useMemo(() => createBrowserAdminAuthService(), [])
   const inFlight = useRef<Promise<void> | null>(null)
+  const refreshRun = useRef(0)
+  const authVersion = useRef(0)
   const [status, setStatus] = useState<AdminRouteStatus>('checking')
   const [admin, setAdmin] = useState<AdminSession | null>(null)
   const [notice, setNotice] = useState<AdminAuthNotice | null>(null)
@@ -56,9 +58,12 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
   const refresh = useCallback((showNotice = false, preserveWorkspace = false) => {
     if (inFlight.current) return inFlight.current
 
-    setStatus((current) => preserveWorkspace && current === 'authenticated' ? current : 'checking')
+    const version = authVersion.current
+    const runId = ++refreshRun.current
+    setStatus((current) => (preserveWorkspace && current !== 'checking' ? current : 'checking'))
     const request = service.restore()
       .then((result) => {
+        if (version !== authVersion.current) return
         if (result.ok) {
           setAdmin(result.value)
           setStatus('authenticated')
@@ -72,7 +77,7 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
         if (result.notice.code === 'denied') void service.signOut()
       })
       .finally(() => {
-        inFlight.current = null
+        if (refreshRun.current === runId) inFlight.current = null
       })
 
     inFlight.current = request
@@ -80,6 +85,7 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
   }, [service])
 
   const signIn = useCallback(async (email: string, password: string) => {
+    authVersion.current += 1
     setStatus('checking')
     setNotice(null)
     const result = await service.signIn(email, password)
@@ -105,7 +111,9 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
   }, [service])
 
   const signOut = useCallback(async () => {
-    setStatus('checking')
+    authVersion.current += 1
+    refreshRun.current += 1
+    inFlight.current = null
     clearAdminApiCache()
     const result = await service.signOut()
     setAdmin(null)

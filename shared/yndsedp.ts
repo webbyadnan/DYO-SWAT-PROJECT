@@ -3,6 +3,10 @@ import { z } from 'zod'
 export const YNDSEDP_PROGRAM_SLUG = 'yndsedp-2026'
 export const YNDSEDP_PROGRAM_TITLE =
   'Youth NexGen Digital Skills & Entrepreneurship Development Program (YNDSEDP)'
+export const YNDSEDP_LEGACY_PROGRAM_SLUGS = [
+  'youth-next-gen-digital-skill-hub',
+  'youth-nexgen-digital-skills-entrepreneurship-development-program-yndsedp',
+] as const
 
 export const YNDSEDP_STATUSES = [
   'Applied',
