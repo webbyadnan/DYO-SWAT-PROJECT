@@ -144,10 +144,27 @@ export async function signInAdmin(email: string, password: string): Promise<void
 
 export async function signOutAdmin(): Promise<void> {
   try {
-    const { error } = await getAdminBrowserClient().auth.signOut({ scope: 'local' })
-    if (error) {
-      throw new AdminSessionError('unknown', 'Sign-out is temporarily unavailable. Try again.')
-    }
+    const client = getAdminBrowserClient()
+    await new Promise<void>((resolve) => {
+      let settled = false
+      let subscription: { unsubscribe: () => void } | null = null
+      const finish = () => {
+        if (settled) return
+        settled = true
+        queueMicrotask(() => subscription?.unsubscribe())
+        resolve()
+      }
+
+      const { data } = client.auth.onAuthStateChange((event) => {
+        if (event === 'SIGNED_OUT') finish()
+      })
+      subscription = data.subscription
+
+      // Local sign-out clears storage and emits SIGNED_OUT before revoking the refresh
+      // token over the network. Resolve on that event so the UI never waits on a slow
+      // or unreachable revocation request; the request still runs in the background.
+      void client.auth.signOut({ scope: 'local' }).then(finish, finish)
+    })
   } catch (error) {
     if (error instanceof AdminSessionError) throw error
     throw new AdminSessionError('unknown', 'Sign-out is temporarily unavailable. Try again.')

@@ -10,6 +10,7 @@ import {
   type PublicRateLimiter,
 } from '../_lib/publicRateLimit.js'
 import {
+  YNDSEDP_LEGACY_PROGRAM_SLUGS,
   YNDSEDP_PROGRAM_SLUG,
   YNDSEDP_PROGRAM_TITLE,
   YNDSEDP_STATUSES,
@@ -68,6 +69,36 @@ const yndsedpCardImageUrlSchema = z
     (value) => /^\/assets\/[^\s]+$/.test(value) || /^https?:\/\/[^\s]+$/i.test(value),
     'Use a published image URL',
   )
+
+export interface InterviewProgramOption {
+  id: string
+  slug: string
+  title: string
+  category: string
+  publication_status: string
+}
+
+export function buildInterviewProgramOptions(
+  rows: readonly InterviewProgramOption[],
+): InterviewProgramOption[] {
+  const excludedSlugs = new Set<string>([YNDSEDP_PROGRAM_SLUG, ...YNDSEDP_LEGACY_PROGRAM_SLUGS])
+  const selectable = rows.filter((row) =>
+    row.publication_status === 'published'
+    && !excludedSlugs.has(row.slug)
+    && row.title.trim() !== YNDSEDP_PROGRAM_TITLE,
+  )
+
+  return [
+    {
+      id: YNDSEDP_PROGRAM_SLUG,
+      slug: YNDSEDP_PROGRAM_SLUG,
+      title: YNDSEDP_PROGRAM_TITLE,
+      category: 'Courses',
+      publication_status: 'published',
+    },
+    ...selectable,
+  ]
+}
 
 export function normalizeProgramDate(value: string | null | undefined): string | null {
   const trimmed = value?.trim()
@@ -382,20 +413,11 @@ export function createProgramsRouter(
       const { data, error } = await supabase
         .from('programs')
         .select('id, slug, title, category, publication_status')
+        .eq('publication_status', 'published')
         .order('created_at', { ascending: false })
 
       if (error) throw new Error(`Failed to list training programs: ${error.code}`)
-      const list = data ?? []
-      if (!list.some((p) => p.slug === YNDSEDP_PROGRAM_SLUG)) {
-        list.unshift({
-          id: YNDSEDP_PROGRAM_SLUG,
-          slug: YNDSEDP_PROGRAM_SLUG,
-          title: YNDSEDP_PROGRAM_TITLE,
-          category: 'Courses',
-          publication_status: 'published',
-        })
-      }
-      response.json({ programs: list })
+      response.json({ programs: buildInterviewProgramOptions(data ?? []) })
     } catch (error) {
       next(error)
     }

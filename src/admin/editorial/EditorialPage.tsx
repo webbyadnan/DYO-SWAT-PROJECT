@@ -448,17 +448,21 @@ function GalleryAlbumPicker({ all, value, onChange }: { all: Entry[]; value: str
   </div>
 }
 
-function SettingsEditorShell({ singleton, title, activeLabel, onClose, children }: {
+function SettingsEditorShell({ singleton, title, activeLabel, onClose, onSubmit, children }: {
   singleton: boolean
   title: string
   activeLabel?: string
   onClose: () => void
+  onSubmit: (event: FormEvent<HTMLFormElement>) => void
   children: ReactNode
 }) {
   if (!singleton) return <>{children}</>
   if (!activeLabel) return null
   return <ModalDialog open onClose={onClose} eyebrow={title} title={activeLabel} titleId="settings-group-modal-title" size="wide">
-    <div className="editorial editorial-record-modal editorial-record-modal--settings-group">{children}</div>
+    <div className="editorial editorial-record-modal editorial-record-modal--settings-group">
+      {/* The dialog is portaled to document.body, so the form must live inside it. */}
+      <form className="ops-panel editorial-panel" onSubmit={onSubmit} noValidate>{children}</form>
+    </div>
   </ModalDialog>
 }
 
@@ -847,23 +851,10 @@ function EntryForm({ kind, entry, all, root, onSave }: {
     return { id: saved.id, title: saved.title, url: saved.values.url, updatedAt: saved.updatedAt }
   }
 
-  return <form className="ops-panel editorial-panel" onSubmit={submit} noValidate>
+  const formContent = <>
+    <SettingsEditorShell singleton={Boolean(config.singleton)} title={config.label} activeLabel={activeGroup ? settingsGroupLabel(activeGroup) : undefined} onClose={() => setActiveSettingsGroup('')} onSubmit={submit}>
     {Object.keys(errors).length > 0 && <p role="alert" className="editorial-error">Correct the highlighted fields.</p>}
     {failed && <p role="alert" className="editorial-error">The record could not be saved. Try again.</p>}
-    {config.singleton && <>
-      <nav className="homepage-editor-tabs" aria-label={`${config.label} editing sections`}>
-        {groups.map(group => <button
-          key={group.id}
-          type="button"
-          aria-current={activeSettingsGroup === group.id ? 'page' : undefined}
-          onClick={() => setActiveSettingsGroup(group.id)}
-        >
-          <span>{settingsGroupLabel(group)}</span>
-          <small>{group.description}</small>
-        </button>)}
-      </nav>
-    </>}
-    <SettingsEditorShell singleton={Boolean(config.singleton)} title={config.label} activeLabel={activeGroup ? settingsGroupLabel(activeGroup) : undefined} onClose={() => setActiveSettingsGroup('')}>
     {config.singleton && activeGroup && <>
       <section className="homepage-editor-guide" aria-live="polite">
         <span>{kind === 'homepage' ? 'Homepage section' : 'Settings section'}</span>
@@ -977,7 +968,26 @@ function EntryForm({ kind, entry, all, root, onSave }: {
     </div>
     {confirmDialog}
     </SettingsEditorShell>
-  </form>
+  </>
+
+  if (config.singleton) {
+    return <>
+      <nav className="homepage-editor-tabs" aria-label={`${config.label} editing sections`}>
+        {groups.map(group => <button
+          key={group.id}
+          type="button"
+          aria-current={activeSettingsGroup === group.id ? 'page' : undefined}
+          onClick={() => setActiveSettingsGroup(group.id)}
+        >
+          <span>{settingsGroupLabel(group)}</span>
+          <small>{group.description}</small>
+        </button>)}
+      </nav>
+      {formContent}
+    </>
+  }
+
+  return <form className="ops-panel editorial-panel" onSubmit={submit} noValidate>{formContent}</form>
 }
 
 function EntryDetail({ kind, all, root, edit, onSave }: {

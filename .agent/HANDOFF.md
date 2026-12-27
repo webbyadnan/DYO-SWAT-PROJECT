@@ -2,6 +2,52 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## 2026-12-27 - Interview Desk admin search scoped to latest batch
+
+**Owner:** DeepSeek V4.1 Flash (OpenCode)
+**Branch:** `branch1`
+**Status:** complete; uncommitted
+
+- Root cause of "Interview completed" results while Batch 5 is not done: `/api/programs/applications` limits interviewer accounts to the latest batch, but administrator (DYO Staff) searches returned applications from every batch. Hosted data has Batch 5 with 108 applications all `Pending`; earlier batches 1-4 contain completed `Appeared` records, so searching a name could surface a completed earlier-batch applicant.
+- `src/admin/yndsedp/InterviewDeskPage.tsx`: the candidate search request now sends `batch=<latestBatch>` and re-runs when the latest batch changes, so admin searches are scoped to the current batch like interviewer searches. The admin Applications grid remains unchanged and can still filter by all batches through its own batch selector.
+- Verified with a local signed-in Chrome check: searching `khan` sent `batch=5` and returned 33 candidate cards, all `Pending`, with 0 `Interview completed` badges.
+- Verification: `npm run typecheck`, `npm run build`, `npm run test:api` (90/90) and `git diff --check` passed. No screenshots, no commit/push.
+
+## 2026-12-27 - Interview Desk dropdown duplicate program removed
+
+**Owner:** DeepSeek V4.1 Flash (OpenCode)
+**Branch:** `branch1`
+**Status:** complete; uncommitted
+
+- Root cause of the two dropdown options: `/api/programs/list-admin` selected every `programs` row without filtering publication status, so it returned the archived legacy row `youth-nexgen-digital-skills-entrepreneurship-development-program-yndsedp` alongside the dedicated `yndsedp-2026` program injected by the route.
+- `shared/yndsedp.ts`: added `YNDSEDP_LEGACY_PROGRAM_SLUGS` for the legacy duplicate slugs.
+- `api/routes/_programs.ts`: `/list-admin` now returns only published rows through `buildInterviewProgramOptions`, excludes legacy duplicate slugs and the canonical YNDSEDP title, and always returns the dedicated `yndsedp-2026` option first.
+- Added a regression test in `api/_yndsedp.test.ts` for archived, draft, legacy-slug and normal published rows.
+- Verified the live local `/api/programs/list-admin` response with an active administrator session returns only `yndsedp-2026`; the dropdown therefore falls back to a single fixed program instead of showing two options.
+- Verification: `npm run typecheck`, `npm run build`, `npm run test:api` (90/90) and `git diff --check` passed. No screenshots, no commit/push.
+
+## 2026-12-27 - Homepage settings modal Save changes fix
+
+**Owner:** DeepSeek V4.1 Flash (OpenCode)
+**Branch:** `branch1`
+**Status:** complete; uncommitted
+
+- Root cause of Save changes doing nothing: `SettingsEditorShell` rendered the singleton settings fields through `ModalDialog`, which portals its content to `document.body`. The `<form>` wrapped the portal component in React but not the fields or submit button in the DOM, so native submission never fired and `FormData(form)` could not see the settings fields.
+- `src/admin/editorial/EditorialPage.tsx`: moved singleton settings `<form>` ownership inside `SettingsEditorShell`'s modal content so the fields, submit button and error messages live inside the real form; section tab navigation now renders outside the form for singleton settings. Non-singleton content forms keep their existing structure.
+- Verified with a local browser script that both the "Hero introduction" and "Featured records" (Homepage selections) modals submit all homepage values, preserve saved values, show the "Changes saved" success toast and close after Save changes. The script intercepts the POST so no hosted content was modified.
+- Verification: `npm run typecheck`, `npm run build`, `npm run test:api` (89/89) and `git diff --check` passed. No screenshots, no commit/push.
+
+## 2026-12-27 - Admin sign-out loader fix
+
+**Owner:** DeepSeek V4.1 Flash (OpenCode)
+**Branch:** `branch1`
+**Status:** complete; uncommitted
+
+- Root cause of the “Opening administrator workspace…” screen on logout: `AdminAuthProvider.signOut()` set route status to `checking` before awaiting Supabase sign-out, and `signOutAdmin()` awaited the network refresh-token revocation after local storage was already cleared; background visibility/focus refreshes also re-entered `checking` while unauthenticated.
+- `src/lib/adminSession.ts`: `signOutAdmin()` now resolves when Supabase emits `SIGNED_OUT` after local session removal, while the refresh-token revocation request continues in the background with rejections handled.
+- `src/admin/auth/AdminAuthProvider.tsx`: sign-out no longer sets `checking`; in-flight refreshes are version-gated so stale restores cannot override sign-out/sign-in; background refreshes preserve non-checking status (including the sign-in page) instead of flashing the boot shell.
+- Verification: `npm run typecheck`, `npm run build`, `npm run test:api` (89/89) and `git diff --check` passed. No screenshots, no commit/push.
+
 ## 2026-12-26 - Local API hot reload fix after Leaders verification
 
 **Owner:** DeepSeek V4.1 Flash (OpenCode)

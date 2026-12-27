@@ -17,7 +17,7 @@ import {
 } from './_lib/interviewerAuth.js'
 import type { Request } from 'express'
 import { buildMeritListWorkbookBuffer, computeStatsFromRows } from './_lib/yndsedp.js'
-import { normalizeProgramDate } from './routes/_programs.js'
+import { buildInterviewProgramOptions, normalizeProgramDate } from './routes/_programs.js'
 import { fetchYndsedpConfig, invalidateYndsedpConfig } from '../shared/yndsedpPublicConfig.js'
 
 test('YNDSEDP config refresh cannot be overwritten by an older in-flight response', async () => {
@@ -122,6 +122,50 @@ test('program display dates are normalized before database insertion', () => {
   assert.equal(normalizeProgramDate('2026-11-30'), '2026-11-30')
   assert.equal(normalizeProgramDate('30 November 2026 | 2:00 PM to 5:00 PM'), '2026-11-30')
   assert.equal(normalizeProgramDate('To be announced'), null)
+})
+
+test('interview desk program options hide archived and legacy duplicate programs', () => {
+  const options = buildInterviewProgramOptions([
+    {
+      id: 'archived-duplicate',
+      slug: 'youth-nexgen-digital-skills-entrepreneurship-development-program-yndsedp',
+      title: 'Youth NexGen Digital Skills & Entrepreneurship Development Program (YNDSEDP)',
+      category: 'Courses',
+      publication_status: 'archived',
+    },
+    {
+      id: 'draft-program',
+      slug: 'draft-program',
+      title: 'Draft Training Program',
+      category: 'Courses',
+      publication_status: 'draft',
+    },
+  ])
+
+  assert.deepEqual(options.map((option) => option.slug), ['yndsedp-2026'])
+  assert.equal(options[0]?.title, 'Youth NexGen Digital Skills & Entrepreneurship Development Program (YNDSEDP)')
+
+  const withPublished = buildInterviewProgramOptions([
+    {
+      id: 'legacy-published',
+      slug: 'youth-nexgen-digital-skills-entrepreneurship-development-program-yndsedp',
+      title: 'Archived duplicate title',
+      category: 'Courses',
+      publication_status: 'published',
+    },
+    {
+      id: 'other-program',
+      slug: 'other-published-program',
+      title: 'Other Published Program',
+      category: 'Courses',
+      publication_status: 'published',
+    },
+  ])
+
+  assert.deepEqual(
+    withPublished.map((option) => option.slug),
+    ['yndsedp-2026', 'other-published-program'],
+  )
 })
 
 test('interviewer password hashing and JWT verification work', () => {
