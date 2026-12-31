@@ -245,3 +245,5 @@
   .editorial-record-modal .editorial-details { grid-template-columns: minmax(0, 1fr); }
   .editorial-record-modal .editorial-actions { bottom: -26px; }
 }
+.editorial-popup-image .admin-media-picker__position-preview img { height: 140px; min-height: 0; aspect-ratio: auto; object-fit: contain; }
+.editorial-popup-image .admin-media-picker__selected img { object-fit: contain; background: #e7efec; }

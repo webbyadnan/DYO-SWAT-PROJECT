@@ -507,8 +507,8 @@ function mapYouth(row: YouthRow, context: ReviewContext, includeContact = false)
     },
     documents: (context.youthDocuments.get(row.id) ?? []).map((document) => ({
       id: document.id,
-      label: 'CV',
-      category: 'other' as const,
+      label: document.document_type === 'photo' ? 'Profile photo' : 'CV',
+      category: document.document_type === 'photo' ? 'photo' as const : 'other' as const,
       fileName: document.original_filename,
       sizeLabel: formatFileSize(document.size_bytes),
       uploadedAt: document.created_at,

@@ -11,7 +11,8 @@ import {
   TextareaField,
 } from './FormControls'
 import { genderOptions, talentCategoryOptions } from '../../data/formsData'
-import { createYouthRegistration, discardYouthCvUpload, PublicSubmissionError, uploadYouthCv } from '../../lib/publicSubmissionsApi'
+import { createYouthRegistration, discardYouthCvUpload, discardYouthPhotoUpload, PublicSubmissionError, uploadYouthCv, uploadYouthPhoto } from '../../lib/publicSubmissionsApi'
+import YouthPhotoField from './YouthPhotoField'
 import DatePickerField from './DatePickerField'
 import FormStepper from './FormStepper'
 import { useSwatLocationOptions } from '../../lib/formOptions'
@@ -39,6 +40,8 @@ export default function RegistrationForm() {
   const [publishConsent, setPublishConsent] = useState(false)
   const [agreeAll, setAgreeAll] = useState(false)
   const [cvFile, setCvFile] = useState<File | null>(null)
+  const [photo, setPhoto] = useState<File | null>(null)
+  const [photoProcessing, setPhotoProcessing] = useState(false)
   const [cvProgress, setCvProgress] = useState<number | null>(null)
   const [cvError, setCvError] = useState<string | null>(null)
   const cvInputRef = useRef<HTMLInputElement>(null)
@@ -76,6 +79,7 @@ export default function RegistrationForm() {
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    if (photoProcessing || submitting) return
     const form = event.currentTarget
     if (!form.reportValidity()) return
     const data = new FormData(form)
@@ -100,7 +104,10 @@ export default function RegistrationForm() {
     setFieldErrors({})
     setCvError(null)
     let pendingCvPath: string | null = null
+    let pendingPhotoPath: string | null = null
     try {
+      const photoMetadata = photo ? await uploadYouthPhoto(photo) : undefined
+      pendingPhotoPath = photoMetadata?.storagePath ?? null
       let cvMetadata: { originalFilename: string; mimeType: string; sizeBytes: number; storagePath: string } | undefined
       if (cvFile) {
         setCvProgress(1)
@@ -129,23 +136,27 @@ export default function RegistrationForm() {
         achievements: String(data.get('achievements') ?? ''),
         talents: talents.map((category) => ({ category, details: biography })),
         cv: cvMetadata,
+        photo: photoMetadata,
         consentToPublish: publishConsent,
         acceptedPrivacy: accuracyConsent,
         website: '',
       })
       setReference(receipt.referenceNumber)
       pendingCvPath = null
+      pendingPhotoPath = null
       form.reset()
       setTehsil('')
       setAccuracyConsent(false)
       setPublishConsent(false)
       setAgreeAll(false)
       setCvFile(null)
+      setPhoto(null)
       setCvProgress(null)
       if (cvInputRef.current) cvInputRef.current.value = ''
       setStep(0)
     } catch (submissionError) {
       if (pendingCvPath) await discardYouthCvUpload(pendingCvPath).catch(() => undefined)
+      if (pendingPhotoPath) await discardYouthPhotoUpload(pendingPhotoPath).catch(() => undefined)
       if (submissionError instanceof PublicSubmissionError) {
         setError(submissionError.message)
         setErrorRequestId(submissionError.requestId)
@@ -196,6 +207,7 @@ export default function RegistrationForm() {
             content: <>
               <CheckboxDropdownGroup name="talent" options={talentCategoryOptions} ariaLabel="Talent categories" minimumOne />
               <div className="form-grid">
+                <YouthPhotoField file={photo} onChange={setPhoto} onProcessing={setPhotoProcessing} />
                 <TextareaField label="Short profile" name="profile" fullWidth required minLength={10} maxLength={3000} showCharacterCount hint="Write at least 10 characters. This profile remains private until DYO review and consent." placeholder="Tell us about your skills, work, achievements or goals." />
                 <TextareaField label="Talent, work and achievements" name="achievements" fullWidth required minLength={10} maxLength={3000} showCharacterCount hint="Write at least 10 characters about your strongest work, award or contribution." placeholder="Describe your strongest work, achievements, awards or community contribution." />
                 <TextField label="Portfolio or social link (Optional)" name="portfolio" type="text" inputMode="url" pattern="(https?://.*|www\..*)" hint="Use https://example.com or www.example.com." placeholder="www.example.com" />
@@ -243,12 +255,12 @@ export default function RegistrationForm() {
             content: <div className="choice-grid registration-consent">
               <CheckboxField name="agreeAll" checked={agreeAll} onChange={(event) => handleAgreeAll(event.target.checked)}>Agree to all</CheckboxField>
               <CheckboxField name="accuracyConsent" checked={accuracyConsent} onChange={(event) => handleAccuracy(event.target.checked)} required>I confirm that this information is accurate and DYO Swat may review it for youth program planning.</CheckboxField>
-              <CheckboxField name="publishConsent" checked={publishConsent} onChange={(event) => handlePublish(event.target.checked)}>DYO may contact me separately to request permission before publishing my profile.</CheckboxField>
+              <CheckboxField name="publishConsent" checked={publishConsent} onChange={(event) => handlePublish(event.target.checked)}>I consent to DYO publishing my reviewed profile, including my optional photo, on the public website.</CheckboxField>
             </div>,
           },
         ]}
         finalActions={<FormActions>
-          <FormSubmitButton disabled={submitting}>{submitting ? 'Submitting…' : 'Submit talent profile'}</FormSubmitButton>
+          <FormSubmitButton disabled={submitting || photoProcessing}>{submitting ? 'Submitting…' : 'Submit talent profile'}</FormSubmitButton>
           <ButtonLink to="/application-status" variant="default">Check existing submission</ButtonLink>
         </FormActions>}
       />

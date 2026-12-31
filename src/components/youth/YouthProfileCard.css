@@ -16,3 +16,15 @@
 
 .youth-profile .profile-placeholder--image { overflow: hidden; padding: 0; }
 .youth-profile .profile-placeholder--image img { width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+
+.youth-profile--directory { padding: 0; display: block; }
+.youth-profile__open { display: flex; flex-direction: column; align-items: flex-start; gap: .65rem; width: 100%; height: 100%; padding: 1.5rem; border: 0; border-radius: inherit; background: transparent; color: inherit; text-align: left; font: inherit; cursor: pointer; }
+.youth-profile__open:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.youth-profile__avatar { display: grid; place-items: center; width: 76px; height: 76px; border-radius: 50%; object-fit: cover; object-position: center top; background: #eee5f0; }
+.youth-profile__avatar--initials { font-size: 1.4rem; font-weight: 800; color: #593369; }
+.youth-profile__open > strong { font-size: 1.35rem; }
+.youth-profile__summary { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; color: var(--muted); }
+.youth-profile__view { display: inline-flex; align-items: center; gap: .4rem; margin-top: auto; color: #632573; font-weight: 800; }
+.youth-profile__view svg { width: 1rem; }
+.youth-profile__details { display: grid; gap: .75rem; overflow-wrap: anywhere; }
+.youth-profile__details p { white-space: pre-wrap; }

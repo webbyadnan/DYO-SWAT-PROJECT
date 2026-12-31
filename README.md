@@ -46,6 +46,10 @@ The operational handover for DYO staff is documented in [the administrator guide
 
 ## Technology stack
 
+Youth registration optionally accepts an original JPEG, PNG or WebP of at most 1 MB, with preview and removal before submission. Images are stored without recompression. The private upload is finalized with the profile, and public portrait access requires a published profile and recorded consent. Directory cards open a profile details dialog. Administrators can change a YNDSEDP applicant's course from the applicant actions or the Interview Desk.
+
+The Interview Desk lets administrators search all batches or a specific batch. Interviewer accounts remain restricted to the latest batch. Public applications may be submitted again in a later batch, but duplicate CNIC or WhatsApp numbers are rejected within the same program and batch. The database guard preserves historical records.
+
 | Area | Technology |
 | --- | --- |
 | Frontend | React 19, TypeScript, Vite and Tailwind CSS 4 |

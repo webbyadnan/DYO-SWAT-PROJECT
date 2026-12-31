@@ -119,6 +119,10 @@ function isClaimActive(row: { interview_claimed_by: string | null; interview_cla
   return Date.now() - claimedAtMs < CLAIM_TTL_MS
 }
 
+function isBatchIdentityConflict(error: { code?: string; message?: string } | null): boolean {
+  return error?.code === '23505' && /program_batch_(cnic|phone)_unique/.test(error.message ?? '')
+}
+
 async function cleanupUnreferencedDomicileFiles(urls: Array<string | null>): Promise<void> {
   const uniqueUrls = Array.from(new Set(urls.filter((u): u is string => Boolean(u && u.startsWith('storage://application-documents/')))))
   if (uniqueUrls.length === 0) return
@@ -255,11 +259,17 @@ export function createProgramsRouter(
         return
       }
 
+      const [batchMeta, content] = await Promise.all([
+        getLatestBatchMeta(programSlug),
+        getProgramContent(programSlug),
+      ])
+      const latestBatch = batchMeta.batch_number
       const [{ data: cnicMatch, error: cnicErr }, { data: waMatch, error: waErr }] = await Promise.all([
         supabase
           .from('program_applications')
           .select('registration_id')
           .eq('program_slug', programSlug)
+          .eq('batch_number', latestBatch)
           .eq('cnic', input.cnic)
           .limit(1)
           .maybeSingle(),
@@ -267,6 +277,7 @@ export function createProgramsRouter(
           .from('program_applications')
           .select('registration_id')
           .eq('program_slug', programSlug)
+          .eq('batch_number', latestBatch)
           .eq('whatsapp', input.whatsapp)
           .limit(1)
           .maybeSingle(),
@@ -275,27 +286,11 @@ export function createProgramsRouter(
       if (cnicErr) throw new Error(`Duplicate CNIC check failed: ${cnicErr.code}`)
       if (waErr) throw new Error(`Duplicate WhatsApp check failed: ${waErr.code}`)
 
-      if (cnicMatch) {
-        response.status(409).json({
-          error: `An application with this CNIC already exists (${cnicMatch.registration_id}).`,
-          existing_registration_id: cnicMatch.registration_id,
-        })
+      if (cnicMatch || waMatch) {
+        response.status(409).json({ error: 'You have already applied for this batch.' })
         return
       }
 
-      if (waMatch) {
-        response.status(409).json({
-          error: `An application with this WhatsApp number already exists (${waMatch.registration_id}).`,
-          existing_registration_id: waMatch.registration_id,
-        })
-        return
-      }
-
-      const [batchMeta, content] = await Promise.all([
-        getLatestBatchMeta(programSlug),
-        getProgramContent(programSlug),
-      ])
-      const latestBatch = batchMeta.batch_number
       const assignedInterviewDate = normalizeProgramDate(
         batchMeta.interview_date || content.interviewDate,
       )
@@ -342,6 +337,10 @@ export function createProgramsRouter(
           break
         }
         if (error?.code === '23505') {
+          if (isBatchIdentityConflict(error)) {
+            response.status(409).json({ error: 'You have already applied for this batch.' })
+            return
+          }
           continue
         }
         throw new Error(`Application submission failed: ${error?.code || 'unknown'}`)
@@ -1159,6 +1158,10 @@ export function createProgramsRouter(
         .select('*')
         .maybeSingle()
 
+      if (isBatchIdentityConflict(error)) {
+        response.status(409).json({ error: 'This applicant already has a record in the selected batch.' })
+        return
+      }
       if (error) throw new Error(`Failed to update application: ${error.code}`)
       if (!data) {
         response.status(404).json({ error: 'Application not found' })
@@ -1244,6 +1247,10 @@ export function createProgramsRouter(
         if (!error && data) {
           created = mapApplicationRow(data)
           break
+        }
+        if (isBatchIdentityConflict(error)) {
+          response.status(409).json({ error: 'This applicant already has a record in the selected batch.' })
+          return
         }
         if (error?.code === '23505') continue
         throw new Error(`Failed to duplicate application: ${error?.code || 'unknown'}`)

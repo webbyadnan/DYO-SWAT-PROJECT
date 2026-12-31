@@ -40,3 +40,8 @@
   .cv-file-summary__remove { justify-content: center; }
   .submission-result__actions > * { width: 100%; justify-content: center; }
 }
+.youth-photo-field__content { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem; padding: .85rem; border: 1px solid #ded5df; border-radius: 12px; }
+.youth-photo-field__content img, .youth-photo-field__placeholder { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; }
+.youth-photo-field__placeholder { display: grid; place-items: center; background: #eee5f0; color: #593369; }
+.youth-photo-field__content p { margin: 0 0 .5rem; color: var(--muted); font-size: .85rem; }
+.youth-photo-field__content button + button { margin-left: .5rem; }

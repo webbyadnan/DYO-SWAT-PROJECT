@@ -12,6 +12,7 @@ import type {
   YouthCvDiscardRequest,
   YouthCvUploadRequest,
   YouthRegistrationSubmission,
+  YouthPhotoUploadRequest,
 } from '../../shared/submissions.js'
 import { randomUUID } from 'node:crypto'
 import { getSupabaseServerClient } from './supabaseServer.js'
@@ -77,6 +78,16 @@ async function cleanupExpiredPendingUploads(): Promise<void> {
       )
     }
   }))
+}
+
+export async function authorizeYouthPhoto(input: YouthPhotoUploadRequest) {
+  await cleanupExpiredPendingUploads()
+  const client = getSupabaseServerClient()
+  const extension = input.document.mimeType === 'image/jpeg' ? 'jpg' : input.document.mimeType === 'image/png' ? 'png' : 'webp'
+  const storagePath = `pending/${randomUUID()}/${randomUUID()}.${extension}`
+  const { data, error } = await client.storage.from('application-documents').createSignedUploadUrl(storagePath, { upsert: false })
+  if (error || !data?.token) throw new Error('Private photo authorization failed.')
+  return { document: { ...input.document, storagePath, token: data.token } }
 }
 
 export const publicSubmissionGateway: PublicSubmissionGateway = {
@@ -224,6 +235,25 @@ export const publicSubmissionGateway: PublicSubmissionGateway = {
 
   async createYouthRegistration(input) {
     const client = getSupabaseServerClient()
+    if (input.photo) {
+      const [folder, sessionId, fileName] = input.photo.storagePath.split('/')
+      const bucket = client.storage.from('application-documents')
+      const listed = await bucket.list(`${folder}/${sessionId}`, { search: fileName, limit: 2 })
+      const stored = listed.data?.find((file) => file.name === fileName)
+      if (listed.error || !stored || Number(stored.metadata?.size) !== input.photo.sizeBytes || stored.metadata?.mimetype !== input.photo.mimeType) {
+        throw new SubmissionGatewayError('invalid_relation')
+      }
+      const downloaded = await bucket.download(input.photo.storagePath)
+      const signature = downloaded.data ? new Uint8Array(await downloaded.data.slice(0, 12).arrayBuffer()) : null
+      const valid = signature && (
+        (input.photo.mimeType === 'image/jpeg' && signature[0] === 0xff && signature[1] === 0xd8 && signature[2] === 0xff)
+        || (input.photo.mimeType === 'image/png' && [137, 80, 78, 71, 13, 10, 26, 10].every((byte, index) => signature[index] === byte))
+        || (input.photo.mimeType === 'image/webp' && String.fromCharCode(...signature.slice(0, 4)) === 'RIFF' && String.fromCharCode(...signature.slice(8, 12)) === 'WEBP')
+      )
+      if (downloaded.error || !valid) {
+        throw new SubmissionGatewayError('invalid_relation')
+      }
+    }
     const { data, error } = await client.from('youth_profiles').insert({
       full_name: input.fullName,
       guardian_name: input.guardianName,
@@ -294,6 +324,30 @@ export const publicSubmissionGateway: PublicSubmissionGateway = {
       if (cvMoved && cvFinalPath) await client.storage.from('application-documents').remove([cvFinalPath])
       await client.from('youth_profiles').delete().eq('id', data.id)
       throwDatabaseFailure(talentsError ?? consentError ?? {})
+    }
+
+    if (input.photo) {
+      const finalPath = `youth/${data.id}/${input.photo.storagePath.split('/').at(-1)}`
+      const bucket = client.storage.from('application-documents')
+      const moved = await bucket.move(input.photo.storagePath, finalPath)
+      if (moved.error) {
+        if (cvFinalPath) await bucket.remove([cvFinalPath])
+        await client.from('youth_profiles').delete().eq('id', data.id)
+        throw new Error('Private photo finalization failed.')
+      }
+      const saved = await client.from('youth_documents').insert({
+        youth_profile_id: data.id,
+        storage_path: finalPath,
+        document_type: 'photo',
+        original_filename: input.photo.originalFilename,
+        mime_type: input.photo.mimeType,
+        size_bytes: input.photo.sizeBytes,
+      })
+      if (saved.error) {
+        await bucket.remove([finalPath, ...(cvFinalPath ? [cvFinalPath] : [])])
+        await client.from('youth_profiles').delete().eq('id', data.id)
+        throwDatabaseFailure(saved.error)
+      }
     }
 
     return receipt(data)

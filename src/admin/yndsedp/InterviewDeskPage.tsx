@@ -22,6 +22,7 @@ import { adminPageTitle } from '../adminTitles'
 import { useDocumentTitle } from '../../lib/useDocumentTitle'
 import { showToast } from '../../components/ui/toast'
 import './InterviewDesk.css'
+import ChangeCourseDialog from './ChangeCourseDialog'
 
 async function resolveAdminAuthHeader(): Promise<string | null> {
   try {
@@ -50,6 +51,8 @@ export default function InterviewDeskPage() {
   const [programSlug, setProgramSlug] = useState<string>(YNDSEDP_PROGRAM_SLUG)
   const [latestBatch, setLatestBatch] = useState<number>(4)
   const [latestBatchCount, setLatestBatchCount] = useState<number>(0)
+  const [batchFilter, setBatchFilter] = useState('latest')
+  const [batches, setBatches] = useState<ProgramBatchSummary[]>([])
 
   // Search-first lookup (350ms debounce, min 2 chars, limit 50)
   const [query, setQuery] = useState('')
@@ -58,6 +61,8 @@ export default function InterviewDeskPage() {
 
   // Selected candidate & claim/eval state
   const [selected, setSelected] = useState<ProgramApplication | null>(null)
+  const [isAdmin, setIsAdmin] = useState(false)
+  const [courseApplicant, setCourseApplicant] = useState<ProgramApplication | null>(null)
   const [readOnlyCompleted, setReadOnlyCompleted] = useState(false)
   const [interviewStatus, setInterviewStatus] = useState<'Pending' | 'Appeared' | 'Absent'>('Appeared')
   const [commScore, setCommScore] = useState(7)
@@ -74,6 +79,7 @@ export default function InterviewDeskPage() {
         const res = await fetch('/api/interviewer-auth/me')
         let authHeader: string | null = null
         if (res.ok) {
+          if (mounted) setIsAdmin(false)
           const data = (await res.json()) as { interviewer: ProgramInterviewer }
           if (data.interviewer.must_change_password) {
             if (mounted) navigate('/interviewer/login', { replace: true })
@@ -87,6 +93,7 @@ export default function InterviewDeskPage() {
             return
           }
           if (mounted) setWelcomeName('DYO Staff')
+          if (mounted) setIsAdmin(true)
         }
         const headers = authHeader ? { Authorization: authHeader } : undefined
         const [listRes, batchRes] = await Promise.all([
@@ -108,6 +115,7 @@ export default function InterviewDeskPage() {
           }
           if (mounted) {
             setLatestBatch(batchJson.latest_batch)
+            setBatches(batchJson.batches ?? [])
             const match = batchJson.batches?.find((b) => b.batch_number === batchJson.latest_batch)
             setLatestBatchCount(match?.count ?? 0)
           }
@@ -128,22 +136,25 @@ export default function InterviewDeskPage() {
     const trimmed = query.trim()
     if (trimmed.length < 2) {
       setResults([])
+      setSearching(false)
       return
     }
 
+    const controller = new AbortController()
     const timer = window.setTimeout(async () => {
       setSearching(true)
       try {
         const authHeader = await resolveAdminAuthHeader()
         const params = new URLSearchParams({
           program_slug: programSlug,
-          batch: String(latestBatch),
+          batch: isAdmin && batchFilter !== 'latest' ? batchFilter : String(latestBatch),
           search: trimmed,
           limit: '50',
           page: '1',
         })
         const res = await fetch(`/api/programs/applications?${params.toString()}`, {
           headers: authHeader ? { Authorization: authHeader } : undefined,
+          signal: controller.signal,
         })
         const data = (await res.json()) as {
           applications?: ProgramApplication[]
@@ -156,17 +167,19 @@ export default function InterviewDeskPage() {
           return
         }
         if (!res.ok) throw new Error(data.error || 'Search failed')
+        if (controller.signal.aborted) return
         setResults(data.applications ?? [])
         if (data.latest_batch) setLatestBatch(data.latest_batch)
       } catch (err) {
+        if (controller.signal.aborted) return
         showToast({ title: 'Search failed', message: err instanceof Error ? err.message : 'Unable to search applicants.', variant: 'error' })
       } finally {
-        setSearching(false)
+        if (!controller.signal.aborted) setSearching(false)
       }
     }, 350)
 
-    return () => window.clearTimeout(timer)
-  }, [query, programSlug, latestBatch, navigate])
+    return () => { window.clearTimeout(timer); controller.abort() }
+  }, [query, programSlug, latestBatch, batchFilter, isAdmin, navigate])
 
   function hydrateEvalForm(app: ProgramApplication) {
     setInterviewStatus(
@@ -332,6 +345,7 @@ export default function InterviewDeskPage() {
                   value={programSlug}
                   onChange={(e) => {
                     setProgramSlug(e.target.value)
+                    setBatchFilter('latest')
                     setSelected(null)
                     setResults([])
                   }}
@@ -381,15 +395,21 @@ export default function InterviewDeskPage() {
                     className="w-full rounded-xl border border-slate-300 bg-white py-2.5 pr-4 pl-10 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none"
                   />
                 </div>
-                <div className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700">
+                {isAdmin ? <label className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700">
                   <Users className="h-4 w-4 text-slate-500" />
-                  Batch {latestBatch} · {latestBatchCount}
-                </div>
+                  <select aria-label="Filter interview batch" value={batchFilter} onChange={(event) => { setResults([]); setBatchFilter(event.target.value) }}>
+                    <option value="latest">Batch {latestBatch} (current)</option>
+                    <option value="All">All batches</option>
+                    {batches.filter((batch) => batch.batch_number !== latestBatch).map((batch) => <option key={batch.batch_number} value={String(batch.batch_number)}>Batch {batch.batch_number}</option>)}
+                  </select>
+                </label> : <div className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700">
+                  <Users className="h-4 w-4 text-slate-500" /> Batch {latestBatch} · {latestBatchCount}
+                </div>}
               </div>
 
               <div className="mx-auto mt-4 flex max-w-3xl items-center justify-between text-xs text-slate-500">
                 <span className="rounded-md bg-slate-100 px-2.5 py-1 font-semibold text-slate-700">
-                  Batch {latestBatch}
+                  {isAdmin && batchFilter === 'All' ? 'All batches' : `Batch ${isAdmin && batchFilter !== 'latest' ? batchFilter : latestBatch}`}
                 </span>
                 <span>
                   {searching
@@ -421,7 +441,7 @@ export default function InterviewDeskPage() {
                         <div className="min-w-0">
                           <div className="truncate font-bold text-slate-900">{app.full_name}</div>
                           <div className="truncate text-xs text-slate-500">
-                            {app.registration_id} · {app.course_applied}
+                            {app.registration_id} · Batch {app.batch_number} · {app.course_applied}
                           </div>
                           <div className="truncate text-xs text-slate-500">
                             Father: {app.father_name}
@@ -493,6 +513,8 @@ export default function InterviewDeskPage() {
                 <p className="text-sm text-slate-700">
                   {selected.course_applied} · {selected.qualification || '-'}
                 </p>
+                {isAdmin ? <button type="button" className="mt-2 text-sm font-semibold text-emerald-700 underline"
+                  onClick={() => setCourseApplicant(selected)}>Change course</button> : null}
               </div>
             </div>
 
@@ -649,6 +671,11 @@ export default function InterviewDeskPage() {
           </div>
         )}
       </main>
+      <ChangeCourseDialog applicant={courseApplicant} onClose={() => setCourseApplicant(null)}
+        onSaved={(application) => {
+          setSelected(application)
+          setResults((previous) => previous.map((item) => item.id === application.id ? application : item))
+        }} />
     </div>
   )
 }

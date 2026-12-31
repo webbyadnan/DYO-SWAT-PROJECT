@@ -301,6 +301,32 @@ test('YNDSEDP dedicated application card appears in opportunities and training p
   await expect(page.locator('#programs').getByRole('heading', { name: /Youth NexGen Digital Skills/i })).toBeVisible()
 })
 
+test('YNDSEDP confirmation header keeps the submitted batch after a new batch opens', async ({ page }) => {
+  await page.route('**/api/programs/config?**', (route) => route.fulfill({
+    json: { form_status: 'open', content: {}, latest_batch: 6 },
+  }))
+  await page.addInitScript(() => {
+    localStorage.setItem('yndsedp_pending_confirmation', JSON.stringify({
+      programSlug: 'yndsedp-2026',
+      registration_id: 'YNDS-TEST-0001',
+      full_name: 'Test Applicant',
+      father_name: 'Test Parent',
+      course_applied: 'Information Communication Technology',
+      batch_number: 5,
+      interview_date: null,
+      whatsappJoined: true,
+      savedAt: Date.now(),
+    }))
+  })
+
+  const configResponse = page.waitForResponse('**/api/programs/config?**')
+  await page.goto('/')
+  await configResponse
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.locator('.action-modal__eyebrow')).toHaveText('District Youth Affairs Swat • Batch 5')
+  await expect(dialog.getByText('Batch 5 confirmed')).toBeVisible()
+})
+
 test('mobile navigation exposes dropdown destinations and closes after navigation', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'chromium-mobile', 'Mobile navigation is covered by the mobile project.')
   await page.goto('/')

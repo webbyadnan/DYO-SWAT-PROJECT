@@ -170,7 +170,9 @@ function ProgramDetailApplyModalContent({
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const [admitCard, setAdmitCard] = useState<YndsedpPendingConfirmation | null>(null)
+  const [admitCard, setAdmitCard] = useState<YndsedpPendingConfirmation | null>(
+    initialMode === 'admit' ? initialConfirmation : null,
+  )
   const [waJoined, setWaJoined] = useState(false)
 
   // Status check
@@ -184,7 +186,7 @@ function ProgramDetailApplyModalContent({
   const courses = content.courses
   const formStatus: YndsedpFormStatus | undefined = config?.formStatus
   const statusKnown = formStatus === 'open' || formStatus === 'closed'
-  const latestBatch = config?.latestBatch ?? 1
+  const displayedBatch = mode === 'admit' ? admitCard?.batch_number : config?.latestBatch
   const batchDeadline = config?.deadline ?? null
   const interviewDate = config?.interviewDate || content.interviewDate || null
 
@@ -470,7 +472,9 @@ function ProgramDetailApplyModalContent({
       open={open}
       onClose={onClose}
       size="wide"
-      eyebrow={`District Youth Affairs Swat • Batch ${latestBatch}`}
+      eyebrow={displayedBatch === undefined
+        ? 'District Youth Affairs Swat'
+        : `District Youth Affairs Swat • Batch ${displayedBatch}`}
       title={content.title || program.title}
       lead={mode === 'detail' ? content.subtitle || program.summary : undefined}
       titleId={`program-modal-${program.id}`}

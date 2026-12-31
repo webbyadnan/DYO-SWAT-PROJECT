@@ -5,6 +5,7 @@ export interface YouthProfile {
   title: string;
   text: string;
   portrait?: { url: string; altText: string } | null;
+  publicDetails?: { biography: string; achievements: string; talents: Array<{ category: string; details: string | null }> };
   link?: { to: string; label: string };
 }
 

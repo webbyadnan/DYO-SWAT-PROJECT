@@ -2,6 +2,24 @@
 
 Add new entries directly below this introduction, newest first. Keep notes factual and concise.
 
+## Interview batch selection and original-quality portraits
+
+- Administrators can search the Interview Desk across all batches or a selected batch. Interviewers remain limited to the latest batch.
+- Public applications now check duplicates within the current program and batch. A database trigger protects concurrent inserts and preserves historical records.
+- Youth portraits retain their original JPEG, PNG or WebP bytes. Files over 1 MB are rejected with a clear message.
+- Applied and recorded migration `202612270001` in the configured Supabase project. Rollback-only database checks verified later-batch applications and same-batch CNIC/phone rejection. Existing records were left intact.
+
+## YNDSEDP course actions and youth portraits
+
+- Pulled `main` through `407a517` and preserved the local assigned-batch confirmation fix.
+- Added an administrator-only Change course action to the applicant table and selected interview record.
+- Added optional, previewable youth photos, resized to at most 1 MB before private upload. Failed submissions clean up temporary uploads.
+- Published, consented profiles show circular portraits and open a details dialog. The portrait endpoint rechecks publication and consent.
+- Reduced the promotion image area and used contain fitting to preserve the full image.
+- Preserved the preceding YNDSEDP confirmation fix so the assigned batch appears in the heading.
+- Verification passed: TypeScript, production build, 165 API tests, desktop/mobile profile-dialog Playwright checks and `git diff --check`.
+- Hosted photo upload and publication were not exercised with real applicant data.
+
 ## 2026-12-27 - Interview Desk admin search scoped to latest batch
 
 **Owner:** DeepSeek V4.1 Flash (OpenCode)

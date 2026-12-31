@@ -318,5 +318,6 @@ export function youthProfileFromApi(item: PublicYouthProfile, index: number): Yo
     title: asText(item.publicName, 'Youth profile'),
     text: asText(item.biography) || asText(item.achievements),
     portrait: item.portrait ? { url: item.portrait.url, altText: item.portrait.altText } : null,
+    publicDetails: { biography: item.biography, achievements: item.achievements, talents },
   }
 }

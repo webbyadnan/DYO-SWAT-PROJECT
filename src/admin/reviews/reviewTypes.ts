@@ -83,7 +83,7 @@ export const volunteerStatuses: ReviewStatusMeta[] = [
 export interface ReviewDocument {
   id: string
   label: string
-  category: 'identity' | 'certificate' | 'portfolio' | 'consent' | 'other'
+  category: 'identity' | 'photo' | 'certificate' | 'portfolio' | 'consent' | 'other'
   fileName: string
   sizeLabel: string
   uploadedAt: string

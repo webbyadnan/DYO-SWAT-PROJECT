@@ -122,6 +122,22 @@ export const youthCvDiscardRequestSchema = z.object({
   storagePath: z.string().regex(/^pending\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(?:pdf|doc|docx)$/),
 }).strict()
 
+export const youthPhotoMimeSchema = z.enum(['image/jpeg', 'image/png', 'image/webp'])
+export const youthPhotoDocumentSchema = z.object({
+  originalFilename: compactText(1, 180),
+  mimeType: youthPhotoMimeSchema,
+  sizeBytes: z.number().int().min(1).max(1024 * 1024),
+  storagePath: z.string().regex(/^pending\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(?:jpg|png|webp)$/),
+}).strict()
+
+export const youthPhotoUploadRequestSchema = z.object({
+  document: youthPhotoDocumentSchema.omit({ storagePath: true }),
+  website: honeypotField,
+}).strict()
+
+export const youthPhotoDiscardSchema = youthPhotoDocumentSchema.pick({ storagePath: true })
+export type YouthPhotoUploadRequest = z.infer<typeof youthPhotoUploadRequestSchema>
+
 export const youthRegistrationSchema = z.object({
   ...commonPersonFields,
   email: requiredEmail,
@@ -139,6 +155,7 @@ export const youthRegistrationSchema = z.object({
     details: optionalText(1000),
   }).strict()).min(1).max(8),
   cv: youthCvDocumentSchema.optional(),
+  photo: youthPhotoDocumentSchema.optional(),
   consentToPublish: z.boolean().default(false),
   acceptedPrivacy: z.literal(true),
   website: honeypotField,

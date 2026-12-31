@@ -225,6 +225,39 @@ export async function discardYouthCvUpload(storagePath: string): Promise<void> {
   }
 }
 
+export async function uploadYouthPhoto(file: File): Promise<{
+  originalFilename: string; mimeType: 'image/jpeg' | 'image/png' | 'image/webp'; sizeBytes: number; storagePath: string
+}> {
+  if (file.type !== 'image/jpeg' && file.type !== 'image/png' && file.type !== 'image/webp') {
+    throw new PublicSubmissionError('Choose a JPEG, PNG or WebP image.')
+  }
+  const environment = browserEnvironmentSchema.parse(import.meta.env)
+  const authorization = await post('youth-photo-uploads', {
+    document: { originalFilename: file.name, mimeType: file.type, sizeBytes: file.size },
+    website: '',
+  }, z.object({
+    document: z.object({
+      originalFilename: z.string().min(1), mimeType: z.enum(['image/jpeg', 'image/png', 'image/webp']),
+      sizeBytes: z.number().int().positive(), storagePath: z.string().min(1), token: z.string().min(1),
+    }),
+  }))
+  const { token, ...document } = authorization.document
+  try {
+    await uploadSignedFile(environment.VITE_SUPABASE_URL, document.storagePath, token, file, () => undefined)
+  } catch {
+    await discardYouthPhotoUpload(document.storagePath).catch(() => undefined)
+    throw new PublicSubmissionError('The photo could not be uploaded securely. Please try again.')
+  }
+  return document
+}
+
+export async function discardYouthPhotoUpload(storagePath: string): Promise<void> {
+  const response = await fetch('/api/public/youth-photo-uploads/discard', {
+    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ storagePath }),
+  })
+  if (!response.ok && response.status !== 404) throw new PublicSubmissionError('The unused photo could not be cleaned up.')
+}
+
 export async function uploadApplicationDocuments(files: Array<{ category: 'identity' | 'photo' | 'certificate'; file: File }>): Promise<ApplicationUploadDocument[]> {
   const environment = browserEnvironmentSchema.safeParse(import.meta.env)
   if (!environment.success) throw new PublicSubmissionError('Secure upload configuration is unavailable.')

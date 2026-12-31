@@ -6,6 +6,8 @@ import {
   type ApplicationUploadAuthorization,
   youthCvUploadRequestSchema,
   youthCvDiscardRequestSchema,
+  youthPhotoUploadRequestSchema,
+  youthPhotoDiscardSchema,
   type YouthCvUploadAuthorization,
   appointmentSubmissionSchema,
   contactSubmissionSchema,
@@ -23,6 +25,7 @@ import {
 import { HttpError } from '../_lib/errors.js'
 import {
   publicSubmissionGateway,
+  authorizeYouthPhoto,
   SubmissionGatewayError,
   type PublicSubmissionGateway,
 } from '../_lib/publicSubmissions.js'
@@ -85,6 +88,18 @@ export function createPublicRouter(
 
   router.post('/youth-cv-uploads/discard', async (request, response) => {
     const input = parseBody(youthCvDiscardRequestSchema, request.body)
+    await gateway.discardYouthCvUpload(input)
+    response.status(204).end()
+  })
+
+  router.post('/youth-photo-uploads', async (request, response) => {
+    const input = parseBody(youthPhotoUploadRequestSchema, request.body)
+    const data = await authorizeYouthPhoto(input)
+    response.status(201).json({ data, meta: { requestId: response.locals.requestId } })
+  })
+
+  router.post('/youth-photo-uploads/discard', async (request, response) => {
+    const input = parseBody(youthPhotoDiscardSchema, request.body)
     await gateway.discardYouthCvUpload(input)
     response.status(204).end()
   })

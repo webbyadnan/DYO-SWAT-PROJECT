@@ -899,7 +899,7 @@ function EntryForm({ kind, entry, all, root, onSave }: {
             .map(item => ({ id: item.id, title: item.title, url: item.values.url, updatedAt: item.updatedAt }))
           const selectedIds = assetSelections[field.name] ?? []
           const positionField = positionFieldForMediaField(field.name)
-          return <div key={field.name} className="editorial-wide" hidden={hiddenFromSettingsGroup}>
+          return <div key={field.name} className={field.name === 'popupImageMediaId' ? 'editorial-wide editorial-popup-image' : 'editorial-wide'} hidden={hiddenFromSettingsGroup}>
             <AdminMediaPicker
               assets={mediaAssets}
               label={field.label}

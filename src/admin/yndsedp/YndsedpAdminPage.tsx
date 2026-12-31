@@ -29,6 +29,8 @@ import ProgramContentEditor, {
   prepareProgramContent,
   validateProgramContent,
 } from './ProgramContentEditor'
+import ChangeCourseDialog from './ChangeCourseDialog'
+import { BookOpen } from 'lucide-react'
 import {
   DEFAULT_YNDSEDP_CONTENT,
   YNDSEDP_GENDERS,
@@ -74,6 +76,7 @@ export default function YndsedpAdminPage({
   embedded?: boolean
 }) {
   const [tab, setTab] = useState<ActiveTab>('applicants')
+  const [courseApplicant, setCourseApplicant] = useState<ProgramApplication | null>(null)
   const { confirm: confirmAction, confirmDialog } = useAdminConfirm()
 
   // Config & Batches
@@ -898,6 +901,11 @@ export default function YndsedpAdminPage({
                       </td>
                       <td className="p-3">
                         <div className="flex justify-end gap-1.5">
+                          <button type="button" title="Change course" aria-label={`Change course for ${app.full_name}`}
+                            onClick={() => setCourseApplicant(app)}
+                            className="rounded-md border border-slate-200 p-1.5 hover:bg-slate-100">
+                            <BookOpen size={14} />
+                          </button>
                           <button
                             type="button"
                             title="Edit applicant"
@@ -1456,6 +1464,8 @@ export default function YndsedpAdminPage({
         </div>
       ) : null}
 
+      <ChangeCourseDialog applicant={courseApplicant} onClose={() => setCourseApplicant(null)}
+        onSaved={() => { void loadApplications(); void loadConfigAndBatches() }} />
       {confirmDialog}
 
     </main>

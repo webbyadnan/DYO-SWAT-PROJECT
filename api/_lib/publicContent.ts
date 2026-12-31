@@ -24,6 +24,7 @@ import type {
   YouthProfileListQuery,
 } from '../../shared/publicContent.js'
 import { getSupabasePublicClient } from './supabasePublic.js'
+import { getSupabaseServerClient } from './supabaseServer.js'
 
 export interface PublicContentGateway {
   getFormOptions(): Promise<PublicFormOptions>
@@ -648,6 +649,13 @@ export const publicContentGateway: PublicContentGateway = {
     const rows = data ?? []
     const media = await loadMedia(rows.map((row) => row.portrait_media_id))
     const profileIds = rows.map((row) => row.youth_profile_id)
+    const photoIds = new Set<string>()
+    if (profileIds.length) {
+      const { data: photos, error: photoError } = await getSupabaseServerClient().from('youth_documents')
+        .select('youth_profile_id').eq('document_type', 'photo').in('youth_profile_id', profileIds)
+      if (photoError) throw new Error('Public youth portrait lookup failed.')
+      for (const photo of photos ?? []) photoIds.add(photo.youth_profile_id)
+    }
     const talentsByProfile = new Map<string, Array<{ category: string; details: string | null }>>()
     if (profileIds.length > 0) {
       const { data: talents, error: talentError } = await client.from('youth_talents')
@@ -667,7 +675,12 @@ export const publicContentGateway: PublicContentGateway = {
       biography: row.public_biography,
       achievements: row.public_achievements,
       ageGroup: row.age_group,
-      portrait: row.portrait_media_id ? media.get(row.portrait_media_id) ?? null : null,
+      portrait: row.portrait_media_id ? media.get(row.portrait_media_id) ?? null : photoIds.has(row.youth_profile_id) ? {
+        id: row.youth_profile_id,
+        url: `/api/public/youth-profiles/${row.youth_profile_id}/portrait`,
+        altText: `${row.public_name} portrait`,
+        caption: null, credit: null, width: null, height: null,
+      } : null,
       publishedAt: row.published_at as string,
       talents: talentsByProfile.get(row.youth_profile_id) ?? [],
     })), count, query)

@@ -6,6 +6,9 @@ Update the status and owner before beginning work. Valid statuses: `available`, 
 
 | Task | Status | Owner | Branch |
 | --- | --- | --- | --- |
+| Add admin batch selection and per-batch application protection | complete | Codex / Integration owner | `main` |
+| Add course actions, youth portraits and profile dialogs | complete locally | Codex / Integration owner | `main` |
+| Show the assigned batch on YNDSEDP confirmation | complete | Codex / Integration owner | `main` |
 | Add verified KP leadership messages and complete former DYO tenure records | complete | Codex / Integration owner | `main` |
 | Revalidate YNDSEDP status/media on refresh and correct responsive card image fitting | complete | Codex / Integration owner | `main` |
 | Homepage Recent Moments action-button styling | complete | Codex / Integration owner | `main` |

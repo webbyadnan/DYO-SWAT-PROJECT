@@ -61,7 +61,7 @@ export const adminKindSchema = z.enum([
 export const adminDocumentSchema = z.object({
   id: z.string(),
   label: z.string(),
-  category: z.enum(['identity', 'certificate', 'portfolio', 'consent', 'other']),
+  category: z.enum(['identity', 'photo', 'certificate', 'portfolio', 'consent', 'other']),
   fileName: z.string(),
   sizeLabel: z.string(),
   uploadedAt: z.string(),

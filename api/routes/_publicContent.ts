@@ -1,4 +1,6 @@
 import { Router, type Response } from 'express'
+import { z } from 'zod'
+import { getSupabaseServerClient } from '../_lib/supabaseServer.js'
 import type { PaginatedResult } from '../../shared/domain.js'
 import {
   contentSlugParamsSchema,
@@ -132,6 +134,26 @@ export function createPublicContentRouter(gateway: PublicContentGateway = public
   })
   router.get('/youth-profiles', async (request, response) => {
     sendList(response, await gateway.listYouthProfiles(parseBody(youthProfileListQuerySchema, request.query)))
+  })
+
+  router.get('/youth-profiles/:id/portrait', async (request, response) => {
+    const id = parseBody(z.string().uuid(), request.params.id)
+    const client = getSupabaseServerClient()
+    const [publication, consent, photo] = await Promise.all([
+      client.from('public_youth_profiles').select('youth_profile_id').eq('youth_profile_id', id).eq('is_published', true).not('published_at', 'is', null).maybeSingle(),
+      client.from('youth_consents').select('status').eq('youth_profile_id', id).eq('status', 'granted').maybeSingle(),
+      client.from('youth_documents').select('storage_path,mime_type').eq('youth_profile_id', id).eq('document_type', 'photo').limit(1).maybeSingle(),
+    ])
+    if (publication.error || consent.error || photo.error || !publication.data || !consent.data || !photo.data) {
+      throw new HttpError(404, 'content_not_found', 'Portrait unavailable.')
+    }
+    const image = await client.storage.from('application-documents').download(photo.data.storage_path)
+    if (image.error || !image.data) throw new HttpError(404, 'content_not_found', 'Portrait unavailable.')
+    response.setHeader('cache-control', 'no-store, max-age=0')
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(photo.data.mime_type)) throw new HttpError(404, 'content_not_found', 'Portrait unavailable.')
+    response.setHeader('content-type', photo.data.mime_type)
+    response.setHeader('x-content-type-options', 'nosniff')
+    response.send(Buffer.from(await image.data.arrayBuffer()))
   })
 
   return router
